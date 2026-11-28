@@ -1,0 +1,75 @@
+{
+  "scope": "首轮交付提交及原始标签的远程核验；本证据随后以文档提交推送，最终 HEAD 以 Git 实时核验为准",
+  "results": [
+    {
+      "command": [
+        "git",
+        "push",
+        "--atomic",
+        "--set-upstream",
+        "origin",
+        "main",
+        "refs/tags/v0.1.0"
+      ],
+      "exit_code": 0,
+      "stdout": "branch 'main' set up to track 'origin/main'.\n",
+      "stderr": "To github.com:zwdjoin/maef.git\n * [new branch]      main -> main\n * [new tag]         v0.1.0 -> v0.1.0\n"
+    },
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "stdout": "30d0b4eab15fca939493518f33bed6d344f410d7\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "remote",
+        "get-url",
+        "origin"
+      ],
+      "exit_code": 0,
+      "stdout": "git@github.com:zwdjoin/maef.git\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "ls-remote",
+        "origin",
+        "refs/heads/main",
+        "refs/tags/v0.1.0",
+        "refs/tags/v0.1.0^{}"
+      ],
+      "exit_code": 0,
+      "stdout": "30d0b4eab15fca939493518f33bed6d344f410d7\trefs/heads/main\n1d6d13535984d349ff35570cffe80c09e451d5f4\trefs/tags/v0.1.0\n09c9c8f0e6d973214b873b6fb6feea8b519e6bad\trefs/tags/v0.1.0^{}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "status",
+        "--porcelain"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "rev-list",
+        "--left-right",
+        "--count",
+        "HEAD...origin/main"
+      ],
+      "exit_code": 0,
+      "stdout": "0\t0\n",
+      "stderr": ""
+    }
+  ]
+}

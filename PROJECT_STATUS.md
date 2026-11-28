@@ -11,3 +11,7 @@
 
 详细能力和验证边界：docs/verification/TAKEOVER_2026-11-28.md。
 管理入口：management/README.md；下一阶段候选任务：management/tasks/TAKEOVER_AND_BACKLOG.md。
+
+## Git 交付确认
+
+首轮交付提交 `30d0b4eab15fca939493518f33bed6d344f410d7` 已成功原子推送到 origin/main；原 v0.1.0 标签同步成功，远程标签对象及解引用提交与 Bundle 一致。首轮推送后工作区干净，HEAD 与 origin/main 差异为 0/0，记录见 `quality/reports/takeover-2026-11-28/git-delivery.json`。本条和交付证据作为后续文档提交推送；最终 SHA 以 `git rev-parse HEAD` 和远程复查为准。GitHub 云端 CI 结果尚未核验。
