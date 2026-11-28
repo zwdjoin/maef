@@ -1,0 +1,101 @@
+# MAEF — Multi-Agent Engineering Framework
+
+面向 ChatGPT + Codex + Git 的工程知识连续性和研发执行治理框架。**本仓库为可运行的 Core v0.1.0 初始实现，不代表完整生产级 MAEF 已完成，也不代表 UIM M0 通过验收。**
+
+## 核心定位
+
+1. **知识连续性**：聊天中的重要结论先捕获，再提出、批准、发布；不将聊天记忆作为正式基线。
+2. **工程治理**：项目资料、静态任务定义、框架执行状态、技术验证与正式批准相互区分。
+3. **可靠执行状态**：SQLite 事务、乐观 revision、租约、fencing token、事件和本地 Outbox。
+4. **双仓库反馈**：UIM 项目记录真实问题，MAEF 依据证据接收反馈并版本升级。
+5. **原生 Agent 优先**：角色策略适配 Codex 原生子 Agent；此版本不会自行调用大模型或伪装已启动多 Agent。
+
+## 安装和运行
+
+要求 Python 3.11+，建议使用虚拟环境：
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+pip install -e .
+python -m unittest discover -s tests -v
+maef --help
+```
+
+**先检查 UIM，不修改 UIM：**
+
+```bash
+maef project audit --path /Users/zwd/work/project/uim
+maef project integrate --path /Users/zwd/work/project/uim \
+  --framework-repo /Users/zwd/work/project/maef
+```
+
+**确认仓库和工程差异之后再应用候选集成：**
+
+```bash
+maef project init --path /Users/zwd/work/project/uim --name uim --mode strict
+maef project integrate --path /Users/zwd/work/project/uim \
+  --framework-repo /Users/zwd/work/project/maef --apply
+```
+
+`--apply` 仅创建 `.maef/` 的候选集成文件，不改写 `engineering/framework.lock.yaml`、`engineering/maef_adapter.yaml`、正式 SPEC、任务或 M0 状态。若有同名文件则拒绝覆盖，需人工审核合并。此版本 UIM 适配仍未通过正式兼容性和产品验收。
+
+## 捕获 ChatGPT 知识
+
+先在 ChatGPT 中生成本次会话知识增量，并由用户/授权工具保存为 Markdown，再执行：
+
+```bash
+maef session archive --project ../uim --source chatgpt \
+  --source-ref "ChatGPT-Session-2026-11-28" --input /path/to/session.md
+
+maef knowledge capture --project ../uim --category architecture \
+  --source chatgpt --source-ref "chat-ref-001" --input /path/to/architecture.md
+
+maef knowledge propose --project ../uim --id KNOW-XXXX --target docs/architecture/ARCH-001.md
+maef knowledge approve --project ../uim --id KNOW-XXXX \
+  --actor "user" --evidence "明确批准消息/评审记录链接"
+maef knowledge publish --project ../uim --id KNOW-XXXX
+maef knowledge reconcile --project ../uim
+```
+
+`KNOW-XXXX` 替换成 capture 输出的真实 ID。批准必须建立在用户确实完成批准的前提下，不得代填。ChatGPT 的普通聊天不会被后台自动读取，需主动提供输入或明确授权的文件接口。
+
+## 任务状态（示例，严禁直接把现有 UIM 候选任务视为 READY）
+
+```bash
+maef task create --project ../uim --id DEMO-001 --title "演示任务"
+maef task transition --project ../uim --id DEMO-001 --to READY --expected-revision 0 --reason "已审阅任务定义"
+maef task lease --project ../uim --id DEMO-001 --owner codex --ttl 600
+# 使用返回的 fencing_token 在 start / verify / finish 命令中传入
+```
+
+- 状态数据库保存在 `.maef/runtime/`，由内部 `.gitignore` 排除，不能把活动 SQLite 文件同步到 Git。
+- 任务最终完成必须附带项目内非空的真实证据文件；当前版本只检查存在性和非空，独立验收引擎/证据真实性校验仍待实现。
+- `approval_policy=never` 是 Codex 命令执行权限，不等于 UIM 工程设计审批。
+
+## UIM → MAEF 反馈
+
+```bash
+maef feedback capture --project ../uim --kind compatibility \
+  --summary "MAEF 与 UIM 任务范围不匹配" --evidence "M0_AUDIT_REPORT.md#M0-A06"
+maef feedback import --project ../uim --framework-repo . --id FB-XXXX
+```
+
+反馈需通过 MAEF 项目的需求评审、测试、发布和 UIM 兼容性验证后才能应用。
+
+## 当前已实现与待完成
+
+**已实现并提供测试：** CLI、只读审计、无覆盖的候选集成、知识捕获/去重/提案/审批/发布、摘要上下文、任务状态转换、SQLite revision/lease/fencing、事务内事件与 Outbox、反馈导入、基本 CI。
+
+**尚未完成：** Codex 原生子 Agent 端到端对接、真实 Codex Runner 兼容测试、Git/SQLite 双系统一致性和修复对账、崩溃恢复端到端、身份认证/审批签名、授权隔离、自动 CI Gate、完整需求追溯、UIM 旧 Schema/Adapter 兼容、远程通知与任务自动调度。
+
+详见 `docs/roadmap/RELEASE_PLAN.md`、`docs/architecture/ARCHITECTURE.md` 和 `docs/contracts/CONTRACTS.md`。
+
+**为已有 UIM 创建缺失的分类目录（只创建，不移动文件）：**
+
+```bash
+maef project scaffold --path /Users/zwd/work/project/uim
+maef project scaffold --path /Users/zwd/work/project/uim --apply
+```
+
+运行前先审查 `scaffold` 输出的缺失目录；对已有文档绝不重命名或覆盖。

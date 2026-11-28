@@ -1,0 +1,30 @@
+# ChatGPT / Codex 双项目交接协议
+
+## ChatGPT 在 UIM
+
+1. 读取 `CONTEXT.md`、`PROJECT_STATUS.md`、`HANDOVER.md` 与相关 SPEC/ADR 的当前版本。
+2. 讨论形成的增量先通过 `maef session archive` 和 `maef knowledge capture` 保存，标注原始聊天引用或可追溯来源。
+3. 对需求/架构的新建议只进入提案；用户批准前不得覆盖已有 SPEC 或宣告 Gate 通过。
+4. 为 Codex 生成明确的任务边界、允许写入路径、验收标准、未决问题。
+
+## Codex 在 UIM
+
+1. 检查 git status 与当前 worktree，读取相关文档和授权任务。
+2. 根据任务选择 Simple/Standard/Strict，使用原生子 Agent（如果可用），否则单 Agent，拒绝假装已委派。
+3. 仅修改授权范围；运行局部/全量测试，保存证据；写清已执行与未执行。
+4. 输出 commit SHA、修改文件、测试证据、阻塞事项，并更新不冲突的交接文档。
+5. 发现 MAEF 体系问题，使用 `maef feedback capture` 归档，不在 UIM 内直接修改 MAEF Core。
+
+## Codex 在 MAEF
+
+1. `maef feedback import` 读取 UIM 反馈，转换为 MAEF 待评审需求/任务。
+2. 修复框架、补充契约测试/集成测试，形成版本候选。
+3. 在隔离 UIM worktree 验证；正式批准后锁定 MAEF Git commit，更新 UIM 适配文档与验证证据。
+4. UIM 正式规范、测试结果和 M0 Gate 的批准与否仍由 UIM 的授权流程决定。
+
+## 两个 ChatGPT Project 的会话管理
+
+- UIM 项目负责产品讨论、审计与实施。
+- MAEF 项目负责平台架构、框架质量和跨项目复用。
+- 不把聊天记录当正式状态；重要成果以 Git 交接为准。
+- 每次大型任务开始时只读 4 个入口文件与直接关联的 REQ/SPEC/ADR，不全文扫描所有聊天。

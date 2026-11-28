@@ -1,0 +1,16 @@
+name: MAEF Docs
+on:
+  push:
+  pull_request:
+jobs:
+  document-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Required project documents
+        run: |
+          test -s AGENTS.md
+          test -s README.md
+          test -s docs/architecture/ARCHITECTURE.md
+          test -s docs/contracts/CONTRACTS.md
+          test -s docs/roadmap/RELEASE_PLAN.md

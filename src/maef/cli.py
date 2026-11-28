@@ -1,0 +1,140 @@
+"""Small, dependency-free MAEF CLI. Explicit actions only; no unattended model calls."""
+from __future__ import annotations
+import argparse
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+from . import __version__
+from .common import MAEFError, project_root
+from .storage import Store
+from . import projects, tasks, knowledge, feedback, context
+
+
+def make_parser():
+    p = argparse.ArgumentParser(prog='maef', description='MAEF 项目知识与任务治理 CLI')
+    p.add_argument('--version', action='version', version=f'maef {__version__}')
+    sub = p.add_subparsers(dest='area', required=True)
+    project = sub.add_parser('project'); ps = project.add_subparsers(dest='cmd', required=True)
+    v = ps.add_parser('audit'); v.add_argument('--path', required=True)
+    v = ps.add_parser('init'); v.add_argument('--path', required=True); v.add_argument('--name', required=True)
+    v.add_argument('--mode', default='strict', choices=['simple','standard','strict'])
+    v = ps.add_parser('scaffold'); v.add_argument('--path', required=True); v.add_argument('--apply', action='store_true')
+    v = ps.add_parser('integrate'); v.add_argument('--path', required=True)
+    v.add_argument('--framework-repo', required=True); v.add_argument('--apply', action='store_true')
+
+    k = sub.add_parser('knowledge'); ks = k.add_subparsers(dest='cmd', required=True)
+    v = ks.add_parser('capture'); v.add_argument('--project', required=True)
+    v.add_argument('--category', required=True, choices=sorted(knowledge.CATEGORIES))
+    v.add_argument('--source', required=True); v.add_argument('--source-ref', required=True)
+    inp = v.add_mutually_exclusive_group(required=True)
+    inp.add_argument('--input'); inp.add_argument('--text')
+    for cmd in ('show','propose','approve','publish'):
+        v = ks.add_parser(cmd); v.add_argument('--project', required=True); v.add_argument('--id', required=True)
+        if cmd == 'propose': v.add_argument('--target', required=True)
+        if cmd == 'approve': v.add_argument('--actor', required=True); v.add_argument('--evidence', required=True)
+    v = ks.add_parser('reconcile'); v.add_argument('--project', required=True)
+
+    task = sub.add_parser('task'); ts = task.add_subparsers(dest='cmd', required=True)
+    for cmd in ('create','show','transition','lease','start','verify','finish','recover'):
+        v = ts.add_parser(cmd); v.add_argument('--project', required=True); v.add_argument('--id', required=True)
+        if cmd == 'create': v.add_argument('--title', required=True); v.add_argument('--requirement', default='')
+        if cmd == 'transition':
+            v.add_argument('--to', required=True); v.add_argument('--expected-revision', type=int, required=True)
+            v.add_argument('--reason', required=True)
+        if cmd == 'lease': v.add_argument('--owner', required=True); v.add_argument('--ttl', type=int, default=300)
+        if cmd in ('start','verify','finish'): v.add_argument('--token', type=int, required=True)
+        if cmd == 'finish': v.add_argument('--evidence', required=True)
+        if cmd == 'recover': v.add_argument('--reason', required=True)
+
+    v = sub.add_parser('context'); vs = v.add_subparsers(dest='cmd', required=True)
+    v = vs.add_parser('build'); v.add_argument('--project', required=True); v.add_argument('--task')
+    v.add_argument('--limit', type=int, default=16000)
+
+    v = sub.add_parser('session'); vs = v.add_subparsers(dest='cmd', required=True)
+    v = vs.add_parser('archive'); v.add_argument('--project', required=True); v.add_argument('--input', required=True)
+    v.add_argument('--source', required=True, choices=['chatgpt','codex','other'])
+    v.add_argument('--source-ref', required=True)
+
+    v = sub.add_parser('feedback'); vs = v.add_subparsers(dest='cmd', required=True)
+    v = vs.add_parser('capture'); v.add_argument('--project', required=True)
+    v.add_argument('--kind', required=True, choices=feedback.KINDS)
+    v.add_argument('--summary', required=True); v.add_argument('--evidence', required=True)
+    v = vs.add_parser('import'); v.add_argument('--project', required=True)
+    v.add_argument('--framework-repo', required=True); v.add_argument('--id', required=True)
+
+    v = sub.add_parser('doctor'); v.add_argument('--project')
+    v = sub.add_parser('events'); v.add_argument('--project', required=True); v.add_argument('--limit', type=int, default=20)
+    return p
+
+
+def execute(a):
+    if a.area == 'project':
+        if a.cmd == 'audit': return projects.audit(a.path)
+        if a.cmd == 'init': return projects.initialize(a.path, a.name, a.mode)
+        if a.cmd == 'integrate': return projects.integrate(a.path, a.framework_repo, a.apply)
+        if a.cmd == 'scaffold': return projects.scaffold(a.path, a.apply)
+
+    if a.area == 'doctor':
+        codex = shutil.which('codex')
+        version = None
+        if codex:
+            res = subprocess.run([codex,'--version'],capture_output=True,text=True,timeout=10)
+            version = res.stdout.strip() if res.returncode == 0 else '未验证'
+        info = {'maef':__version__, 'python':sys.version.split()[0], 'codex':codex,
+                'codex_version':version, 'note':'仅检测可执行文件，不代表 CLI runner 已通过端到端验证'}
+        if a.project: info['project'] = projects.audit(a.project)
+        return info
+
+    if a.area == 'context':
+        return context.build(a.project,a.task,a.limit)
+
+    if a.area == 'feedback':
+        if a.cmd == 'capture': return feedback.capture(a.project,a.kind,a.summary,a.evidence)
+        return feedback.import_feedback(a.project,a.framework_repo,a.id)
+
+    root = project_root(a.project)
+    store = Store(root)
+    try:
+        if a.area == 'knowledge':
+            if a.cmd == 'capture':
+                body = Path(a.input).read_text(encoding='utf-8') if a.input else a.text
+                return knowledge.capture(store,root,body,category=a.category,source=a.source,source_ref=a.source_ref)
+            if a.cmd == 'show': return knowledge.get(store,a.id)
+            if a.cmd == 'propose': return knowledge.propose(store,a.id,a.target)
+            if a.cmd == 'approve': return knowledge.approve(store,root,a.id,a.actor,a.evidence)
+            if a.cmd == 'publish': return knowledge.publish(store,root,a.id)
+            if a.cmd == 'reconcile': return knowledge.reconcile(store,root)
+        if a.area == 'session':
+            return knowledge.capture(store,root,Path(a.input).read_text(encoding='utf-8'),
+                                     category='session',source=a.source,source_ref=a.source_ref)
+        if a.area == 'task':
+            if a.cmd == 'create': return tasks.create(store,a.id,a.title,a.requirement)
+            if a.cmd == 'show': return tasks.get(store,a.id)
+            if a.cmd == 'transition': return tasks.transition(store,a.id,a.to,a.expected_revision,a.reason)
+            if a.cmd == 'lease': return tasks.lease(store,a.id,a.owner,a.ttl)
+            if a.cmd == 'start': return tasks.start(store,a.id,a.token)
+            if a.cmd == 'verify': return tasks.verify(store,a.id,a.token)
+            if a.cmd == 'finish': return tasks.finish(store,root,a.id,a.token,a.evidence)
+            if a.cmd == 'recover': return tasks.recover(store,a.id,a.reason)
+        if a.area == 'events':
+            rows = store.con.execute('SELECT * FROM events ORDER BY id DESC LIMIT ?', (max(1,min(a.limit,100)),)).fetchall()
+            return [dict(row) for row in rows]
+    finally:
+        store.close()
+    raise MAEFError('不支持的操作')
+
+
+def main():
+    try:
+        result = execute(make_parser().parse_args())
+        if isinstance(result,str): print(result)
+        else: print(json.dumps(result,ensure_ascii=False,indent=2))
+    except (MAEFError, FileNotFoundError, ValueError) as e:
+        print(f'MAEF 错误: {e}', file=sys.stderr)
+        return 2
+    return 0
+
+if __name__ == '__main__':
+    raise SystemExit(main())
