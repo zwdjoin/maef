@@ -1,0 +1,41 @@
+schema_version: '1.1'
+contract_id: ACT-001
+task_id: TASK-014
+role: developer
+framework_commit: fedcba9876543210fedcba9876543210fedcba98
+project_commit: 89abcdef0123456789abcdef0123456789abcdef
+requirement_refs:
+- REQ-003@r2
+objective: 实现恢复能力
+scope:
+  allowed_paths:
+  - src/scheduler/**
+  - tests/scheduler/**
+  forbidden_paths:
+  - requirements/**
+  non_goals:
+  - 不做分布式恢复
+permissions:
+  read: true
+  write: true
+  network: false
+  git_push: false
+  approve_requirement: false
+expected_outputs:
+- implementation
+- test_results
+worktree_ref: null
+deadline_hint: null
+issued_at: '2026-10-20T08:00:00Z'
+project_id: demo-project
+issued_by:
+  kind: service
+  principal_id: coordinator
+task_definition_digest: sha256:c43f0d73d5ce087b6378221ae40bc6cbf5977c0e7fe16a6b958bee1affc2eaa7
+execution_id: RUN-001
+attempt_id: ATT-001
+lease_epoch: 1
+baseline_id: BL-demo-v1.1
+required_runner_capabilities:
+- structured_result
+- sandboxed_workspace

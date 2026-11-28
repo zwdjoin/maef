@@ -1,0 +1,16 @@
+..........F...............                                               [100%]
+=================================== FAILURES ===================================
+______________________ test_agent_result_fencing_mismatch ______________________
+
+tmp_path = PosixPath('/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/pytest-of-zwd/pytest-9/test_agent_result_fencing_mism0')
+
+    def test_agent_result_fencing_mismatch(tmp_path):
+     p=clone(tmp_path);f=p/'.multiagent/agent-result.example.yaml'
+     amend(f,lambda x:x.update(lease_epoch=0))
+>    assert any('attempt fencing mismatch' in e for e in validate_project(p)[0])
+E    assert False
+E     +  where False = any(<generator object test_agent_result_fencing_mismatch.<locals>.<genexpr> at 0x106e0b850>)
+
+tests/test_contracts.py:73: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_contracts.py::test_agent_result_fencing_mismatch - assert F...

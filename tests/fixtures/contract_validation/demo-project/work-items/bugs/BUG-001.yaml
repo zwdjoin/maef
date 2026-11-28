@@ -1,0 +1,16 @@
+schema_version: '1.1'
+id: BUG-001
+state: reported
+title: 演示：恢复操作的重复提交缺陷
+expected: 成功结果不被重复提交
+actual: 虚构故障场景中重复提交结果
+reproduction_steps:
+- 模拟任务在提交成功后崩溃
+- 触发检查点恢复
+- 检查副作用次数
+environment: MAEF 虚构演示环境，不代表实际发现
+severity: major
+requirement_refs:
+- REQ-003@r2
+evidence_refs: []
+created_at: '2026-10-20T08:00:00Z'

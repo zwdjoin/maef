@@ -1,0 +1,11 @@
+test_batch1_frozen_snapshot_still_passes (test_history_verifier.HistoryVerifierTests.test_batch1_frozen_snapshot_still_passes) ... ok
+test_discovery_boundary_is_checked (test_history_verifier.HistoryVerifierTests.test_discovery_boundary_is_checked) ... ok
+test_install_boundary_is_checked (test_history_verifier.HistoryVerifierTests.test_install_boundary_is_checked) ... ok
+test_maintained_core_can_change_default_but_batch1_still_detects (test_history_verifier.HistoryVerifierTests.test_maintained_core_can_change_default_but_batch1_still_detects) ... ok
+test_original_tamper_is_rejected (test_history_verifier.HistoryVerifierTests.test_original_tamper_is_rejected) ... ok
+test_source_alias_mapping_is_checked (test_history_verifier.HistoryVerifierTests.test_source_alias_mapping_is_checked) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.238s
+
+OK

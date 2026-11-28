@@ -116,3 +116,12 @@ maef project scope-audit --path '/absolute/project with spaces' \
 ```
 
 从 base 的任务 blob 读取范围，检查 merge-base 到 head 的已提交路径，输出 JSON，退出码 PASS=0/BLOCK=1/ERROR=2。不初始化项目或数据库，不执行项目命令；PASS 不代表基线可信、人审、测试或业务验收。完整语义、错误模型和验收见 [SCOPE_AUDIT](docs/contracts/SCOPE_AUDIT.md)，来源/验证设施调整见 [BATCH2](docs/restoration/BATCH2.md)。
+
+## 只读参考契约校验（H2-C01）
+
+```bash
+python -m pip install -e '.[contracts]'
+maef contract validate --path '/absolute/project' --schema-version 1.1
+```
+
+复用历史22个参考Schema和原摘要/引用规则，JSON PASS=0/FAIL=1/ERROR=2。仅显式只读扫描，不初始化项目/数据库，不验证身份、签名或业务批准。基础安装不加载可选依赖；输入预算、重复键/合并键/链接策略与验收见 [参考契约校验](docs/contracts/CONTRACT_VALIDATION.md)。

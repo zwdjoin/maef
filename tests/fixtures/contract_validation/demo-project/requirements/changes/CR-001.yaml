@@ -1,0 +1,30 @@
+schema_version: '1.1'
+project_id: demo-project
+id: CR-001
+state: proposed
+proposal:
+  title: 增加恢复触发和日志约束
+  reason: 运行中发现触发条件尚不清晰
+  targets:
+  - before:
+      ref: REQ-003@r2
+      content_digest: sha256:8292ffbeaaaf58f7178873d5e0eb9691a8ddda220903f36ddb62226538e79e00
+    after:
+      ref: REQ-003@r3
+      content_digest: sha256:b7b1762542d5458175d492c46bf33d1f80eb8ba56ca3fefbd1bee32b047bffcb
+    change_summary: 增加拟议行为，尚待澄清
+  impact:
+    modules:
+    - scheduler
+    - logging
+    tasks:
+    - TASK-014
+    tests:
+    - TEST-011
+    risk: medium
+  non_goals:
+  - 不做分布式任务恢复
+proposal_digest: sha256:3e6b9a687e5fb47a048c4b3cae10fcfedb5a59efac5dc93d9e367770e2578afb
+decision_id: null
+base_git_commit: 89abcdef0123456789abcdef0123456789abcdef
+created_at: '2026-10-20T08:00:00Z'

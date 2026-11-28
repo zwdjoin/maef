@@ -1,0 +1,40 @@
+WARNING: The directory '/Users/zwd/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+Obtaining file:///Users/zwd/work/project/maef
+  Installing build dependencies: started
+  Installing build dependencies: still running...
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Requirement already satisfied: PyYAML<7,>=6 in /private/tmp/maef-contracts-py311/lib/python3.11/site-packages (from maef-core==0.1.0) (6.0.4)
+Requirement already satisfied: jsonschema<5,>=4.18 in /private/tmp/maef-contracts-py311/lib/python3.11/site-packages (from maef-core==0.1.0) (4.26.0)
+Requirement already satisfied: referencing<1,>=0.30 in /private/tmp/maef-contracts-py311/lib/python3.11/site-packages (from maef-core==0.1.0) (0.37.0)
+Collecting rfc3339-validator<1,>=0.1.4 (from maef-core==0.1.0)
+  Downloading rfc3339_validator-0.1.4-py2.py3-none-any.whl.metadata (1.5 kB)
+Requirement already satisfied: attrs>=22.2.0 in /private/tmp/maef-contracts-py311/lib/python3.11/site-packages (from jsonschema<5,>=4.18->maef-core==0.1.0) (26.1.0)
+Requirement already satisfied: jsonschema-specifications>=2023.03.6 in /private/tmp/maef-contracts-py311/lib/python3.11/site-packages (from jsonschema<5,>=4.18->maef-core==0.1.0) (2025.9.1)
+Requirement already satisfied: rpds-py>=0.25.0 in /private/tmp/maef-contracts-py311/lib/python3.11/site-packages (from jsonschema<5,>=4.18->maef-core==0.1.0) (2026.9.1)
+Requirement already satisfied: typing-extensions>=4.4.0 in /private/tmp/maef-contracts-py311/lib/python3.11/site-packages (from referencing<1,>=0.30->maef-core==0.1.0) (4.16.0)
+Collecting six (from rfc3339-validator<1,>=0.1.4->maef-core==0.1.0)
+  Downloading six-1.17.0-py2.py3-none-any.whl.metadata (1.7 kB)
+Downloading rfc3339_validator-0.1.4-py2.py3-none-any.whl (3.5 kB)
+Downloading six-1.17.0-py2.py3-none-any.whl (11 kB)
+Building wheels for collected packages: maef-core
+  Building editable for maef-core (pyproject.toml): started
+  Building editable for maef-core (pyproject.toml): finished with status 'done'
+  Created wheel for maef-core: filename=maef_core-0.1.0-0.editable-py3-none-any.whl size=6093 sha256=7e4569df8a611cf77ce95dd6b2b4ed6825f229c3db8857777bb7fe7fd5f89ec3
+  Stored in directory: /private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/pip-ephem-wheel-cache-uuy1mguo/wheels/33/77/93/081b3e79ed809cea72181bc90520f79e6b4145813c36c49bd2
+Successfully built maef-core
+Installing collected packages: six, maef-core, rfc3339-validator
+  Attempting uninstall: maef-core
+    Found existing installation: maef-core 0.1.0
+    Uninstalling maef-core-0.1.0:
+      Successfully uninstalled maef-core-0.1.0
+
+Successfully installed maef-core-0.1.0 rfc3339-validator-0.1.4 six-1.17.0
+
+[notice] A new release of pip is available: 26.2.1 -> 26.3
+[notice] To update, run: /private/tmp/maef-contracts-py311/bin/python -m pip install --upgrade pip

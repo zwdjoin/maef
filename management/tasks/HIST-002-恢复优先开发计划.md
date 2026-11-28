@@ -56,3 +56,6 @@
 ## 第二批进展覆盖（2026-11-29）
 
 第一批 PR #1 已合并，原件恢复已完成；第二批 H2-C16 只读路径审计适配及真实 Git 验收见 docs/restoration/BATCH2.md、docs/contracts/SCOPE_AUDIT.md 与 batch2-capabilities.yaml。其余29类不得标记运行接入。第二批独立PR待审，未部署自动Gate，未接DB/签名/UIM。后续最小候选为离线审计结果复核，先明确可信外部期望SHA与验收，不把现有PASS当批准；不扩大本PR。
+
+
+H2-C01实施覆盖（2026-11-29）：CV-01～CV-04的只读参考子能力已按用户限定授权完成本地适配和验收，独立PR待审；来源/30类增量/验收在docs/restoration/H2-C01-source-map.json、H2-C01-capabilities.yaml、docs/contracts/CONTRACT_VALIDATION.md。原26项与维护81项分开记录；不把本地批准字段等同可信审批，不扩大到H2-C02/03或运行loader。下一步核对本PR CI并评审，未授权自动合并/发布。

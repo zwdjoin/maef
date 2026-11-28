@@ -1,5 +1,16 @@
 # MAEF 跨会话交接
 
+## H2-C01 限定实施交接（2026-11-29，当前有效）
+
+用户已授权CV-01～CV-04，只限只读参考契约校验子能力；取代此前“下一建议尚未实施”状态，不批准其他ADR/Schema语义/数据库迁移/生产或UIM。功能分支feature/reference-contract-validation从最新origin/main 493d79b198a837c0d9ca03deae54437c8367d87b建立，独立PR待审，不自动合并。
+
+显式命令maef contract validate --path PROJECT --schema-version 1.1。维护模块src/maef/contract_validation.py复用历史参考规则，22个Schema与原件逐字节一致；原件/manifest/provenance/任务状态模块不变。结构失败记录并跳过关联检查；拒绝重复键/合并键/别名、危险链接与越界读取、未知引用，设文件/总量/文档/扫描/深度/事件/诊断预算；仅离线registry。contracts可选依赖延迟加载，缺依赖JSON错误不自动安装；补足原date-time格式检查所需依赖，不改Schema。
+
+实际本地验证：无extras原46项通过；完整81项（46旧+35新增）通过；历史原件临时副本26项通过；默认pytest只发现81；wheel离开源码目录的全新venv验证22资源及CLI通过。初次环境选错和epoch0比较差异原输出保留，不能把额外parity的25通过1失败写成维护层26通过；新维护层用合法但不匹配epoch2检查fencing，非法结构按授权跳过。CI分base/contracts明确运行，新增测试缺依赖直接失败，无skip伪装。
+
+下一位先读docs/contracts/CONTRACT_VALIDATION.md、docs/restoration/H2-C01-source-map.json、H2-C01-capabilities.yaml和quality/reports/contract-validation/results.json/commands.json，再核对PR head与CI。仅H2-C01参考只读子能力有运行增量，其余29类状态不变；运行loader、审批及兼容协商仍未接入。最终SHA和PR链接在后续交付记录或Git查询；等待本PR评审后再决定合并，不发布版本。
+
+
 ## PR #2 合并与下一能力建议（2026-11-29，当前有效）
 
 - 用户仅批准合并head c9cfa9d390d886db09b7c03af0204d62c12eb166；核对base main、8项成功检查、无评审/行内阻断；仓库未配置required checks。通过GitHub API指定expected_head_sha并使用仓库允许的merge方式，实际合并点为1e173872ccd4bc71027a477dcca2e33d8dd03ea7。本地main已快进同步，原功能分支/历史原件/来源/正式标签保留，未发布版本。

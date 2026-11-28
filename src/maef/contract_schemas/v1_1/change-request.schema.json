@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maef.local/schemas/v1.1/change-request.schema.json",
+  "title": "Change proposal with exact delta",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.1"
+    },
+    "project_id": {
+      "$ref": "common.schema.json#/$defs/projectId"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^CR-[0-9]{3,6}$"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "proposed",
+        "analyzing",
+        "pending_approval",
+        "approved",
+        "applied",
+        "verified",
+        "closed",
+        "rejected",
+        "deferred"
+      ]
+    },
+    "proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "before": {
+                "$ref": "common.schema.json#/$defs/reqRefWithDigest"
+              },
+              "after": {
+                "$ref": "common.schema.json#/$defs/reqRefWithDigest"
+              },
+              "change_summary": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "before",
+              "after",
+              "change_summary"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "impact": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "modules": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            "tasks": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/taskId"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            "tests": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            "risk": {
+              "type": "string",
+              "enum": [
+                "low",
+                "medium",
+                "high",
+                "critical"
+              ]
+            }
+          },
+          "required": [
+            "modules",
+            "tasks",
+            "tests",
+            "risk"
+          ]
+        },
+        "non_goals": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "title",
+        "reason",
+        "targets",
+        "impact"
+      ]
+    },
+    "proposal_digest": {
+      "$ref": "common.schema.json#/$defs/digest"
+    },
+    "decision_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^DEC-[0-9]{3,6}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "base_git_commit": {
+      "$ref": "common.schema.json#/$defs/gitCommit"
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/utcTime"
+    }
+  },
+  "required": [
+    "schema_version",
+    "project_id",
+    "id",
+    "state",
+    "proposal",
+    "proposal_digest",
+    "decision_id",
+    "base_git_commit",
+    "created_at"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "approved",
+              "applied",
+              "verified",
+              "closed"
+            ]
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "decision_id": {
+            "type": "string",
+            "pattern": "^DEC-[0-9]{3,6}$"
+          }
+        }
+      }
+    }
+  ]
+}

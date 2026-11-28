@@ -1,0 +1,21 @@
+test_contract_validation (unittest.loader._FailedTest.test_contract_validation) ... ERROR
+
+======================================================================
+ERROR: test_contract_validation (unittest.loader._FailedTest.test_contract_validation)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_contract_validation
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.11/3.11.17/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/loader.py", line 419, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.17/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/loader.py", line 362, in _get_module_from_name
+    __import__(name)
+  File "/Users/zwd/work/project/maef/tests/test_contract_validation.py", line 18, in <module>
+    from maef import contract_validation as cv
+ImportError: cannot import name 'contract_validation' from 'maef' (/private/tmp/maef-hist-001/source/maef/__init__.py)
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

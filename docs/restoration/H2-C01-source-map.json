@@ -1,0 +1,321 @@
+{
+  "source_validator": "historical/originals/core-p2.5/maef_core_p2_5/contracts/tools/validate.py",
+  "source_validator_sha256": "24f18f3b384e5b3f15620eb6b3dfcb846d775ada821de2359031b0ece9f5116a",
+  "strategy": "ADAPT; semantic rules retained; bounded secure ingestion; iterative DAG",
+  "schemas": [
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/schemas/v1.1/agent-attempt.schema.json",
+      "maintained": "src/maef/contract_schemas/v1_1/agent-attempt.schema.json",
+      "sha256": "7708ba02e51f3ff1820a5a2fa67030f0b13d18ccb9ba0cf9bd20e8e30cf1aa17",
+      "source_asset_id": "H2-A01:018"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/schemas/v1.1/agent-contract.schema.json",
+      "maintained": "src/maef/contract_schemas/v1_1/agent-contract.schema.json",
+      "sha256": "6b9ece138b69a052a1acbfa0978ad2d1bccb006d8cb755c6f32b03b90fa4503f",
+      "source_asset_id": "H2-A01:028"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/schemas/v1.1/agent-result.schema.json",
+      "maintained": "src/maef/contract_schemas/v1_1/agent-result.schema.json",
+      "sha256": "033ab1b1fd5ca227ed3edb470e7102aed31804c12ef2fd8069f5ae2971bac755",
+      "source_asset_id": "H2-A01:012"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/schemas/v1.1/baseline.schema.json",
+      "maintained": "src/maef/contract_schemas/v1_1/baseline.schema.json",
+      "sha256": "5e44fb623ffefa082e2f99180be7aaa48e4da1728aa3f1a08295025271e8e750",
+      "source_asset_id": "H2-A01:020"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/schemas/v1.1/bug.schema.json",
+      "maintained": "src/maef/contract_schemas/v1_1/bug.schema.json",
+      "sha256": "856cfa2f780d2f1c568c94586f3c2f5b594cd3694c44eabed7bad223bea41b0e",
+      "source_asset_id": "H2-A01:011"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/schemas/v1.1/change-request.schema.json",
+      "maintained": "src/maef/contract_schemas/v1_1/change-request.schema.json",
+      "sha256": "6e86e31356c4e45816cc75aa996cdfc8bfa477be37dc57cb51efc8d05a7ea6a7",
+      "source_asset_id": "H2-A01:013"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/schemas/v1.1/command.schema.json",
+      "maintained": "src/maef/contract_schemas/v1_1/command.schema.json",
+      "sha256": "4d2cf815af618290e84215b0ba7c284f37a44cc09aa9b312203c15d5f264a8ae",
+      "source_asset_id": "H2-A01:025"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/schemas/v1.1/common.schema.json",
+      "maintained": "src/maef/contract_schemas/v1_1/common.schema.json",
+      "sha256": "caf73ad47c90e3fec6628729e382d54308fa93c3b061925f67322d5970dc5c58",
+      "source_asset_id": "H2-A01:015"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/schemas/v1.1/decision.schema.json",
+      "maintained": "src/maef/contract_schemas/v1_1/decision.schema.json",
+      "sha256": "b127df4bda7fbcb8e71257b171fe47ef3202f6e53c7b6c1d74b966a73ce1aa2a",
+      "source_asset_id": "H2-A01:027"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/schemas/v1.1/event.schema.json",
+      "maintained": "src/maef/contract_schemas/v1_1/event.schema.json",
+      "sha256": "eb9476c4b46a8e5a2429f0788fe0377b6145888f80ea1fdb877b87e0a6998c47",
+      "source_asset_id": "H2-A01:023"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/schemas/v1.1/evidence.schema.json",
+      "maintained": "src/maef/contract_schemas/v1_1/evidence.schema.json",
+      "sha256": "7aeae9322f4db32c985857112410db6a3d49a0a57b0c8d828487799d55881ca4",
+      "source_asset_id": "H2-A01:019"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/schemas/v1.1/framework-lock.schema.json",
+      "maintained": "src/maef/contract_schemas/v1_1/framework-lock.schema.json",
+      "sha256": "718dca96c571c70c586d113bbaae190d3a4e9b56e8de8e32d56d96dca20d5746",
+      "source_asset_id": "H2-A01:029"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/schemas/v1.1/module-registry.schema.json",
+      "maintained": "src/maef/contract_schemas/v1_1/module-registry.schema.json",
+      "sha256": "7a2207728e715bbc18df1b2fc675ab0d398a544d3b6254e57cb7983ea776ca1d",
+      "source_asset_id": "H2-A01:017"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/schemas/v1.1/outbox.schema.json",
+      "maintained": "src/maef/contract_schemas/v1_1/outbox.schema.json",
+      "sha256": "8e35a132155690d52074fc93b86692d0a3200dc62d39c1a71bab61367fe91f91",
+      "source_asset_id": "H2-A01:009"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/schemas/v1.1/policy.schema.json",
+      "maintained": "src/maef/contract_schemas/v1_1/policy.schema.json",
+      "sha256": "49d48fa2ae1beddbd9c137101e98016091879f8e492a0c264e8eab3a55f43c9b",
+      "source_asset_id": "H2-A01:030"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/schemas/v1.1/project.schema.json",
+      "maintained": "src/maef/contract_schemas/v1_1/project.schema.json",
+      "sha256": "7a552f04278b8ed4239be3afd40fa78121b79d55c48c6ecf4a4e8d78fd16ad6a",
+      "source_asset_id": "H2-A01:014"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/schemas/v1.1/relation.schema.json",
+      "maintained": "src/maef/contract_schemas/v1_1/relation.schema.json",
+      "sha256": "d4e3b1c4b10662422348051a32a12d66339d2c02116c20dfa72456f30d32d63b",
+      "source_asset_id": "H2-A01:026"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/schemas/v1.1/release.schema.json",
+      "maintained": "src/maef/contract_schemas/v1_1/release.schema.json",
+      "sha256": "473e5f745c4bebafd2356a5dfb0564a64fc41ac9be475463e259a227f2386214",
+      "source_asset_id": "H2-A01:021"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/schemas/v1.1/requirement.schema.json",
+      "maintained": "src/maef/contract_schemas/v1_1/requirement.schema.json",
+      "sha256": "dce0ebe41755e9c6c01b138630d870b92668e0c3ebaafb1800bc5f3c586de1ef",
+      "source_asset_id": "H2-A01:024"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/schemas/v1.1/runner-capability.schema.json",
+      "maintained": "src/maef/contract_schemas/v1_1/runner-capability.schema.json",
+      "sha256": "92ac4da7279cc802cd3e1d07c8ce6aa7fd38dd1d0ae4d004f5709445dd25fcdd",
+      "source_asset_id": "H2-A01:022"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/schemas/v1.1/task-definition.schema.json",
+      "maintained": "src/maef/contract_schemas/v1_1/task-definition.schema.json",
+      "sha256": "ddee3f68d8dd8cfba11ec6a9dac716e50aeeb1d3e0c6b08b3069bd0d248e195e",
+      "source_asset_id": "H2-A01:010"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/schemas/v1.1/task-execution.schema.json",
+      "maintained": "src/maef/contract_schemas/v1_1/task-execution.schema.json",
+      "sha256": "ada60d40141cbfcff5c493fe8c23e0a8edb65be6b4e701c81ac4f67958e5cd22",
+      "source_asset_id": "H2-A01:016"
+    }
+  ],
+  "fixture_files": [
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/.gitignore",
+      "fixture": "tests/fixtures/contract_validation/demo-project/.gitignore",
+      "sha256": "c55a9566c32be5648b978b41ca48d4fcba0a0b27202374f4610add3ae590a9ab",
+      "source_asset_id": "H2-A01:074",
+      "approval_kind": "FIXTURE_ONLY"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/.multiagent/agent-contract.example.yaml",
+      "fixture": "tests/fixtures/contract_validation/demo-project/.multiagent/agent-contract.example.yaml",
+      "sha256": "b66c0b2fa15e09c083663aa1a0902986fb5b5266849a5bb076be0f82390d2627",
+      "source_asset_id": "H2-A01:050",
+      "approval_kind": "FIXTURE_ONLY"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/.multiagent/agent-result.example.yaml",
+      "fixture": "tests/fixtures/contract_validation/demo-project/.multiagent/agent-result.example.yaml",
+      "sha256": "5d96a27958649f0ebad1a761448b4dce7e4e791db05f264e765d7177c093eb35",
+      "source_asset_id": "H2-A01:052",
+      "approval_kind": "FIXTURE_ONLY"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/.multiagent/event.example.yaml",
+      "fixture": "tests/fixtures/contract_validation/demo-project/.multiagent/event.example.yaml",
+      "sha256": "2d3fd1b4624d673615a49f6c093ba0e064ed4db04f9249ff8bcb0a55d94faf37",
+      "source_asset_id": "H2-A01:049",
+      "approval_kind": "FIXTURE_ONLY"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/.multiagent/framework.lock.yaml",
+      "fixture": "tests/fixtures/contract_validation/demo-project/.multiagent/framework.lock.yaml",
+      "sha256": "bce6ed6b57c20fd8ae187e6a699a7507bec8857b0faee7612b9a1cc4ac479c4b",
+      "source_asset_id": "H2-A01:054",
+      "approval_kind": "FIXTURE_ONLY"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/.multiagent/policy.yaml",
+      "fixture": "tests/fixtures/contract_validation/demo-project/.multiagent/policy.yaml",
+      "sha256": "ce337d52bd11cab52f9391545097fe6f19ef37d4c3b5e744f8d0a4e57214e8a7",
+      "source_asset_id": "H2-A01:053",
+      "approval_kind": "FIXTURE_ONLY"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/.multiagent/project.yaml",
+      "fixture": "tests/fixtures/contract_validation/demo-project/.multiagent/project.yaml",
+      "sha256": "2c6490fd1d1d297a13cde8ffecff810a1bca3d1edc1dc2fbac4afa66d5abdf33",
+      "source_asset_id": "H2-A01:055",
+      "approval_kind": "FIXTURE_ONLY"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/.multiagent/runner-capability.example.yaml",
+      "fixture": "tests/fixtures/contract_validation/demo-project/.multiagent/runner-capability.example.yaml",
+      "sha256": "f759efc8d7670d32ca47650dfb157f3fd44cd7e291d06fb541e02439e02fba9e",
+      "source_asset_id": "H2-A01:057",
+      "approval_kind": "FIXTURE_ONLY"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/.multiagent/runtime-attempt.example.yaml",
+      "fixture": "tests/fixtures/contract_validation/demo-project/.multiagent/runtime-attempt.example.yaml",
+      "sha256": "bae28cfeea446337f9d3e083fb29ca4c8996ffdd263e9f489268b1ad84b440aa",
+      "source_asset_id": "H2-A01:051",
+      "approval_kind": "FIXTURE_ONLY"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/.multiagent/runtime-execution.example.yaml",
+      "fixture": "tests/fixtures/contract_validation/demo-project/.multiagent/runtime-execution.example.yaml",
+      "sha256": "8f608f1f9c7ce06552db96b93bd8dabdc99c3f06038208f0dd32490197da5fbe",
+      "source_asset_id": "H2-A01:056",
+      "approval_kind": "FIXTURE_ONLY"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/AGENTS.md",
+      "fixture": "tests/fixtures/contract_validation/demo-project/AGENTS.md",
+      "sha256": "ae9fdee891f05de20d7c98f89f8f12b87ee1978650a50bf59bf52cce613daca5",
+      "source_asset_id": "H2-A01:041",
+      "approval_kind": "FIXTURE_ONLY"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/README.md",
+      "fixture": "tests/fixtures/contract_validation/demo-project/README.md",
+      "sha256": "34eed5654509def3c9e0ba5e909498842a3bca7549b2c3646a1dcf9e7ba67529",
+      "source_asset_id": "H2-A01:073",
+      "approval_kind": "FIXTURE_ONLY"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/evidence/EVI-001.yaml",
+      "fixture": "tests/fixtures/contract_validation/demo-project/evidence/EVI-001.yaml",
+      "sha256": "6ba17aff07b74ce57edf1bc3d0da2e49c51f4c29c9e612e6210f1fa79c2f9444",
+      "source_asset_id": "H2-A01:072",
+      "approval_kind": "FIXTURE_ONLY"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/relations/REL-001.yaml",
+      "fixture": "tests/fixtures/contract_validation/demo-project/relations/REL-001.yaml",
+      "sha256": "bd44e7271b30a61b98ffdebd103df0121b703f6b276635f11fd6f3b72dc26f85",
+      "source_asset_id": "H2-A01:076",
+      "approval_kind": "FIXTURE_ONLY"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/releases/RELEASE-demo-v1.1.yaml",
+      "fixture": "tests/fixtures/contract_validation/demo-project/releases/RELEASE-demo-v1.1.yaml",
+      "sha256": "d0d2e177824666a6d218014bebead9402d8dc4185649747c9fbcdc6a286d44ac",
+      "source_asset_id": "H2-A01:040",
+      "approval_kind": "FIXTURE_ONLY"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/requirements/baselines/BL-demo-v1.1.yaml",
+      "fixture": "tests/fixtures/contract_validation/demo-project/requirements/baselines/BL-demo-v1.1.yaml",
+      "sha256": "9d55b1099454788ac6bf76780d7a1b1593847c84f860e481567b7d4852b5dea2",
+      "source_asset_id": "H2-A01:063",
+      "approval_kind": "FIXTURE_ONLY"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/requirements/changes/CR-001.yaml",
+      "fixture": "tests/fixtures/contract_validation/demo-project/requirements/changes/CR-001.yaml",
+      "sha256": "0abdf3f63a331a8b5d44336c550ea29e7c49dbec67ab79ec484a8dfc9c258827",
+      "source_asset_id": "H2-A01:066",
+      "approval_kind": "FIXTURE_ONLY"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/requirements/decisions/DEC-012.yaml",
+      "fixture": "tests/fixtures/contract_validation/demo-project/requirements/decisions/DEC-012.yaml",
+      "sha256": "2d014ac85105aef8f32f24585235afbdff94c5c630f8fcfe1ddffde562ec8b09",
+      "source_asset_id": "H2-A01:060",
+      "approval_kind": "FIXTURE_ONLY"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/requirements/decisions/DEC-014.yaml",
+      "fixture": "tests/fixtures/contract_validation/demo-project/requirements/decisions/DEC-014.yaml",
+      "sha256": "c515c33c467cc9a51f80d8eb1252807e2c28d9adf357cd9e7cd7a3f82c712c08",
+      "source_asset_id": "H2-A01:061",
+      "approval_kind": "FIXTURE_ONLY"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/requirements/modules.yaml",
+      "fixture": "tests/fixtures/contract_validation/demo-project/requirements/modules.yaml",
+      "sha256": "fd6b04596d466aa06531ba4c005907293aae10a2ccf0533b4a02517302a0c2f7",
+      "source_asset_id": "H2-A01:064",
+      "approval_kind": "FIXTURE_ONLY"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/requirements/revisions/REQ-003/r2.yaml",
+      "fixture": "tests/fixtures/contract_validation/demo-project/requirements/revisions/REQ-003/r2.yaml",
+      "sha256": "11ead26b492622cfa89c83974cbedb15e757695caa8a9c27f7145c1848ed4822",
+      "source_asset_id": "H2-A01:070",
+      "approval_kind": "FIXTURE_ONLY"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/requirements/revisions/REQ-003/r3.yaml",
+      "fixture": "tests/fixtures/contract_validation/demo-project/requirements/revisions/REQ-003/r3.yaml",
+      "sha256": "b0e2388feee624e167c35007b8e92af6c4677658d076355b148aaefe6b0ab237",
+      "source_asset_id": "H2-A01:069",
+      "approval_kind": "FIXTURE_ONLY"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/work-items/bugs/BUG-001.yaml",
+      "fixture": "tests/fixtures/contract_validation/demo-project/work-items/bugs/BUG-001.yaml",
+      "sha256": "b8bb891cfe515d3df7443b73f68488779cd757a2699641d57ab0f58d1a166fe2",
+      "source_asset_id": "H2-A01:044",
+      "approval_kind": "FIXTURE_ONLY"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/work-items/tasks/TASK-014.yaml",
+      "fixture": "tests/fixtures/contract_validation/demo-project/work-items/tasks/TASK-014.yaml",
+      "sha256": "71ece5e4d9b27e3d69986d68527a7e7cd5baea82748366259bc96b85e52ebcad",
+      "source_asset_id": "H2-A01:047",
+      "approval_kind": "FIXTURE_ONLY"
+    },
+    {
+      "source": "historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/work-items/tasks/TASK-015.yaml",
+      "fixture": "tests/fixtures/contract_validation/demo-project/work-items/tasks/TASK-015.yaml",
+      "sha256": "7ae2889c42723eaca8b86c995bbfca59711fc954662037186f86def3109c9fc4",
+      "source_asset_id": "H2-A01:046",
+      "approval_kind": "FIXTURE_ONLY"
+    }
+  ],
+  "semantic_differences": [
+    "Structural failures skip all digest/local-reference checks rather than risking unsafe access",
+    "DAG traversal uses explicit stack with unchanged dependency edges",
+    "Duplicate keys/merge keys/aliases/unsafe paths/budget exhaustion fail closed"
+  ]
+}

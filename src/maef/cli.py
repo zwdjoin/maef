@@ -27,6 +27,9 @@ def make_parser():
     v = ps.add_parser('integrate'); v.add_argument('--path', required=True)
     v.add_argument('--framework-repo', required=True); v.add_argument('--apply', action='store_true')
 
+    contract = sub.add_parser('contract'); cs = contract.add_subparsers(dest='cmd', required=True)
+    v = cs.add_parser('validate'); v.add_argument('--path'); v.add_argument('--schema-version')
+
     k = sub.add_parser('knowledge'); ks = k.add_subparsers(dest='cmd', required=True)
     v = ks.add_parser('capture'); v.add_argument('--project', required=True)
     v.add_argument('--category', required=True, choices=sorted(knowledge.CATEGORIES))
@@ -73,6 +76,9 @@ def make_parser():
 
 
 def execute(a):
+    if a.area == 'contract':
+        from .contract_validation import validate_project
+        return validate_project(a.path, a.schema_version)
     if a.area == 'project':
         if a.cmd == 'scope-audit':
             from .scope_audit import audit
@@ -141,6 +147,7 @@ def main():
     except (MAEFError, FileNotFoundError, ValueError) as e:
         print(f'MAEF 错误: {e}', file=sys.stderr)
         return 2
+    if args.area == 'contract': return result['exit_code']
     if args.area == 'project' and args.cmd == 'scope-audit': return result['exit_code']
     return 0
 

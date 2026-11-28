@@ -1,0 +1,178 @@
+[
+  {
+    "name": "base-without-extras",
+    "command": [
+      "/tmp/maef-contracts-base/bin/python",
+      "tests/fixtures/contract_validation/verify_distribution.py",
+      "--mode",
+      "base",
+      "--fixture",
+      "tests/fixtures/contract_validation/demo-project"
+    ],
+    "exit_code": 0,
+    "output": "base-without-extras.txt"
+  },
+  {
+    "name": "base-core-15",
+    "command": [
+      "/tmp/maef-contracts-base/bin/python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-p",
+      "test_maef.py",
+      "-v"
+    ],
+    "exit_code": 0,
+    "output": "base-core-15.txt"
+  },
+  {
+    "name": "base-scope-25",
+    "command": [
+      "/tmp/maef-contracts-base/bin/python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-p",
+      "test_scope_audit.py",
+      "-v"
+    ],
+    "exit_code": 0,
+    "output": "base-scope-25.txt"
+  },
+  {
+    "name": "base-history-6",
+    "command": [
+      "/tmp/maef-contracts-base/bin/python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-p",
+      "test_history_verifier.py",
+      "-v"
+    ],
+    "exit_code": 0,
+    "output": "base-history-6.txt"
+  },
+  {
+    "name": "history-integrity",
+    "command": [
+      "/tmp/maef-contracts-base/bin/python",
+      "tools/history/verify.py"
+    ],
+    "exit_code": 0,
+    "output": "history-integrity.txt"
+  },
+  {
+    "name": "base-environment",
+    "command": [
+      "/tmp/maef-contracts-base/bin/python",
+      "scripts/verify_environment.py"
+    ],
+    "exit_code": 0,
+    "output": "base-environment.txt"
+  },
+  {
+    "name": "default-discovery",
+    "command": [
+      "/private/tmp/maef-contracts-py311/bin/python",
+      "-m",
+      "pytest",
+      "--collect-only",
+      "-q"
+    ],
+    "exit_code": 0,
+    "output": "default-discovery.txt"
+  },
+  {
+    "name": "reference-original-26",
+    "command": [
+      "/private/tmp/maef-contracts-py311/bin/python",
+      "tests/fixtures/contract_validation/verify_reference.py",
+      "--source",
+      "historical/originals/core-p2.5/maef_core_p2_5/contracts",
+      "--output",
+      "quality/reports/contract-validation/reference-original"
+    ],
+    "exit_code": 0,
+    "output": "reference-original-26.txt"
+  },
+  {
+    "name": "sample-pass",
+    "command": [
+      "/private/tmp/maef-contracts-py311/bin/python",
+      "-m",
+      "maef.cli",
+      "contract",
+      "validate",
+      "--path",
+      "tests/fixtures/contract_validation/demo-project",
+      "--schema-version",
+      "1.1"
+    ],
+    "exit_code": 0,
+    "output": "sample-pass.txt"
+  },
+  {
+    "name": "protected-paths-unchanged",
+    "command": [
+      "git",
+      "diff",
+      "--exit-code",
+      "493d79b198a837c0d9ca03deae54437c8367d87b",
+      "--",
+      "historical",
+      "src/maef/tasks.py",
+      "src/maef/storage.py"
+    ],
+    "exit_code": 0,
+    "output": "protected-paths-unchanged.txt"
+  },
+  {
+    "name": "diff-check",
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 0,
+    "output": "diff-check.txt"
+  },
+  {
+    "name": "full-maintained-81",
+    "command": [
+      "/tmp/maef-contracts-py311/bin/python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-v"
+    ],
+    "exit_code": 0,
+    "output": "full-maintained-81.txt"
+  },
+  {
+    "name": "wheel-outside-source",
+    "cwd": "/private/tmp",
+    "environment": {
+      "PYTHONPATH": ""
+    },
+    "command": [
+      "/tmp/maef-contracts-final-wheel-env/bin/python",
+      "/Users/zwd/work/project/maef/tests/fixtures/contract_validation/verify_distribution.py",
+      "--mode",
+      "wheel",
+      "--fixture",
+      "/Users/zwd/work/project/maef/tests/fixtures/contract_validation/demo-project"
+    ],
+    "exit_code": 0,
+    "output": "wheel-outside-source.json"
+  }
+]

@@ -73,3 +73,6 @@ maef contract validate --path '/tmp/fixture project' --schema-version 1.1
 ```
 
 安装可选依赖及wheel烟测需用临时venv；原有参考26项在其临时副本执行 `python -m pytest -q -p no:cacheprovider`。具体全套数量以新增用例实际执行为准，不能预填通过数。只在此部分能力验收后将H2-C01对应**只读参考校验子能力**标记已接入，H2-C02/03/运行层loader/可信兼容协商仍不变。
+
+
+2026-11-29实施状态覆盖：用户已明确授权CV-01～CV-04的只读参考校验子能力，限定源文件/Schema字节/预算/只读/打包边界；本建议原文保留为审批依据。不代表其他ADR、Schema语义、数据库或生产批准。实现契约见../contracts/CONTRACT_VALIDATION.md，当前运行增量见H2-C01-capabilities.yaml；本轮独立PR待审。
