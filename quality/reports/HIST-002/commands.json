@@ -1,0 +1,50 @@
+[
+  {
+    "command": [
+      ".venv/bin/python",
+      "quality/reports/HIST-002/inventory.py"
+    ],
+    "exit_code": 1,
+    "observation": "首次git ls-tree未使用-z，中文路径被转义后git show拒绝；尚未物化附件，修正NUL分隔后重跑"
+  },
+  {
+    "command": [
+      ".venv/bin/python",
+      "quality/reports/HIST-002/inventory.py"
+    ],
+    "exit_code": 0,
+    "observation": "6包389成员/200独立内容/全文CRC读取成功"
+  },
+  {
+    "command": [
+      "/private/tmp/maef-hist-001/venv/bin/python",
+      "quality/reports/HIST-002/structure_review.py"
+    ],
+    "exit_code": 0,
+    "observation": "全文/AST/JSON/TOML/YAML读取；输出逐件索引/台账"
+  },
+  {
+    "command": [
+      "python3",
+      "inline docs update with yaml import"
+    ],
+    "exit_code": 1,
+    "observation": "系统python3没有yaml，导入阶段停止、未写文档；改用已有隔离Python3.11依赖环境重跑成功"
+  },
+  {
+    "command": [
+      "/private/tmp/maef-hist-001/venv/bin/python",
+      "/private/tmp/hist002-updates.py"
+    ],
+    "exit_code": 0,
+    "observation": "更新优先级/交接和分类记录，无核心修改"
+  },
+  {
+    "command": [
+      "/private/tmp/maef-hist-001/venv/bin/python",
+      "quality/reports/HIST-002/verify.py"
+    ],
+    "exit_code": 0,
+    "observation": "校验记录：checks.json；未执行历史测试或EVID-04"
+  }
+]

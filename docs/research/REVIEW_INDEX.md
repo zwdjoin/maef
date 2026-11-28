@@ -2,7 +2,13 @@
 
 状态：**REVIEW MATERIALS / 未批准**。本索引及原文摘录仅用于正式评审准备；不授予ADR批准、P0-01实施、代码迁移、生产使用或UIM升级权限。
 
-## 本轮更新入口（优先读取）
+## 当前优先级：HIST-002 历史成果补全
+
+用户已将完整历史恢复置于EVID-04和原型新增开发之前。请优先阅读[HIST-002对账](/Users/zwd/work/project/maef/docs/research/HIST-002-历史成果补全对账.md)、[全量台账](/Users/zwd/work/project/maef/docs/research/HIST-002-全量文件台账.md)、[30能力矩阵](/Users/zwd/work/project/maef/docs/research/HIST-002-能力对照矩阵.yaml)和[恢复优先计划](/Users/zwd/work/project/maef/management/tasks/HIST-002-恢复优先开发计划.md)。
+
+本轮补全v3.2/v3.3/policy starter材料范围；下文HIST-001保留原证据边界，不当作对全部历史成果的否定。先隔离恢复原件/原测试，再做专项验证和真正缺口开发；批准状态不变。
+
+## HIST-001 上轮入口（历史记录）
 
 本轮起点97766e6c07365835c726c6c3f6f6bde031f6b9c6；已重新核对源成果13306414和实际测试，不改变其原文快照。十项ADR原件仍PROPOSED，附录A仍是13306414的逐字原文。
 

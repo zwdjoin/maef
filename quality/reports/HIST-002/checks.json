@@ -1,0 +1,17 @@
+{
+  "status": "PASS_ACCOUNTING_CHECKS",
+  "comparison_commit": "3a7662abf17d6060a03a0462a18547914040c31c",
+  "packages": 6,
+  "full_members_read": 389,
+  "unique_content": 200,
+  "uncompressed_member_bytes": 931255,
+  "utf8_members": 389,
+  "package_pairs": 15,
+  "capability_groups": 30,
+  "all_members_traced": true,
+  "source_archives_unchanged": true,
+  "history_programs_executed": false,
+  "history_tests_executed": false,
+  "core_and_approval_artifacts_unchanged": true,
+  "priority": "restore originals and baseline before EVID-04/new core development"
+}

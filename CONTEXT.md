@@ -10,3 +10,5 @@
 - 历史 P2.5 和原生 Skill 已找到，但尚未迁入当前仓库；先复用评估，再决定迁移方案。版本号不代表已证明的演进关系。
 
 权威入口：README.md、AGENTS.md、PROJECT_STATUS.md、HANDOVER.md、docs/architecture/ARCHITECTURE.md、docs/contracts/CONTRACTS.md、management/README.md。
+
+当前最高优先级：HIST-002，先以attach六包恢复代码/契约/配置/测试/文档的完整来源，不以Core v0.1.0缺失推断历史没有实现。v3.2/v3.3、policy starter与P2.5/Native并列对账，先原件恢复与基线，再复用/适配/修复；EVID-04与P0新增实现后置。见docs/research/HIST-002-历史成果补全对账.md。
