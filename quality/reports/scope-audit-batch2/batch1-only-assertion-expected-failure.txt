@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/Users/zwd/work/project/maef/tools/history/verify.py", line 40, in <module>
+    if __name__=='__main__':raise SystemExit(main())
+                                             ^^^^^^
+  File "/Users/zwd/work/project/maef/tools/history/verify.py", line 38, in main
+    print(json.dumps(verify(batch1_core_baseline=args.batch1_core_baseline),ensure_ascii=False,indent=2))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/zwd/work/project/maef/tools/history/verify.py", line 29, in verify
+    for path,sha in baseline['files'].items():assert hashlib.sha256((R/path).read_bytes()).hexdigest()==sha,path
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: src/maef/cli.py

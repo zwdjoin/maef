@@ -1,0 +1,119 @@
+{
+  "note": "Actual temporary Git repositories; paths no longer exist after cleanup. Reproduce with tests/test_scope_audit.py.",
+  "cases": [
+    {
+      "scenario": "valid",
+      "result": {
+        "schema_version": 1,
+        "status": "PASS",
+        "exit_code": 0,
+        "requested": {
+          "project": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef scope audit bwpeo438",
+          "base": "3cf9e88b4f5475abdb4b9ee93f867e004c27d688",
+          "head": "d32a5b75e0b51b61154ee61f9c461f1fd1082500",
+          "task_ids": [
+            "TASK-001"
+          ]
+        },
+        "comparison": "merge-base(base,head)..head",
+        "rename_detection": "disabled: deletion + addition",
+        "notice": "PASS only means committed paths match the supplied base task scope; it does not establish baseline trust, human approval, tests or business acceptance.",
+        "issues": [],
+        "project": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef scope audit bwpeo438",
+        "base_sha": "3cf9e88b4f5475abdb4b9ee93f867e004c27d688",
+        "head_sha": "d32a5b75e0b51b61154ee61f9c461f1fd1082500",
+        "merge_base_sha": "3cf9e88b4f5475abdb4b9ee93f867e004c27d688",
+        "checked_range": {
+          "from_sha": "3cf9e88b4f5475abdb4b9ee93f867e004c27d688",
+          "to_sha": "d32a5b75e0b51b61154ee61f9c461f1fd1082500"
+        },
+        "task_source": {
+          "commit_sha": "3cf9e88b4f5475abdb4b9ee93f867e004c27d688",
+          "path": "tasks/approved/TASK-001.json",
+          "sha256": "146ebaab0ee221003ba9347af26b9d29c950c46fb38f330d42a88d7225768060"
+        },
+        "task_id": "TASK-001",
+        "category": "implementation",
+        "allowed_paths": [
+          "src/*"
+        ],
+        "changes": [
+          {
+            "change": "A",
+            "path": "src/new.py"
+          }
+        ],
+        "out_of_scope": [],
+        "governance_paths": []
+      }
+    },
+    {
+      "scenario": "head_scope_tamper",
+      "result": {
+        "schema_version": 1,
+        "status": "BLOCK",
+        "exit_code": 1,
+        "requested": {
+          "project": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef scope audit bwpeo438",
+          "base": "3cf9e88b4f5475abdb4b9ee93f867e004c27d688",
+          "head": "5096be47b38c94de4ea7b4b6ca51c9eaf52138cb",
+          "task_ids": [
+            "TASK-001"
+          ]
+        },
+        "comparison": "merge-base(base,head)..head",
+        "rename_detection": "disabled: deletion + addition",
+        "notice": "PASS only means committed paths match the supplied base task scope; it does not establish baseline trust, human approval, tests or business acceptance.",
+        "issues": [
+          {
+            "code": "OUT_OF_SCOPE",
+            "message": "Changed paths outside allowed_paths"
+          },
+          {
+            "code": "GOVERNANCE_REQUIRED",
+            "message": "Governance paths require governance category"
+          }
+        ],
+        "project": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef scope audit bwpeo438",
+        "base_sha": "3cf9e88b4f5475abdb4b9ee93f867e004c27d688",
+        "head_sha": "5096be47b38c94de4ea7b4b6ca51c9eaf52138cb",
+        "merge_base_sha": "3cf9e88b4f5475abdb4b9ee93f867e004c27d688",
+        "checked_range": {
+          "from_sha": "3cf9e88b4f5475abdb4b9ee93f867e004c27d688",
+          "to_sha": "5096be47b38c94de4ea7b4b6ca51c9eaf52138cb"
+        },
+        "task_source": {
+          "commit_sha": "3cf9e88b4f5475abdb4b9ee93f867e004c27d688",
+          "path": "tasks/approved/TASK-001.json",
+          "sha256": "146ebaab0ee221003ba9347af26b9d29c950c46fb38f330d42a88d7225768060"
+        },
+        "task_id": "TASK-001",
+        "category": "implementation",
+        "allowed_paths": [
+          "src/*"
+        ],
+        "changes": [
+          {
+            "change": "A",
+            "path": "escape.py"
+          },
+          {
+            "change": "A",
+            "path": "src/new.py"
+          },
+          {
+            "change": "M",
+            "path": "tasks/approved/TASK-001.json"
+          }
+        ],
+        "out_of_scope": [
+          "escape.py",
+          "tasks/approved/TASK-001.json"
+        ],
+        "governance_paths": [
+          "tasks/approved/TASK-001.json"
+        ]
+      }
+    }
+  ]
+}

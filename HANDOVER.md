@@ -34,3 +34,15 @@ MAEF 已从完整 Core v0.1.0 Bundle 恢复到独立仓库，保留原始提交�
 后续不要把“原件已恢复”写成“运行能力已接入”。建议第二批H2-C16只读scope-audit：复用保护基线Task-ID与Git diff范围检查，小适配/新显式子命令/真实Git负向夹具；不接Coordinator/签名/数据库，不改默认现有行为，不以scope PASS代替人审或业务验收。PR尚待用户评审，禁止自动合并或发布。
 
 第一批审查PR已创建：https://github.com/zwdjoin/maef/pull/1 ，base main，head integration/hist-002-batch1，尚未合并。创建时交付提交49e8eb100e8fa82f0abec1ea207b02807f77e824，随后仅记录交接和排期；最新SHA以Git/PR查询为准。第二批范围仅H2-C16只读scope-audit，其余29类不随该PR运行接入。
+
+## 第二批最新交接（2026-11-29，覆盖上文旧阶段状态）
+
+PR #1 已在核查前合并，获批 head bd33e26fba3637feaae991d6e0b653b16d5248d0 与 main 合并提交 a2a28264b411df91730658dfc13cca222a476b0a 已核对；检查8项成功、没有 configured required checks、评审无阻断。本轮只同步 main 并创建 feature/project-scope-audit，不再次合并。标签和第一批集成分支仍在远端。
+
+先读 docs/restoration/BATCH2.md、docs/contracts/SCOPE_AUDIT.md、docs/restoration/batch2-capabilities.yaml、quality/reports/scope-audit-batch2/results.json 与 commands.json，再核对 Git/PR 最新 head。旧 batch1 矩阵保持快照，通过第二批30行增量明确仅 H2-C16 有运行接入。src/maef/scope_audit.py 是历史 policy_gate 的受维护只读适配，原件未改；任务从 base SHA 读取，比较唯一 merge-base..head，重命名检查 D/A 两端。PASS 仅范围相符，approved 字符串不验证身份、人审、测试或业务批准。
+
+历史校验默认仍核对原件/来源/安装/发现；--batch1-core-baseline 只用于旧冻结核心，当前功能开发后失败是预期，禁止更新摘要遮掩。真实 Git 验收含脏树和 .git 全文件前后内容/模式/mtime一致；首轮重命名夹具错误原输出保留，最终命令和CI另看本批证据。
+
+本轮未接数据库/Coordinator/签名/UIM，不批准ADR或生产，不自动合并第二批。下一候选是离线 scope-audit 证据复核（明确可信外部期望 SHA，再只读重算，不能把 JSON 当批准证明），需后续单独确定范围。当前下一步先评审第二批 PR 的比较语义、治理路径清单及 fnmatch 跨目录语义，再决定合并；不能重新把第一批历史恢复当未完成开发。
+
+本地最终实测：原核心15、完整46（范围25+设施6）通过；默认pytest只发现46，环境/CLI/历史完整性通过。云端CI以第二批PR最新head检查为准。

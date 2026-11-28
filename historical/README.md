@@ -36,3 +36,6 @@ python tools/history/validate.py --output /tmp/maef-history-results
 从HIST-002按文件选择台账/能力矩阵/恢复计划、部分HIST-001证据与意见；未带入两条评审分支整体历史，也未复制其根STATUS/HANDOVER覆盖main。provenance/selected-review-records.json列原始commit与选取路径。源资料描述的是当时阶段（例如“尚未纳入”），当前进度以docs/restoration/BATCH1.md、根状态/交接为准。旧相对引用仍可在固定来源提交读取，不代表所有原评审文件已合入本PR。
 
 30类能力逐项纳入位置/当前支持/采用建议/必修或验证/适配边界/依赖/验收/下一PR范围见docs/restoration/batch1-capabilities.yaml。未找到等价历史原件的知识正文对账、UIM专属接入和生产能力没有伪造源码位置。
+
+
+第二批维护说明（2026-11-29）：第一批已合并；原件与来源仍不变。新增的受维护只读适配见 ../docs/restoration/BATCH2.md，不导入历史包。默认 verify.py 仅校验原件/来源/边界；原第一批核心摘要断言通过 --batch1-core-baseline 显式启用，当前开发后预期失败，禁止刷新旧摘要绕过。当前测试数量以第二批 results.json 为准，以上15项是第一批当时快照。
