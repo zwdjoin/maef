@@ -27,7 +27,12 @@
     "evidence": "initial-parity-comparison/maintained-parity.txt"
   },
   "protected_paths_unchanged": true,
-  "ci": "pending PR checks",
+  "ci": {
+    "validated_head": "fa4fed07dafe1a10b2b7298891cb59116eb12b89",
+    "checks": 14,
+    "conclusion": "SUCCESS",
+    "evidence": "ci-validated-fa4fed0.json"
+  },
   "limits": [
     "read-only reference sub-capability only; not runtime loader or compatibility negotiation",
     "no external approval identity/signature, Git attestation, DB, UIM or production approval",

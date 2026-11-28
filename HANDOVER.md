@@ -2,6 +2,8 @@
 
 ## H2-C01 限定实施交接（2026-11-29，当前有效）
 
+交付PR：https://github.com/zwdjoin/maef/pull/3 ，base main，保持OPEN不自动合并。功能提交a0cdfff3da8b18c7ff2ddc9d82ce12fbd680af99；测试注入修正提交fa4fed07dafe1a10b2b7298891cb59116eb12b89的14项云端检查全部成功（base/contracts各Python3.11/3.12/3.13+文档，push/PR各一组）。CI完成完整81项、原参考26项及源码目录外wheel验收。原始证据quality/reports/contract-validation/ci-validated-fa4fed0.json；后续仅记录交付，不改变实现，最终head按Git/PR查询。首轮失败及修复保留，不以旧head失败否认已验证新head，也不隐去失败。
+
 用户已授权CV-01～CV-04，只限只读参考契约校验子能力；取代此前“下一建议尚未实施”状态，不批准其他ADR/Schema语义/数据库迁移/生产或UIM。功能分支feature/reference-contract-validation从最新origin/main 493d79b198a837c0d9ca03deae54437c8367d87b建立，独立PR待审，不自动合并。
 
 显式命令maef contract validate --path PROJECT --schema-version 1.1。维护模块src/maef/contract_validation.py复用历史参考规则，22个Schema与原件逐字节一致；原件/manifest/provenance/任务状态模块不变。结构失败记录并跳过关联检查；拒绝重复键/合并键/别名、危险链接与越界读取、未知引用，设文件/总量/文档/扫描/深度/事件/诊断预算；仅离线registry。contracts可选依赖延迟加载，缺依赖JSON错误不自动安装；补足原date-time格式检查所需依赖，不改Schema。

@@ -6,7 +6,7 @@ capabilities:
   name: 领域契约/对象追溯/校验器
   changed_by_this_pr: true
   subcapability: read-only reference schema/digest/local-reference validation
-  status: INTEGRATED_READ_ONLY_REFERENCE_VALIDATED_LOCALLY_PR_PENDING
+  status: INTEGRATED_READ_ONLY_REFERENCE_VALIDATED_PR_PENDING
   implementation: src/maef/contract_validation.py
   source_map: docs/restoration/H2-C01-source-map.json
   acceptance: docs/contracts/CONTRACT_VALIDATION.md

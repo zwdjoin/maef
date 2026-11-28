@@ -1,0 +1,16 @@
+{
+  "pr": "https://github.com/zwdjoin/maef/pull/3",
+  "state": "OPEN_NOT_AUTO_MERGED",
+  "base": "main",
+  "branch": "feature/reference-contract-validation",
+  "implementation_commit": "a0cdfff3da8b18c7ff2ddc9d82ce12fbd680af99",
+  "ci_test_fix_commit": "fa4fed07dafe1a10b2b7298891cb59116eb12b89",
+  "main_unchanged": "493d79b198a837c0d9ca03deae54437c8367d87b",
+  "remote_refs": [
+    "fa4fed07dafe1a10b2b7298891cb59116eb12b89\trefs/heads/feature/reference-contract-validation",
+    "493d79b198a837c0d9ca03deae54437c8367d87b\trefs/heads/main",
+    "1d6d13535984d349ff35570cffe80c09e451d5f4\trefs/tags/v0.1.0",
+    "09c9c8f0e6d973214b873b6fb6feea8b519e6bad\trefs/tags/v0.1.0^{}"
+  ],
+  "note": "Following commit only records CI and handover; final head is obtained from Git/PR to avoid self-reference."
+}
