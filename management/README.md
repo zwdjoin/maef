@@ -20,3 +20,5 @@
 跨会话操作：开始读取根目录四文件并核实 Git → ChatGPT 形成来源明确的需求/设计候选 → 人类或已授权流程批准 → Codex 实施与验证 → 更新状态和交接 → 中文提交 → 明确推送结果。
 
 正式批准应记录批准主体、来源、内容摘要和适用范围；当前文本约定不提供密码学认证。需要讨论的架构选择交给 ChatGPT 评审，不能以任务规划替代审批。
+
+HIST-001 评审入口：docs/research/HIST-001-历史能力复用评审.md、docs/research/HIST-001-capability-matrix.yaml、docs/architecture/历史框架迁移设计.md、docs/decisions/ADR-HIST-001-*（均为待批准草案）；后续候选计划 management/tasks/HIST-001-P0-P3候选计划.md。

@@ -1,0 +1,69 @@
+WARNING: The directory '/Users/zwd/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+Obtaining file:///private/tmp/maef-hist-001/source
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Collecting PyYAML<7,>=6 (from maef-core==0.2.5)
+  Downloading pyyaml-6.0.4-cp311-cp311-macosx_11_0_arm64.whl.metadata (2.3 kB)
+Collecting jsonschema<5,>=4.20 (from maef-core==0.2.5)
+  Downloading jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
+Collecting referencing>=0.34 (from maef-core==0.2.5)
+  Downloading referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+Collecting cryptography>=42 (from maef-core==0.2.5)
+  Downloading cryptography-50.0.2-cp311-abi3-macosx_11_0_arm64.whl.metadata (4.4 kB)
+Collecting pytest<10,>=8 (from maef-core==0.2.5)
+  Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+Collecting attrs>=22.2.0 (from jsonschema<5,>=4.20->maef-core==0.2.5)
+  Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+Collecting jsonschema-specifications>=2023.03.6 (from jsonschema<5,>=4.20->maef-core==0.2.5)
+  Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+Collecting rpds-py>=0.25.0 (from jsonschema<5,>=4.20->maef-core==0.2.5)
+  Downloading rpds_py-2026.9.1-cp311-cp311-macosx_11_0_arm64.whl.metadata (4.1 kB)
+Collecting iniconfig>=2 (from pytest<10,>=8->maef-core==0.2.5)
+  Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+Collecting packaging>=24 (from pytest<10,>=8->maef-core==0.2.5)
+  Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pluggy<2,>=1.6 (from pytest<10,>=8->maef-core==0.2.5)
+  Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+Collecting pygments>=2.15 (from pytest<10,>=8->maef-core==0.2.5)
+  Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+Collecting cffi>=2.0.0 (from cryptography>=42->maef-core==0.2.5)
+  Downloading cffi-2.1.1-cp311-cp311-macosx_11_0_arm64.whl.metadata (2.5 kB)
+Collecting pycparser (from cffi>=2.0.0->cryptography>=42->maef-core==0.2.5)
+  Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+Collecting typing-extensions>=4.4.0 (from referencing>=0.34->maef-core==0.2.5)
+  Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+Downloading pyyaml-6.0.4-cp311-cp311-macosx_11_0_arm64.whl (180 kB)
+Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+Downloading cryptography-50.0.2-cp311-abi3-macosx_11_0_arm64.whl (3.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 165.3 kB/s  0:00:24
+Downloading cffi-2.1.1-cp311-cp311-macosx_11_0_arm64.whl (184 kB)
+Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 142.3 kB/s  0:00:11
+Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+Downloading rpds_py-2026.9.1-cp311-cp311-macosx_11_0_arm64.whl (346 kB)
+Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+Building wheels for collected packages: maef-core
+  Building editable for maef-core (pyproject.toml): started
+  Building editable for maef-core (pyproject.toml): finished with status 'done'
+  Created wheel for maef-core: filename=maef_core-0.2.5-0.editable-py3-none-any.whl size=3113 sha256=2f0b399e74af0184e4570947ee0d3a3188e640162300b8536e828522b37f641c
+  Stored in directory: /private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/pip-ephem-wheel-cache-na79hx72/wheels/0a/fd/86/00fcfd16c4a2152c520b601018abcc84d61ae80facd7faf4d6
+Successfully built maef-core
+Installing collected packages: typing-extensions, rpds-py, PyYAML, pygments, pycparser, pluggy, packaging, iniconfig, attrs, referencing, pytest, cffi, jsonschema-specifications, cryptography, jsonschema, maef-core
+
+Successfully installed PyYAML-6.0.4 attrs-26.1.0 cffi-2.1.1 cryptography-50.0.2 iniconfig-2.3.1 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 maef-core-0.2.5 packaging-26.4 pluggy-1.7.0 pycparser-3.12 pygments-2.21.0 pytest-9.2.0 referencing-0.37.0 rpds-py-2026.9.1 typing-extensions-4.16.0
+
+[notice] A new release of pip is available: 26.2.1 -> 26.3
+[notice] To update, run: /private/tmp/maef-hist-001/venv/bin/python -m pip install --upgrade pip

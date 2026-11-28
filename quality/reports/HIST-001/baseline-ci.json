@@ -1,0 +1,16 @@
+{
+  "command": [
+    "gh",
+    "run",
+    "list",
+    "--repo",
+    "zwdjoin/maef",
+    "--commit",
+    "14e5239dec0342e752e1aaddc84c33e204530828",
+    "--json",
+    "databaseId,name,status,conclusion,url"
+  ],
+  "exit_code": 0,
+  "stdout": "[{\"conclusion\":\"success\",\"databaseId\":46147372041,\"name\":\"MAEF Docs\",\"status\":\"completed\",\"url\":\"https://github.com/zwdjoin/maef/actions/runs/46147372041\"},{\"conclusion\":\"success\",\"databaseId\":46147372044,\"name\":\"MAEF Python CI\",\"status\":\"completed\",\"url\":\"https://github.com/zwdjoin/maef/actions/runs/46147372044\"}]\n",
+  "stderr": ""
+}

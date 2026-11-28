@@ -18,3 +18,7 @@
 历史报告还记录：真实 UIM load_project 被 `.multiagent/project.yaml` 缺失阻断；Runner probe 不证明 sandbox_attested；正式来源、信任根和映射尚未批准。该报告是历史现场的陈述，本轮未重新验证 UIM 现状。
 
 限定搜索：当前项目、Downloads（最多四层）及相邻工程目录未找到 `MAEF_UIM_双项目实施指南.md`；P1/P2 在 P2.5 包内有文档/实现痕迹，未找到可独立验证来源的 P1/P2 发布 Git 历史。下一阶段先建立代码与契约差异表及来源证明，再提交候选 ADR 决定迁移方向。
+
+## HIST-001 后续核验索引
+
+以上为接管阶段记录。2026-11-28 HIST-001 已在独立评审分支重新验证：当前15项、历史49项、contracts26项通过；但探针发现状态治理及知识恢复缺口。最新结论以 docs/research/HIST-001-历史能力复用评审.md、17项矩阵及 quality/reports/HIST-001/ 为准；迁移和ADR仍待批准，历史资产未被覆盖。

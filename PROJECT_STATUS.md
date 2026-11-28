@@ -15,3 +15,12 @@
 ## Git 交付确认
 
 首轮交付提交 `30d0b4eab15fca939493518f33bed6d344f410d7` 已成功原子推送到 origin/main；原 v0.1.0 标签同步成功，远程标签对象及解引用提交与 Bundle 一致。首轮推送后工作区干净，HEAD 与 origin/main 差异为 0/0，记录见 `quality/reports/takeover-2026-11-28/git-delivery.json`。本条和交付证据作为后续文档提交推送；最终 SHA 以 `git rev-parse HEAD` 和远程复查为准。GitHub 云端 CI 结果尚未核验。
+
+## HIST-001 评审更新（2026-11-28）
+
+- 已在独立 `review/hist-001-reuse-migration` 分支完成历史复用评审交付；与 main 已知基线相同起点，不自动合并。所有新ADR、迁移设计与后续需求均为 PROPOSED，尚未批准实施。
+- 本轮重新执行：当前15项测试通过，历史P2.5隔离副本Core/P2/Bridge 49项通过、contracts 26项通过；7个Skill TOML可解析。基线两项GitHub CI已实际核验success，补充此前“未核验”的记录。
+- 独立探针确认H-01通用Store完成旁路、C-01无token转VERIFYING、C-02该状态过期无法recover、C-03知识对账漏检孤立文件。已有测试通过不抵消这些缺陷，历史执行域迁移/生产批准不能放行。
+- 历史wheel与源码42个包文件一致，原件散列复核不变；P1/P2仅能在P2.5快照内核验，没有独立发布历史/真实旧库升级证明。未安装Skill、未运行真实Codex任务、未修改UIM和框架运行源码。
+- 成果入口：docs/research/HIST-001-历史能力复用评审.md、HIST-001-capability-matrix.yaml（17能力）、docs/architecture/历史框架迁移设计.md、10项ADR-HIST-001草案；证据 quality/reports/HIST-001/。
+- 下一步：ChatGPT评审相关决策和需求；最小任务P0-01仅知识只读对账和负向回归，待检测契约确认后实施。完整候选计划 management/tasks/HIST-001-P0-P3候选计划.md。

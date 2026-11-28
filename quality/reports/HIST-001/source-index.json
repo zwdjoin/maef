@@ -1,0 +1,762 @@
+{
+  "src/maef/tasks.py": {
+    "symbols": [
+      {
+        "name": "create",
+        "line": 20
+      },
+      {
+        "name": "get",
+        "line": 33
+      },
+      {
+        "name": "transition",
+        "line": 40
+      },
+      {
+        "name": "lease",
+        "line": 57
+      },
+      {
+        "name": "require_lease",
+        "line": 74
+      },
+      {
+        "name": "start",
+        "line": 80
+      },
+      {
+        "name": "verify",
+        "line": 91
+      },
+      {
+        "name": "finish",
+        "line": 102
+      },
+      {
+        "name": "recover",
+        "line": 116
+      }
+    ]
+  },
+  "src/maef/feedback.py": {
+    "symbols": [
+      {
+        "name": "capture",
+        "line": 8
+      },
+      {
+        "name": "import_feedback",
+        "line": 20
+      }
+    ]
+  },
+  "src/maef/__init__.py": {
+    "symbols": []
+  },
+  "src/maef/context.py": {
+    "symbols": [
+      {
+        "name": "build",
+        "line": 10
+      }
+    ]
+  },
+  "src/maef/cli.py": {
+    "symbols": [
+      {
+        "name": "make_parser",
+        "line": 15
+      },
+      {
+        "name": "execute",
+        "line": 72
+      },
+      {
+        "name": "main",
+        "line": 129
+      }
+    ]
+  },
+  "src/maef/common.py": {
+    "symbols": [
+      {
+        "name": "MAEFError",
+        "line": 13
+      },
+      {
+        "name": "now",
+        "line": 17
+      },
+      {
+        "name": "uid",
+        "line": 21
+      },
+      {
+        "name": "digest",
+        "line": 25
+      },
+      {
+        "name": "dump_json",
+        "line": 29
+      },
+      {
+        "name": "safe_rel",
+        "line": 33
+      },
+      {
+        "name": "under",
+        "line": 42
+      },
+      {
+        "name": "exclusive_write",
+        "line": 52
+      },
+      {
+        "name": "json_read",
+        "line": 64
+      },
+      {
+        "name": "git",
+        "line": 68
+      },
+      {
+        "name": "project_root",
+        "line": 77
+      },
+      {
+        "name": "filename",
+        "line": 87
+      }
+    ]
+  },
+  "src/maef/storage.py": {
+    "symbols": [
+      {
+        "name": "Store",
+        "line": 37
+      },
+      {
+        "name": "__init__",
+        "line": 38
+      },
+      {
+        "name": "transaction",
+        "line": 54
+      },
+      {
+        "name": "event",
+        "line": 64
+      },
+      {
+        "name": "close",
+        "line": 69
+      }
+    ]
+  },
+  "src/maef/projects.py": {
+    "symbols": [
+      {
+        "name": "audit",
+        "line": 8
+      },
+      {
+        "name": "initialize",
+        "line": 24
+      },
+      {
+        "name": "integrate",
+        "line": 45
+      },
+      {
+        "name": "scaffold",
+        "line": 94
+      }
+    ]
+  },
+  "src/maef/knowledge.py": {
+    "symbols": [
+      {
+        "name": "capture",
+        "line": 10
+      },
+      {
+        "name": "get",
+        "line": 38
+      },
+      {
+        "name": "propose",
+        "line": 45
+      },
+      {
+        "name": "_body",
+        "line": 59
+      },
+      {
+        "name": "approve",
+        "line": 70
+      },
+      {
+        "name": "publish",
+        "line": 84
+      },
+      {
+        "name": "reconcile",
+        "line": 98
+      }
+    ]
+  },
+  "src/maef/__main__.py": {
+    "symbols": []
+  },
+  "/Users/zwd/Downloads/maef_core_p2_5/maef/store.py": {
+    "symbols": [
+      {
+        "name": "Conflict",
+        "line": 17
+      },
+      {
+        "name": "StaleAttempt",
+        "line": 18
+      },
+      {
+        "name": "UnsafeReplay",
+        "line": 19
+      },
+      {
+        "name": "wire",
+        "line": 22
+      },
+      {
+        "name": "timestamp",
+        "line": 26
+      },
+      {
+        "name": "Store",
+        "line": 79
+      },
+      {
+        "name": "__init__",
+        "line": 80
+      },
+      {
+        "name": "close",
+        "line": 99
+      },
+      {
+        "name": "tx",
+        "line": 102
+      },
+      {
+        "name": "_row",
+        "line": 111
+      },
+      {
+        "name": "get",
+        "line": 115
+      },
+      {
+        "name": "all",
+        "line": 120
+      },
+      {
+        "name": "_replay",
+        "line": 123
+      },
+      {
+        "name": "_record",
+        "line": 132
+      },
+      {
+        "name": "_event",
+        "line": 136
+      },
+      {
+        "name": "register",
+        "line": 153
+      },
+      {
+        "name": "transition",
+        "line": 172
+      },
+      {
+        "name": "claim",
+        "line": 190
+      },
+      {
+        "name": "claim_outbox",
+        "line": 217
+      },
+      {
+        "name": "mark_outbox",
+        "line": 225
+      },
+      {
+        "name": "_check_attempt",
+        "line": 233
+      },
+      {
+        "name": "started",
+        "line": 241
+      },
+      {
+        "name": "heartbeat",
+        "line": 258
+      },
+      {
+        "name": "finish",
+        "line": 267
+      },
+      {
+        "name": "migrate",
+        "line": 292
+      },
+      {
+        "name": "candidate",
+        "line": 318
+      },
+      {
+        "name": "latest_gate",
+        "line": 322
+      },
+      {
+        "name": "record_gate",
+        "line": 326
+      },
+      {
+        "name": "complete",
+        "line": 344
+      },
+      {
+        "name": "acceptance",
+        "line": 372
+      },
+      {
+        "name": "reconcile_unknown",
+        "line": 380
+      },
+      {
+        "name": "events_for",
+        "line": 393
+      },
+      {
+        "name": "outbox",
+        "line": 396
+      },
+      {
+        "name": "mark_ambiguous",
+        "line": 399
+      },
+      {
+        "name": "snapshot",
+        "line": 409
+      },
+      {
+        "name": "outbox_envelopes",
+        "line": 421
+      }
+    ]
+  },
+  "/Users/zwd/Downloads/maef_core_p2_5/maef/coordinator.py": {
+    "symbols": [
+      {
+        "name": "iso",
+        "line": 19
+      },
+      {
+        "name": "Coordinator",
+        "line": 28
+      },
+      {
+        "name": "__init__",
+        "line": 29
+      },
+      {
+        "name": "close",
+        "line": 37
+      },
+      {
+        "name": "_delivery_ready",
+        "line": 39
+      },
+      {
+        "name": "sync",
+        "line": 47
+      },
+      {
+        "name": "plan",
+        "line": 54
+      },
+      {
+        "name": "_contract",
+        "line": 73
+      },
+      {
+        "name": "schedule",
+        "line": 97
+      },
+      {
+        "name": "dispatch_once",
+        "line": 116
+      },
+      {
+        "name": "dispatch_batch",
+        "line": 174
+      },
+      {
+        "name": "worker",
+        "line": 184
+      }
+    ]
+  },
+  "/Users/zwd/Downloads/maef_core_p2_5/maef/p2_schema.py": {
+    "symbols": [
+      {
+        "name": "validate_p2",
+        "line": 6
+      }
+    ]
+  },
+  "/Users/zwd/Downloads/maef_core_p2_5/maef/session_bridge.py": {
+    "symbols": [
+      {
+        "name": "_check_string",
+        "line": 67
+      },
+      {
+        "name": "_limit",
+        "line": 73
+      },
+      {
+        "name": "SessionBridge",
+        "line": 79
+      },
+      {
+        "name": "render_status",
+        "line": 287
+      },
+      {
+        "name": "export_status",
+        "line": 329
+      },
+      {
+        "name": "__init__",
+        "line": 85
+      },
+      {
+        "name": "initialize",
+        "line": 94
+      },
+      {
+        "name": "_session",
+        "line": 121
+      },
+      {
+        "name": "start",
+        "line": 128
+      },
+      {
+        "name": "heartbeat",
+        "line": 144
+      },
+      {
+        "name": "close",
+        "line": 151
+      },
+      {
+        "name": "sessions",
+        "line": 161
+      },
+      {
+        "name": "_append",
+        "line": 171
+      },
+      {
+        "name": "send",
+        "line": 176
+      },
+      {
+        "name": "feed",
+        "line": 201
+      },
+      {
+        "name": "inbox",
+        "line": 223
+      },
+      {
+        "name": "ack",
+        "line": 239
+      },
+      {
+        "name": "snapshot",
+        "line": 251
+      },
+      {
+        "name": "handoff",
+        "line": 273
+      }
+    ]
+  },
+  "/Users/zwd/Downloads/maef_core_p2_5/maef/__init__.py": {
+    "symbols": []
+  },
+  "/Users/zwd/Downloads/maef_core_p2_5/maef/cli.py": {
+    "symbols": [
+      {
+        "name": "main",
+        "line": 16
+      }
+    ]
+  },
+  "/Users/zwd/Downloads/maef_core_p2_5/maef/runners.py": {
+    "symbols": [
+      {
+        "name": "RunnerFailure",
+        "line": 18
+      },
+      {
+        "name": "RunOutput",
+        "line": 35
+      },
+      {
+        "name": "GitWorkspace",
+        "line": 41
+      },
+      {
+        "name": "assert_changed_paths",
+        "line": 76
+      },
+      {
+        "name": "FakeRunner",
+        "line": 86
+      },
+      {
+        "name": "CodexCLIRunner",
+        "line": 95
+      },
+      {
+        "name": "__init__",
+        "line": 43
+      },
+      {
+        "name": "create",
+        "line": 47
+      },
+      {
+        "name": "changed_paths",
+        "line": 57
+      },
+      {
+        "name": "run",
+        "line": 89
+      },
+      {
+        "name": "__init__",
+        "line": 97
+      },
+      {
+        "name": "probe",
+        "line": 101
+      },
+      {
+        "name": "run",
+        "line": 115
+      }
+    ]
+  },
+  "/Users/zwd/Downloads/maef_core_p2_5/maef/contracts.py": {
+    "symbols": [
+      {
+        "name": "digest",
+        "line": 12
+      },
+      {
+        "name": "registry",
+        "line": 18
+      },
+      {
+        "name": "validate",
+        "line": 30
+      }
+    ]
+  },
+  "/Users/zwd/Downloads/maef_core_p2_5/maef/quality.py": {
+    "symbols": [
+      {
+        "name": "artifact_digest",
+        "line": 20
+      },
+      {
+        "name": "QualityGate",
+        "line": 34
+      },
+      {
+        "name": "__init__",
+        "line": 35
+      },
+      {
+        "name": "candidate",
+        "line": 38
+      },
+      {
+        "name": "run",
+        "line": 54
+      },
+      {
+        "name": "acceptance_subject",
+        "line": 83
+      },
+      {
+        "name": "accept",
+        "line": 123
+      }
+    ]
+  },
+  "/Users/zwd/Downloads/maef_core_p2_5/maef/__main__.py": {
+    "symbols": []
+  },
+  "/Users/zwd/Downloads/maef_core_p2_5/maef/project.py": {
+    "symbols": [
+      {
+        "name": "ProjectError",
+        "line": 15
+      },
+      {
+        "name": "safe_path",
+        "line": 19
+      },
+      {
+        "name": "read_yaml",
+        "line": 29
+      },
+      {
+        "name": "git",
+        "line": 36
+      },
+      {
+        "name": "Project",
+        "line": 44
+      },
+      {
+        "name": "load_project",
+        "line": 125
+      },
+      {
+        "name": "id",
+        "line": 51
+      },
+      {
+        "name": "runtime",
+        "line": 55
+      },
+      {
+        "name": "task_files",
+        "line": 59
+      },
+      {
+        "name": "validate_tasks",
+        "line": 71
+      },
+      {
+        "name": "assert_source",
+        "line": 108
+      },
+      {
+        "name": "assert_delivery_ready",
+        "line": 116
+      },
+      {
+        "name": "walk",
+        "line": 94
+      }
+    ]
+  },
+  "/Users/zwd/Downloads/maef_core_p2_5/maef/mcp_server.py": {
+    "symbols": [
+      {
+        "name": "_response",
+        "line": 43
+      },
+      {
+        "name": "BridgeMCP",
+        "line": 50
+      },
+      {
+        "name": "main",
+        "line": 107
+      },
+      {
+        "name": "__init__",
+        "line": 51
+      },
+      {
+        "name": "handle",
+        "line": 56
+      },
+      {
+        "name": "dispatch",
+        "line": 86
+      },
+      {
+        "name": "fields",
+        "line": 89
+      }
+    ]
+  },
+  "/Users/zwd/Downloads/maef_core_p2_5/maef/governance.py": {
+    "symbols": [
+      {
+        "name": "AuthorizationError",
+        "line": 18
+      },
+      {
+        "name": "canonical",
+        "line": 21
+      },
+      {
+        "name": "make_signature",
+        "line": 25
+      },
+      {
+        "name": "TrustStore",
+        "line": 35
+      },
+      {
+        "name": "ApprovalVerifier",
+        "line": 67
+      },
+      {
+        "name": "external_trust_path",
+        "line": 146
+      },
+      {
+        "name": "__init__",
+        "line": 36
+      },
+      {
+        "name": "verify",
+        "line": 46
+      },
+      {
+        "name": "__init__",
+        "line": 68
+      },
+      {
+        "name": "_yaml",
+        "line": 72
+      },
+      {
+        "name": "signed_decision",
+        "line": 79
+      },
+      {
+        "name": "verify_task",
+        "line": 92
+      },
+      {
+        "name": "ancestor",
+        "line": 135
+      }
+    ]
+  }
+}

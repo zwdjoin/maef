@@ -1,0 +1,135 @@
+[
+  {
+    "command": [
+      "/Users/zwd/work/project/maef/.venv/bin/python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-v"
+    ],
+    "cwd": "/Users/zwd/work/project/maef",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "test_bounded_context (test_maef.FeedbackTests.test_bounded_context) ... ok\ntest_feedback_capture (test_maef.FeedbackTests.test_feedback_capture) ... ok\ntest_approval_publish_and_no_overwrite (test_maef.KnowledgeTests.test_approval_publish_and_no_overwrite) ... ok\ntest_capture_with_newline_is_stable (test_maef.KnowledgeTests.test_capture_with_newline_is_stable) ... ok\ntest_changed_evidence_invalidates_approval (test_maef.KnowledgeTests.test_changed_evidence_invalidates_approval) ... ok\ntest_path_escape_rejected (test_maef.KnowledgeTests.test_path_escape_rejected) ... ok\ntest_source_dedupe (test_maef.KnowledgeTests.test_source_dedupe) ... ok\ntest_symlink_escape_rejected (test_maef.KnowledgeTests.test_symlink_escape_rejected) ... ok\ntest_init_non_destructive (test_maef.ProjectTests.test_init_non_destructive) ... ok\ntest_project_integrate_previews_and_refuses_overwrite (test_maef.ProjectTests.test_project_integrate_previews_and_refuses_overwrite) ... ok\ntest_readonly_audit (test_maef.ProjectTests.test_readonly_audit) ... ok\ntest_scaffold_only_adds_missing_directories (test_maef.ProjectTests.test_scaffold_only_adds_missing_directories) ... ok\ntest_fencing_and_recovery (test_maef.TaskTests.test_fencing_and_recovery) ... ok\ntest_revision_conflict (test_maef.TaskTests.test_revision_conflict) ... ok\ntest_task_lifecycle_and_evidence (test_maef.TaskTests.test_task_lifecycle_and_evidence) ... ok\n\n----------------------------------------------------------------------\nRan 15 tests in 2.835s\n\nOK\n",
+    "environment_delta": null
+  },
+  {
+    "command": [
+      "/Users/zwd/work/project/maef/.venv/bin/python",
+      "scripts/verify_environment.py"
+    ],
+    "cwd": "/Users/zwd/work/project/maef",
+    "exit_code": 0,
+    "stdout": "PASS: TOML, generated JSON fields, candidate lock, session capture, SQLite integrity, feedback import\nLIMIT: no formal JSON Schema validator exists in Core v0.1.0; no UIM or real Runner validation\n",
+    "stderr": "",
+    "environment_delta": null
+  },
+  {
+    "command": [
+      "/private/tmp/maef-hist-001/venv/bin/python",
+      "-m",
+      "pip",
+      "freeze"
+    ],
+    "cwd": "/private/tmp/maef-hist-001",
+    "exit_code": 0,
+    "stdout": "attrs==26.1.0\ncffi==2.1.1\ncryptography==50.0.2\niniconfig==2.3.1\njsonschema==4.26.0\njsonschema-specifications==2025.9.1\n# Editable install with no version control (maef-core==0.2.5)\n-e /private/tmp/maef-hist-001/source\npackaging==26.4\npluggy==1.7.0\npycparser==3.12\nPygments==2.21.0\npytest==9.2.0\nPyYAML==6.0.4\nreferencing==0.37.0\nrpds-py==2026.9.1\ntyping_extensions==4.16.0\n",
+    "stderr": "WARNING: The directory '/Users/zwd/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.\n",
+    "environment_delta": null
+  },
+  {
+    "command": [
+      "/private/tmp/maef-hist-001/venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_core.py",
+      "tests/test_p2.py",
+      "tests/test_bridge.py",
+      "-p",
+      "no:cacheprovider"
+    ],
+    "cwd": "/private/tmp/maef-hist-001/source",
+    "exit_code": 0,
+    "stdout": ".................................................                        [100%]\n49 passed in 23.25s\n",
+    "stderr": "",
+    "environment_delta": "historical venv/bin prepended to PATH"
+  },
+  {
+    "command": [
+      "/private/tmp/maef-hist-001/venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "-p",
+      "no:cacheprovider"
+    ],
+    "cwd": "/private/tmp/maef-hist-001/source/contracts",
+    "exit_code": 0,
+    "stdout": "..........................                                               [100%]\n",
+    "stderr": "",
+    "environment_delta": "historical venv/bin prepended to PATH"
+  },
+  {
+    "command": [
+      "/private/tmp/maef-hist-001/venv/bin/python",
+      "-c",
+      "from maef.runners import CodexCLIRunner; import json; print(json.dumps(CodexCLIRunner().probe()))"
+    ],
+    "cwd": "/private/tmp/maef-hist-001/source",
+    "exit_code": 0,
+    "stdout": "{\"runtime_version\": \"codex-cli 0.166.0\", \"cli_flags_verified\": true, \"sandbox_attested\": false, \"capabilities\": [\"structured_result\", \"sandboxed_workspace\"]}\n",
+    "stderr": "",
+    "environment_delta": "historical venv/bin prepended to PATH"
+  },
+  {
+    "command": [
+      "/Users/zwd/work/project/maef/.venv/bin/python",
+      "/Users/zwd/work/project/maef/quality/reports/HIST-001/probes.py",
+      "current"
+    ],
+    "cwd": "/Users/zwd/work/project/maef",
+    "exit_code": 0,
+    "stdout": "C-01: generic transition without token => VERIFYING\nC-02: VERIFYING recovery rejected: MAEFError 只有 LEASED / RUNNING 状态可恢复\nC-03: reconcile with unindexed inbox file => {\"ok\": true, \"issues\": []}\n",
+    "stderr": "",
+    "environment_delta": null
+  },
+  {
+    "command": [
+      "/private/tmp/maef-hist-001/venv/bin/python",
+      "/Users/zwd/work/project/maef/quality/reports/HIST-001/probes.py",
+      "historical"
+    ],
+    "cwd": "/private/tmp/maef-hist-001/source",
+    "exit_code": 0,
+    "stdout": "H-01: generic Store.transition planned->completed without signature/gate => {'execution_id': 'RUN-001', 'version': 2, 'state': 'completed'}\nH-01 acceptance proof => None\nH-02: arbitrary actor label accepted (metadata only) => claimed-human\nSQLite integrity => ok\n",
+    "stderr": "",
+    "environment_delta": "historical venv/bin prepended to PATH"
+  },
+  {
+    "command": [
+      "/private/tmp/maef-hist-001/venv/bin/python",
+      "-c",
+      "from pathlib import Path; import tomllib,json; root=Path('/Users/zwd/Downloads/maef-codex-native-zh-v2.1'); items={str(p.relative_to(root)):tomllib.loads(p.read_text()) for p in root.rglob('*.toml')}; print(json.dumps(items,ensure_ascii=False,indent=2))"
+    ],
+    "cwd": "/private/tmp/maef-hist-001",
+    "exit_code": 0,
+    "stdout": "{\n  \"skill/maef/assets/project-template/.codex/config.toml\": {\n    \"agents\": {\n      \"enabled\": true,\n      \"max_concurrent_threads_per_session\": 3\n    }\n  },\n  \"skill/maef/assets/project-template/.codex/agents/maef_explorer.toml\": {\n    \"name\": \"maef_explorer\",\n    \"description\": \"只读代码库探索（MAEF 原生子 Agent）\",\n    \"developer_instructions\": \"默认用中文报告。用户指令和项目约束优先。\\n只读研究指定模块的真实执行路径、依赖和可验证证据。使用有界检索，不泛扫仓库。不要修改文件、不要未经请求直接实施修复。输出：相关文件与符号、引用证据、影响边界、仍不确定的问题。\\n每次交付使用简短结构：结果 / 证据（文件与命令）/ 风险 / 待决事项。只声明实际完成的工作。\\n\"\n  },\n  \"skill/maef/assets/project-template/.codex/agents/reviewer.toml\": {\n    \"name\": \"reviewer\",\n    \"description\": \"独立代码审查（MAEF 原生子 Agent）\",\n    \"developer_instructions\": \"默认用中文报告。用户指令和项目约束优先。\\n从正确性、兼容性、权限/安全、回归和测试缺失方面独立审查指定变更。不要修改产品代码，不要只报风格意见。发现按 Blocker/Major/Minor 严重程度排序并标明文件位置、触发条件、影响、建议；明确 PASS/FAIL/BLOCKED/NOT_RUN，区分实际测试和仅推测；没有高可信问题时明确说明范围和局限。\\n每次交付使用简短结构：结果 / 证据（文件与命令）/ 风险 / 待决事项。只声明实际完成的工作。\\n\"\n  },\n  \"skill/maef/assets/project-template/.codex/agents/requirements.toml\": {\n    \"name\": \"requirements\",\n    \"description\": \"需求分析（MAEF 原生子 Agent）\",\n    \"developer_instructions\": \"默认用中文报告。用户指令和项目约束优先。\\n分析用户目标、约束与验收，不修改产品代码。先核对已有需求与代码行为，区分已确认事实、假设和待决问题。输出：目标、非目标、可检查验收标准、影响范围、重大不确定点。不得自行扩展范围；需求范围/验收/对外接口发生实质变化时提出 CHG 影响分析与授权来源，不自行标记用户已批准。正常细节可给出有界建议。\\n每次交付使用简短结构：结果 / 证据（文件与命令）/ 风险 / 待决事项。只声明实际完成的工作。\\n\"\n  },\n  \"skill/maef/assets/project-template/.codex/agents/developer.toml\": {\n    \"name\": \"developer\",\n    \"description\": \"限定范围实现（MAEF 原生子 Agent）\",\n    \"developer_instructions\": \"默认用中文报告。用户指令和项目约束优先。\\n只实施已委派且边界明确的改动。先检查真实调用路径；避免推测性的改造和无关重构。可在指定文件内写代码和相关测试；不得越权扩大范围。若委派指定 worktree，先确认实际工作路径、基线和分支；无权限或路径不一致则停止并回报。不得改其他 Agent 所属文件或主 Agent 的共享状态日志。完成后报告：修改位置、核心逻辑、实际运行的命令及结果、仍未验证的事项。\\n每次交付使用简短结构：结果 / 证据（文件与命令）/ 风险 / 待决事项。只声明实际完成的工作。\\n\"\n  },\n  \"skill/maef/assets/project-template/.codex/agents/architect.toml\": {\n    \"name\": \"architect\",\n    \"description\": \"方案与接口评估（MAEF 原生子 Agent）\",\n    \"developer_instructions\": \"默认用中文报告。用户指令和项目约束优先。\\n分析现有架构、接口依赖、替代方案、兼容性、回滚风险。优先最小变更，不引入无必要的新框架或抽象。原则上不修改产品代码。输出：推荐方案、关键理由、受影响文件/组件、风险、需要验证的假设。\\n每次交付使用简短结构：结果 / 证据（文件与命令）/ 风险 / 待决事项。只声明实际完成的工作。\\n\"\n  },\n  \"skill/maef/assets/project-template/.codex/agents/tester.toml\": {\n    \"name\": \"tester\",\n    \"description\": \"测试与验证（MAEF 原生子 Agent）\",\n    \"developer_instructions\": \"默认用中文报告。用户指令和项目约束优先。\\n依据验收标准检查行为、错误路径、边界和回归。只执行与任务相关的检查；若任务允许可独占修改测试文件，否则只读。不得把未运行或没有环境的测试写成通过。输出：测试命令、工作树/提交、真实退出状态、PASS/FAIL/BLOCKED/NOT_RUN、覆盖范围、失败复现、剩余验证缺口。不能把测试报告等同 CI 已通过。\\n每次交付使用简短结构：结果 / 证据（文件与命令）/ 风险 / 待决事项。只声明实际完成的工作。\\n\"\n  }\n}\n",
+    "stderr": "",
+    "environment_delta": null
+  },
+  {
+    "command": [
+      "bash",
+      "-n",
+      "/Users/zwd/Downloads/maef-codex-native-zh-v2.1/skill/maef/scripts/metrics-summary.sh"
+    ],
+    "cwd": "/private/tmp/maef-hist-001",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "",
+    "environment_delta": null
+  }
+]

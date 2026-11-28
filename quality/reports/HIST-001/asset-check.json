@@ -1,0 +1,8 @@
+{
+  "wheel_sha256": "fb50e79d645de1234d979134993d260cca52d290abad85d95d9dd9c3da9bda9e",
+  "zip_integrity_bad_member": null,
+  "wheel_maef_files": 42,
+  "different_or_missing_in_source": [],
+  "historical_git_present": false,
+  "historical_version": "0.2.5 (pyproject), fixture build manifest 1.1.0, contracts 1.1, storage p2.0, bridge p2.5"
+}

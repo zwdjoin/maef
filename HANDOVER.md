@@ -22,3 +22,15 @@ MAEF 已从完整 Core v0.1.0 Bundle 恢复到独立仓库，保留原始提交�
 ## Git 交付确认
 
 首轮交付提交 `30d0b4eab15fca939493518f33bed6d344f410d7` 已成功原子推送到 origin/main；原 v0.1.0 标签同步成功，远程标签对象及解引用提交与 Bundle 一致。首轮推送后工作区干净，HEAD 与 origin/main 差异为 0/0，记录见 `quality/reports/takeover-2026-11-28/git-delivery.json`。本条和交付证据作为后续文档提交推送；最终 SHA 以 `git rev-parse HEAD` 和远程复查为准。GitHub 云端 CI 结果尚未核验。
+
+## HIST-001 最新交接（2026-11-28）
+
+此前“历史未重新测试”属于接管时状态，本轮已更新：当前15项、历史隔离49项和contracts26项全部通过；基线云端两项CI核验success。分支 `review/hist-001-reuse-migration`，起点main `14e5239dec0342e752e1aaddc84c33e204530828`；最终评审提交以 `git rev-parse HEAD` 获取，不自动合并main、不移动标签。
+
+本轮仅新增评审、探针与证据，未改运行源码、契约、UIM或历史原件。17能力矩阵建议KEEP现有知识生命周期、ADAPT历史确定性执行/治理、MERGE桥接/上下文与反馈；不整体替换，不重复重写。10项ADR和迁移设计全部PROPOSED。
+
+注意已确认H-01历史通用状态API无签名完成旁路（需要库/DB权限）、C-01无token转VERIFYING、C-02VERIFYING过期恢复缺口、C-03孤立知识漏检；全部是后续验收约束，不因已有测试通过而忽略。Runner只真实probe、sandbox_attested=false；原生角色仅语法验证。真实P1库、生产恢复和UIM兼容尚未验证。
+
+下一会话先读本轮评审报告、矩阵、迁移设计和 management/tasks/HIST-001-P0-P3候选计划.md，再查看 quality/reports/HIST-001/validation.json 与 probes.py。ChatGPT先评审ADR-01/02和REQ-HIST-P0-01检测语义；最小开发仅增加知识只读对账及负向测试，不自动修复数据、不升级DB、不接触UIM。
+
+可直接交给MAEF ChatGPT：HIST-001评审成果已在独立分支纳入Git；历史P2.5与Skill原件完整，wheel42个包文件一致，但开发manifest不是真实发布证明。15+49+26测试均实际通过，仍确认四个测试未覆盖的治理/恢复缺陷。请审阅17能力矩阵、十项PROPOSED ADR和迁移设计，决定权威边界、知识/桥接分层、签名/质量可信边界、原生委派与Runner职责、无损迁移及UIM升级策略。建议先批准P0-01只读对账检测契约，再开展最小实现；不要将本次评审视为迁移或生产批准。

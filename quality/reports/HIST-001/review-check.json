@@ -1,0 +1,26 @@
+{
+  "check_command": "HIST-001 inline Python YAML/ADR/evidence/scope checks (tool transcript)",
+  "exit_code": 0,
+  "matrix_rows": 17,
+  "required_fields_per_row": [
+    "acceptance_conditions",
+    "api_difference",
+    "capability_id",
+    "current_implementation",
+    "data_contract_difference",
+    "dependencies",
+    "evidence_sources",
+    "historical_implementation",
+    "implementation_completeness",
+    "known_defects",
+    "migration_cost",
+    "module",
+    "recommended_strategy",
+    "security_risks",
+    "test_coverage_difference"
+  ],
+  "proposed_adrs": 10,
+  "validation_commands_all_exit_zero": true,
+  "note": "probe exit zero confirms reproduced defects, not safety PASS",
+  "runtime_source_contract_tests_ci_changes": false
+}
