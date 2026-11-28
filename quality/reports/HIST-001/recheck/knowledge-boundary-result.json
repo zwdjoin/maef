@@ -1,0 +1,9 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "quality/reports/HIST-001/recheck/knowledge_boundary_probe.py"
+  ],
+  "exit_code": 0,
+  "stdout": "{\n  \"id\": \"C-04\",\n  \"raw_crlf_present\": true,\n  \"unchanged_file_approval_rejected\": \"知识正文已变化，请重新捕获并评审，禁止沿用旧批准\",\n  \"source_ref_in_body\": false,\n  \"source_ref_in_database\": \"unique-ref-only-in-db\",\n  \"limit\": \"direct capture API synthetic CRLF; CLI text input may already normalize; no approval authority created\"\n}\n",
+  "stderr": ""
+}

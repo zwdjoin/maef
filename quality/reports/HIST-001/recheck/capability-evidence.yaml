@@ -1,0 +1,599 @@
+source_review_commit: 13306414b8d9a942dd577ba19166375b8ff749af
+recheck_start_commit: 97766e6c07365835c726c6c3f6f6bde031f6b9c6
+results: commands.json
+capabilities:
+- capability_id: CAP-01
+  current_source:
+  - path: /Users/zwd/work/project/maef/src/maef/projects.py
+    symbol: integrate
+    line: 45
+    sha256: d1468463c354039103fac5f059bee6af4d52044fec88631bc74da1c549c34f68
+  historical_source:
+  - path: /Users/zwd/Downloads/maef_core_p2_5/maef/project.py
+    symbol: load_project
+    line: 125
+    sha256: 048f2b5cbb003a6143f617aced9ef571f6b54ddc707ebb492acf0385a4cfeb3b
+  current_tests:
+  - path: /Users/zwd/work/project/maef/tests/test_maef.py
+    symbol: test_init_non_destructive
+    line: 34
+    sha256: 538c8d9c16a110d90454ea35994b6ab543cffe2e578637099b3ff4415a7c9c6a
+  - path: /Users/zwd/work/project/maef/tests/test_maef.py
+    symbol: test_project_integrate_previews_and_refuses_overwrite
+    line: 54
+    sha256: 538c8d9c16a110d90454ea35994b6ab543cffe2e578637099b3ff4415a7c9c6a
+  historical_tests:
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_core.py
+    symbol: test_project_load_and_schema
+    line: 23
+    sha256: 315ad40a2ead11120f354a8ef86ecb679fbf91c9febb0fe66454bc5c6c2f4ae8
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_core.py
+    symbol: test_lock_mismatch_fail_closed
+    line: 29
+    sha256: 315ad40a2ead11120f354a8ef86ecb679fbf91c9febb0fe66454bc5c6c2f4ae8
+  historical_presence: 实现存在
+  suite_coverage: 列出的测试随本轮套件执行成功；不代表分支/行覆盖率
+  current_support: 候选JSON集成
+  acceptance: 未满足真实发布来源/UIM兼容验收
+  unverified_boundaries: 开发夹具manifest；真实项目加载/来源未验证
+- capability_id: CAP-02
+  current_source:
+  - path: /Users/zwd/work/project/maef/src/maef/storage.py
+    symbol: Store
+    line: 37
+    sha256: 7c02fbab50b3ad632803fc0835ca8bfa68dd328a56ba0ab5d8bab4c0389d27e6
+  historical_source:
+  - path: /Users/zwd/Downloads/maef_core_p2_5/maef/contracts.py
+    symbol: validate
+    line: 30
+    sha256: 9651a153eecaa147b0dfcfa9e52678dd5db16fae98f579e115e5a3a9717ee181
+  - path: /Users/zwd/Downloads/maef_core_p2_5/maef/project.py
+    symbol: validate_tasks
+    line: 71
+    sha256: 048f2b5cbb003a6143f617aced9ef571f6b54ddc707ebb492acf0385a4cfeb3b
+  current_tests:
+  - path: /Users/zwd/work/project/maef/tests/test_maef.py
+    symbol: test_task_lifecycle_and_evidence
+    line: 116
+    sha256: 538c8d9c16a110d90454ea35994b6ab543cffe2e578637099b3ff4415a7c9c6a
+  historical_tests:
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_core.py
+    symbol: test_static_task_digest_guard
+    line: 42
+    sha256: 315ad40a2ead11120f354a8ef86ecb679fbf91c9febb0fe66454bc5c6c2f4ae8
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_core.py
+    symbol: test_event_and_outbox_v1_1_schema
+    line: 191
+    sha256: 315ad40a2ead11120f354a8ef86ecb679fbf91c9febb0fe66454bc5c6c2f4ae8
+  historical_presence: 实现存在
+  suite_coverage: 列出的测试随本轮套件执行成功；不代表分支/行覆盖率
+  current_support: 局部SQL与字符串引用
+  acceptance: 未满足跨代契约兼容
+  unverified_boundaries: 另有contracts21+5项参考回归，不是运行Store验收
+- capability_id: CAP-03
+  current_source: []
+  historical_source:
+  - path: /Users/zwd/Downloads/maef_core_p2_5/maef/coordinator.py
+    symbol: Coordinator
+    line: 28
+    sha256: d313ec047b8c0e0117d59f3fa9ee6f1f330cb5ef1fd69cd169a368f7fdb0df51
+  current_tests: []
+  historical_tests:
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_core.py
+    symbol: test_coordinator_offline_end_to_end
+    line: 49
+    sha256: 315ad40a2ead11120f354a8ef86ecb679fbf91c9febb0fe66454bc5c6c2f4ae8
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_core.py
+    symbol: test_parallel_dispatch_two_tasks
+    line: 204
+    sha256: 315ad40a2ead11120f354a8ef86ecb679fbf91c9febb0fe66454bc5c6c2f4ae8
+  historical_presence: 实现存在
+  suite_coverage: 列出的测试随本轮套件执行成功；不代表分支/行覆盖率
+  current_support: 无运行时Coordinator；仅.agents/roles/coordinator.md
+  acceptance: 未满足真实执行/并发容量上界
+  unverified_boundaries: Fake/Mock；容量全局原子性未验证
+- capability_id: CAP-04
+  current_source:
+  - path: /Users/zwd/work/project/maef/src/maef/tasks.py
+    symbol: transition
+    line: 40
+    sha256: 61b3db4a16af85359529ccc3bfc52d1996160f5cb261caf6077026d884de5e7e
+  historical_source:
+  - path: /Users/zwd/Downloads/maef_core_p2_5/maef/store.py
+    symbol: transition
+    line: 172
+    sha256: 8a5d4a73b8b9de847f1c07df5a89c89bc565ef433167f0773431f0b1b589d73c
+  - path: /Users/zwd/Downloads/maef_core_p2_5/maef/store.py
+    symbol: complete
+    line: 344
+    sha256: 8a5d4a73b8b9de847f1c07df5a89c89bc565ef433167f0773431f0b1b589d73c
+  current_tests:
+  - path: /Users/zwd/work/project/maef/tests/test_maef.py
+    symbol: test_task_lifecycle_and_evidence
+    line: 116
+    sha256: 538c8d9c16a110d90454ea35994b6ab543cffe2e578637099b3ff4415a7c9c6a
+  - path: /Users/zwd/work/project/maef/tests/test_maef.py
+    symbol: test_revision_conflict
+    line: 132
+    sha256: 538c8d9c16a110d90454ea35994b6ab543cffe2e578637099b3ff4415a7c9c6a
+  historical_tests:
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_core.py
+    symbol: test_coordinator_offline_end_to_end
+    line: 49
+    sha256: 315ad40a2ead11120f354a8ef86ecb679fbf91c9febb0fe66454bc5c6c2f4ae8
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_p2.py
+    symbol: test_concurrent_accept_cas_one_winner
+    line: 208
+    sha256: 1ec25689aed640ecb7370882a077b83b90df074b13b87a2b59d887d5f734bde8
+  historical_presence: 实现存在
+  suite_coverage: 列出的测试随本轮套件执行成功；不代表分支/行覆盖率
+  current_support: 基础任务状态机
+  acceptance: 不满足完整可信完成边界
+  unverified_boundaries: C-01/H-01再次复现
+- capability_id: CAP-05
+  current_source:
+  - path: /Users/zwd/work/project/maef/src/maef/storage.py
+    symbol: Store
+    line: 37
+    sha256: 7c02fbab50b3ad632803fc0835ca8bfa68dd328a56ba0ab5d8bab4c0389d27e6
+  historical_source:
+  - path: /Users/zwd/Downloads/maef_core_p2_5/maef/store.py
+    symbol: migrate
+    line: 292
+    sha256: 8a5d4a73b8b9de847f1c07df5a89c89bc565ef433167f0773431f0b1b589d73c
+  current_tests:
+  - path: /Users/zwd/work/project/maef/tests/test_maef.py
+    symbol: test_task_lifecycle_and_evidence
+    line: 116
+    sha256: 538c8d9c16a110d90454ea35994b6ab543cffe2e578637099b3ff4415a7c9c6a
+  historical_tests:
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_core.py
+    symbol: test_project_db_isolation
+    line: 133
+    sha256: 315ad40a2ead11120f354a8ef86ecb679fbf91c9febb0fe66454bc5c6c2f4ae8
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_p2.py
+    symbol: test_migration_from_p1_has_backup
+    line: 231
+    sha256: 1ec25689aed640ecb7370882a077b83b90df074b13b87a2b59d887d5f734bde8
+  historical_presence: 实现存在
+  suite_coverage: 列出的测试随本轮套件执行成功；不代表分支/行覆盖率
+  current_support: 当前知识/任务DB
+  acceptance: 未满足真实跨代迁移
+  unverified_boundaries: P1测试仅P2改meta模拟；没有真实旧库
+- capability_id: CAP-06
+  current_source:
+  - path: /Users/zwd/work/project/maef/src/maef/tasks.py
+    symbol: require_lease
+    line: 74
+    sha256: 61b3db4a16af85359529ccc3bfc52d1996160f5cb261caf6077026d884de5e7e
+  - path: /Users/zwd/work/project/maef/src/maef/tasks.py
+    symbol: recover
+    line: 116
+    sha256: 61b3db4a16af85359529ccc3bfc52d1996160f5cb261caf6077026d884de5e7e
+  historical_source:
+  - path: /Users/zwd/Downloads/maef_core_p2_5/maef/store.py
+    symbol: claim
+    line: 190
+    sha256: 8a5d4a73b8b9de847f1c07df5a89c89bc565ef433167f0773431f0b1b589d73c
+  - path: /Users/zwd/Downloads/maef_core_p2_5/maef/store.py
+    symbol: heartbeat
+    line: 258
+    sha256: 8a5d4a73b8b9de847f1c07df5a89c89bc565ef433167f0773431f0b1b589d73c
+  current_tests:
+  - path: /Users/zwd/work/project/maef/tests/test_maef.py
+    symbol: test_revision_conflict
+    line: 132
+    sha256: 538c8d9c16a110d90454ea35994b6ab543cffe2e578637099b3ff4415a7c9c6a
+  - path: /Users/zwd/work/project/maef/tests/test_maef.py
+    symbol: test_fencing_and_recovery
+    line: 137
+    sha256: 538c8d9c16a110d90454ea35994b6ab543cffe2e578637099b3ff4415a7c9c6a
+  historical_tests:
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_core.py
+    symbol: test_concurrent_claim_single_winner
+    line: 83
+    sha256: 315ad40a2ead11120f354a8ef86ecb679fbf91c9febb0fe66454bc5c6c2f4ae8
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_core.py
+    symbol: test_expired_stale_epoch_denied
+    line: 111
+    sha256: 315ad40a2ead11120f354a8ef86ecb679fbf91c9febb0fe66454bc5c6c2f4ae8
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_core.py
+    symbol: test_dedup_and_reused_key
+    line: 101
+    sha256: 315ad40a2ead11120f354a8ef86ecb679fbf91c9febb0fe66454bc5c6c2f4ae8
+  historical_presence: 实现存在
+  suite_coverage: 列出的测试随本轮套件执行成功；不代表分支/行覆盖率
+  current_support: 基础revision/token
+  acceptance: 未满足所有活跃状态恢复
+  unverified_boundaries: C-02；test_expired_stale_epoch_denied实际主要测试错epoch，不独立证明真实过期时钟/心跳故障
+- capability_id: CAP-07
+  current_source:
+  - path: /Users/zwd/work/project/maef/src/maef/storage.py
+    symbol: event
+    line: 64
+    sha256: 7c02fbab50b3ad632803fc0835ca8bfa68dd328a56ba0ab5d8bab4c0389d27e6
+  historical_source:
+  - path: /Users/zwd/Downloads/maef_core_p2_5/maef/store.py
+    symbol: claim_outbox
+    line: 217
+    sha256: 8a5d4a73b8b9de847f1c07df5a89c89bc565ef433167f0773431f0b1b589d73c
+  - path: /Users/zwd/Downloads/maef_core_p2_5/maef/store.py
+    symbol: reconcile_unknown
+    line: 380
+    sha256: 8a5d4a73b8b9de847f1c07df5a89c89bc565ef433167f0773431f0b1b589d73c
+  current_tests:
+  - path: /Users/zwd/work/project/maef/tests/test_maef.py
+    symbol: test_task_lifecycle_and_evidence
+    line: 116
+    sha256: 538c8d9c16a110d90454ea35994b6ab543cffe2e578637099b3ff4415a7c9c6a
+  historical_tests:
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_core.py
+    symbol: test_restart_unknown_outbox_never_replayed
+    line: 120
+    sha256: 315ad40a2ead11120f354a8ef86ecb679fbf91c9febb0fe66454bc5c6c2f4ae8
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_core.py
+    symbol: test_event_and_outbox_v1_1_schema
+    line: 191
+    sha256: 315ad40a2ead11120f354a8ef86ecb679fbf91c9febb0fe66454bc5c6c2f4ae8
+  historical_presence: 实现存在
+  suite_coverage: 列出的测试随本轮套件执行成功；不代表分支/行覆盖率
+  current_support: PENDING通知记录，无投递器
+  acceptance: 未满足外部副作用恢复
+  unverified_boundaries: contracts参考层重启重放与历史执行层未知不重放语义不同；不可互代
+- capability_id: CAP-08
+  current_source:
+  - path: /Users/zwd/work/project/maef/src/maef/knowledge.py
+    symbol: approve
+    line: 70
+    sha256: efa5a911b8db19b6dc5e558e23e0370558e864795cea3ea403c0c0ab963d965c
+  historical_source:
+  - path: /Users/zwd/Downloads/maef_core_p2_5/maef/governance.py
+    symbol: ApprovalVerifier
+    line: 67
+    sha256: 54903356445fd551961818a5fa5b8f3713e3f232658ad3842d768b41a7dcde98
+  - path: /Users/zwd/Downloads/maef_core_p2_5/maef/governance.py
+    symbol: TrustStore
+    line: 35
+    sha256: 54903356445fd551961818a5fa5b8f3713e3f232658ad3842d768b41a7dcde98
+  current_tests:
+  - path: /Users/zwd/work/project/maef/tests/test_maef.py
+    symbol: test_changed_evidence_invalidates_approval
+    line: 84
+    sha256: 538c8d9c16a110d90454ea35994b6ab543cffe2e578637099b3ff4415a7c9c6a
+  historical_tests:
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_p2.py
+    symbol: test_trusted_requirement_and_baseline
+    line: 105
+    sha256: 1ec25689aed640ecb7370882a077b83b90df074b13b87a2b59d887d5f734bde8
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_p2.py
+    symbol: test_forged_signer_and_bad_policy
+    line: 162
+    sha256: 1ec25689aed640ecb7370882a077b83b90df074b13b87a2b59d887d5f734bde8
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_p2.py
+    symbol: test_unsigned_mutated_task_denied
+    line: 245
+    sha256: 1ec25689aed640ecb7370882a077b83b90df074b13b87a2b59d887d5f734bde8
+  historical_presence: 实现存在
+  suite_coverage: 列出的测试随本轮套件执行成功；不代表分支/行覆盖率
+  current_support: 文本批准及摘要约束
+  acceptance: 不满足全API不可绕过可信边界
+  unverified_boundaries: H-01；密钥吊销/信任库边界与真实身份未验收
+- capability_id: CAP-09
+  current_source:
+  - path: /Users/zwd/work/project/maef/src/maef/tasks.py
+    symbol: finish
+    line: 102
+    sha256: 61b3db4a16af85359529ccc3bfc52d1996160f5cb261caf6077026d884de5e7e
+  historical_source:
+  - path: /Users/zwd/Downloads/maef_core_p2_5/maef/quality.py
+    symbol: QualityGate
+    line: 34
+    sha256: a19308bf7e32060c2a5ef742dad48578d4288ffb54a8a47d15e3f3df8bd27fe9
+  current_tests:
+  - path: /Users/zwd/work/project/maef/tests/test_maef.py
+    symbol: test_task_lifecycle_and_evidence
+    line: 116
+    sha256: 538c8d9c16a110d90454ea35994b6ab543cffe2e578637099b3ff4415a7c9c6a
+  historical_tests:
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_p2.py
+    symbol: test_full_p2_signed_approval_quality_integration_acceptance
+    line: 129
+    sha256: 1ec25689aed640ecb7370882a077b83b90df074b13b87a2b59d887d5f734bde8
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_p2.py
+    symbol: test_mutated_worktree_fails_integrity
+    line: 182
+    sha256: 1ec25689aed640ecb7370882a077b83b90df074b13b87a2b59d887d5f734bde8
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_p2.py
+    symbol: test_quality_fails_and_cannot_accept
+    line: 170
+    sha256: 1ec25689aed640ecb7370882a077b83b90df074b13b87a2b59d887d5f734bde8
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_p2.py
+    symbol: test_current_head_undoes_integration
+    line: 280
+    sha256: 1ec25689aed640ecb7370882a077b83b90df074b13b87a2b59d887d5f734bde8
+  historical_presence: 实现存在
+  suite_coverage: 列出的测试随本轮套件执行成功；不代表分支/行覆盖率
+  current_support: 非空证据门槛
+  acceptance: 未满足完整树/外部CI身份/可信完成
+  unverified_boundaries: PatchRunner与临时密钥夹具；完整基线/环境未绑定
+- capability_id: CAP-10
+  current_source:
+  - path: /Users/zwd/work/project/maef/src/maef/knowledge.py
+    symbol: capture
+    line: 10
+    sha256: efa5a911b8db19b6dc5e558e23e0370558e864795cea3ea403c0c0ab963d965c
+  historical_source:
+  - path: /Users/zwd/Downloads/maef_core_p2_5/maef/session_bridge.py
+    symbol: SessionBridge
+    line: 79
+    sha256: e0ef965bd60e5559fdfe41ee4b4b6f90b2d3c4186880b190144d4326637adc38
+  - path: /Users/zwd/Downloads/maef_core_p2_5/maef/mcp_server.py
+    symbol: BridgeMCP
+    line: 50
+    sha256: 383f690e8c6f720150a537ca8b7bb8e3c890f1184522e78b0a8a1229e0cca341
+  current_tests:
+  - path: /Users/zwd/work/project/maef/tests/test_maef.py
+    symbol: test_source_dedupe
+    line: 97
+    sha256: 538c8d9c16a110d90454ea35994b6ab543cffe2e578637099b3ff4415a7c9c6a
+  historical_tests:
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_bridge.py
+    symbol: test_sessions_messaging_ack_resume
+    line: 47
+    sha256: 206748c4fa2250d21150bf9ebaeafb94cd4d0e664075f4576bdf073c91edd0aa
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_bridge.py
+    symbol: test_mcp_stdio_roundtrip
+    line: 121
+    sha256: 206748c4fa2250d21150bf9ebaeafb94cd4d0e664075f4576bdf073c91edd0aa
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_bridge.py
+    symbol: test_execution_feed_rollback_is_atomic
+    line: 231
+    sha256: 206748c4fa2250d21150bf9ebaeafb94cd4d0e664075f4576bdf073c91edd0aa
+  historical_presence: 实现存在
+  suite_coverage: 列出的测试随本轮套件执行成功；不代表分支/行覆盖率
+  current_support: archive仅捕获知识
+  acceptance: 仅本地夹具通过，真实跨机不满足
+  unverified_boundaries: MCPstdio传输不是远程聊天采集；触发器回滚仅SQLite
+- capability_id: CAP-11
+  current_source:
+  - path: /Users/zwd/work/project/maef/src/maef/cli.py
+    symbol: execute
+    line: 72
+    sha256: 4ab116c95255ac362deef223fc3e148c994e702df8506be287373584caa86d7b
+  historical_source:
+  - path: /Users/zwd/Downloads/maef_core_p2_5/maef/runners.py
+    symbol: CodexCLIRunner
+    line: 95
+    sha256: 45d8541cac2c32e93fcbd085ed878b6c092114af3bf3f05c72f023df3db577d7
+  current_tests: []
+  historical_tests:
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_core.py
+    symbol: test_codex_cli_adapter_mock_and_worktree
+    line: 146
+    sha256: 315ad40a2ead11120f354a8ef86ecb679fbf91c9febb0fe66454bc5c6c2f4ae8
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_core.py
+    symbol: test_codex_failure_fails_closed
+    line: 173
+    sha256: 315ad40a2ead11120f354a8ef86ecb679fbf91c9febb0fe66454bc5c6c2f4ae8
+  historical_presence: 实现存在
+  suite_coverage: 列出的测试随本轮套件执行成功；不代表分支/行覆盖率
+  current_support: 仅doctor可执行文件检测
+  acceptance: 真实Runner/沙盒验收未满足
+  unverified_boundaries: 本轮不执行真实CLI；Mock不是实际sandbox
+- capability_id: CAP-12
+  current_source: []
+  historical_source: []
+  current_tests: []
+  historical_tests: []
+  historical_presence: 仅Skill文档/角色模板存在，无运行时等价代码
+  suite_coverage: 无命名运行时自动化测试；原有TOML/脚本语法记录不等于实际角色加载
+  current_support: 仅AGENTS/.agents角色规则
+  acceptance: 实际原生角色加载未验收
+  unverified_boundaries: 原先TOML/bash -n仅语法；Skill语义不是事务/认证；本轮未激活Skill
+  document_assets:
+  - path: /Users/zwd/Downloads/maef-codex-native-zh-v2.1/skill/maef/SKILL.md
+    line: 1
+    sha256: 41d2ace81694ebfbfbf44eb91492db62dd41472da539d622c1349c04eea05b2d
+    evidence_type: DOCUMENT_OR_TEMPLATE_NOT_RUNTIME
+  - path: /Users/zwd/Downloads/maef-codex-native-zh-v2.1/skill/maef/references/delegation.md
+    line: 1
+    sha256: 971aec46bf9d3dff0164dbdc3a629d0a8f11208b69872781174f7622a18d6560
+    evidence_type: DOCUMENT_OR_TEMPLATE_NOT_RUNTIME
+  - path: /Users/zwd/Downloads/maef-codex-native-zh-v2.1/skill/maef/references/workflow.md
+    line: 1
+    sha256: 7b86b52e13b7938488df3a1a7f59d328bfe921d339287672b723f3db3f659af7
+    evidence_type: DOCUMENT_OR_TEMPLATE_NOT_RUNTIME
+  - path: /Users/zwd/Downloads/maef-codex-native-zh-v2.1/skill/maef/assets/project-template/.codex/config.toml
+    line: 1
+    sha256: 4a33b52d4953d0a7382dfe7df1cf06bf8898c830b251f409b7f7e1e20a0a874d
+    evidence_type: DOCUMENT_OR_TEMPLATE_NOT_RUNTIME
+  - path: /Users/zwd/Downloads/maef-codex-native-zh-v2.1/skill/maef/assets/project-template/.codex/agents/architect.toml
+    line: 1
+    sha256: 612d5ab3d5dca5843ee7e6b00976507e4f7de435b439064698d72bcbd6bfb30f
+    evidence_type: DOCUMENT_OR_TEMPLATE_NOT_RUNTIME
+  - path: /Users/zwd/Downloads/maef-codex-native-zh-v2.1/skill/maef/assets/project-template/.codex/agents/developer.toml
+    line: 1
+    sha256: 85dbf1ff15af9fb263920ce4346f687977cb37c917d3edb6801277f41a188b9d
+    evidence_type: DOCUMENT_OR_TEMPLATE_NOT_RUNTIME
+  - path: /Users/zwd/Downloads/maef-codex-native-zh-v2.1/skill/maef/assets/project-template/.codex/agents/maef_explorer.toml
+    line: 1
+    sha256: b0b793ede2da795ecace0ca76984fe71d972de1844496c4bbb62bc93522a07d7
+    evidence_type: DOCUMENT_OR_TEMPLATE_NOT_RUNTIME
+  - path: /Users/zwd/Downloads/maef-codex-native-zh-v2.1/skill/maef/assets/project-template/.codex/agents/requirements.toml
+    line: 1
+    sha256: 496fdee4041d8fc5e7ddbd5d0b4b0cf06331c0b107c83c68f4808d8f31066a02
+    evidence_type: DOCUMENT_OR_TEMPLATE_NOT_RUNTIME
+  - path: /Users/zwd/Downloads/maef-codex-native-zh-v2.1/skill/maef/assets/project-template/.codex/agents/reviewer.toml
+    line: 1
+    sha256: b37e90c87575ef79cf0609d8c98ff55251f42298d3e1059190e84180d31d3f52
+    evidence_type: DOCUMENT_OR_TEMPLATE_NOT_RUNTIME
+  - path: /Users/zwd/Downloads/maef-codex-native-zh-v2.1/skill/maef/assets/project-template/.codex/agents/tester.toml
+    line: 1
+    sha256: a43c9bba2abf25285a5ef98d4627543916320390cdbe634ab610abab79a15773
+    evidence_type: DOCUMENT_OR_TEMPLATE_NOT_RUNTIME
+- capability_id: CAP-13
+  current_source: []
+  historical_source:
+  - path: /Users/zwd/Downloads/maef_core_p2_5/maef/runners.py
+    symbol: GitWorkspace
+    line: 41
+    sha256: 45d8541cac2c32e93fcbd085ed878b6c092114af3bf3f05c72f023df3db577d7
+  - path: /Users/zwd/Downloads/maef_core_p2_5/maef/runners.py
+    symbol: assert_changed_paths
+    line: 76
+    sha256: 45d8541cac2c32e93fcbd085ed878b6c092114af3bf3f05c72f023df3db577d7
+  current_tests: []
+  historical_tests:
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_core.py
+    symbol: test_changed_paths_detected_and_denied
+    line: 220
+    sha256: 315ad40a2ead11120f354a8ef86ecb679fbf91c9febb0fe66454bc5c6c2f4ae8
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_core.py
+    symbol: test_codex_cli_adapter_mock_and_worktree
+    line: 146
+    sha256: 315ad40a2ead11120f354a8ef86ecb679fbf91c9febb0fe66454bc5c6c2f4ae8
+  historical_presence: 实现存在
+  suite_coverage: 列出的测试随本轮套件执行成功；不代表分支/行覆盖率
+  current_support: 无工作树执行器
+  acceptance: 仅文件作用域夹具通过
+  unverified_boundaries: 同OS用户Git对象/环境仍共享，非权限隔离
+- capability_id: CAP-14
+  current_source:
+  - path: /Users/zwd/work/project/maef/src/maef/knowledge.py
+    symbol: reconcile
+    line: 98
+    sha256: efa5a911b8db19b6dc5e558e23e0370558e864795cea3ea403c0c0ab963d965c
+  - path: /Users/zwd/work/project/maef/src/maef/tasks.py
+    symbol: recover
+    line: 116
+    sha256: 61b3db4a16af85359529ccc3bfc52d1996160f5cb261caf6077026d884de5e7e
+  historical_source:
+  - path: /Users/zwd/Downloads/maef_core_p2_5/maef/store.py
+    symbol: reconcile_unknown
+    line: 380
+    sha256: 8a5d4a73b8b9de847f1c07df5a89c89bc565ef433167f0773431f0b1b589d73c
+  - path: /Users/zwd/Downloads/maef_core_p2_5/maef/store.py
+    symbol: migrate
+    line: 292
+    sha256: 8a5d4a73b8b9de847f1c07df5a89c89bc565ef433167f0773431f0b1b589d73c
+  current_tests:
+  - path: /Users/zwd/work/project/maef/tests/test_maef.py
+    symbol: test_fencing_and_recovery
+    line: 137
+    sha256: 538c8d9c16a110d90454ea35994b6ab543cffe2e578637099b3ff4415a7c9c6a
+  historical_tests:
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_core.py
+    symbol: test_restart_unknown_outbox_never_replayed
+    line: 120
+    sha256: 315ad40a2ead11120f354a8ef86ecb679fbf91c9febb0fe66454bc5c6c2f4ae8
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_p2.py
+    symbol: test_migration_from_p1_has_backup
+    line: 231
+    sha256: 1ec25689aed640ecb7370882a077b83b90df074b13b87a2b59d887d5f734bde8
+  historical_presence: 实现存在
+  suite_coverage: 列出的测试随本轮套件执行成功；不代表分支/行覆盖率
+  current_support: 有限恢复与基础测试
+  acceptance: 真实崩溃/跨代/外部效果验收未满足
+  unverified_boundaries: 不是kill进程/磁盘损坏/活动WAL综合恢复测试
+- capability_id: CAP-15
+  current_source:
+  - path: /Users/zwd/work/project/maef/src/maef/knowledge.py
+    symbol: capture
+    line: 10
+    sha256: efa5a911b8db19b6dc5e558e23e0370558e864795cea3ea403c0c0ab963d965c
+  - path: /Users/zwd/work/project/maef/src/maef/knowledge.py
+    symbol: reconcile
+    line: 98
+    sha256: efa5a911b8db19b6dc5e558e23e0370558e864795cea3ea403c0c0ab963d965c
+  historical_source: []
+  current_tests:
+  - path: /Users/zwd/work/project/maef/tests/test_maef.py
+    symbol: test_approval_publish_and_no_overwrite
+    line: 73
+    sha256: 538c8d9c16a110d90454ea35994b6ab543cffe2e578637099b3ff4415a7c9c6a
+  - path: /Users/zwd/work/project/maef/tests/test_maef.py
+    symbol: test_source_dedupe
+    line: 97
+    sha256: 538c8d9c16a110d90454ea35994b6ab543cffe2e578637099b3ff4415a7c9c6a
+  - path: /Users/zwd/work/project/maef/tests/test_maef.py
+    symbol: test_capture_with_newline_is_stable
+    line: 90
+    sha256: 538c8d9c16a110d90454ea35994b6ab543cffe2e578637099b3ff4415a7c9c6a
+  - path: /Users/zwd/work/project/maef/tests/test_maef.py
+    symbol: test_changed_evidence_invalidates_approval
+    line: 84
+    sha256: 538c8d9c16a110d90454ea35994b6ab543cffe2e578637099b3ff4415a7c9c6a
+  historical_tests: []
+  historical_presence: 无等价Knowledge Manager；SessionBridge仅互补
+  suite_coverage: 列出的测试随本轮套件执行成功；不代表分支/行覆盖率
+  current_support: 当前知识生命周期部分实现
+  acceptance: P0-01契约尚无实现
+  unverified_boundaries: 历史无等价模块；C-03；未测试并发去重/持久恢复；C-04 direct API换行误判已复现；source_ref仅DB保存
+- capability_id: CAP-16
+  current_source:
+  - path: /Users/zwd/work/project/maef/src/maef/projects.py
+    symbol: integrate
+    line: 45
+    sha256: d1468463c354039103fac5f059bee6af4d52044fec88631bc74da1c549c34f68
+  - path: /Users/zwd/work/project/maef/src/maef/feedback.py
+    symbol: import_feedback
+    line: 20
+    sha256: 6cbf2f01801009b6864d66f6c793325cf39578335e168c888ef60fa863441e67
+  historical_source:
+  - path: /Users/zwd/Downloads/maef_core_p2_5/maef/project.py
+    symbol: load_project
+    line: 125
+    sha256: 048f2b5cbb003a6143f617aced9ef571f6b54ddc707ebb492acf0385a4cfeb3b
+  current_tests:
+  - path: /Users/zwd/work/project/maef/tests/test_maef.py
+    symbol: test_project_integrate_previews_and_refuses_overwrite
+    line: 54
+    sha256: 538c8d9c16a110d90454ea35994b6ab543cffe2e578637099b3ff4415a7c9c6a
+  - path: /Users/zwd/work/project/maef/tests/test_maef.py
+    symbol: test_feedback_capture
+    line: 152
+    sha256: 538c8d9c16a110d90454ea35994b6ab543cffe2e578637099b3ff4415a7c9c6a
+  historical_tests:
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_core.py
+    symbol: test_project_load_and_schema
+    line: 23
+    sha256: 315ad40a2ead11120f354a8ef86ecb679fbf91c9febb0fe66454bc5c6c2f4ae8
+  historical_presence: 实现存在
+  suite_coverage: 列出的测试随本轮套件执行成功；不代表分支/行覆盖率
+  current_support: 候选适配和反馈；current-config另验证import
+  acceptance: 真实UIM兼容未满足
+  unverified_boundaries: generic fixture不代表UIM；本轮未访问UIM
+- capability_id: CAP-17
+  current_source:
+  - path: /Users/zwd/work/project/maef/src/maef/context.py
+    symbol: build
+    line: 10
+    sha256: c3a5a49f7478e60cc02ceeac67c36433390a054695670b92b1f6dfe9c3477408
+  historical_source:
+  - path: /Users/zwd/Downloads/maef_core_p2_5/maef/session_bridge.py
+    symbol: handoff
+    line: 273
+    sha256: e0ef965bd60e5559fdfe41ee4b4b6f90b2d3c4186880b190144d4326637adc38
+  - path: /Users/zwd/Downloads/maef_core_p2_5/maef/session_bridge.py
+    symbol: export_status
+    line: 329
+    sha256: e0ef965bd60e5559fdfe41ee4b4b6f90b2d3c4186880b190144d4326637adc38
+  current_tests:
+  - path: /Users/zwd/work/project/maef/tests/test_maef.py
+    symbol: test_bounded_context
+    line: 156
+    sha256: 538c8d9c16a110d90454ea35994b6ab543cffe2e578637099b3ff4415a7c9c6a
+  historical_tests:
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_bridge.py
+    symbol: test_export_does_not_leak_body
+    line: 137
+    sha256: 206748c4fa2250d21150bf9ebaeafb94cd4d0e664075f4576bdf073c91edd0aa
+  - path: /Users/zwd/Downloads/maef_core_p2_5/tests/test_bridge.py
+    symbol: test_global_feed_redacts_private_messages
+    line: 202
+    sha256: 206748c4fa2250d21150bf9ebaeafb94cd4d0e664075f4576bdf073c91edd0aa
+  historical_presence: 实现存在
+  suite_coverage: 列出的测试随本轮套件执行成功；不代表分支/行覆盖率
+  current_support: 有界入口摘要
+  acceptance: 基础预算/脱敏夹具通过；完整恢复验收未满足
+  unverified_boundaries: 真实全上下文预算/陈旧判断/来源真实性未覆盖

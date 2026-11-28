@@ -1,0 +1,210 @@
+[
+  {
+    "id": "git-source",
+    "command": [
+      "git",
+      "show",
+      "--no-patch",
+      "--format=fuller",
+      "13306414b8d9a942dd577ba19166375b8ff749af"
+    ],
+    "cwd": "/Users/zwd/work/project/maef",
+    "environment_delta": {},
+    "exit_code": 0,
+    "stdout": "commit 13306414b8d9a942dd577ba19166375b8ff749af\nAuthor:     zwdjoin <zwdjoin@163.com>\nAuthorDate: Sat Nov 28 22:46:57 2026 +0800\nCommit:     zwdjoin <zwdjoin@163.com>\nCommitDate: Sat Nov 28 22:46:57 2026 +0800\n\n    完成 HIST-001 历史能力复用评审与待批准迁移设计\n",
+    "stderr": "",
+    "elapsed_seconds": 0.024
+  },
+  {
+    "id": "import-source",
+    "command": [
+      "/private/tmp/maef-hist-001/venv/bin/python",
+      "-c",
+      "import maef,sys; print(sys.version); print(maef.__file__)"
+    ],
+    "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-hist001-recheck-i8o5x61h/source",
+    "environment_delta": {
+      "PATH_prepend": "/private/tmp/maef-hist-001/venv/bin",
+      "PYTHONPATH": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-hist001-recheck-i8o5x61h/source",
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "exit_code": 0,
+    "stdout": "3.11.17 (main, Oct  1 2026, 00:48:48) [Clang 21.0.0 (clang-2100.3.34.2)]\n/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-hist001-recheck-i8o5x61h/source/maef/__init__.py\n",
+    "stderr": "",
+    "elapsed_seconds": 0.03
+  },
+  {
+    "id": "current-15",
+    "command": [
+      "/Users/zwd/work/project/maef/.venv/bin/python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-v"
+    ],
+    "cwd": "/Users/zwd/work/project/maef",
+    "environment_delta": {},
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "test_bounded_context (test_maef.FeedbackTests.test_bounded_context) ... ok\ntest_feedback_capture (test_maef.FeedbackTests.test_feedback_capture) ... ok\ntest_approval_publish_and_no_overwrite (test_maef.KnowledgeTests.test_approval_publish_and_no_overwrite) ... ok\ntest_capture_with_newline_is_stable (test_maef.KnowledgeTests.test_capture_with_newline_is_stable) ... ok\ntest_changed_evidence_invalidates_approval (test_maef.KnowledgeTests.test_changed_evidence_invalidates_approval) ... ok\ntest_path_escape_rejected (test_maef.KnowledgeTests.test_path_escape_rejected) ... ok\ntest_source_dedupe (test_maef.KnowledgeTests.test_source_dedupe) ... ok\ntest_symlink_escape_rejected (test_maef.KnowledgeTests.test_symlink_escape_rejected) ... ok\ntest_init_non_destructive (test_maef.ProjectTests.test_init_non_destructive) ... ok\ntest_project_integrate_previews_and_refuses_overwrite (test_maef.ProjectTests.test_project_integrate_previews_and_refuses_overwrite) ... ok\ntest_readonly_audit (test_maef.ProjectTests.test_readonly_audit) ... ok\ntest_scaffold_only_adds_missing_directories (test_maef.ProjectTests.test_scaffold_only_adds_missing_directories) ... ok\ntest_fencing_and_recovery (test_maef.TaskTests.test_fencing_and_recovery) ... ok\ntest_revision_conflict (test_maef.TaskTests.test_revision_conflict) ... ok\ntest_task_lifecycle_and_evidence (test_maef.TaskTests.test_task_lifecycle_and_evidence) ... ok\n\n----------------------------------------------------------------------\nRan 15 tests in 2.075s\n\nOK\n",
+    "elapsed_seconds": 2.187
+  },
+  {
+    "id": "current-config",
+    "command": [
+      "/Users/zwd/work/project/maef/.venv/bin/python",
+      "scripts/verify_environment.py"
+    ],
+    "cwd": "/Users/zwd/work/project/maef",
+    "environment_delta": {},
+    "exit_code": 0,
+    "stdout": "PASS: TOML, generated JSON fields, candidate lock, session capture, SQLite integrity, feedback import\nLIMIT: no formal JSON Schema validator exists in Core v0.1.0; no UIM or real Runner validation\n",
+    "stderr": "",
+    "elapsed_seconds": 0.228
+  },
+  {
+    "id": "historical-49",
+    "command": [
+      "/private/tmp/maef-hist-001/venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_core.py",
+      "tests/test_p2.py",
+      "tests/test_bridge.py",
+      "-p",
+      "no:cacheprovider"
+    ],
+    "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-hist001-recheck-i8o5x61h/source",
+    "environment_delta": {
+      "PATH_prepend": "/private/tmp/maef-hist-001/venv/bin",
+      "PYTHONPATH": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-hist001-recheck-i8o5x61h/source",
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "exit_code": 0,
+    "stdout": ".................................................                        [100%]\n49 passed in 25.77s\n",
+    "stderr": "",
+    "elapsed_seconds": 26.059
+  },
+  {
+    "id": "contracts-26",
+    "command": [
+      "/private/tmp/maef-hist-001/venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "-p",
+      "no:cacheprovider"
+    ],
+    "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-hist001-recheck-i8o5x61h/source/contracts",
+    "environment_delta": {
+      "PATH_prepend": "/private/tmp/maef-hist-001/venv/bin",
+      "PYTHONPATH": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-hist001-recheck-i8o5x61h/source",
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "exit_code": 0,
+    "stdout": "..........................                                               [100%]\n",
+    "stderr": "",
+    "elapsed_seconds": 1.857
+  },
+  {
+    "id": "collect-49",
+    "command": [
+      "/private/tmp/maef-hist-001/venv/bin/python",
+      "-m",
+      "pytest",
+      "--collect-only",
+      "-q",
+      "tests/test_core.py",
+      "tests/test_p2.py",
+      "tests/test_bridge.py",
+      "-p",
+      "no:cacheprovider"
+    ],
+    "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-hist001-recheck-i8o5x61h/source",
+    "environment_delta": {
+      "PATH_prepend": "/private/tmp/maef-hist-001/venv/bin",
+      "PYTHONPATH": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-hist001-recheck-i8o5x61h/source",
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "exit_code": 0,
+    "stdout": "tests/test_core.py::test_project_load_and_schema\ntests/test_core.py::test_lock_mismatch_fail_closed\ntests/test_core.py::test_path_escape\ntests/test_core.py::test_static_task_digest_guard\ntests/test_core.py::test_coordinator_offline_end_to_end\ntests/test_core.py::test_fake_runner_is_not_delivery_approval\ntests/test_core.py::test_concurrent_claim_single_winner\ntests/test_core.py::test_dedup_and_reused_key\ntests/test_core.py::test_expired_stale_epoch_denied\ntests/test_core.py::test_restart_unknown_outbox_never_replayed\ntests/test_core.py::test_project_db_isolation\ntests/test_core.py::test_cli_tick\ntests/test_core.py::test_codex_cli_adapter_mock_and_worktree\ntests/test_core.py::test_codex_failure_fails_closed\ntests/test_core.py::test_event_and_outbox_v1_1_schema\ntests/test_core.py::test_parallel_dispatch_two_tasks\ntests/test_core.py::test_changed_paths_detected_and_denied\ntests/test_core.py::test_runtime_db_must_be_git_ignored\ntests/test_p2.py::test_trusted_requirement_and_baseline\ntests/test_p2.py::test_delivery_without_trust_fails_closed\ntests/test_p2.py::test_fake_runner_cannot_complete\ntests/test_p2.py::test_full_p2_signed_approval_quality_integration_acceptance\ntests/test_p2.py::test_modified_requirement_denies_start\ntests/test_p2.py::test_forged_signer_and_bad_policy\ntests/test_p2.py::test_quality_fails_and_cannot_accept\ntests/test_p2.py::test_mutated_worktree_fails_integrity\ntests/test_p2.py::test_wrong_integration_and_signer_denied\ntests/test_p2.py::test_concurrent_accept_cas_one_winner\ntests/test_p2.py::test_migration_from_p1_has_backup\ntests/test_p2.py::test_unsigned_mutated_task_denied\ntests/test_p2.py::test_trust_store_inside_project_denied\ntests/test_p2.py::test_policy_change_invalidates_old_gate\ntests/test_p2.py::test_current_head_undoes_integration\ntests/test_bridge.py::test_backfill_p2_task_events\ntests/test_bridge.py::test_idempotent_initialize\ntests/test_bridge.py::test_sessions_messaging_ack_resume\ntests/test_bridge.py::test_broadcast_and_unknown_target\ntests/test_bridge.py::test_closed_session_cannot_send\ntests/test_bridge.py::test_concurrent_senders_monotonic_feed\ntests/test_bridge.py::test_mcp_no_governance_mutations\ntests/test_bridge.py::test_mcp_stdio_roundtrip\ntests/test_bridge.py::test_export_does_not_leak_body\ntests/test_bridge.py::test_bridge_not_shared_between_projects\ntests/test_bridge.py::test_cli_bridge_commands\ntests/test_bridge.py::test_mcp_rejects_closed_session\ntests/test_bridge.py::test_public_p25_schemas\ntests/test_bridge.py::test_global_feed_redacts_private_messages\ntests/test_bridge.py::test_status_symlink_cannot_overwrite_project_file\ntests/test_bridge.py::test_execution_feed_rollback_is_atomic\n\n49 tests collected in 0.06s\n",
+    "stderr": "",
+    "elapsed_seconds": 0.261
+  },
+  {
+    "id": "collect-26",
+    "command": [
+      "/private/tmp/maef-hist-001/venv/bin/python",
+      "-m",
+      "pytest",
+      "--collect-only",
+      "-q",
+      "-p",
+      "no:cacheprovider"
+    ],
+    "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-hist001-recheck-i8o5x61h/source/contracts",
+    "environment_delta": {
+      "PATH_prepend": "/private/tmp/maef-hist-001/venv/bin",
+      "PYTHONPATH": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-hist001-recheck-i8o5x61h/source",
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "exit_code": 0,
+    "stdout": "tests/test_contracts.py: 21\ntests/test_runtime.py: 5\n\n",
+    "stderr": "",
+    "elapsed_seconds": 0.17
+  },
+  {
+    "id": "current-defects",
+    "command": [
+      "/Users/zwd/work/project/maef/.venv/bin/python",
+      "/Users/zwd/work/project/maef/quality/reports/HIST-001/probes.py",
+      "current"
+    ],
+    "cwd": "/Users/zwd/work/project/maef",
+    "environment_delta": {},
+    "exit_code": 0,
+    "stdout": "C-01: generic transition without token => VERIFYING\nC-02: VERIFYING recovery rejected: MAEFError 只有 LEASED / RUNNING 状态可恢复\nC-03: reconcile with unindexed inbox file => {\"ok\": true, \"issues\": []}\n",
+    "stderr": "",
+    "elapsed_seconds": 0.094
+  },
+  {
+    "id": "historical-defects",
+    "command": [
+      "/private/tmp/maef-hist-001/venv/bin/python",
+      "/Users/zwd/work/project/maef/quality/reports/HIST-001/probes.py",
+      "historical"
+    ],
+    "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-hist001-recheck-i8o5x61h/source",
+    "environment_delta": {
+      "PATH_prepend": "/private/tmp/maef-hist-001/venv/bin",
+      "PYTHONPATH": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-hist001-recheck-i8o5x61h/source",
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "exit_code": 0,
+    "stdout": "H-01: generic Store.transition planned->completed without signature/gate => {'execution_id': 'RUN-001', 'version': 2, 'state': 'completed'}\nH-01 acceptance proof => None\nH-02: arbitrary actor label accepted (metadata only) => claimed-human\nSQLite integrity => ok\n",
+    "stderr": "",
+    "elapsed_seconds": 0.151
+  },
+  {
+    "id": "dependencies",
+    "command": [
+      "/private/tmp/maef-hist-001/venv/bin/python",
+      "-m",
+      "pip",
+      "freeze"
+    ],
+    "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-hist001-recheck-i8o5x61h/source",
+    "environment_delta": {
+      "PATH_prepend": "/private/tmp/maef-hist-001/venv/bin",
+      "PYTHONPATH": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-hist001-recheck-i8o5x61h/source",
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "exit_code": 0,
+    "stdout": "attrs==26.1.0\ncffi==2.1.1\ncryptography==50.0.2\niniconfig==2.3.1\njsonschema==4.26.0\njsonschema-specifications==2025.9.1\n# Editable install with no version control (maef-core==0.2.5)\n-e /private/tmp/maef-hist-001/source\npackaging==26.4\npluggy==1.7.0\npycparser==3.12\nPygments==2.21.0\npytest==9.2.0\nPyYAML==6.0.4\nreferencing==0.37.0\nrpds-py==2026.9.1\ntyping_extensions==4.16.0\n",
+    "stderr": "WARNING: The directory '/Users/zwd/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.\n",
+    "elapsed_seconds": 0.227
+  }
+]

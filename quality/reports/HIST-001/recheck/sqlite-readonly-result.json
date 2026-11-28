@@ -1,0 +1,9 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "quality/reports/HIST-001/recheck/sqlite_readonly_probe.py"
+  ],
+  "exit_code": 0,
+  "stdout": "{\n  \"result\": \"PASS_PRIMITIVE_ONLY\",\n  \"write_rejected\": \"attempt to write a readonly database\",\n  \"query_interrupted\": \"interrupted\",\n  \"restart_read_original\": true,\n  \"missing_db_error\": \"unable to open database file\",\n  \"hash_mtime_mode_and_namespace_unchanged\": true,\n  \"new_sidecars\": false,\n  \"limits\": \"temporary rollback-journal fixture only; no scanner, active WAL, OS mount/syscall tracing or cross-file snapshot proof\"\n}\n",
+  "stderr": ""
+}

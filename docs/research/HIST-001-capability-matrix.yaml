@@ -27,6 +27,10 @@ capabilities:
   acceptance_conditions: 真实发布来源、锁格式映射、摘要不匹配拒绝、旧配置只读
   evidence_sources: src/maef/projects.py；历史 maef/project.py；asset-check.json；test_core.py
   dependencies: Git；历史 PyYAML/jsonschema/referencing
+  evidence_recheck_id: CAP-01
+  current_support_rechecked: 候选JSON集成
+  acceptance_rechecked: 未满足真实发布来源/UIM兼容验收
+  verification_limitations: 开发夹具manifest；真实项目加载/来源未验证
 - capability_id: CAP-02
   module: 领域模型及数据契约
   current_implementation: 字符串任务引用；SQL 和 Markdown 契约，无 JSON Schema
@@ -43,6 +47,10 @@ capabilities:
   acceptance_conditions: 保留既有契约；先双向映射、未知字段/状态拒绝、损失清单为零
   evidence_sources: docs/contracts/CONTRACTS.md；历史 maef/contracts.py,schemas/；contracts/tests/
   dependencies: jsonschema Draft202012；referencing；PyYAML
+  evidence_recheck_id: CAP-02
+  current_support_rechecked: 局部SQL与字符串引用
+  acceptance_rechecked: 未满足跨代契约兼容
+  verification_limitations: 另有contracts21+5项参考回归，不是运行Store验收
 - capability_id: CAP-03
   module: Coordinator
   current_implementation: 仅 .agents/roles/coordinator.md，无运行时 Coordinator
@@ -58,6 +66,10 @@ capabilities:
   acceptance_conditions: 显式 Runner 选择、容量竞争探针、签名门禁及原生执行边界通过
   evidence_sources: 历史 maef/coordinator.py；tests/test_core.py；validation.json
   dependencies: Project/Store/Runner/ApprovalVerifier
+  evidence_recheck_id: CAP-03
+  current_support_rechecked: 无运行时Coordinator；仅.agents/roles/coordinator.md
+  acceptance_rechecked: 未满足真实执行/并发容量上界
+  verification_limitations: Fake/Mock；容量全局原子性未验证
 - capability_id: CAP-04
   module: Task State Machine
   current_implementation: CREATED→READY→LEASED→RUNNING→VERIFYING→DONE 等
@@ -73,12 +85,16 @@ capabilities:
   acceptance_conditions: 显式状态映射；通用 API 禁止完成旁路；旧 DONE 导入待复核；拒绝用数字偏移推 revision
   evidence_sources: src/maef/tasks.py；历史 maef/store.py；probes.py；ADR-003
   dependencies: SQLite 事务；领域契约
+  evidence_recheck_id: CAP-04
+  current_support_rechecked: 基础任务状态机
+  acceptance_rechecked: 不满足完整可信完成边界
+  verification_limitations: C-01/H-01再次复现
 - capability_id: CAP-05
   module: SQLite 结构与迁移
   current_implementation: tasks/leases/knowledge/approvals/events/outbox；无 schema meta
   historical_implementation: meta/executions/attempts/commands/events/outbox/review_candidates/quality_gates/acceptance_proofs
     + bridge_*
-  implementation_completeness: 已实现且测试；跨代真实迁移当前无法验证
+  implementation_completeness: 当前基础SQLite已实现；历史合成备份测试通过，真实跨代迁移未验证
   data_contract_difference: 同名 events/outbox 列完全不兼容；历史单 DB 校验 project_id
   api_difference: Store(root).con vs Store(path,project_id).db/migrate
   test_coverage_difference: 现有 Store 测试；test_project_db_isolation/test_migration_from_p1_has_backup
@@ -89,6 +105,10 @@ capabilities:
   acceptance_conditions: 新库显式迁移、只读源、backup API含 WAL、逐表逐摘要对账、失败无源写入
   evidence_sources: src/maef/storage.py；历史 maef/store.py SQL/migrate；test_p2.py:231
   dependencies: sqlite3；历史 Schema
+  evidence_recheck_id: CAP-05
+  current_support_rechecked: 当前知识/任务DB
+  acceptance_rechecked: 未满足真实跨代迁移
+  verification_limitations: P1测试仅P2改meta模拟；没有真实旧库
 - capability_id: CAP-06
   module: Revision/Lease/Fencing
   current_implementation: revision、leases.token、过期校验；无心跳
@@ -104,6 +124,10 @@ capabilities:
   acceptance_conditions: 静止窗口、旧attempt失效、迁移epoch命名空间、并发单赢家与陈旧提交拒绝
   evidence_sources: src/maef/tasks.py；历史 maef/store.py；tests/test_core.py；probe C-02
   dependencies: 时钟；SQLite CAS
+  evidence_recheck_id: CAP-06
+  current_support_rechecked: 基础revision/token
+  acceptance_rechecked: 未满足所有活跃状态恢复
+  verification_limitations: C-02；test_expired_stale_epoch_denied实际主要测试错epoch，不独立证明真实过期时钟/心跳故障
 - capability_id: CAP-07
   module: Event/Outbox
   current_implementation: 每事件创建 PENDING 通知记录；无投递器
@@ -119,6 +143,10 @@ capabilities:
   acceptance_conditions: 事件保留旧源ID；通知与命令分型；模糊操作隔离且不自动重放；崩溃故障注入
   evidence_sources: 历史 maef/store.py；test_restart_unknown_outbox_never_replayed；ADR-007
   dependencies: 幂等键；执行器可对账 external_ref
+  evidence_recheck_id: CAP-07
+  current_support_rechecked: PENDING通知记录，无投递器
+  acceptance_rechecked: 未满足外部副作用恢复
+  verification_limitations: contracts参考层重启重放与历史执行层未知不重放语义不同；不可互代
 - capability_id: CAP-08
   module: 签名治理与审批
   current_implementation: knowledge.approve actor/evidence + body SHA，普通字符串
@@ -134,6 +162,10 @@ capabilities:
   acceptance_conditions: 保留密码学机制；外部信任根；不可绕过授权服务；内容/任务/版本精确签名；负向探针
   evidence_sources: 历史 maef/governance.py；tests/test_p2.py；ADR-004
   dependencies: cryptography；外部密钥/信任根；Git历史
+  evidence_recheck_id: CAP-08
+  current_support_rechecked: 文本批准及摘要约束
+  acceptance_rechecked: 不满足全API不可绕过可信边界
+  verification_limitations: H-01；密钥吊销/信任库边界与真实身份未验收
 - capability_id: CAP-09
   module: QualityGate
   current_implementation: finish仅要求非空文件；CI执行单测
@@ -149,6 +181,10 @@ capabilities:
   acceptance_conditions: 绑定完整source/test tree及环境、外部验证收据、失败/篡改/签名复用拒绝，不接受Fake
   evidence_sources: 历史 maef/quality.py；test_p2.py；ADR-005
   dependencies: TrustStore/Store/GitWorkspace/独立验证环境
+  evidence_recheck_id: CAP-09
+  current_support_rechecked: 非空证据门槛
+  acceptance_rechecked: 未满足完整树/外部CI身份/可信完成
+  verification_limitations: PatchRunner与临时密钥夹具；完整基线/环境未绑定
 - capability_id: CAP-10
   module: SessionBridge
   current_implementation: session archive仅知识条目；根目录交接
@@ -165,6 +201,10 @@ capabilities:
   acceptance_conditions: 桥接只做非可信协作元数据；知识正文与批准独立；脱敏/幂等/恢复；不自动同步批准
   evidence_sources: 历史 maef/session_bridge.py,mcp_server.py；tests/test_bridge.py；ADR-002
   dependencies: 历史 Store/events；显式初始化
+  evidence_recheck_id: CAP-10
+  current_support_rechecked: archive仅捕获知识
+  acceptance_rechecked: 仅本地夹具通过，真实跨机不满足
+  verification_limitations: MCPstdio传输不是远程聊天采集；触发器回滚仅SQLite
 - capability_id: CAP-11
   module: Codex Runner
   current_implementation: doctor仅检测可执行文件/version
@@ -180,6 +220,10 @@ capabilities:
   acceptance_conditions: 仅作为明确授权的有界执行适配器；不嵌套替代原生委派；真正权限探针和环境最小化
   evidence_sources: 历史 maef/runners.py；validation.json；ADR-006
   dependencies: Codex CLI；GitWorkspace；RESULT_SCHEMA
+  evidence_recheck_id: CAP-11
+  current_support_rechecked: 仅doctor可执行文件检测
+  acceptance_rechecked: 真实Runner/沙盒验收未满足
+  verification_limitations: 本轮不执行真实CLI；Mock不是实际sandbox
 - capability_id: CAP-12
   module: Codex原生协作/角色
   current_implementation: 根AGENTS与.agents角色文档，无自动注册
@@ -195,6 +239,10 @@ capabilities:
   acceptance_conditions: 按需合并缺失规则；显式角色注册探针；不覆盖现有配置；人类批准与委派隔离
   evidence_sources: Native skill/maef/SKILL.md,references/,assets/project-template/.codex/；validation.json
   dependencies: 原生宿主工具；项目已信任配置
+  evidence_recheck_id: CAP-12
+  current_support_rechecked: 仅AGENTS/.agents角色规则
+  acceptance_rechecked: 实际原生角色加载未验收
+  verification_limitations: 原先TOML/bas h-n仅语法；Skill语义不是事务/认证；本轮未激活Skill
 - capability_id: CAP-13
   module: Git Worktree隔离
   current_implementation: 仅文档规范，无实现
@@ -210,6 +258,10 @@ capabilities:
   acceptance_conditions: 保留不覆盖旧attempt目录策略；最小权限；源提交检查；路径边界及失败保留现场
   evidence_sources: 历史 maef/runners.py；test_core.py；ADR-006
   dependencies: Git；外部权限边界
+  evidence_recheck_id: CAP-13
+  current_support_rechecked: 无工作树执行器
+  acceptance_rechecked: 仅文件作用域夹具通过
+  verification_limitations: 同OS用户Git对象/环境仍共享，非权限隔离
 - capability_id: CAP-14
   module: 测试证据与异常恢复
   current_implementation: 15项基础单测、reconcile、过期LEASED/RUNNING恢复
@@ -225,6 +277,10 @@ capabilities:
   acceptance_conditions: 保留测试；新增负向、故障注入、真实升级备份恢复验证；测试证据关联快照
   evidence_sources: quality/reports/HIST-001/validation.json,probes.py；ADR-009
   dependencies: pytest历史；unittest当前；可复现隔离环境
+  evidence_recheck_id: CAP-14
+  current_support_rechecked: 有限恢复与基础测试
+  acceptance_rechecked: 真实崩溃/跨代/外部效果验收未满足
+  verification_limitations: 不是kill进程/磁盘损坏/活动WAL综合恢复测试
 - capability_id: CAP-15
   module: Knowledge Manager
   current_implementation: knowledge.capture/propose/approve/publish/reconcile；来源和正文去重
@@ -240,6 +296,10 @@ capabilities:
   acceptance_conditions: 先补全只读孤立/缺失/篡改对账，再评审写修复；来源/摘要不变；审批不提升
   evidence_sources: src/maef/knowledge.py；tests/test_maef.py；C-03；ADR-002
   dependencies: 文件系统；SQLite；Git归档
+  evidence_recheck_id: CAP-15
+  current_support_rechecked: 当前知识生命周期部分实现
+  acceptance_rechecked: P0-01契约尚无实现
+  verification_limitations: 历史无等价模块；C-03；未测试并发去重/持久恢复；C-04 direct API CRLF误判及source_ref文件缺失，见本轮探针
 - capability_id: CAP-16
   module: UIM Adapter/框架与项目边界
   current_implementation: audit/integrate/scaffold + feedback；不修改旧YAML
@@ -255,6 +315,10 @@ capabilities:
   acceptance_conditions: 先只读映射探针、版本能力矩阵；获授权才隔离UIM升级与回滚；保持业务数据原仓
   evidence_sources: src/maef/projects.py,feedback.py；HISTORICAL_ASSETS.md；ADR-008/010
   dependencies: 消费项目已有契约；Git版本锁定
+  evidence_recheck_id: CAP-16
+  current_support_rechecked: 候选适配和反馈；current-config另验证import
+  acceptance_rechecked: 真实UIM兼容未满足
+  verification_limitations: generic fixture不代表UIM；本轮未访问UIM
 - capability_id: CAP-17
   module: Context Builder
   current_implementation: context.build有界根入口/任务需求摘要
@@ -270,3 +334,8 @@ capabilities:
   acceptance_conditions: 保留预算构建；附commit/游标/时间及过期提示；批准回查原文；不自动加载消息为指令
   evidence_sources: src/maef/context.py；历史 maef/session_bridge.py；tests/test_bridge.py
   dependencies: Git四入口；SessionBridge可选
+  evidence_recheck_id: CAP-17
+  current_support_rechecked: 有界入口摘要
+  acceptance_rechecked: 基础预算/脱敏夹具通过；完整恢复验收未满足
+  verification_limitations: 真实全上下文预算/陈旧判断/来源真实性未覆盖
+evidence_recheck: quality/reports/HIST-001/recheck/capability-evidence.yaml

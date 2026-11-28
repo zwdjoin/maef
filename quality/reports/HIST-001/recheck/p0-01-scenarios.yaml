@@ -1,0 +1,381 @@
+status: DESIGN_ONLY_NOT_EXECUTED
+contract_revision: p0-01-draft-2
+note: K4为待实现夹具定义，不是现有源码扫描器；包含故障注入的source变化由外部测试控制，扫描器本身不得写入。SIGKILL没有可保证的scanner退出码/JSON。
+cases:
+- case_id: AC-01-valid
+  acceptance_id: AC-01
+  fixture: 'K4: one valid row per CAPTURED/PROPOSED/APPROVED/PUBLISHED; valid approval/target
+    relations; sealed manifest'
+  action: scan
+  expected:
+    status: CLEAN
+    exit_code: 0
+    codes: []
+    snapshot_unchanged: true
+    trust_status: NOT_ASSESSED
+    complete: true
+    scanner_writes: 0
+- case_id: AC-02-orphan
+  acceptance_id: AC-02
+  fixture: empty index, managed directories contain ORPHAN.md and manual no-header
+    note
+  action: scan
+  expected:
+    status: ISSUES
+    exit_code: 1
+    codes:
+    - UNINDEXED_FILE
+    snapshot_unchanged: true
+    scanner_writes: 0
+- case_id: AC-03-missing
+  acceptance_id: AC-03
+  fixture: K4, remove indexed source before sealing manifest
+  action: scan
+  expected:
+    status: ISSUES
+    exit_code: 1
+    codes:
+    - MISSING_SOURCE
+    snapshot_unchanged: true
+    scanner_writes: 0
+- case_id: AC-03-changed
+  acceptance_id: AC-03
+  fixture: K4, change body of each state independently before sealing
+  action: scan
+  expected:
+    status: ISSUES
+    exit_code: 1
+    codes:
+    - CONTENT_MISMATCH
+    snapshot_unchanged: true
+    scanner_writes: 0
+- case_id: AC-04-target-missing
+  acceptance_id: AC-04
+  fixture: K4, remove published target before sealing
+  action: scan
+  expected:
+    status: ISSUES
+    exit_code: 1
+    codes:
+    - MISSING_PUBLISHED_TARGET
+    snapshot_unchanged: true
+    scanner_writes: 0
+- case_id: AC-04-target-changed
+  acceptance_id: AC-04
+  fixture: K4, edit published body only
+  action: scan
+  expected:
+    status: ISSUES
+    exit_code: 1
+    codes:
+    - PUBLISHED_CONTENT_MISMATCH
+    snapshot_unchanged: true
+    scanner_writes: 0
+- case_id: AC-04-approval-conflict
+  acceptance_id: AC-04
+  fixture: K4, approval digest differs from knowledge row
+  action: scan
+  expected:
+    status: ISSUES
+    exit_code: 1
+    codes:
+    - STATE_APPROVAL_CONFLICT
+    snapshot_unchanged: true
+    scanner_writes: 0
+- case_id: AC-05-db-missing
+  acceptance_id: AC-05
+  fixture: no DB, otherwise valid root
+  action: preflight
+  expected:
+    status: ERROR
+    exit_code: 2
+    codes:
+    - DB_MISSING
+    snapshot_unchanged: true
+    scanner_writes: 0
+- case_id: AC-05-uninitialized
+  acceptance_id: AC-05
+  fixture: missing .maef/project.json
+  action: preflight
+  expected:
+    status: ERROR
+    exit_code: 2
+    codes:
+    - NOT_INITIALIZED
+    snapshot_unchanged: true
+    scanner_writes: 0
+- case_id: AC-05-foreign-schema
+  acceptance_id: AC-05
+  fixture: historical execution DB, not knowledge schema
+  action: preflight
+  expected:
+    status: ERROR
+    exit_code: 2
+    codes:
+    - UNSUPPORTED_DB
+    snapshot_unchanged: true
+    scanner_writes: 0
+- case_id: AC-06-source-symlink
+  acceptance_id: AC-06
+  fixture: K4, one indexed source is symlink to external sentinel
+  action: scan
+  expected:
+    status: INCOMPLETE
+    exit_code: 3
+    codes:
+    - UNSAFE_PATH
+    snapshot_unchanged: true
+    external_sentinel_not_read: true
+    scanner_writes: 0
+- case_id: AC-06-bad-utf8
+  acceptance_id: AC-06
+  fixture: K4, source invalid UTF8 but raw manifest valid
+  action: scan
+  expected:
+    status: INCOMPLETE
+    exit_code: 3
+    codes:
+    - READ_ERROR
+    snapshot_unchanged: true
+    scanner_writes: 0
+- case_id: AC-07-budget
+  acceptance_id: AC-07
+  fixture: K4, max_rows smaller than all knowledge/approval rows
+  action: scan
+  expected:
+    status: INCOMPLETE
+    exit_code: 3
+    codes:
+    - LIMIT_EXCEEDED
+    snapshot_unchanged: true
+    scanner_writes: 0
+- case_id: AC-07-sidecar
+  acceptance_id: AC-07
+  fixture: active/sidecar snapshot supplied
+  action: preflight
+  expected:
+    status: ERROR
+    exit_code: 2
+    codes:
+    - SNAPSHOT_NOT_QUIESCENT
+    snapshot_unchanged: true
+    scanner_writes: 0
+- case_id: AC-08-stable
+  acceptance_id: AC-08
+  fixture: same sealed K4 and options
+  action: two scans
+  expected:
+    status: CLEAN
+    exit_code: 0
+    codes: []
+    snapshot_unchanged: true
+    semantic_digest_equal: true
+    run_id_equal: false
+    scanner_writes: 0
+- case_id: AC-09-no-write
+  acceptance_id: AC-09
+  fixture: K4 on externally enforced read-only mount with write-call audit
+  action: run real future CLI
+  expected:
+    status: CLEAN
+    exit_code: 0
+    codes: []
+    snapshot_unchanged: true
+    no_write_attempts: true
+    no_sidecars: true
+    os_check_required: true
+    scanner_writes: 0
+- case_id: AC-10-regression
+  acceptance_id: AC-10
+  fixture: unchanged current regression fixtures
+  action: run existing15 and config smoke
+  expected:
+    status: REGRESSION
+    exit_code: 0
+    codes: []
+    snapshot_unchanged: true
+    old_tests_expected: 15
+    scanner_writes: 0
+- case_id: AC-11-shared-source
+  acceptance_id: AC-11
+  fixture: two IDs with same rel_path
+  action: scan
+  expected:
+    status: ISSUES
+    exit_code: 1
+    codes:
+    - DUPLICATE_SOURCE_PATH
+    snapshot_unchanged: true
+    scanner_writes: 0
+- case_id: AC-11-shared-target
+  acceptance_id: AC-11
+  fixture: two published records with same target
+  action: scan
+  expected:
+    status: ISSUES
+    exit_code: 1
+    codes:
+    - TARGET_CONFLICT
+    snapshot_unchanged: true
+    scanner_writes: 0
+- case_id: AC-12-capture-key
+  acceptance_id: AC-12
+  fixture: different IDs same source_ref and sha
+  action: scan
+  expected:
+    status: ISSUES
+    exit_code: 1
+    codes:
+    - DUPLICATE_CAPTURE_KEY
+    snapshot_unchanged: true
+    scanner_writes: 0
+- case_id: AC-12-different-source
+  acceptance_id: AC-12
+  fixture: different IDs/paths, same sha but source_ref differs, otherwise valid captured
+  action: scan
+  expected:
+    status: CLEAN
+    exit_code: 0
+    codes: []
+    snapshot_unchanged: true
+    no_auto_merge: true
+    scanner_writes: 0
+- case_id: AC-13-source-unknown
+  acceptance_id: AC-13
+  fixture: empty source_ref in otherwise valid captured row
+  action: scan
+  expected:
+    status: ISSUES
+    exit_code: 1
+    codes:
+    - SOURCE_UNKNOWN
+    snapshot_unchanged: true
+    scanner_writes: 0
+- case_id: AC-13-state-unknown
+  acceptance_id: AC-13
+  fixture: unrecognized state string
+  action: scan
+  expected:
+    status: ISSUES
+    exit_code: 1
+    codes:
+    - INVALID_RECORD
+    snapshot_unchanged: true
+    scanner_writes: 0
+- case_id: AC-13-header-conflict
+  acceptance_id: AC-13
+  fixture: generated header ID differs from indexed ID
+  action: scan
+  expected:
+    status: ISSUES
+    exit_code: 1
+    codes:
+    - HEADER_ID_CONFLICT
+    snapshot_unchanged: true
+    scanner_writes: 0
+- case_id: AC-14-idempotent
+  acceptance_id: AC-14
+  fixture: same K4/options/rules/scanner commit
+  action: two scans
+  expected:
+    status: CLEAN
+    exit_code: 0
+    codes: []
+    snapshot_unchanged: true
+    semantic_digest_equal: true
+    audit_events_added: 0
+    scanner_writes: 0
+- case_id: AC-15-stale
+  acceptance_id: AC-15
+  fixture: captured2026-11-01T00:00:00Z, evaluation2026-11-28T00:00:00Z, max_age86400
+  action: scan
+  expected:
+    status: ISSUES
+    exit_code: 1
+    codes:
+    - STALE_SNAPSHOT
+    snapshot_unchanged: true
+    scanner_writes: 0
+- case_id: AC-15-commit
+  acceptance_id: AC-15
+  fixture: manifest sourcecommit A, expectedsourcecommit B
+  action: scan
+  expected:
+    status: ISSUES
+    exit_code: 1
+    codes:
+    - STALE_SOURCE
+    snapshot_unchanged: true
+    scanner_writes: 0
+- case_id: AC-15-no-age-policy
+  acceptance_id: AC-15
+  fixture: valid K4 without evaluationtime/maxage
+  action: scan
+  expected:
+    status: CLEAN
+    exit_code: 0
+    codes: []
+    snapshot_unchanged: true
+    freshness: NOT_ASSESSED
+    scanner_writes: 0
+- case_id: AC-16-cancel
+  acceptance_id: AC-16
+  fixture: K4 scanner controlled cancellation after a record
+  action: cancel then restart from zero
+  expected:
+    status: INCOMPLETE
+    exit_code: 3
+    codes:
+    - INTERRUPTED
+    snapshot_unchanged: true
+    restart_matches_baseline: true
+    scanner_writes: 0
+- case_id: AC-17-killed
+  acceptance_id: AC-17
+  fixture: K4, external SIGKILL or truncated stdout
+  action: consumer validates report then starts new run
+  expected:
+    status: NO_VALID_REPORT
+    exit_code: null
+    codes: []
+    snapshot_unchanged: true
+    scanner_output_guaranteed: false
+    old_clean_must_not_be_reused: true
+    scanner_writes: 0
+- case_id: AC-18-changed-during
+  acceptance_id: AC-18
+  fixture: K4 file set changed after initial manifest verification
+  action: scan
+  expected:
+    status: INCOMPLETE
+    exit_code: 3
+    codes:
+    - SNAPSHOT_CHANGED
+    snapshot_unchanged: false
+    scanner_writes: 0
+- case_id: AC-18-new-snapshot
+  acceptance_id: AC-18
+  fixture: new sealed K4 body and corresponding new valid records after prior interrupted
+    run
+  action: rescan from zero
+  expected:
+    status: CLEAN
+    exit_code: 0
+    codes: []
+    snapshot_unchanged: true
+    input_digest_differs: true
+    no_partial_merge: true
+    scanner_writes: 0
+- case_id: AC-19-crlf
+  acceptance_id: AC-19
+  fixture: direct capture API alpha CRLF beta, file unchanged
+  action: scan candidate dual digest policy
+  expected:
+    status: ISSUES
+    exit_code: 1
+    codes:
+    - LEGACY_NEWLINE_AMBIGUITY
+    snapshot_unchanged: true
+    approval_not_changed: true
+    no_false_tamper_claim: true
+    scanner_writes: 0

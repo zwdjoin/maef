@@ -1,0 +1,18 @@
+{
+  "result": "PASS_ARTIFACT_CHECKS_ONLY",
+  "exit_code": 0,
+  "source_symbol_test_refs": 96,
+  "capabilities": 17,
+  "original_adrs_unchanged": 10,
+  "adr_recommendations": {
+    "accept": 2,
+    "modify": 6,
+    "defer": 2
+  },
+  "acceptance_families": 19,
+  "designed_scenarios": 33,
+  "p0_scanner_implemented": false,
+  "p0_acceptance_executed": false,
+  "core_contract_original_adrs_changed": false,
+  "contract_sha256": "0ab65aed43375f3f2e9f61e5ce15c855bdedc27fc4713afc8b161705f62eb2b9"
+}
