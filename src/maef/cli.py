@@ -17,6 +17,9 @@ def make_parser():
     p.add_argument('--version', action='version', version=f'maef {__version__}')
     sub = p.add_subparsers(dest='area', required=True)
     project = sub.add_parser('project'); ps = project.add_subparsers(dest='cmd', required=True)
+    v = ps.add_parser('scope-audit')
+    for flag in ('path', 'base', 'head'): v.add_argument('--' + flag)
+    v.add_argument('--task-id', action='append', default=[])
     v = ps.add_parser('audit'); v.add_argument('--path', required=True)
     v = ps.add_parser('init'); v.add_argument('--path', required=True); v.add_argument('--name', required=True)
     v.add_argument('--mode', default='strict', choices=['simple','standard','strict'])
@@ -71,6 +74,9 @@ def make_parser():
 
 def execute(a):
     if a.area == 'project':
+        if a.cmd == 'scope-audit':
+            from .scope_audit import audit
+            return audit(a.path, a.base, a.head, a.task_id)
         if a.cmd == 'audit': return projects.audit(a.path)
         if a.cmd == 'init': return projects.initialize(a.path, a.name, a.mode)
         if a.cmd == 'integrate': return projects.integrate(a.path, a.framework_repo, a.apply)
@@ -128,12 +134,14 @@ def execute(a):
 
 def main():
     try:
-        result = execute(make_parser().parse_args())
+        args = make_parser().parse_args()
+        result = execute(args)
         if isinstance(result,str): print(result)
         else: print(json.dumps(result,ensure_ascii=False,indent=2))
     except (MAEFError, FileNotFoundError, ValueError) as e:
         print(f'MAEF 错误: {e}', file=sys.stderr)
         return 2
+    if args.area == 'project' and args.cmd == 'scope-audit': return result['exit_code']
     return 0
 
 if __name__ == '__main__':

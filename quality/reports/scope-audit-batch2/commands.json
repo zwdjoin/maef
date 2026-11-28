@@ -1,0 +1,129 @@
+[
+  {
+    "name": "core-original-15",
+    "command": [
+      "/Users/zwd/work/project/maef/.venv/bin/python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-p",
+      "test_maef.py",
+      "-v"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "output": "core-original-15.txt"
+  },
+  {
+    "name": "full-suite",
+    "command": [
+      "/Users/zwd/work/project/maef/.venv/bin/python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-v"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "output": "full-suite.txt"
+  },
+  {
+    "name": "environment",
+    "command": [
+      "/Users/zwd/work/project/maef/.venv/bin/python",
+      "scripts/verify_environment.py"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "output": "environment.txt"
+  },
+  {
+    "name": "history-integrity",
+    "command": [
+      "/Users/zwd/work/project/maef/.venv/bin/python",
+      "tools/history/verify.py"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "output": "history-integrity.txt"
+  },
+  {
+    "name": "batch1-only-assertion-expected-failure",
+    "command": [
+      "/Users/zwd/work/project/maef/.venv/bin/python",
+      "tools/history/verify.py",
+      "--batch1-core-baseline"
+    ],
+    "exit_code": 1,
+    "expected_exit_code": 1,
+    "output": "batch1-only-assertion-expected-failure.txt"
+  },
+  {
+    "name": "default-pytest-discovery",
+    "command": [
+      "/Users/zwd/work/project/maef/.venv/bin/python",
+      "-m",
+      "pytest",
+      "--collect-only",
+      "-q"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "output": "default-pytest-discovery.txt"
+  },
+  {
+    "name": "cli-version",
+    "command": [
+      ".venv/bin/maef",
+      "--version"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "output": "cli-version.txt"
+  },
+  {
+    "name": "cli-help",
+    "command": [
+      ".venv/bin/maef",
+      "project",
+      "scope-audit",
+      "--help"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "output": "cli-help.txt"
+  },
+  {
+    "name": "diff-check",
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "output": "diff-check.txt"
+  },
+  {
+    "name": "historical-and-baseline-unchanged",
+    "command": [
+      "git",
+      "diff",
+      "--exit-code",
+      "a2a28264b411df91730658dfc13cca222a476b0a",
+      "--",
+      "historical/originals",
+      "historical/manifest.json",
+      "historical/provenance",
+      "pyproject.toml",
+      "pytest.ini"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "output": "historical-and-baseline-unchanged.txt"
+  }
+]

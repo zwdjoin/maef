@@ -1,0 +1,9 @@
+usage: maef project scope-audit [-h] [--path PATH] [--base BASE] [--head HEAD]
+                                [--task-id TASK_ID]
+
+options:
+  -h, --help         show this help message and exit
+  --path PATH
+  --base BASE
+  --head HEAD
+  --task-id TASK_ID

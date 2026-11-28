@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "original_core_tests": 15,
+  "full_tests": 46,
+  "scope_audit_tests": 25,
+  "history_verifier_tests": 6,
+  "python": "3.11.17 (main, Oct  1 2026, 00:48:48) [Clang 21.0.0 (clang-2100.3.34.2)]",
+  "base_commit": "a2a28264b411df91730658dfc13cca222a476b0a",
+  "branch": "feature/project-scope-audit",
+  "history_source_members": 389,
+  "history_physical_files": 248,
+  "expected_batch1_freeze_failure": true,
+  "history_baseline_sha256": "75f58c7b6e260b7f709aa9830a04b4a448d4c54d1a85544cc327e65c0d827d95",
+  "limits": [
+    "no historical suites re-run: originals unchanged, prior batch1 results remain separate",
+    "no UIM, Coordinator, signed approval, live model or production authorization",
+    "local Python 3.11; CI versions separately recorded"
+  ],
+  "commands": "commands.json",
+  "first_fixture_failure": "first-tests-failed.txt"
+}

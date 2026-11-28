@@ -1,3 +1,5 @@
+snapshot_scope: FIRST_BATCH_ARCHIVE_ONLY
+current_runtime_delta: docs/restoration/batch2-capabilities.yaml
 status: PROPOSED_RUNTIME_ROLLOUT_NOT_IMPLEMENTED
 restoration_source_commit: 00241c99061d1efe5c90cb5396d8d0b5d6d34ed9
 main_base: 14e5239dec0342e752e1aaddc84c33e204530828

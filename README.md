@@ -107,3 +107,12 @@ maef project scaffold --path /Users/zwd/work/project/uim --apply
 ## 历史实现恢复（第一批 PR）
 
 完整历史源码、契约、配置、测试与运维文档现保存在 `historical/originals/`，来源/摘要在 `historical/manifest.json`。它们与当前运行核心分离，不自动生效；当前CLI仍为Core0.1.0。参见 `historical/README.md`、`docs/restoration/BATCH1.md` 和30类 `docs/restoration/batch1-capabilities.yaml`。历史测试由显式隔离工具运行，默认pytest只收集当前tests。
+
+## 只读任务范围检查（第二批）
+
+```bash
+maef project scope-audit --path '/absolute/project with spaces' \
+  --base BASE --head HEAD --task-id TASK-001
+```
+
+从 base 的任务 blob 读取范围，检查 merge-base 到 head 的已提交路径，输出 JSON，退出码 PASS=0/BLOCK=1/ERROR=2。不初始化项目或数据库，不执行项目命令；PASS 不代表基线可信、人审、测试或业务验收。完整语义、错误模型和验收见 [SCOPE_AUDIT](docs/contracts/SCOPE_AUDIT.md)，来源/验证设施调整见 [BATCH2](docs/restoration/BATCH2.md)。

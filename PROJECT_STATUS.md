@@ -26,3 +26,17 @@
 - 本批以PR交付待审查，不自动合并main或发布；根入口在main原文上追加本轮事实，未用旧评审交接覆盖新状态。
 
 第一批审查PR已创建：https://github.com/zwdjoin/maef/pull/1 ，base main，head integration/hist-002-batch1，尚未合并。创建时交付提交49e8eb100e8fa82f0abec1ea207b02807f77e824，随后仅记录交接和排期；最新SHA以Git/PR查询为准。第二批范围仅H2-C16只读scope-audit，其余29类不随该PR运行接入。
+
+## 第二批只读能力接入（2026-11-29，当前有效）
+
+- PR #1 核查时已经合并，head 正是获批 bd33e26fba3637feaae991d6e0b653b16d5248d0；main 合并提交 a2a28264b411df91730658dfc13cca222a476b0a。现有8项检查成功、无阻断意见，未配置 required checks。本轮没有重复执行合并；集成分支/正式标签保留。以上更新取代旧条目“尚未合并”。
+- 本地 main 已快进同步；第二批 feature/project-scope-audit 从该 main 创建。只接入 H2-C16 的显式只读路径审计；其余29类运行能力不变。历史原件、映射、冻结基线摘要全部未修改。
+- 新能力按明确 base/head SHA 与唯一 merge-base 计算范围，从 base 读取任务 blob 并记录摘要；结构化 PASS/BLOCK/ERROR，head 改任务不自批。PASS 不代表基线、人审、测试或业务验收可信。
+- 默认历史校验不再永久冻结当前核心；第一批冻结断言保留为 --batch1-core-baseline，仅适用第一批快照。原件摘要/来源/安装/默认发现校验继续执行，针对性测试覆盖默认允许维护变更与冻结拒绝。
+- 实际命令、退出码、最终测试及首轮夹具失败在 quality/reports/scope-audit-batch2/；数值见 results.json。当前详细契约 docs/contracts/SCOPE_AUDIT.md，30类增量矩阵 docs/restoration/batch2-capabilities.yaml。
+- 第二批仅提交 PR 待审，不自动合并/发布；未接数据库、Coordinator、签名审批或 UIM，ADR/生产批准不改变。CI与最终交付提交以交付记录及 PR 最新 head 查询为准。
+
+本地最终实测：原核心15、完整46（范围25+设施6）通过；默认pytest只发现46，环境/CLI/历史完整性通过。云端CI以第二批PR最新head检查为准。
+
+
+第二批正式评审入口：https://github.com/zwdjoin/maef/pull/2 ，base main，head feature/project-scope-audit，保持 OPEN，不自动合并。功能提交 857645f5941ca5ba0d94464c3303d7a23fc91907 的 push/PR 共8项云端检查全部成功（Python3.11/3.12/3.13+文档）；原始证据 quality/reports/scope-audit-batch2/ci-implementation-857645f.json。后续本次交接提交仅记录交付证据，最新 head 和检查按 PR 查询，避免自引用SHA。main仍为第一批合并提交a2a28264b411df91730658dfc13cca222a476b0a；第一批分支和v0.1.0保留。
