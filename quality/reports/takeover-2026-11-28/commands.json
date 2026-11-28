@@ -1,0 +1,155 @@
+{
+  "recorded_at": "2026-11-28T12:54:10.936271+00:00",
+  "results": [
+    {
+      "command": [
+        ".venv/bin/python",
+        "--version"
+      ],
+      "exit_code": 0,
+      "stdout": "Python 3.11.17\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "exit_code": 0,
+      "stdout": "No broken requirements found.\n",
+      "stderr": "WARNING: The directory '/Users/zwd/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.\n"
+    },
+    {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "test_bounded_context (test_maef.FeedbackTests.test_bounded_context) ... ok\ntest_feedback_capture (test_maef.FeedbackTests.test_feedback_capture) ... ok\ntest_approval_publish_and_no_overwrite (test_maef.KnowledgeTests.test_approval_publish_and_no_overwrite) ... ok\ntest_capture_with_newline_is_stable (test_maef.KnowledgeTests.test_capture_with_newline_is_stable) ... ok\ntest_changed_evidence_invalidates_approval (test_maef.KnowledgeTests.test_changed_evidence_invalidates_approval) ... ok\ntest_path_escape_rejected (test_maef.KnowledgeTests.test_path_escape_rejected) ... ok\ntest_source_dedupe (test_maef.KnowledgeTests.test_source_dedupe) ... ok\ntest_symlink_escape_rejected (test_maef.KnowledgeTests.test_symlink_escape_rejected) ... ok\ntest_init_non_destructive (test_maef.ProjectTests.test_init_non_destructive) ... ok\ntest_project_integrate_previews_and_refuses_overwrite (test_maef.ProjectTests.test_project_integrate_previews_and_refuses_overwrite) ... ok\ntest_readonly_audit (test_maef.ProjectTests.test_readonly_audit) ... ok\ntest_scaffold_only_adds_missing_directories (test_maef.ProjectTests.test_scaffold_only_adds_missing_directories) ... ok\ntest_fencing_and_recovery (test_maef.TaskTests.test_fencing_and_recovery) ... ok\ntest_revision_conflict (test_maef.TaskTests.test_revision_conflict) ... ok\ntest_task_lifecycle_and_evidence (test_maef.TaskTests.test_task_lifecycle_and_evidence) ... ok\n\n----------------------------------------------------------------------\nRan 15 tests in 2.077s\n\nOK\n"
+    },
+    {
+      "command": [
+        ".venv/bin/maef",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "usage: maef [-h] [--version]\n            {project,knowledge,task,context,session,feedback,doctor,events}\n            ...\n\nMAEF 项目知识与任务治理 CLI\n\npositional arguments:\n  {project,knowledge,task,context,session,feedback,doctor,events}\n\noptions:\n  -h, --help            show this help message and exit\n  --version             show program's version number and exit\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        ".venv/bin/maef",
+        "--version"
+      ],
+      "exit_code": 0,
+      "stdout": "maef 0.1.0\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "maef",
+        "--version"
+      ],
+      "exit_code": 0,
+      "stdout": "maef 0.1.0\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        ".venv/bin/maef",
+        "doctor"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"maef\": \"0.1.0\",\n  \"python\": \"3.11.17\",\n  \"codex\": \"/opt/homebrew/bin/codex\",\n  \"codex_version\": \"codex-cli 0.166.0\",\n  \"note\": \"仅检测可执行文件，不代表 CLI runner 已通过端到端验证\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "fsck",
+        "--full"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "bundle",
+        "verify",
+        "MAEF-core-v0.1.0.bundle"
+      ],
+      "exit_code": 0,
+      "stdout": "The bundle contains these 3 refs:\n09c9c8f0e6d973214b873b6fb6feea8b519e6bad refs/heads/main\n1d6d13535984d349ff35570cffe80c09e451d5f4 refs/tags/v0.1.0\n09c9c8f0e6d973214b873b6fb6feea8b519e6bad HEAD\nThe bundle records a complete history.\nThe bundle uses this hash algorithm: sha1\n",
+      "stderr": "MAEF-core-v0.1.0.bundle is okay\n"
+    },
+    {
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_environment.py"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS: TOML, generated JSON fields, candidate lock, session capture, SQLite integrity, feedback import\nLIMIT: no formal JSON Schema validator exists in Core v0.1.0; no UIM or real Runner validation\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "check-ignore",
+        "MAEF-core-v0.1.0.bundle",
+        ".venv/pyvenv.cfg",
+        ".maef/runtime/state.sqlite3",
+        ".env",
+        "local.key",
+        "run.log",
+        ".vscode/settings.json"
+      ],
+      "exit_code": 0,
+      "stdout": "MAEF-core-v0.1.0.bundle\n.venv/pyvenv.cfg\n.maef/runtime/state.sqlite3\n.env\nlocal.key\nrun.log\n.vscode/settings.json\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "ls-remote",
+        "origin"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "merge-base",
+        "--is-ancestor",
+        "09c9c8f0e6d973214b873b6fb6feea8b519e6bad",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ]
+}

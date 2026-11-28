@@ -14,3 +14,7 @@ jobs:
           test -s docs/architecture/ARCHITECTURE.md
           test -s docs/contracts/CONTRACTS.md
           test -s docs/roadmap/RELEASE_PLAN.md
+          test -s CONTEXT.md
+          test -s PROJECT_STATUS.md
+          test -s HANDOVER.md
+          test -s management/README.md

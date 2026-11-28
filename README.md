@@ -99,3 +99,7 @@ maef project scaffold --path /Users/zwd/work/project/uim --apply
 ```
 
 运行前先审查 `scaffold` 输出的缺失目录；对已有文档绝不重命名或覆盖。
+
+## 正式接管与后续协作
+
+2026-11-28 接管结果及功能状态见 `docs/verification/TAKEOVER_2026-11-28.md`；执行证据见 `quality/reports/takeover-2026-11-28/commands.json`。协作与管理入口为 `management/README.md`，恢复从根目录四个交接文件开始。后续候选任务见 `management/tasks/TAKEOVER_AND_BACKLOG.md`；实施前先核对历史资产，避免重复开发。

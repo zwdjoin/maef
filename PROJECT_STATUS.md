@@ -1,9 +1,13 @@
 # MAEF 项目状态
 
-状态：Core v0.1.0 Bootstrap / CANDIDATE / NOT PRODUCTION APPROVED。
+更新：2026-11-28。Core v0.1.0 Bootstrap / CANDIDATE / NOT PRODUCTION APPROVED。
 
-已形成：基础 CLI、SQLite 状态机/租约/Outbox、知识生命周期、会话归档、候选集成、反馈入口及测试。
+- 已从完整 Bundle 安全恢复 main、原始提交与 v0.1.0 附注标签；origin 已配置为 git@github.com:zwdjoin/maef.git。
+- 已在 Python 3.11.17 独立 .venv 安装；现有全部 15 项自动化测试通过，CLI、依赖和隔离配置/数据库检查通过。证据：quality/reports/takeover-2026-11-28/commands.json。
+- 已建立管理入口、中文协作规则及交接协议；根目录与管理文档纳入本轮提交。最终本地/远程提交一致性以交付时 Git 复查为准。
+- 基础知识流程、任务状态机、租约/fencing、有界上下文已编码；Outbox、审批、会话和适配为部分实现。需求管理器、运行时 Coordinator、可信基线、真实 Runner 及独立质量门禁未完成。
+- UIM 仅只读核对历史适配/报告；未改动其源码、Git 或状态，不宣称 M0 通过。
+- 已定位历史 P2.5 与原生 Skill；尚未迁入或重新测试。后续先 HIST-001 复用核对，再按 P0 知识/P1 治理/P2 执行/P3 质量推进；兼容与升级贯穿全程。
 
-尚未验证：UIM 本地仓库接入、Codex CLI Runner/原生子 Agent、真实 CI 执行、Git/SQLite 崩溃恢复及可信审批。
-
-下一步：核对历史 MAEF Core P1/P2/P2.5 代码与本原型的差异，保留原有成熟实现；先在 UIM 独立 worktree 进行只读审计与兼容性验证。
+详细能力和验证边界：docs/verification/TAKEOVER_2026-11-28.md。
+管理入口：management/README.md；下一阶段候选任务：management/tasks/TAKEOVER_AND_BACKLOG.md。
