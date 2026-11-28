@@ -32,5 +32,12 @@
     "read-only reference sub-capability only; not runtime loader or compatibility negotiation",
     "no external approval identity/signature, Git attestation, DB, UIM or production approval",
     "POSIX no-follow descriptors; budgets are not OS CPU/memory isolation; hostile concurrent rename is not an atomic snapshot"
-  ]
+  ],
+  "initial_cloud_failure": {
+    "head": "a0cdfff3da8b18c7ff2ddc9d82ce12fbd680af99",
+    "run": 46182135798,
+    "reason": "Python3.13 Path.iterdir also uses os.scandir; global test patch blocked installed schema reads, producing SCHEMA_RESOURCE_INVALID before intended project IO fault",
+    "resolution": "limit fault injection to integer directory fds; same IO_ERROR/incomplete/no-content assertions retained",
+    "evidence": "first-ci-failure.txt"
+  }
 }

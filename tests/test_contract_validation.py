@@ -194,7 +194,11 @@ class ContractValidationTests(unittest.TestCase):
         self.assert_code(self.audit(),'UNSUPPORTED_FILE','ERROR')
 
     def test_io_and_incomplete_scan_never_pass(self):
-        with patch.object(cv.os,'scandir',side_effect=PermissionError('external secret')):
+        real_scandir=cv.os.scandir
+        def deny_project_fd(path):
+            if isinstance(path,int):raise PermissionError('external secret')
+            return real_scandir(path)
+        with patch.object(cv.os,'scandir',side_effect=deny_project_fd):
             r=self.audit()
         self.assert_code(r,'IO_ERROR','ERROR')
         self.assertFalse(r['scan_complete'])

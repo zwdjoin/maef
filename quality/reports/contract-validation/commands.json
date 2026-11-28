@@ -174,5 +174,19 @@
     ],
     "exit_code": 0,
     "output": "wheel-outside-source.json"
+  },
+  {
+    "name": "full-maintained-after-ci-test-fix",
+    "command": [
+      "/tmp/maef-contracts-py311/bin/python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-v"
+    ],
+    "exit_code": 0,
+    "output": "full-maintained-after-ci-fix-81.txt"
   }
 ]

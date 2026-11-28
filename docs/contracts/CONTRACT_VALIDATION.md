@@ -11,7 +11,7 @@ maef contract validate --path '/absolute/project with spaces' --schema-version 1
 
 ## 复用、资源与适用数据
 
-维护模块src/maef/contract_validation.py适配历史H2-A01:004 contracts/tools/validate.py；来源/22个Schema/22个示例文件逐件映射见docs/restoration/H2-C01-source-map.json。Schema原字节、$id/$ref不变；安装包通过importlib.resources读取，并核对22个名称及SHA256。所有引用仅能在内置Registry中解析，未知引用失败关闭；无HTTP、file URI或任意文件获取器。不把输入里的$ref当作新Schema。
+维护模块src/maef/contract_validation.py适配历史H2-A01:004 contracts/tools/validate.py；来源/22个Schema/22个输入文档及夹具辅助文件逐件映射见docs/restoration/H2-C01-source-map.json。Schema原字节、$id/$ref不变；安装包通过importlib.resources读取，并核对22个名称及SHA256。所有引用仅能在内置Registry中解析，未知引用失败关闭；无HTTP、file URI或任意文件获取器。不把输入里的$ref当作新Schema。
 
 沿用原PATTERNS、结构规则、canonical_digest、历史需求修订/基线锁定、审批字段本地关系、跨项目引用、任务DAG、contract/result绑定及fencing字段一致性规则。DAG使用显式栈避免深链递归；不改变边和循环判定。摘要仍是Python json.dumps(sort_keys=True,ensure_ascii=False,separators=(',',':'),allow_nan=False)后的UTF-8 SHA256，带sha256:前缀；不是跨语言JCS。
 
@@ -51,3 +51,5 @@ CI分别运行无可选依赖的原46项及缺依赖CLI验证、完整安装的�
 剩余限制：不验证人类批准或签名、Git真伪、真实Runner、SQLite事务或业务验收；不打开UIM。资源预算不是CPU/内存硬隔离，不支持非POSIX descriptor/no-follow平台；敌对并发目录移动/替换没有完整原子快照保证。历史来源未提供明示许可证，原NOTICE边界保留；本轮不发布/重新许可。
 
 格式依赖边界：jsonschema默认安装可能不启用date-time检查，因此contracts额外包含rfc3339-validator；运行时确认date-time已注册，否则DEPENDENCY_MISSING失败关闭。尊重原Schema既有format声明，不改Schema。非法日期负向测试防止静默放宽。
+
+首次Python3.13 CI故障是测试的os.scandir全局注入同时拦截了包资源迭代；注入改为仅项目目录fd，保留IO_ERROR/扫描不完整/无内容泄漏断言。原失败步骤与jobs元数据保存在本批证据，未删除用例或降低标准。
