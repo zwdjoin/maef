@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maef.local/schemas/v1.1/relation.schema.json",
+  "title": "Typed traceability edge",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^REL-[0-9]{3,6}$"
+    },
+    "from": {
+      "$ref": "common.schema.json#/$defs/objectRef"
+    },
+    "relation": {
+      "type": "string",
+      "enum": [
+        "depends_on",
+        "conflicts_with",
+        "affects",
+        "implemented_by",
+        "verified_by",
+        "supersedes",
+        "caused_by",
+        "blocks"
+      ]
+    },
+    "to": {
+      "$ref": "common.schema.json#/$defs/objectRef"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "recorded_at": {
+      "$ref": "common.schema.json#/$defs/utcTime"
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "from",
+    "relation",
+    "to",
+    "recorded_at"
+  ],
+  "description": "Parent ID is canonical in requirement content; Task dependencies canonical in task definition. Relation edges cannot duplicate them."
+}

@@ -34,3 +34,7 @@ logs/
 tmp/
 .idea/
 .vscode/
+
+# Historical source records keep hashes, never the delivery archives/environments
+*.zip
+*.whl

@@ -1,0 +1,10 @@
+# 本文件只为可信项目提供 Codex 本地配置，不能替代 CI 和 GitHub 分支保护。
+# 不在项目模板中写入账户密钥、外部服务 URL 或不确定可用的模型名。
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 5
+# 如需使用不同能力/价格的模型，可在对应 Agent TOML 中设置 model / model_reasoning_effort。
+# 子 Agent 会继承主会话的权限，不能靠角色提示词完成安全隔离。

@@ -1,0 +1,21 @@
+{
+  "requirements": [
+    "acceptance_criteria_present"
+  ],
+  "design": [
+    "interface_contract_present"
+  ],
+  "build": [
+    "exit_code_zero"
+  ],
+  "tester": [
+    "test_evidence_present",
+    "required_tests_pass"
+  ],
+  "reviewer": [
+    "critical_findings_zero"
+  ],
+  "integration": [
+    "integration_evidence_present"
+  ]
+}

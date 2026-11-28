@@ -1,0 +1,6 @@
+[project]
+name = "codex-multi-agent-framework"
+version = "3.3.0"
+requires-python = ">=3.10"
+
+[tool.unittest]

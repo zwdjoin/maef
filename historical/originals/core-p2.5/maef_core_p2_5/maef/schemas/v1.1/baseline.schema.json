@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maef.local/schemas/v1.1/baseline.schema.json",
+  "title": "Immutable baseline manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.1"
+    },
+    "baseline_id": {
+      "type": "string",
+      "pattern": "^BL-[a-zA-Z0-9._-]+$"
+    },
+    "project_id": {
+      "$ref": "common.schema.json#/$defs/projectId"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "candidate",
+        "sealed"
+      ]
+    },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "target_release": {
+          "type": "string"
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/reqRefWithDigest"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "requirement_source_commit": {
+          "$ref": "common.schema.json#/$defs/gitCommit"
+        },
+        "framework_at_seal": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "version": {
+              "type": "string",
+              "pattern": "^\\d+\\.\\d+\\.\\d+$"
+            },
+            "commit": {
+              "$ref": "common.schema.json#/$defs/gitCommit"
+            },
+            "artifact_digest": {
+              "$ref": "common.schema.json#/$defs/digest"
+            }
+          },
+          "required": [
+            "version",
+            "commit",
+            "artifact_digest"
+          ]
+        },
+        "contracts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schema_version": {
+              "type": "string"
+            },
+            "workflow_version": {
+              "type": "string"
+            },
+            "policy_version": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "schema_version",
+            "workflow_version",
+            "policy_version"
+          ]
+        }
+      },
+      "required": [
+        "target_release",
+        "requirements",
+        "requirement_source_commit",
+        "framework_at_seal",
+        "contracts"
+      ]
+    },
+    "manifest_digest": {
+      "$ref": "common.schema.json#/$defs/digest"
+    },
+    "seal_decision_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^DEC-[0-9]{3,6}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "sealed_at": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/utcTime"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/utcTime"
+    }
+  },
+  "required": [
+    "schema_version",
+    "baseline_id",
+    "project_id",
+    "state",
+    "manifest",
+    "manifest_digest",
+    "seal_decision_id",
+    "sealed_at",
+    "created_at"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "sealed"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "seal_decision_id": {
+            "type": "string",
+            "pattern": "^DEC-[0-9]{3,6}$"
+          },
+          "sealed_at": {
+            "$ref": "common.schema.json#/$defs/utcTime"
+          }
+        }
+      }
+    }
+  ]
+}

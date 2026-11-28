@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maef.local/schemas/v1.1/agent-contract.schema.json",
+  "title": "Immutable delegated agent task contract",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.1"
+    },
+    "contract_id": {
+      "type": "string",
+      "pattern": "^ACT-[0-9]{3,6}$"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^TASK-[0-9]{3,6}$"
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "requirement_analyst",
+        "requirement_reviewer",
+        "architect",
+        "developer",
+        "tester",
+        "quality_reviewer"
+      ]
+    },
+    "framework_commit": {
+      "$ref": "common.schema.json#/$defs/gitCommit"
+    },
+    "project_commit": {
+      "$ref": "common.schema.json#/$defs/gitCommit"
+    },
+    "requirement_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/revisionRef"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "objective": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allowed_paths",
+        "forbidden_paths",
+        "non_goals"
+      ],
+      "properties": {
+        "allowed_paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "forbidden_paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "non_goals": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "read",
+        "write",
+        "network",
+        "git_push",
+        "approve_requirement"
+      ],
+      "properties": {
+        "read": {
+          "type": "boolean"
+        },
+        "write": {
+          "type": "boolean"
+        },
+        "network": {
+          "type": "boolean"
+        },
+        "git_push": {
+          "type": "boolean"
+        },
+        "approve_requirement": {
+          "const": false
+        }
+      }
+    },
+    "expected_outputs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "worktree_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "deadline_hint": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "issued_at": {
+      "$ref": "common.schema.json#/$defs/utcTime"
+    },
+    "project_id": {
+      "$ref": "common.schema.json#/$defs/projectId"
+    },
+    "issued_by": {
+      "$ref": "common.schema.json#/$defs/actor"
+    },
+    "task_definition_digest": {
+      "$ref": "common.schema.json#/$defs/digest"
+    },
+    "execution_id": {
+      "type": "string",
+      "pattern": "^RUN-[A-Za-z0-9-]{3,64}$"
+    },
+    "attempt_id": {
+      "type": "string",
+      "pattern": "^ATT-[A-Za-z0-9-]{3,64}$"
+    },
+    "lease_epoch": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "baseline_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^BL-[A-Za-z0-9._-]+$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "required_runner_capabilities": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]+$"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "schema_version",
+    "contract_id",
+    "task_id",
+    "role",
+    "framework_commit",
+    "project_commit",
+    "requirement_refs",
+    "objective",
+    "scope",
+    "permissions",
+    "expected_outputs",
+    "worktree_ref",
+    "issued_at",
+    "project_id",
+    "issued_by",
+    "task_definition_digest",
+    "execution_id",
+    "attempt_id",
+    "lease_epoch",
+    "baseline_id",
+    "required_runner_capabilities"
+  ]
+}

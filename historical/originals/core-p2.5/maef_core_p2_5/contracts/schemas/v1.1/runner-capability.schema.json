@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maef.local/schemas/v1.1/runner-capability.schema.json",
+  "title": "Measured runtime capabilities",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.1"
+    },
+    "project_id": {
+      "$ref": "common.schema.json#/$defs/projectId"
+    },
+    "runner_id": {
+      "type": "string"
+    },
+    "adapter_name": {
+      "type": "string"
+    },
+    "adapter_version": {
+      "type": "string"
+    },
+    "runtime_version": {
+      "type": "string"
+    },
+    "supported_capabilities": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]+$"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "probe": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "verified",
+            "illustrative_unverified",
+            "failed"
+          ]
+        },
+        "probe_ref": {
+          "type": "string"
+        },
+        "observed_at": {
+          "$ref": "common.schema.json#/$defs/utcTime"
+        }
+      },
+      "required": [
+        "method",
+        "status",
+        "probe_ref",
+        "observed_at"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "project_id",
+    "runner_id",
+    "adapter_name",
+    "adapter_version",
+    "runtime_version",
+    "supported_capabilities",
+    "probe"
+  ]
+}

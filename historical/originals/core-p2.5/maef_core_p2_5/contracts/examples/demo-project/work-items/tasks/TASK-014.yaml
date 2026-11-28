@@ -1,0 +1,20 @@
+schema_version: '1.1'
+project_id: demo-project
+id: TASK-014
+definition:
+  kind: development
+  title: 实现失败任务恢复
+  objective: 按批准的 REQ-003@r2 实现恢复
+  requirement_refs:
+  - ref: REQ-003@r2
+    content_digest: sha256:8292ffbeaaaf58f7178873d5e0eb9691a8ddda220903f36ddb62226538e79e00
+  bug_refs: []
+  baseline_id: BL-demo-v1.1
+  depends_on: []
+  owner_module: scheduler
+  expected_outputs:
+  - source_changes
+  - test_results
+  source_commit: 89abcdef0123456789abcdef0123456789abcdef
+definition_digest: sha256:c43f0d73d5ce087b6378221ae40bc6cbf5977c0e7fe16a6b958bee1affc2eaa7
+created_at: '2026-10-20T08:00:00Z'

@@ -22,3 +22,15 @@ MAEF 已从完整 Core v0.1.0 Bundle 恢复到独立仓库，保留原始提交�
 ## Git 交付确认
 
 首轮交付提交 `30d0b4eab15fca939493518f33bed6d344f410d7` 已成功原子推送到 origin/main；原 v0.1.0 标签同步成功，远程标签对象及解引用提交与 Bundle 一致。首轮推送后工作区干净，HEAD 与 origin/main 差异为 0/0，记录见 `quality/reports/takeover-2026-11-28/git-delivery.json`。本条和交付证据作为后续文档提交推送；最终 SHA 以 `git rev-parse HEAD` 和远程复查为准。GitHub 云端 CI 结果尚未核验。
+
+## HIST-002 第一批恢复最新交接（2026-11-29）
+
+本轮已获用户明确授权恢复原始历史实现并创建main PR，覆盖之前“只准备文档”的阶段范围；不代表批准总体架构或生产使用。integration/hist-002-batch1从origin/main 14e5239建立，按文件取00241c9所需台账和评审资料，没有merge两个评审分支。HIST-001/HIST-002原提交及正式标签保留。
+
+优先读historical/README.md、docs/restoration/BATCH1.md、batch1-capabilities.yaml和quality/reports/hist-002-batch1/final-results.json。原件248文件对应389来源，原结构/字节/摘要保留，别名覆盖Bridge重复包，v3.2/v3.3均在。许可未知/第三方依赖范围见NOTICE，不给历史文件补写MIT。
+
+本轮适用套件全部实际通过（15/49/26/9/3/5，main与候选各15），Native执行语法/空模板验证不算Python套件。首次main烟测的设施失败和修正checkout后的结果分别保留。原件未修复、无补丁；默认CLI/core仍0.1.0，历史未激活，不改UIM/DB。
+
+后续不要把“原件已恢复”写成“运行能力已接入”。建议第二批H2-C16只读scope-audit：复用保护基线Task-ID与Git diff范围检查，小适配/新显式子命令/真实Git负向夹具；不接Coordinator/签名/数据库，不改默认现有行为，不以scope PASS代替人审或业务验收。PR尚待用户评审，禁止自动合并或发布。
+
+第一批审查PR已创建：https://github.com/zwdjoin/maef/pull/1 ，base main，head integration/hist-002-batch1，尚未合并。创建时交付提交49e8eb100e8fa82f0abec1ea207b02807f77e824，随后仅记录交接和排期；最新SHA以Git/PR查询为准。第二批范围仅H2-C16只读scope-audit，其余29类不随该PR运行接入。

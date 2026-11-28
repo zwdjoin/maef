@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maef.local/schemas/v1.1/requirement.schema.json",
+  "title": "Immutable requirement revision",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.1"
+    },
+    "project_id": {
+      "$ref": "common.schema.json#/$defs/projectId"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^REQ-[0-9]{3,6}$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "governance_status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "in_review",
+        "approved",
+        "rejected"
+      ]
+    },
+    "content": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "functional",
+            "nonfunctional",
+            "interface",
+            "constraint",
+            "operational"
+          ]
+        },
+        "statement": {
+          "type": "string"
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "origin": {
+          "$ref": "common.schema.json#/$defs/source"
+        },
+        "owner_module": {
+          "type": "string"
+        },
+        "affected_modules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "parent_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^REQ-[0-9]{3,6}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "priority": {
+          "type": "string",
+          "enum": [
+            "critical",
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "acceptance_criteria": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/acceptance"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/assumption"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "open_questions": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/question"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "in_scope": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "out_of_scope": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "title",
+        "kind",
+        "statement",
+        "origin",
+        "owner_module",
+        "priority",
+        "acceptance_criteria",
+        "open_questions",
+        "parent_id"
+      ]
+    },
+    "content_digest": {
+      "$ref": "common.schema.json#/$defs/digest"
+    },
+    "approval_decision_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^DEC-[0-9]{3,6}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/utcTime"
+    }
+  },
+  "required": [
+    "schema_version",
+    "project_id",
+    "id",
+    "revision",
+    "governance_status",
+    "content",
+    "content_digest",
+    "approval_decision_id",
+    "created_at"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "governance_status": {
+            "const": "approved"
+          }
+        },
+        "required": [
+          "governance_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "approval_decision_id": {
+            "type": "string",
+            "pattern": "^DEC-[0-9]{3,6}$"
+          },
+          "content": {
+            "properties": {
+              "acceptance_criteria": {
+                "minItems": 1
+              },
+              "open_questions": {
+                "not": {
+                  "contains": {
+                    "properties": {
+                      "blocking": {
+                        "const": true
+                      },
+                      "status": {
+                        "const": "open"
+                      }
+                    },
+                    "required": [
+                      "blocking",
+                      "status"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

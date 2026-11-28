@@ -1,0 +1,21 @@
+# 可选 GitHub Actions 示例。不要原样复制到仓库并宣称已完成项目质量门禁。
+# 必须用真实编译/测试命令替换下方占位步骤；未配置时此工作流故意 FAIL（fail closed）。
+name: MAEF 质量门禁示例（需项目适配）
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Git 补丁格式检查
+        run: |
+          git diff --check "origin/${{ github.base_ref }}"...HEAD
+      - name: 项目真实构建与测试（必须替换）
+        run: |
+          echo '请先替换为当前仓库实际可执行的构建、测试和必要回归命令。'
+          exit 1

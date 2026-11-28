@@ -1,0 +1,10 @@
+# 部署前务必将以下占位团队改为真实 GitHub 用户/团队，并在仓库设置中要求 CODEOWNERS 审核。
+/.github/ @YOUR_ORG/quality-owners
+/.codex/ @YOUR_ORG/quality-owners
+/AGENTS.md @YOUR_ORG/quality-owners
+/docs/ @YOUR_ORG/quality-owners
+/scripts/policy_gate.py @YOUR_ORG/quality-owners
+/tasks/approved/ @YOUR_ORG/requirements-owners
+/tests/ @YOUR_ORG/test-owners
+/contract_tests/ @YOUR_ORG/quality-owners
+/src/ @YOUR_ORG/code-owners

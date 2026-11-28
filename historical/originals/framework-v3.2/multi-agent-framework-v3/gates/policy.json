@@ -1,0 +1,7 @@
+{
+  "schema": "multi-agent-policy-v1",
+  "L1_must_enforce": ["no_phase_skipping", "required_evidence", "independent_tester_reviewer", "human_merge_acceptance_approval", "worktree_write_scope", "project_isolation", "ci_integrity_check"],
+  "L2_recommended": ["design_adr_for_major_changes", "unit_tests_before_review", "small_task_batches", "rework_root_cause_log"],
+  "L3_human_decision": ["requirements_scope_change", "architecture_exception", "security_exception", "production_merge", "final_acceptance"],
+  "measurement": {"requirement_deviation": "rejected_requirement_items / inspected_requirement_items", "rework_rate": "tasks_with_rework_within_14_days / delivered_tasks_with_14_day_observation", "regression_rate": "deliveries_with_regression_within_30_days / deliveries_with_30_day_observation", "lead_time": "accepted_at - created_at; report p50/p90"}
+}

@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maef.local/schemas/v1.1/project.schema.json",
+  "title": "Project descriptor",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.1"
+    },
+    "project_id": {
+      "$ref": "common.schema.json#/$defs/projectId"
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vcs",
+        "root"
+      ],
+      "properties": {
+        "vcs": {
+          "const": "git"
+        },
+        "root": {
+          "const": "."
+        },
+        "default_branch": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "paths": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requirements",
+        "source",
+        "tests",
+        "runtime"
+      ],
+      "properties": {
+        "requirements": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tests": {
+          "type": "string",
+          "minLength": 1
+        },
+        "runtime": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "policy_profile": {
+      "type": "string",
+      "enum": [
+        "standard",
+        "regulated"
+      ]
+    },
+    "max_parallel_agents": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 32
+    },
+    "owner_principal": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "project_id",
+    "display_name",
+    "repository",
+    "paths",
+    "policy_profile",
+    "owner_principal"
+  ]
+}

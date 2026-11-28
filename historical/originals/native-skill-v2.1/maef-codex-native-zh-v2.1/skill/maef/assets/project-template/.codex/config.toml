@@ -1,0 +1,6 @@
+# 这是可选的项目级配置片段；与已有 config.toml 合并，不要覆盖。
+# 生效前提：项目被 Codex 识别为受信任的仓库。
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 3
+# 不强制指定模型或推理等级，优先继承用户现有 Codex 设置。

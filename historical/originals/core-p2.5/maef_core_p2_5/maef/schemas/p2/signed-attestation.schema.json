@@ -1,0 +1,12 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "title":"P2 detached signature, Ed25519 / SHA256 content-addressed",
+ "type":"object","additionalProperties":false,
+ "required":["schema_version","key_id","subject_digest","signature"],
+ "properties":{
+   "schema_version":{"const":"p2"},
+   "key_id":{"type":"string","minLength":1,"maxLength":128},
+   "subject_digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},
+   "signature":{"type":"string","minLength":80,"maxLength":120}
+ }
+}

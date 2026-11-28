@@ -1,0 +1,15 @@
+{
+  "work_root": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4",
+  "separate_venvs": 6,
+  "source_copies": "temporary only",
+  "test_network": "Python socket calls denied; codex/gh stubs exit97; this is not OS sandbox attestation",
+  "patches_applied": [],
+  "failed_commands": [
+    {
+      "family": "main",
+      "label": "origin-main-config",
+      "exit_code": 1
+    }
+  ],
+  "historical_runtime_integrated": false
+}

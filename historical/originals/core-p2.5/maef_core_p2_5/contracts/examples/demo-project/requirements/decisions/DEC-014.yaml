@@ -1,0 +1,23 @@
+schema_version: '1.1'
+project_id: demo-project
+id: DEC-014
+subject:
+  type: baseline
+  id: BL-demo-v1.1
+subject_digest: sha256:f901c55341192699942b8e6d15d5a8326e7f251a66ef18bdccfaf0297612b0e5
+action: approve
+rationale: 仅供契约验证的虚构审批；未验证第三方身份。
+actor:
+  kind: human
+  principal_id: demo-owner
+authority_proof:
+  provider: github
+  external_ref: https://github.com/EXAMPLE/DEMO/pull/014
+  verified_by: demo-verifier
+  verified_at: '2026-10-20T08:00:00Z'
+scope:
+  project_id: demo-project
+  operations:
+  - seal_baseline
+  target_release: null
+decided_at: '2026-10-20T08:00:00Z'

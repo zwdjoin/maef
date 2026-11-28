@@ -1,0 +1,19 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "title":"P2 signed acceptance subject bound to exact execution, verification and integrated Git commit",
+ "type":"object","additionalProperties":false,
+ "required":["schema_version","project_id","execution_id","task_id","attempt_id","definition_digest","candidate_digest","artifact_digest","gate_digest","integration_commit"],
+ "properties":{
+   "schema_version":{"const":"p2"},
+   "project_id":{"type":"string","minLength":1},
+   "execution_id":{"type":"string","pattern":"^RUN-"},
+   "task_id":{"type":"string","pattern":"^TASK-"},
+   "attempt_id":{"type":"string","pattern":"^ATT-"},
+   "definition_digest":{"$ref":"#/$defs/digest"},
+   "candidate_digest":{"$ref":"#/$defs/digest"},
+   "artifact_digest":{"$ref":"#/$defs/digest"},
+   "gate_digest":{"$ref":"#/$defs/digest"},
+   "integration_commit":{"type":"string","pattern":"^[0-9a-f]{40}([0-9a-f]{24})?$"}
+ },
+ "$defs":{"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}}
+}

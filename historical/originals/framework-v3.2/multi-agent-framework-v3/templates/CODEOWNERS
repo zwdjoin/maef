@@ -1,0 +1,4 @@
+# Replace @ORG/maintainers with real humans/team before enabling required CODEOWNER reviews.
+# /.github/ @ORG/maintainers
+# /.codex/ @ORG/maintainers
+# /.multi-agent/ @ORG/maintainers

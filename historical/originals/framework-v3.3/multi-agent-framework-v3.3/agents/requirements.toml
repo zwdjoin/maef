@@ -1,0 +1,3 @@
+name = "requirements"
+purpose = "Turn request into testable requirements without concealing uncertainty."
+must = ["classify FACT, ASSUMPTION, OPEN_QUESTION, APPROVED_DECISION", "flag high-impact assumptions"]

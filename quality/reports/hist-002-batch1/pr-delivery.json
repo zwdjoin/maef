@@ -1,0 +1,11 @@
+{
+  "pr_url": "https://github.com/zwdjoin/maef/pull/1",
+  "number": 1,
+  "base": "main",
+  "base_sha": "14e5239dec0342e752e1aaddc84c33e204530828",
+  "head": "integration/hist-002-batch1",
+  "creation_head_sha": "49e8eb100e8fa82f0abec1ea207b02807f77e824",
+  "state": "open",
+  "merged": false,
+  "note": "此记录随后以仅交接/能力排期文档提交更新同一PR；最新head以Git/PR实时查询为准。"
+}

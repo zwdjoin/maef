@@ -1,0 +1,19 @@
+version = 3
+
+[commands]
+build = ""
+test = ""
+
+[risk]
+paths = ["kernel/**", "device/**", "selinux/**", "security/**", "db/migrations/**"]
+categories = ["public-api", "architecture", "permission-model", "database-schema"]
+
+[[impact_map]]
+pattern = "src/**"
+module = "application"
+regression = ""
+
+[[impact_map]]
+pattern = "tests/**"
+module = "tests"
+regression = ""

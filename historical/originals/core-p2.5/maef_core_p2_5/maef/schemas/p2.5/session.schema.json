@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maef.local/contracts/p2.5/session.schema.json",
+  "title": "MAEF Session Registration (non-authoritative identity claim)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["session_id", "project_id", "client", "actor", "role", "opened_at"],
+  "properties": {
+    "session_id": {"type":"string", "pattern":"^SES-[a-f0-9]{32}$"},
+    "project_id": {"type":"string", "minLength":1},
+    "client": {"enum":["codex-cli","chatgpt","human","agent","ci","other"]},
+    "actor": {"type":"string", "minLength":1,"maxLength":128},
+    "role": {"enum":["coordinator","requirements","architect","developer","tester","reviewer","observer","other"]},
+    "opened_at": {"type":"integer", "minimum":0}
+  }
+}

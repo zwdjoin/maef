@@ -1,0 +1,32 @@
+{
+  "scope": "248 restored physical files, all 6 source packages mapped",
+  "explicit_license_or_notice_files": [],
+  "copyright_or_spdx_lines": [],
+  "metadata": {
+    "historical/originals/core-p2.5/maef_core_p2_5/pyproject.toml": {
+      "declared_license": null,
+      "dependencies": [
+        "PyYAML>=6,<7",
+        "jsonschema>=4.20,<5",
+        "referencing>=0.34",
+        "cryptography>=42"
+      ],
+      "build_dependencies": [
+        "setuptools>=68"
+      ]
+    },
+    "historical/originals/core-p2.5/maef_core_p2_5/contracts/pyproject.toml": {
+      "declared_license": null,
+      "dependencies": [],
+      "build_dependencies": []
+    },
+    "historical/originals/framework-v3.3/multi-agent-framework-v3.3/pyproject.toml": {
+      "declared_license": null,
+      "dependencies": [],
+      "build_dependencies": []
+    }
+  },
+  "existing_root_license_retained": true,
+  "repository_visibility_observed": "private",
+  "conclusion": "Historical artifacts contain no explicit license; no new license is assigned. Preserve originals and notices; clarify rights before external redistribution. Third-party dependency source is not vendored."
+}

@@ -1,0 +1,12 @@
+{
+  "id": "TASK-ID",
+  "title": "",
+  "status": "planned",
+  "version": 1,
+  "write_scope": [],
+  "risk_categories": [],
+  "attempts": 0,
+  "changed_paths": [],
+  "regression_commands": [],
+  "events": []
+}

@@ -1,0 +1,19 @@
+schema_version: '1.1'
+event_id: EVT-11111111111111111111111111111111
+project_id: demo-project
+aggregate:
+  type: task_execution
+  id: RUN-001
+sequence: 3
+expected_previous_sequence: 2
+event_type: task_execution.started
+occurred_at: '2026-10-20T08:00:00Z'
+actor:
+  kind: service
+  principal_id: coordinator
+correlation_id: CORR-001
+causation_id: CMD-001
+command_id: CMD-001
+idempotency_key: demo-start-001
+payload:
+  attempt_id: ATT-001
