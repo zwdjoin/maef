@@ -1,0 +1,138 @@
+{
+  "review_source_commit": "13306414b8d9a942dd577ba19166375b8ff749af",
+  "check_exit_code": 0,
+  "verbatim_and_hash_checks": [
+    {
+      "path": "/Users/zwd/work/project/maef/docs/decisions/ADR-HIST-001-01-Git与SQLite权威边界.md",
+      "sha256": "ee0056d4edbae2517f454befa71931f2ec58a21df3135288826473efdcc01b10",
+      "verbatim_exact": true
+    },
+    {
+      "path": "/Users/zwd/work/project/maef/docs/decisions/ADR-HIST-001-02-知识管理与SessionBridge分层.md",
+      "sha256": "795e78966a5c92d6f91f47ea890425b741bce7cd35f61a25cbb75b8052b55a87",
+      "verbatim_exact": true
+    },
+    {
+      "path": "/Users/zwd/work/project/maef/docs/decisions/ADR-HIST-001-03-任务状态与Coordinator适配.md",
+      "sha256": "97845318d96719e429a8f6913adbeff00b298bce66fd88733b4011fac6479354",
+      "verbatim_exact": true
+    },
+    {
+      "path": "/Users/zwd/work/project/maef/docs/decisions/ADR-HIST-001-04-签名审批与Agent自述可信边界.md",
+      "sha256": "ac076cca473fb1a37d40da193be6b6f00e5463af3512d3e14267e4c87db025dc",
+      "verbatim_exact": true
+    },
+    {
+      "path": "/Users/zwd/work/project/maef/docs/decisions/ADR-HIST-001-05-QualityGate与代码测试证据绑定.md",
+      "sha256": "ab746726025bcf8a932a5f3f78332712c548c3dd235f175da1081f274bc2ca15",
+      "verbatim_exact": true
+    },
+    {
+      "path": "/Users/zwd/work/project/maef/docs/decisions/ADR-HIST-001-06-原生子Agent与CodexRunner职责.md",
+      "sha256": "21861717665c3d53cb3317c988ece7649772fe34e2ead6ecf9a11b97e1c46785",
+      "verbatim_exact": true
+    },
+    {
+      "path": "/Users/zwd/work/project/maef/docs/decisions/ADR-HIST-001-07-租约FencingOutbox与异常恢复.md",
+      "sha256": "81c5a640c2eeb4ad88afb8db23619432cd973a725444a17d3baea7b6f92d9b2b",
+      "verbatim_exact": true
+    },
+    {
+      "path": "/Users/zwd/work/project/maef/docs/decisions/ADR-HIST-001-08-框架核心与项目数据隔离.md",
+      "sha256": "0aad66cd6dbc314f32c21425e355d510d5ab0e91e4df329c724d5f3f5d519bbd",
+      "verbatim_exact": true
+    },
+    {
+      "path": "/Users/zwd/work/project/maef/docs/decisions/ADR-HIST-001-09-历史项目数据无损迁移.md",
+      "sha256": "3ccec6025b28bc11e25e8635be7fa80db800d871f441a840141a5b2f91b0d7f6",
+      "verbatim_exact": true
+    },
+    {
+      "path": "/Users/zwd/work/project/maef/docs/decisions/ADR-HIST-001-10-框架版本升级与UIM兼容.md",
+      "sha256": "5d24209002aa312f163537c5a349fd3f68970829aa0dc87a172ab4995ae6e53f",
+      "verbatim_exact": true
+    },
+    {
+      "path": "/Users/zwd/work/project/maef/docs/research/HIST-001-P0-01-只读知识对账契约草案.md",
+      "sha256": "74c123759cc106325cf832c9f9cea3b5478b1f92ec14ca712756919266d7b05f",
+      "verbatim_exact": true
+    }
+  ],
+  "source_adrs_unchanged": true,
+  "commands": [
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD",
+        "main",
+        "v0.1.0"
+      ],
+      "exit_code": 0,
+      "stdout": "13306414b8d9a942dd577ba19166375b8ff749af\n14e5239dec0342e752e1aaddc84c33e204530828\n1d6d13535984d349ff35570cffe80c09e451d5f4\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "status",
+        "--short",
+        "--branch"
+      ],
+      "exit_code": 0,
+      "stdout": "## review/hist-001-reuse-migration...origin/review/hist-001-reuse-migration\n M HANDOVER.md\n M PROJECT_STATUS.md\n?? \"docs/research/HIST-001-P0-01-\\345\\217\\252\\350\\257\\273\\347\\237\\245\\350\\257\\206\\345\\257\\271\\350\\264\\246\\345\\245\\221\\347\\272\\246\\350\\215\\211\\346\\241\\210.md\"\n?? docs/research/REVIEW_INDEX.md\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "ls-remote",
+        "origin",
+        "refs/heads/review/hist-001-reuse-migration",
+        "refs/heads/main",
+        "refs/tags/v0.1.0"
+      ],
+      "exit_code": 0,
+      "stdout": "14e5239dec0342e752e1aaddc84c33e204530828\trefs/heads/main\n13306414b8d9a942dd577ba19166375b8ff749af\trefs/heads/review/hist-001-reuse-migration\n1d6d13535984d349ff35570cffe80c09e451d5f4\trefs/tags/v0.1.0\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "gh",
+        "run",
+        "list",
+        "--repo",
+        "zwdjoin/maef",
+        "--commit",
+        "13306414b8d9a942dd577ba19166375b8ff749af",
+        "--json",
+        "name,status,conclusion,url"
+      ],
+      "exit_code": 0,
+      "stdout": "[{\"conclusion\":\"success\",\"name\":\"MAEF Python CI\",\"status\":\"completed\",\"url\":\"https://github.com/zwdjoin/maef/actions/runs/46156435109\"},{\"conclusion\":\"success\",\"name\":\"MAEF Docs\",\"status\":\"completed\",\"url\":\"https://github.com/zwdjoin/maef/actions/runs/46156435096\"}]\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "13306414b8d9a942dd577ba19166375b8ff749af",
+        "--",
+        "src",
+        "tests",
+        "scripts",
+        "pyproject.toml",
+        ".github",
+        "AGENTS.md",
+        "CONTEXT.md",
+        "docs/decisions",
+        "docs/contracts"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "tests_and_probes_rerun": false,
+  "note": "仅检查资料原文一致性、Git/CI事实及改动边界；新P0契约未实现/未验收。"
+}
