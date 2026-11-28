@@ -29,10 +29,11 @@ capabilities:
   adaptation_boundary: 独立适配边界/临时解释器；maef同名包不得与src/maef混装
   dependencies: 独立PyYAML/jsonschema/referencing环境；冻结Schema与摘要版本
   acceptance: 保留原格式/摘要与cross-object约束，区分运行/参考模型
-  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  next_pr_scope: 第二批明确排除此能力的运行接入；本批仅保全原件。其后候选工作：冻结既有Schema和摘要语义；Python规范JSON不得假称跨语言JCS；需另立对应适配/验证PR，不能随scope-audit扩大范围。
   approval_status: UNCHANGED
   evidence_scope_before_this_batch: 历史同源26参考测试已有记录；本轮静态读，不重跑
   batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+  included_in_second_batch: false
 - capability_id: H2-C02
   name: 需求修订/变更/基线/Relation示例
   originals_status: RESTORED_UNCHANGED
@@ -60,10 +61,11 @@ capabilities:
   adaptation_boundary: 独立适配边界/临时解释器；maef同名包不得与src/maef混装
   dependencies: H2-C01及真实项目来源/修订映射
   acceptance: 保留原ID/修订/摘要；示例标fixture，不伪造批准
-  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  next_pr_scope: 第二批明确排除此能力的运行接入；本批仅保全原件。其后候选工作：示例批准保留fixture标记；不将其导为真实批准；需另立对应适配/验证PR，不能随scope-audit扩大范围。
   approval_status: UNCHANGED
   evidence_scope_before_this_batch: 示例与Schema存在；不是实际业务批准
   batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+  included_in_second_batch: false
 - capability_id: H2-C03
   name: Ed25519审批与操作员工具
   originals_status: RESTORED_UNCHANGED
@@ -87,10 +89,11 @@ capabilities:
   adaptation_boundary: 独立适配边界/临时解释器；maef同名包不得与src/maef混装
   dependencies: H2-C01/02/04、外部信任根/操作员流程与授权边界
   acceptance: 保留签名链、离线信任根及已知H-01边界，不代签
-  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  next_pr_scope: 第二批明确排除此能力的运行接入；本批仅保全原件。其后候选工作：H-01通用完成API旁路及外部信任根边界仍需独立修复/验证；需另立对应适配/验证PR，不能随scope-audit扩大范围。
   approval_status: UNCHANGED
   evidence_scope_before_this_batch: 同源15项P2记录；真实身份/密钥托管未验收
   batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+  included_in_second_batch: false
 - capability_id: H2-C04
   name: SQLite执行/attempt/CAS/租约/fencing
   originals_status: RESTORED_UNCHANGED
@@ -110,10 +113,11 @@ capabilities:
   adaptation_boundary: 独立适配边界/临时解释器；maef同名包不得与src/maef混装
   dependencies: H2-C01和单机SQLite/身份状态映射
   acceptance: 并行保留两代源；先契约映射再运行库迁移，不覆盖
-  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  next_pr_scope: 第二批明确排除此能力的运行接入；本批仅保全原件。其后候选工作：H-01与当前C-01/C-02状态/租约缺口不得通过原件归档宣称已修复；需另立对应适配/验证PR，不能随scope-audit扩大范围。
   approval_status: UNCHANGED
   evidence_scope_before_this_batch: 同源Core18记录；C-01/C-02/H-01既有记录
   batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+  included_in_second_batch: false
 - capability_id: H2-C05
   name: 事务Event/Outbox与unknown对账
   originals_status: RESTORED_UNCHANGED
@@ -137,10 +141,11 @@ capabilities:
   adaptation_boundary: 独立适配边界/临时解释器；maef同名包不得与src/maef混装
   dependencies: H2-C04、Runner外部效果查询/对账语义
   acceptance: 区分通知/intent，未知副作用不自动重放
-  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  next_pr_scope: 第二批明确排除此能力的运行接入；本批仅保全原件。其后候选工作：通知与执行intent分型；外部unknown不能自动重放；需另立对应适配/验证PR，不能随scope-audit扩大范围。
   approval_status: UNCHANGED
   evidence_scope_before_this_batch: 参考pending保留≠外部重放；历史unknown恢复记录已定位
   batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+  included_in_second_batch: false
 - capability_id: H2-C06
   name: Coordinator计划与有界批调度
   originals_status: RESTORED_UNCHANGED
@@ -160,10 +165,11 @@ capabilities:
   adaptation_boundary: 独立适配边界/临时解释器；maef同名包不得与src/maef混装
   dependencies: H2-C03/04/05/07，明确容量与并发事务规则
   acceptance: 保留现有实现与全部测试；真实调度另行授权
-  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  next_pr_scope: 第二批明确排除此能力的运行接入；本批仅保全原件。其后候选工作：全局容量竞争/queued过期仍需专项验证；需另立对应适配/验证PR，不能随scope-audit扩大范围。
   approval_status: UNCHANGED
   evidence_scope_before_this_batch: Fake/Mock已有记录，真实闭环/容量未证明
   batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+  included_in_second_batch: false
 - capability_id: H2-C07
   name: CodexCLI/FakeRunner结果契约
   originals_status: RESTORED_UNCHANGED
@@ -183,10 +189,11 @@ capabilities:
   adaptation_boundary: 独立适配边界/临时解释器；maef同名包不得与src/maef混装
   dependencies: 独立Codex运行授权与环境、H2-C08，真实sandbox探针
   acceptance: 原生协作与有界Runner职责分开，不能用Mock冒充实跑
-  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  next_pr_scope: 第二批明确排除此能力的运行接入；本批仅保全原件。其后候选工作：真实Runner/sandbox尚未验证，不能用Mock代替；需另立对应适配/验证PR，不能随scope-audit扩大范围。
   approval_status: UNCHANGED
   evidence_scope_before_this_batch: Mock和旧probe有证据；实际模型未验收
   batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+  included_in_second_batch: false
 - capability_id: H2-C08
   name: 多种Worktree管理/范围检查
   originals_status: RESTORED_UNCHANGED
@@ -210,10 +217,11 @@ capabilities:
   adaptation_boundary: 独立适配边界/临时解释器；maef同名包不得与src/maef混装
   dependencies: Git/受控源提交、Task或Attempt范围与生命周期
   acceptance: 保留attempt与task生命周期差异，整合路径接口不合并DB
-  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  next_pr_scope: 第二批明确排除此能力的运行接入；本批仅保全原件。其后候选工作：不同task/attempt生命周期及范围算法差异需适配，Worktree非沙盒；需另立对应适配/验证PR，不能随scope-audit扩大范围。
   approval_status: UNCHANGED
   evidence_scope_before_this_batch: 三种实现和相关测试源存在；语义不同
   batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+  included_in_second_batch: false
 - capability_id: H2-C09
   name: QualityGate/集成提交/独立接受收据
   originals_status: RESTORED_UNCHANGED
@@ -233,10 +241,11 @@ capabilities:
   adaptation_boundary: 独立适配边界/临时解释器；maef同名包不得与src/maef混装
   dependencies: H2-C03/04/07/08、独立测试环境与精确集成提交
   acceptance: 保留候选/测试/commit/签名绑定；保留已知缺口
-  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  next_pr_scope: 第二批明确排除此能力的运行接入；本批仅保全原件。其后候选工作：完整树/环境与独立验证身份未闭环，保留H-01风险；需另立对应适配/验证PR，不能随scope-audit扩大范围。
   approval_status: UNCHANGED
   evidence_scope_before_this_batch: 同源P2测试有记录；完整树/外部CI未验收
   batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+  included_in_second_batch: false
 - capability_id: H2-C10
   name: SessionBridge会话/心跳/消息/游标
   originals_status: RESTORED_UNCHANGED
@@ -256,10 +265,11 @@ capabilities:
   adaptation_boundary: 独立适配边界/临时解释器；maef同名包不得与src/maef混装
   dependencies: H2-C04/05与桥接表初始化/游标协议
   acceptance: 保留原表/trigger与消息非可信边界，不重写桥
-  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  next_pr_scope: 第二批明确排除此能力的运行接入；本批仅保全原件。其后候选工作：自述actor非认证身份，跨机传输未实现；需另立对应适配/验证PR，不能随scope-audit扩大范围。
   approval_status: UNCHANGED
   evidence_scope_before_this_batch: 同源16项记录；无跨机认证传输
   batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+  included_in_second_batch: false
 - capability_id: H2-C11
   name: 最小MCP stdio协作接口
   originals_status: RESTORED_UNCHANGED
@@ -279,10 +289,11 @@ capabilities:
   adaptation_boundary: 独立适配边界/临时解释器；maef同名包不得与src/maef混装
   dependencies: H2-C10、限定项目/会话和宿主MCP配置
   acceptance: 先保留MCP原接口，再隔离验证，不自动配置宿主
-  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  next_pr_scope: 第二批明确排除此能力的运行接入；本批仅保全原件。其后候选工作：仅stdio模拟测试，真实宿主注册/权限需验证；需另立对应适配/验证PR，不能随scope-audit扩大范围。
   approval_status: UNCHANGED
   evidence_scope_before_this_batch: stdio模拟有历史测试；实际Codex注册未验收
   batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+  included_in_second_batch: false
 - capability_id: H2-C12
   name: 状态导出/上下文/交接
   originals_status: RESTORED_UNCHANGED
@@ -306,10 +317,11 @@ capabilities:
   adaptation_boundary: 独立适配边界/临时解释器；maef同名包不得与src/maef混装
   dependencies: H2-C10/18及项目Git知识/状态来源边界
   acceptance: 保持正文与运行摘要分层，按来源关联不自动批准
-  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  next_pr_scope: 第二批明确排除此能力的运行接入；本批仅保全原件。其后候选工作：派生状态不授权，正文与消息语义分开；需另立对应适配/验证PR，不能随scope-audit扩大范围。
   approval_status: UNCHANGED
   evidence_scope_before_this_batch: 有界/导出基础已有证据；快照不授权
   batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+  included_in_second_batch: false
 - capability_id: H2-C13
   name: Editable安装兼容补丁
   originals_status: RESTORED_UNCHANGED
@@ -333,10 +345,11 @@ capabilities:
   adaptation_boundary: 独立适配边界/临时解释器；maef同名包不得与src/maef混装
   dependencies: 独立Python3.11/pip/setuptools，Linux兼容环境另列
   acceptance: 先按历史原件保留，仅验证包安装，不改核心版本
-  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  next_pr_scope: 第二批明确排除此能力的运行接入；本批仅保全原件。其后候选工作：Linux旧pip兼容未在本机覆盖，不移动当前发行版本；需另立对应适配/验证PR，不能随scope-audit扩大范围。
   approval_status: UNCHANGED
   evidence_scope_before_this_batch: 仅新增2件静态确认；Linux兼容未实跑
   batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+  included_in_second_batch: false
 - capability_id: H2-C14
   name: 多项目部署/managed哈希锁/安全升级
   originals_status: RESTORED_UNCHANGED
@@ -364,10 +377,11 @@ capabilities:
   adaptation_boundary: 后续显式适配模块/工具；不把historical加入默认PYTHONPATH
   dependencies: managed文件哈希、项目配置与干净升级/备份语义
   acceptance: 验证保留自定义文件/冲突拒绝；原升级非跨系统事务
-  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  next_pr_scope: 第二批明确排除此能力的运行接入；本批仅保全原件。其后候选工作：upgrade多文件过程非事务回滚；保留用户修改拒绝策略；需另立对应适配/验证PR，不能随scope-audit扩大范围。
   approval_status: UNCHANGED
   evidence_scope_before_this_batch: 3.2源码含init/validate/upgrade；相关测试源存在未跑
   batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+  included_in_second_batch: false
 - capability_id: H2-C15
   name: GitHub当前SHA/非作者/权限人审验证
   originals_status: RESTORED_UNCHANGED
@@ -387,10 +401,11 @@ capabilities:
   adaptation_boundary: 后续显式适配模块/工具；不把historical加入默认PYTHONPATH
   dependencies: 受信平台API只读权限、当前PR SHA和真实审核身份
   acceptance: 复用平台身份验证，外部夹具/服务验证另列，不重写
-  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  next_pr_scope: 第二批明确排除此能力的运行接入；本批仅保全原件。其后候选工作：真实API/权限未实跑，需Mock负向测试及受信执行来源；需另立对应适配/验证PR，不能随scope-audit扩大范围。
   approval_status: UNCHANGED
   evidence_scope_before_this_batch: API代码存在；包内无专用测试/真实服务证据
   batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+  included_in_second_batch: false
 - capability_id: H2-C16
   name: 受保护基线Task-ID范围门禁
   originals_status: RESTORED_UNCHANGED
@@ -422,6 +437,7 @@ capabilities:
   approval_status: UNCHANGED
   evidence_scope_before_this_batch: 4项Mock测试源+draft示例；本轮未运行
   batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+  included_in_second_batch: true
 - capability_id: H2-C17
   name: 指标采集/标签同步/成熟窗口聚合
   originals_status: RESTORED_UNCHANGED
@@ -449,10 +465,11 @@ capabilities:
   adaptation_boundary: 后续显式适配模块/工具；不把historical加入默认PYTHONPATH
   dependencies: 来源明确的人工/CI数据、固定指标粒度及窗口
   acceptance: 按实现恢复手工/CI观察和按需同步；不同分母/窗口不可混算
-  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  next_pr_scope: 第二批明确排除此能力的运行接入；本批仅保全原件。其后候选工作：多指标分母/观察窗口不同，标签/字段不能自证人类分类；需另立对应适配/验证PR，不能随scope-audit扩大范围。
   approval_status: UNCHANGED
   evidence_scope_before_this_batch: 代码存在；README多处说待扩展与代码矛盾；未跑
   batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+  included_in_second_batch: false
 - capability_id: H2-C18
   name: 原生Skill模式/角色/持久化工作流
   originals_status: RESTORED_UNCHANGED
@@ -480,10 +497,11 @@ capabilities:
   adaptation_boundary: 保持现有实现或待证据；无本轮运行接线
   dependencies: 宿主实际原生协作能力/配置兼容与授权启用
   acceptance: 按原件留档、冲突合并评审；不自动激活/代替宿主权限
-  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  next_pr_scope: 第二批明确排除此能力的运行接入；本批仅保全原件。其后候选工作：尚未安装/激活Skill或实际加载角色；需另立对应适配/验证PR，不能随scope-audit扩大范围。
   approval_status: UNCHANGED
   evidence_scope_before_this_batch: 29件与此前Downloads字节相同；仅语法/规则记录
   batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+  included_in_second_batch: false
 - capability_id: H2-C19
   name: 角色扩展/三种workflow配置
   originals_status: RESTORED_UNCHANGED
@@ -519,10 +537,11 @@ capabilities:
   adaptation_boundary: 后续显式适配模块/工具；不把historical加入默认PYTHONPATH
   dependencies: H2-C18及按项目选择角色/workflow的规则
   acceptance: 保留embedded专家资产，按需部署，不强制所有项目启用
-  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  next_pr_scope: 第二批明确排除此能力的运行接入；本批仅保全原件。其后候选工作：角色只是配置/指令，workflow数据不能自称执行器；需另立对应适配/验证PR，不能随scope-audit扩大范围。
   approval_status: UNCHANGED
   evidence_scope_before_this_batch: 角色/流程数据存在；不代表原生角色已运行
   batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+  included_in_second_batch: false
 - capability_id: H2-C20
   name: JSON阶段引擎/修订/文件锁/审计
   originals_status: RESTORED_UNCHANGED
@@ -542,10 +561,11 @@ capabilities:
   adaptation_boundary: 后续显式适配模块/工具；不把historical加入默认PYTHONPATH
   dependencies: POSIX flock、任务JSON/证据字段及状态/角色映射
   acceptance: 保留NEW→ACCEPTED域；本地flock不是跨机一致性
-  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  next_pr_scope: 第二批明确排除此能力的运行接入；本批仅保全原件。其后候选工作：flock为单机保护，不与SQLite状态直接互换；需另立对应适配/验证PR，不能随scope-audit扩大范围。
   approval_status: UNCHANGED
   evidence_scope_before_this_batch: 有2项引擎测试源码；本轮未执行
   batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+  included_in_second_batch: false
 - capability_id: H2-C21
   name: 高影响假设/最小变更/API证据控制
   originals_status: RESTORED_UNCHANGED
@@ -577,10 +597,11 @@ capabilities:
   adaptation_boundary: 后续显式适配模块/工具；不把historical加入默认PYTHONPATH
   dependencies: 需求/最小变更/API来源的项目化可执行验收
   acceptance: 先基线复测，保留控制意图；文本存在与真实测试/批准分开
-  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  next_pr_scope: 第二批明确排除此能力的运行接入；本批仅保全原件。其后候选工作：文本证据门槛不等API真实性，需项目化验收；需另立对应适配/验证PR，不能随scope-audit扩大范围。
   approval_status: UNCHANGED
   evidence_scope_before_this_batch: gate_check文本检测存在；不等于API真实性验证
   batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+  included_in_second_batch: false
 - capability_id: H2-C22
   name: 两次失败RCA/变更回归记录
   originals_status: RESTORED_UNCHANGED
@@ -604,10 +625,11 @@ capabilities:
   adaptation_boundary: 后续显式适配模块/工具；不把historical加入默认PYTHONPATH
   dependencies: 真实失败事件与RCA、回归命令对应关系
   acceptance: 恢复失败记录与RCA控制，不新造同类记录器
-  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  next_pr_scope: 第二批明确排除此能力的运行接入；本批仅保全原件。其后候选工作：RCA/回归记录存在不等已执行真实回归命令；需另立对应适配/验证PR，不能随scope-audit扩大范围。
   approval_status: UNCHANGED
   evidence_scope_before_this_batch: attempt/add_change/gate_check及测试源存在；未执行
   batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+  included_in_second_batch: false
 - capability_id: H2-C23
   name: 风险/影响映射配置与执行边界
   originals_status: RESTORED_UNCHANGED
@@ -631,10 +653,11 @@ capabilities:
   adaptation_boundary: 后续显式适配模块/工具；不把historical加入默认PYTHONPATH
   dependencies: 风险配置消费逻辑与人工审批定义
   acceptance: 先验证实际使用的配置键；未接线部分列修复/适配，不称全实现
-  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  next_pr_scope: 第二批明确排除此能力的运行接入；本批仅保全原件。其后候选工作：risk.paths/impact_map自动消费未完整接线，优先明确配置实际行为；需另立对应适配/验证PR，不能随scope-audit扩大范围。
   approval_status: UNCHANGED
   evidence_scope_before_this_batch: risk.paths/impact_map存在；engine实际主要看显式risk_categories，未见完整自动映射
   batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+  included_in_second_batch: false
 - capability_id: H2-C24
   name: 构建/测试命令和真实输出采集
   originals_status: RESTORED_UNCHANGED
@@ -658,10 +681,11 @@ capabilities:
   adaptation_boundary: 后续显式适配模块/工具；不把historical加入默认PYTHONPATH
   dependencies: 独立受控测试执行环境、保留多步证据策略
   acceptance: 保留原命令/退出码，明确多步证据覆盖与策略不相等
-  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  next_pr_scope: 第二批明确排除此能力的运行接入；本批仅保全原件。其后候选工作：v3.3单evidence.json可能覆盖多步证据，接入前明确保留策略；需另立对应适配/验证PR，不能随scope-audit扩大范围。
   approval_status: UNCHANGED
   evidence_scope_before_this_batch: v3.2 argv、v3.3 shell/单evidence文件不同；未跑
   batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+  included_in_second_batch: false
 - capability_id: H2-C25
   name: CI/CODEOWNERS/PR模板/策略分层
   originals_status: RESTORED_UNCHANGED
@@ -693,10 +717,11 @@ capabilities:
   adaptation_boundary: 后续显式适配模块/工具；不把historical加入默认PYTHONPATH
   dependencies: 受保护CI源、真实CODEOWNERS/required checks授权配置
   acceptance: 保留多套执行信任源差别，不能直接覆盖当前CI
-  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  next_pr_scope: 第二批明确排除此能力的运行接入；本批仅保全原件。其后候选工作：CODEOWNERS占位/RequiredChecks未配置，历史工作流不是已部署保护；需另立对应适配/验证PR，不能随scope-audit扩大范围。
   approval_status: UNCHANGED
   evidence_scope_before_this_batch: 配置源存在；占位owner/required checks未部署验证
   batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+  included_in_second_batch: false
 - capability_id: H2-C26
   name: 架构/运维/验证报告/模板体系
   originals_status: RESTORED_UNCHANGED
@@ -740,10 +765,11 @@ capabilities:
   adaptation_boundary: 独立适配边界/临时解释器；maef同名包不得与src/maef混装
   dependencies: 原始来源清单与独立勘误（不覆盖旧报告）
   acceptance: 原文完整留档+独立勘误，不改原作者报告/批准状态
-  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  next_pr_scope: 第二批明确排除此能力的运行接入；本批仅保全原件。其后候选工作：旧README的SKIP/待扩展与源码不同，保留原文另记勘误；需另立对应适配/验证PR，不能随scope-audit扩大范围。
   approval_status: UNCHANGED
   evidence_scope_before_this_batch: 历史报告是来源声明；本轮不把75/59自动记为新测试
   batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+  included_in_second_batch: false
 - capability_id: H2-C27
   name: 历史数据格式/fixture/日志与迁移元信息
   originals_status: RESTORED_UNCHANGED
@@ -775,10 +801,11 @@ capabilities:
   adaptation_boundary: 独立适配边界/临时解释器；maef同名包不得与src/maef混装
   dependencies: 真实旧样本与只读预检/一致备份及无损映射
   acceptance: 保持.multi-agent/.multiagent/.codex-multi-agent/.maef命名空间，不原地互开库
-  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  next_pr_scope: 第二批明确排除此能力的运行接入；本批仅保全原件。其后候选工作：无真实旧业务库样本，禁止原地开未知DB；需另立对应适配/验证PR，不能随scope-audit扩大范围。
   approval_status: UNCHANGED
   evidence_scope_before_this_batch: 示例/格式存在，未发现真实业务历史库/签名发布
   batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+  included_in_second_batch: false
 - capability_id: H2-C28
   name: 知识正文capture/propose/approve/publish
   originals_status: NO_EQUIVALENT_ORIGINAL_LOCATED_IN_SIX_PACKAGES
@@ -790,10 +817,11 @@ capabilities:
   adaptation_boundary: 保持现有实现或待证据；无本轮运行接线
   dependencies: 当前知识原文与元数据/摘要版本；P0残余缺口裁决
   acceptance: 先恢复所有历史源再决定P0补缺；保留原P0草案待重新映射
-  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  next_pr_scope: 第二批明确排除此能力的运行接入；本批仅保全原件。其后候选工作：当前C-03/C-04仍存在；历史未找到等价正文对账器；需另立对应适配/验证PR，不能随scope-audit扩大范围。
   approval_status: UNCHANGED
   evidence_scope_before_this_batch: C-03/C-04既有证据；不是凭当前缺失推历史缺失
   batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+  included_in_second_batch: false
 - capability_id: H2-C29
   name: UIM专属薄适配及验收
   originals_status: NO_EQUIVALENT_ORIGINAL_LOCATED_IN_SIX_PACKAGES
@@ -805,10 +833,11 @@ capabilities:
   adaptation_boundary: 保持现有实现或待证据；无本轮运行接线
   dependencies: UIM独立材料、映射和单独验证授权
   acceptance: 保留边界，获得对应项目材料/授权后单独验证
-  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  next_pr_scope: 第二批明确排除此能力的运行接入；本批仅保全原件。其后候选工作：无真实UIM薄适配验收，本轮不访问UIM；需另立对应适配/验证PR，不能随scope-audit扩大范围。
   approval_status: UNCHANGED
   evidence_scope_before_this_batch: 没有访问/修改UIM；不能证明所有历史都无实现
   batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+  included_in_second_batch: false
 - capability_id: H2-C30
   name: 生产发布来源/远程持久守护/自动业务批准
   originals_status: NO_EQUIVALENT_ORIGINAL_LOCATED_IN_SIX_PACKAGES
@@ -820,7 +849,8 @@ capabilities:
   adaptation_boundary: 保持现有实现或待证据；无本轮运行接线
   dependencies: 真实发布来源、运维架构与相应批准
   acceptance: 不得以文件存在或新版本名宣称生产完成；另立来源/兼容验收
-  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  next_pr_scope: 第二批明确排除此能力的运行接入；本批仅保全原件。其后候选工作：未有可信生产发行/远程守护证明，禁止宣称完成；需另立对应适配/验证PR，不能随scope-audit扩大范围。
   approval_status: UNCHANGED
   evidence_scope_before_this_batch: 开发manifest/原生角色描述不是生产证据
   batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+  included_in_second_batch: false

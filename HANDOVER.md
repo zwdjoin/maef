@@ -32,3 +32,5 @@ MAEF 已从完整 Core v0.1.0 Bundle 恢复到独立仓库，保留原始提交�
 本轮适用套件全部实际通过（15/49/26/9/3/5，main与候选各15），Native执行语法/空模板验证不算Python套件。首次main烟测的设施失败和修正checkout后的结果分别保留。原件未修复、无补丁；默认CLI/core仍0.1.0，历史未激活，不改UIM/DB。
 
 后续不要把“原件已恢复”写成“运行能力已接入”。建议第二批H2-C16只读scope-audit：复用保护基线Task-ID与Git diff范围检查，小适配/新显式子命令/真实Git负向夹具；不接Coordinator/签名/数据库，不改默认现有行为，不以scope PASS代替人审或业务验收。PR尚待用户评审，禁止自动合并或发布。
+
+第一批审查PR已创建：https://github.com/zwdjoin/maef/pull/1 ，base main，head integration/hist-002-batch1，尚未合并。创建时交付提交49e8eb100e8fa82f0abec1ea207b02807f77e824，随后仅记录交接和排期；最新SHA以Git/PR查询为准。第二批范围仅H2-C16只读scope-audit，其余29类不随该PR运行接入。

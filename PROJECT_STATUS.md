@@ -24,3 +24,5 @@
 - 原件/导入边界通过，默认pytest只发现15项历史套件不混跑。src/maef/pyproject运行版本/入口未改变，DB未升级，Skill/历史CI未激活，UIM未访问。原件许可信息未随包提供，未推定MIT授权。
 - 30类能力纳入位置/当前支持/采用/修复与验证/下一PR范围已记录；原件恢复不等于运行接入。下一批建议仅只读scope-audit实际能力，详见docs/restoration/BATCH1.md。
 - 本批以PR交付待审查，不自动合并main或发布；根入口在main原文上追加本轮事实，未用旧评审交接覆盖新状态。
+
+第一批审查PR已创建：https://github.com/zwdjoin/maef/pull/1 ，base main，head integration/hist-002-batch1，尚未合并。创建时交付提交49e8eb100e8fa82f0abec1ea207b02807f77e824，随后仅记录交接和排期；最新SHA以Git/PR查询为准。第二批范围仅H2-C16只读scope-audit，其余29类不随该PR运行接入。
