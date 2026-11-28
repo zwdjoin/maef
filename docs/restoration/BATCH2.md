@@ -26,3 +26,6 @@
 
 
 本地最终验证：原核心15项通过；完整46项（15旧核心+25真实Git范围验收+6校验设施回归）通过，默认pytest仅发现46项。环境烟测、CLI、原件248文件/389来源及安装/发现边界通过；显式第一批冻结断言退出1为预期。CI checkout取完整历史，使保留的14e5239核心快照可用于冻结模式正向回归，不跳过此项测试。
+
+
+第二批正式评审入口：https://github.com/zwdjoin/maef/pull/2 ，base main，head feature/project-scope-audit，保持 OPEN，不自动合并。功能提交 857645f5941ca5ba0d94464c3303d7a23fc91907 的 push/PR 共8项云端检查全部成功（Python3.11/3.12/3.13+文档）；原始证据 quality/reports/scope-audit-batch2/ci-implementation-857645f.json。后续本次交接提交仅记录交付证据，最新 head 和检查按 PR 查询，避免自引用SHA。main仍为第一批合并提交a2a28264b411df91730658dfc13cca222a476b0a；第一批分支和v0.1.0保留。

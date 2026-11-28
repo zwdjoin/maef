@@ -37,3 +37,6 @@
 - 第二批仅提交 PR 待审，不自动合并/发布；未接数据库、Coordinator、签名审批或 UIM，ADR/生产批准不改变。CI与最终交付提交以交付记录及 PR 最新 head 查询为准。
 
 本地最终实测：原核心15、完整46（范围25+设施6）通过；默认pytest只发现46，环境/CLI/历史完整性通过。云端CI以第二批PR最新head检查为准。
+
+
+第二批正式评审入口：https://github.com/zwdjoin/maef/pull/2 ，base main，head feature/project-scope-audit，保持 OPEN，不自动合并。功能提交 857645f5941ca5ba0d94464c3303d7a23fc91907 的 push/PR 共8项云端检查全部成功（Python3.11/3.12/3.13+文档）；原始证据 quality/reports/scope-audit-batch2/ci-implementation-857645f.json。后续本次交接提交仅记录交付证据，最新 head 和检查按 PR 查询，避免自引用SHA。main仍为第一批合并提交a2a28264b411df91730658dfc13cca222a476b0a；第一批分支和v0.1.0保留。

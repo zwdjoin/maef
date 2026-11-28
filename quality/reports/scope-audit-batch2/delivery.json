@@ -1,0 +1,15 @@
+{
+  "pr": "https://github.com/zwdjoin/maef/pull/2",
+  "base": "main",
+  "main_merge_commit": "a2a28264b411df91730658dfc13cca222a476b0a",
+  "branch": "feature/project-scope-audit",
+  "implementation_commit": "857645f5941ca5ba0d94464c3303d7a23fc91907",
+  "ci_evidence": "ci-implementation-857645f.json",
+  "remote_refs_at_implementation_delivery": [
+    "857645f5941ca5ba0d94464c3303d7a23fc91907\trefs/heads/feature/project-scope-audit",
+    "bd33e26fba3637feaae991d6e0b653b16d5248d0\trefs/heads/integration/hist-002-batch1",
+    "1d6d13535984d349ff35570cffe80c09e451d5f4\trefs/tags/v0.1.0"
+  ],
+  "worktree_at_implementation_delivery": "clean",
+  "note": "This following commit only records delivery and CI evidence; final HEAD is obtained from Git/PR to avoid self-reference. PR2 must remain open, not auto-merged."
+}
