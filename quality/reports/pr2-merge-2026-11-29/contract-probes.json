@@ -1,0 +1,45 @@
+{
+  "source": "/Users/zwd/work/project/maef/historical/originals/core-p2.5/maef_core_p2_5/contracts",
+  "schema_count": 22,
+  "dependencies": {
+    "PyYAML": "6.0.4",
+    "jsonschema": "4.26.0",
+    "referencing": "0.37.0"
+  },
+  "cases": [
+    {
+      "case": "valid_demo",
+      "outcome": "PASS",
+      "errors": [],
+      "warnings": [
+        "Offline validation only: does NOT authenticate external approvals, attest Git commits/digests, trust runner capability probes, or guarantee SQLite transactional semantics"
+      ],
+      "document_count": 22
+    },
+    {
+      "case": "invalid_nested_modules",
+      "outcome": "UNHANDLED_EXCEPTION",
+      "exception_type": "AttributeError",
+      "message": "'str' object has no attribute 'get'"
+    },
+    {
+      "case": "duplicate_yaml_key",
+      "outcome": "PASS",
+      "errors": [],
+      "warnings": [
+        "Offline validation only: does NOT authenticate external approvals, attest Git commits/digests, trust runner capability probes, or guarantee SQLite transactional semantics"
+      ],
+      "document_count": 22
+    },
+    {
+      "case": "external_symlink",
+      "outcome": "PASS",
+      "errors": [],
+      "warnings": [
+        "Offline validation only: does NOT authenticate external approvals, attest Git commits/digests, trust runner capability probes, or guarantee SQLite transactional semantics"
+      ],
+      "document_count": 22
+    }
+  ],
+  "note": "Source untouched. These probes characterize historical behavior; not maintained-core support or approval."
+}

@@ -1,0 +1,97 @@
+{
+  "baseRefName": "main",
+  "headRefOid": "c9cfa9d390d886db09b7c03af0204d62c12eb166",
+  "mergeStateStatus": "CLEAN",
+  "reviews": [],
+  "state": "OPEN",
+  "statusCheckRollup": [
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-11-28T16:29:35Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/zwdjoin/maef/actions/runs/46165418981/job/141041776818",
+      "name": "document-contract",
+      "startedAt": "2026-11-28T16:29:31Z",
+      "status": "COMPLETED",
+      "workflowName": "MAEF Docs"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-11-28T16:29:31Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/zwdjoin/maef/actions/runs/46165413795/job/141041760699",
+      "name": "document-contract",
+      "startedAt": "2026-11-28T16:29:27Z",
+      "status": "COMPLETED",
+      "workflowName": "MAEF Docs"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-11-28T16:29:44Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/zwdjoin/maef/actions/runs/46165418972/job/141041777001",
+      "name": "test (3.11)",
+      "startedAt": "2026-11-28T16:29:32Z",
+      "status": "COMPLETED",
+      "workflowName": "MAEF Python CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-11-28T16:29:39Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/zwdjoin/maef/actions/runs/46165413794/job/141041760943",
+      "name": "test (3.11)",
+      "startedAt": "2026-11-28T16:29:28Z",
+      "status": "COMPLETED",
+      "workflowName": "MAEF Python CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-11-28T16:29:43Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/zwdjoin/maef/actions/runs/46165418972/job/141041776797",
+      "name": "test (3.12)",
+      "startedAt": "2026-11-28T16:29:31Z",
+      "status": "COMPLETED",
+      "workflowName": "MAEF Python CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-11-28T16:29:39Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/zwdjoin/maef/actions/runs/46165413794/job/141041760554",
+      "name": "test (3.12)",
+      "startedAt": "2026-11-28T16:29:28Z",
+      "status": "COMPLETED",
+      "workflowName": "MAEF Python CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-11-28T16:29:47Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/zwdjoin/maef/actions/runs/46165418972/job/141041777019",
+      "name": "test (3.13)",
+      "startedAt": "2026-11-28T16:29:31Z",
+      "status": "COMPLETED",
+      "workflowName": "MAEF Python CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-11-28T16:29:46Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/zwdjoin/maef/actions/runs/46165413794/job/141041760818",
+      "name": "test (3.13)",
+      "startedAt": "2026-11-28T16:29:28Z",
+      "status": "COMPLETED",
+      "workflowName": "MAEF Python CI"
+    }
+  ],
+  "url": "https://github.com/zwdjoin/maef/pull/2",
+  "required_checks_query": {
+    "command": "gh pr checks 2 --repo zwdjoin/maef --required",
+    "exit_code": 1,
+    "output": "no required checks reported on the 'feature/project-scope-audit' branch"
+  },
+  "review_threads": [],
+  "inline_comments": []
+}

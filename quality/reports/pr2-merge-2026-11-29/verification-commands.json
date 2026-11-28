@@ -1,0 +1,34 @@
+[
+  {
+    "command": [
+      "/private/tmp/maef-hist-001/venv/bin/python",
+      "quality/reports/pr2-merge-2026-11-29/probe_contract_validator.py",
+      "historical/originals/core-p2.5/maef_core_p2_5/contracts"
+    ],
+    "exit_code": 0,
+    "output": "contract-probes.json",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/private/tmp/maef-hist-001/venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "-p",
+      "no:cacheprovider"
+    ],
+    "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef contracts review tests 4x9h9sfa/contracts",
+    "input": "temporary unchanged copy of historical contracts",
+    "exit_code": 0,
+    "output": "reference-contract-tests.txt"
+  },
+  {
+    "command": [
+      ".venv/bin/python",
+      "tools/history/verify.py"
+    ],
+    "exit_code": 0,
+    "output": "history-integrity.json"
+  }
+]

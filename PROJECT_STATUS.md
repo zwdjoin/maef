@@ -1,5 +1,14 @@
 # MAEF 项目状态
 
+## PR #2 合并与下一能力建议（2026-11-29，当前有效）
+
+- 用户仅批准合并head c9cfa9d390d886db09b7c03af0204d62c12eb166；核对base main、8项成功检查、无评审/行内阻断；仓库未配置required checks。通过GitHub API指定expected_head_sha并使用仓库允许的merge方式，实际合并点为1e173872ccd4bc71027a477dcca2e33d8dd03ea7。本地main已快进同步，原功能分支/历史原件/来源/正式标签保留，未发布版本。
+- 合并点main CI：Python3.11/3.12/3.13三项与文档检查全部成功；证据quality/reports/pr2-merge-2026-11-29/main-merge-ci.json。当前核心46项的合并后执行证据来自该CI，本轮未重复本地核心套件；本地历史完整性通过，历史参考contracts在临时副本26项重新通过。
+- 以上事实取代旧段落中“PR #2 OPEN/待审/main仅第一批”等阶段状态；本轮后续仅文档与验证证据提交，当前main最终SHA用Git查询，避免自引用。
+- 下一建议为H2-C01离线只读领域契约校验子能力，复用22个参考v1.1 Schema及原validate.py，依赖及原26项基线已具备；不机械沿用此前scope-audit离线复核或旧批次计划。独立探针确认畸形嵌套类型崩溃、重复YAML键被接受、根外软链接被读取，须在维护适配层处理，原件不改。
+- 推荐来源、拟申请允许路径、问题与验收详见docs/restoration/NEXT_CAPABILITY_RECOMMENDATION.md。本建议保持PROPOSED，未实施、未批准，不改变30类能力接入事实；未自动部署Gate/修改保护规则，未迁移数据库或改变UIM。
+
+
 更新：2026-11-28。Core v0.1.0 Bootstrap / CANDIDATE / NOT PRODUCTION APPROVED。
 
 - 已从完整 Bundle 安全恢复 main、原始提交与 v0.1.0 附注标签；origin 已配置为 git@github.com:zwdjoin/maef.git。

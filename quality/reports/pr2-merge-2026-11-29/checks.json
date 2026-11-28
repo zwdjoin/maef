@@ -1,0 +1,17 @@
+{
+  "merge_commit": "1e173872ccd4bc71027a477dcca2e33d8dd03ea7",
+  "approved_head": "c9cfa9d390d886db09b7c03af0204d62c12eb166",
+  "core_workflows_history_unchanged_after_merge": true,
+  "original_files": 248,
+  "source_members": 389,
+  "tag_objects_unchanged": true,
+  "reference_contract_tests": 26,
+  "reference_contract_exit_code": 0,
+  "probe_findings": [
+    "AttributeError for invalid nested modules",
+    "duplicate YAML project_id accepted",
+    "external symlink accepted"
+  ],
+  "proposal": "H2-C01 read-only reference contract validation, PROPOSED only",
+  "note": "Following main commit contains only documentation and verification evidence; no new capability implemented."
+}
