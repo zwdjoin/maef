@@ -1,0 +1,15 @@
+schema_version: '1.1'
+contract_id: ACT-001
+task_id: TASK-014
+project_id: demo-project
+attempt_id: ATT-001
+lease_epoch: 1
+contract_digest: sha256:59e66b2e54809c8056b892f8c3cab3ec88e6e3dea3793680fec689535353ee25
+outcome: completed
+summary: 虚构的执行结果
+artifacts:
+- src/scheduler/recover.py
+evidence_refs: []
+proposals: []
+unresolved_questions: []
+produced_at: '2026-10-20T08:00:00Z'

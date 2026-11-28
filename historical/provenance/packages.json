@@ -1,0 +1,162 @@
+[
+  {
+    "package_id": "H2-A01",
+    "path": "/Users/zwd/work/project/attach/MAEF_Core_P2_5_Editable_Install_Fix.zip",
+    "sha256": "04fc1cdbb1885ff8e24f5a748fc7b71dfae723720a45c160d6e645662b32d736",
+    "bytes": 172007,
+    "members": 143,
+    "directory_entries": [
+      "maef_core_p2_5/",
+      "maef_core_p2_5/contracts/",
+      "maef_core_p2_5/contracts/tools/",
+      "maef_core_p2_5/contracts/schemas/",
+      "maef_core_p2_5/contracts/schemas/v1.1/",
+      "maef_core_p2_5/contracts/runtime/",
+      "maef_core_p2_5/contracts/tests/",
+      "maef_core_p2_5/contracts/examples/",
+      "maef_core_p2_5/contracts/examples/demo-project/",
+      "maef_core_p2_5/contracts/examples/demo-project/releases/",
+      "maef_core_p2_5/contracts/examples/demo-project/work-items/",
+      "maef_core_p2_5/contracts/examples/demo-project/work-items/bugs/",
+      "maef_core_p2_5/contracts/examples/demo-project/work-items/tasks/",
+      "maef_core_p2_5/contracts/examples/demo-project/.multiagent/",
+      "maef_core_p2_5/contracts/examples/demo-project/requirements/",
+      "maef_core_p2_5/contracts/examples/demo-project/requirements/decisions/",
+      "maef_core_p2_5/contracts/examples/demo-project/requirements/baselines/",
+      "maef_core_p2_5/contracts/examples/demo-project/requirements/changes/",
+      "maef_core_p2_5/contracts/examples/demo-project/requirements/revisions/",
+      "maef_core_p2_5/contracts/examples/demo-project/requirements/revisions/REQ-003/",
+      "maef_core_p2_5/contracts/examples/demo-project/evidence/",
+      "maef_core_p2_5/contracts/examples/demo-project/relations/",
+      "maef_core_p2_5/maef/",
+      "maef_core_p2_5/maef/schemas/",
+      "maef_core_p2_5/maef/schemas/p2/",
+      "maef_core_p2_5/maef/schemas/v1.1/",
+      "maef_core_p2_5/maef/schemas/p2.5/",
+      "maef_core_p2_5/scripts/",
+      "maef_core_p2_5/tests/",
+      "maef_core_p2_5/docs/",
+      "maef_core_p2_5/examples/",
+      "maef_core_p2_5/examples/v1_1_demo_reference/",
+      "maef_core_p2_5/examples/v1_1_demo_reference/releases/",
+      "maef_core_p2_5/examples/v1_1_demo_reference/work-items/",
+      "maef_core_p2_5/examples/v1_1_demo_reference/work-items/bugs/",
+      "maef_core_p2_5/examples/v1_1_demo_reference/work-items/tasks/",
+      "maef_core_p2_5/examples/v1_1_demo_reference/.multiagent/",
+      "maef_core_p2_5/examples/v1_1_demo_reference/requirements/",
+      "maef_core_p2_5/examples/v1_1_demo_reference/requirements/decisions/",
+      "maef_core_p2_5/examples/v1_1_demo_reference/requirements/baselines/",
+      "maef_core_p2_5/examples/v1_1_demo_reference/requirements/changes/",
+      "maef_core_p2_5/examples/v1_1_demo_reference/requirements/revisions/",
+      "maef_core_p2_5/examples/v1_1_demo_reference/requirements/revisions/REQ-003/",
+      "maef_core_p2_5/examples/v1_1_demo_reference/evidence/",
+      "maef_core_p2_5/examples/v1_1_demo_reference/relations/"
+    ],
+    "uncompressed_bytes": 381096,
+    "crc_ok": true,
+    "categories": {
+      "document/template": 16,
+      "code": 19,
+      "contract/config": 102,
+      "test": 6
+    }
+  },
+  {
+    "package_id": "H2-A02",
+    "path": "/Users/zwd/work/project/attach/MAEF_Core_P2_5_Session_Bridge.zip",
+    "sha256": "5a879d02d46af4b90d736ae487ef4498d2654d58db2cf8132588872cba417b1a",
+    "bytes": 153046,
+    "members": 141,
+    "directory_entries": [],
+    "uncompressed_bytes": 379652,
+    "crc_ok": true,
+    "categories": {
+      "contract/config": 102,
+      "document/template": 15,
+      "code": 18,
+      "test": 6
+    }
+  },
+  {
+    "package_id": "H2-A03",
+    "path": "/Users/zwd/work/project/attach/codex-policy-starter-zh.zip",
+    "sha256": "00249b5617401d1d4a791714c25519c621e6346e290ff2191e844c900df87267",
+    "bytes": 22623,
+    "members": 22,
+    "directory_entries": [],
+    "uncompressed_bytes": 31756,
+    "crc_ok": true,
+    "categories": {
+      "contract/config": 10,
+      "document/template": 6,
+      "test": 4,
+      "code": 2
+    }
+  },
+  {
+    "package_id": "H2-A04",
+    "path": "/Users/zwd/work/project/attach/maef-codex-native-zh-v2.1.zip",
+    "sha256": "8e1dd440184cf8a7022b3e15d0de502abca820a47a3b13d1c709b3867559ea39",
+    "bytes": 40402,
+    "members": 29,
+    "directory_entries": [],
+    "uncompressed_bytes": 58057,
+    "crc_ok": true,
+    "categories": {
+      "document/template": 21,
+      "contract/config": 8
+    }
+  },
+  {
+    "package_id": "H2-A05",
+    "path": "/Users/zwd/work/project/attach/multi-agent-framework-v3.2.zip",
+    "sha256": "3a13417ea96ec8ac3a518ccb1a23be12c034d759117d5c5f42acce19b9973dbf",
+    "bytes": 37633,
+    "members": 36,
+    "directory_entries": [
+      "multi-agent-framework-v3/",
+      "multi-agent-framework-v3/docs/",
+      "multi-agent-framework-v3/scripts/",
+      "multi-agent-framework-v3/workflows/",
+      "multi-agent-framework-v3/agents/",
+      "multi-agent-framework-v3/tests/",
+      "multi-agent-framework-v3/examples/",
+      "multi-agent-framework-v3/templates/",
+      "multi-agent-framework-v3/gates/"
+    ],
+    "uncompressed_bytes": 59315,
+    "crc_ok": true,
+    "categories": {
+      "document/template": 8,
+      "code": 7,
+      "contract/config": 19,
+      "test": 2
+    }
+  },
+  {
+    "package_id": "H2-A06",
+    "path": "/Users/zwd/work/project/attach/multi-agent-framework-v3.3.zip",
+    "sha256": "cb70e7093eee142285fa3eb468f9cf16c6c4bf47330d3f6d57256a9a95633b1d",
+    "bytes": 14752,
+    "members": 18,
+    "directory_entries": [
+      "multi-agent-framework-v3.3/",
+      "multi-agent-framework-v3.3/gates/",
+      "multi-agent-framework-v3.3/tests/",
+      "multi-agent-framework-v3.3/agents/",
+      "multi-agent-framework-v3.3/docs/",
+      "multi-agent-framework-v3.3/scripts/",
+      "multi-agent-framework-v3.3/.github/",
+      "multi-agent-framework-v3.3/.github/workflows/",
+      "multi-agent-framework-v3.3/templates/"
+    ],
+    "uncompressed_bytes": 21379,
+    "crc_ok": true,
+    "categories": {
+      "contract/config": 9,
+      "test": 1,
+      "document/template": 7,
+      "code": 1
+    }
+  }
+]

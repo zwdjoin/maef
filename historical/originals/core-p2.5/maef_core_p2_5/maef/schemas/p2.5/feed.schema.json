@@ -1,0 +1,25 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://maef.local/contracts/p2.5/feed.schema.json",
+  "title":"MAEF Incremental Project Feed",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["project_id","after","next_cursor","events","has_more"],
+  "properties": {
+    "project_id":{"type":"string","minLength":1},
+    "after":{"type":"integer","minimum":0},
+    "next_cursor":{"type":"integer","minimum":0},
+    "has_more":{"type":"boolean"},
+    "events":{"type":"array","maxItems":200,"items":{
+      "type":"object","additionalProperties":false,
+      "required":["seq","kind","origin_ref","payload","created_at"],
+      "properties":{
+        "seq":{"type":"integer","minimum":1},
+        "kind":{"type":"string","minLength":1},
+        "origin_ref":{"type":"string","minLength":1},
+        "payload":{"type":"object"},
+        "created_at":{"type":"integer","minimum":0}
+      }
+    }}
+  }
+}

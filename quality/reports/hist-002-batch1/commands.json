@@ -1,0 +1,543 @@
+[
+  {
+    "family": "main",
+    "label": "create-venv",
+    "command": [
+      "/Users/zwd/work/project/maef/.venv/bin/python",
+      "-m",
+      "venv",
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/main"
+    ],
+    "cwd": "/Users/zwd/work/project/maef",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "",
+    "seconds": 2.386
+  },
+  {
+    "family": "native-skill-v2.1",
+    "label": "create-venv",
+    "command": [
+      "/Users/zwd/work/project/maef/.venv/bin/python",
+      "-m",
+      "venv",
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/native-skill-v2.1"
+    ],
+    "cwd": "/Users/zwd/work/project/maef",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "",
+    "seconds": 2.375
+  },
+  {
+    "family": "framework-v3.2",
+    "label": "create-venv",
+    "command": [
+      "/Users/zwd/work/project/maef/.venv/bin/python",
+      "-m",
+      "venv",
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/framework-v3.2"
+    ],
+    "cwd": "/Users/zwd/work/project/maef",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "",
+    "seconds": 2.406
+  },
+  {
+    "family": "framework-v3.3",
+    "label": "create-venv",
+    "command": [
+      "/Users/zwd/work/project/maef/.venv/bin/python",
+      "-m",
+      "venv",
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/framework-v3.3"
+    ],
+    "cwd": "/Users/zwd/work/project/maef",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "",
+    "seconds": 2.413
+  },
+  {
+    "family": "native-skill-v2.1",
+    "label": "interpreter",
+    "command": [
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/native-skill-v2.1/bin/python",
+      "-c",
+      "import sys; print(sys.version); print(sys.prefix)"
+    ],
+    "cwd": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/native-skill-v2.1",
+    "exit_code": 0,
+    "stdout": "3.11.17 (main, Oct  1 2026, 00:48:48) [Clang 21.0.0 (clang-2100.3.34.2)]\n/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/native-skill-v2.1\n",
+    "stderr": "",
+    "seconds": 0.029
+  },
+  {
+    "family": "core-p2.5",
+    "label": "create-venv",
+    "command": [
+      "/Users/zwd/work/project/maef/.venv/bin/python",
+      "-m",
+      "venv",
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/core-p2.5"
+    ],
+    "cwd": "/Users/zwd/work/project/maef",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "",
+    "seconds": 2.436
+  },
+  {
+    "family": "policy-starter",
+    "label": "create-venv",
+    "command": [
+      "/Users/zwd/work/project/maef/.venv/bin/python",
+      "-m",
+      "venv",
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/policy-starter"
+    ],
+    "cwd": "/Users/zwd/work/project/maef",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "",
+    "seconds": 2.438
+  },
+  {
+    "family": "framework-v3.2",
+    "label": "interpreter",
+    "command": [
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/framework-v3.2/bin/python",
+      "-c",
+      "import sys; print(sys.version); print(sys.prefix)"
+    ],
+    "cwd": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/framework-v3.2",
+    "exit_code": 0,
+    "stdout": "3.11.17 (main, Oct  1 2026, 00:48:48) [Clang 21.0.0 (clang-2100.3.34.2)]\n/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/framework-v3.2\n",
+    "stderr": "",
+    "seconds": 0.024
+  },
+  {
+    "family": "framework-v3.3",
+    "label": "interpreter",
+    "command": [
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/framework-v3.3/bin/python",
+      "-c",
+      "import sys; print(sys.version); print(sys.prefix)"
+    ],
+    "cwd": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/framework-v3.3",
+    "exit_code": 0,
+    "stdout": "3.11.17 (main, Oct  1 2026, 00:48:48) [Clang 21.0.0 (clang-2100.3.34.2)]\n/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/framework-v3.3\n",
+    "stderr": "",
+    "seconds": 0.023
+  },
+  {
+    "family": "native-skill-v2.1",
+    "label": "toml-parse",
+    "command": [
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/native-skill-v2.1/bin/python",
+      "-c",
+      "from pathlib import Path; import tomllib; ps=list(Path('.').rglob('*.toml')); [tomllib.loads(p.read_text()) for p in ps]; print('Parsed TOML files:',len(ps))"
+    ],
+    "cwd": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/native-skill-v2.1",
+    "exit_code": 0,
+    "stdout": "Parsed TOML files: 7\n",
+    "stderr": "",
+    "seconds": 0.034
+  },
+  {
+    "family": "native-skill-v2.1",
+    "label": "shell-syntax",
+    "command": [
+      "bash",
+      "-n",
+      "skill/maef/scripts/metrics-summary.sh"
+    ],
+    "cwd": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/native-skill-v2.1",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "",
+    "seconds": 0.005
+  },
+  {
+    "family": "policy-starter",
+    "label": "interpreter",
+    "command": [
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/policy-starter/bin/python",
+      "-c",
+      "import sys; print(sys.version); print(sys.prefix)"
+    ],
+    "cwd": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/policy-starter",
+    "exit_code": 0,
+    "stdout": "3.11.17 (main, Oct  1 2026, 00:48:48) [Clang 21.0.0 (clang-2100.3.34.2)]\n/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/policy-starter\n",
+    "stderr": "",
+    "seconds": 0.023
+  },
+  {
+    "family": "native-skill-v2.1",
+    "label": "empty-template-metrics",
+    "command": [
+      "sh",
+      "skill/maef/scripts/metrics-summary.sh",
+      "skill/maef/assets/templates/metrics-tasks.csv"
+    ],
+    "cwd": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/native-skill-v2.1",
+    "exit_code": 0,
+    "stdout": "任务记录数：0；进入验证：0；已交付：0\n需求偏离率：N/A (无变更项分母)\n返工率：N/A (无验证任务分母)\n回归问题率：N/A (无已交付任务分母)\n完整交付时间：N/A\n",
+    "stderr": "",
+    "seconds": 0.01
+  },
+  {
+    "family": "framework-v3.3",
+    "label": "original-tests",
+    "command": [
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/framework-v3.3/bin/python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-v"
+    ],
+    "cwd": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/framework-v3.3",
+    "exit_code": 0,
+    "stdout": "initialized /private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/tmpjx0wyxe6/repo\nNOTE: existing AGENTS.md preserved; merge framework guidance manually.\ninitialized /private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/tmpjx0wyxe6/repo\ncreated TASK-1\nBLOCKED\n- regression commands required for changed paths\nPASS: task controls satisfied\ninitialized /private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/tmp55hcjzj3/repo\nNOTE: existing AGENTS.md preserved; merge framework guidance manually.\ninitialized /private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/tmp55hcjzj3/repo\ncreated TASK-1\nPASS: task controls satisfied\ninitialized /private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/tmpklrdvtoc/repo\nNOTE: existing AGENTS.md preserved; merge framework guidance manually.\ninitialized /private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/tmpklrdvtoc/repo\ncreated TASK-1\nBLOCKED\n- unresolved high-impact assumption\ninitialized /private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/tmpkq0_cao1/repo\nNOTE: existing AGENTS.md preserved; merge framework guidance manually.\ninitialized /private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/tmpkq0_cao1/repo\ncreated TASK-1\nNOTE: existing AGENTS.md preserved; merge framework guidance manually.\ninitialized /private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/tmpkq0_cao1/repo\ncreated TASK-2\nBLOCKED\n- human approval required for high-risk change\nPASS: task controls satisfied\ninitialized /private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/tmpg9ffos2f/repo\nNOTE: existing AGENTS.md preserved; merge framework guidance manually.\ninitialized /private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/tmpg9ffos2f/repo\ncreated TASK-1\nattempts=1\nattempts=2\nBLOCKED\n- RCA required after two failed attempts\nPASS: task controls satisfied\n",
+    "stderr": "test_changes_need_regression (test_engine.EngineTest.test_changes_need_regression) ... ok\ntest_complete_evidence_passes (test_engine.EngineTest.test_complete_evidence_passes) ... ok\ntest_open_high_assumption_blocks (test_engine.EngineTest.test_open_high_assumption_blocks) ... ok\ntest_risk_needs_approval (test_engine.EngineTest.test_risk_needs_approval) ... ok\ntest_two_failures_require_rca (test_engine.EngineTest.test_two_failures_require_rca) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.043s\n\nOK\n",
+    "seconds": 0.101
+  },
+  {
+    "family": "policy-starter",
+    "label": "policy_tests",
+    "command": [
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/policy-starter/bin/python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "policy_tests",
+      "-v"
+    ],
+    "cwd": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/policy-starter",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "test_agents_exist_with_chinese_guidance (test_config.ConfigTests.test_agents_exist_with_chinese_guidance) ... ok\ntest_project_config (test_config.ConfigTests.test_project_config) ... ok\ntest_sample_task_is_not_approved (test_config.ConfigTests.test_sample_task_is_not_approved) ... ok\ntest_allows_scoped_file (test_policy_gate.PolicyTests.test_allows_scoped_file) ... ok\ntest_blocks_protected_in_regular_task (test_policy_gate.PolicyTests.test_blocks_protected_in_regular_task) ... ok\ntest_blocks_unapproved_file (test_policy_gate.PolicyTests.test_blocks_unapproved_file) ... ok\ntest_rejects_unidentified_task (test_policy_gate.PolicyTests.test_rejects_unidentified_task) ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 0.005s\n\nOK\n",
+    "seconds": 0.1
+  },
+  {
+    "family": "policy-starter",
+    "label": "tests",
+    "command": [
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/policy-starter/bin/python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-v"
+    ],
+    "cwd": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/policy-starter",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "test_add (test_example.ExampleTest.test_add) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK\n",
+    "seconds": 0.064
+  },
+  {
+    "family": "policy-starter",
+    "label": "contract_tests",
+    "command": [
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/policy-starter/bin/python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "contract_tests",
+      "-v"
+    ],
+    "cwd": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/policy-starter",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "test_public_behavior (test_contract.ContractTest.test_public_behavior) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK\n",
+    "seconds": 0.054
+  },
+  {
+    "family": "framework-v3.2",
+    "label": "original-tests",
+    "command": [
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/framework-v3.2/bin/python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-v"
+    ],
+    "cwd": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/framework-v3.2",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "test_transitions_and_audit (test_engine.EngineTests.test_transitions_and_audit) ... ok\ntest_worktree_scope (test_engine.EngineTests.test_worktree_scope) ... ok\ntest_two_projects_and_upgrade (test_framework.FrameworkTests.test_two_projects_and_upgrade) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 2.014s\n\nOK\n",
+    "seconds": 2.07
+  },
+  {
+    "family": "main",
+    "label": "install-main",
+    "command": [
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/main/bin/python",
+      "-m",
+      "pip",
+      "install",
+      "--cache-dir",
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/pip-cache",
+      "-e",
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/main",
+      "pytest>=8,<10"
+    ],
+    "cwd": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/main",
+    "exit_code": 0,
+    "stdout": "Obtaining file:///private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/main\n  Installing build dependencies: started\n  Installing build dependencies: finished with status 'done'\n  Checking if build backend supports build_editable: started\n  Checking if build backend supports build_editable: finished with status 'done'\n  Getting requirements to build editable: started\n  Getting requirements to build editable: finished with status 'done'\n  Preparing editable metadata (pyproject.toml): started\n  Preparing editable metadata (pyproject.toml): finished with status 'done'\nCollecting pytest<10,>=8\n  Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)\nCollecting iniconfig>=2 (from pytest<10,>=8)\n  Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)\nCollecting packaging>=24 (from pytest<10,>=8)\n  Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)\nCollecting pluggy<2,>=1.6 (from pytest<10,>=8)\n  Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)\nCollecting pygments>=2.15 (from pytest<10,>=8)\n  Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)\nDownloading pytest-9.2.0-py3-none-any.whl (411 kB)\nDownloading pluggy-1.7.0-py3-none-any.whl (27 kB)\nDownloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)\nDownloading packaging-26.4-py3-none-any.whl (140 kB)\nDownloading pygments-2.21.0-py3-none-any.whl (1.3 MB)\n   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 1.1 MB/s  0:00:01\nBuilding wheels for collected packages: maef-core\n  Building editable for maef-core (pyproject.toml): started\n  Building editable for maef-core (pyproject.toml): finished with status 'done'\n  Created wheel for maef-core: filename=maef_core-0.1.0-0.editable-py3-none-any.whl size=5317 sha256=944451cb4dbd2e98c7f8e92ba3c659eedbf38db69ed7b6543675caca1ccf679a\n  Stored in directory: /private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/pip-ephem-wheel-cache-54dp72wt/wheels/52/16/a7/0a69d1e5623647ffd99c1b63e5c07040d8041fde71c6efdaa3\nSuccessfully built maef-core\nInstalling collected packages: pygments, pluggy, packaging, maef-core, iniconfig, pytest\n\nSuccessfully installed iniconfig-2.3.1 maef-core-0.1.0 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.2.0\n",
+    "stderr": "\n[notice] A new release of pip is available: 26.2.1 -> 26.3\n[notice] To update, run: /private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/main/bin/python -m pip install --upgrade pip\n",
+    "seconds": 19.638
+  },
+  {
+    "family": "main",
+    "label": "interpreter",
+    "command": [
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/main/bin/python",
+      "-c",
+      "import sys; print(sys.version); print(sys.prefix)"
+    ],
+    "cwd": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/main",
+    "exit_code": 0,
+    "stdout": "3.11.17 (main, Oct  1 2026, 00:48:48) [Clang 21.0.0 (clang-2100.3.34.2)]\n/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/main\n",
+    "stderr": "",
+    "seconds": 0.021
+  },
+  {
+    "family": "main",
+    "label": "dependencies",
+    "command": [
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/main/bin/python",
+      "-m",
+      "pip",
+      "freeze"
+    ],
+    "cwd": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/main",
+    "exit_code": 0,
+    "stdout": "iniconfig==2.3.1\n# Editable install with no version control (maef-core==0.1.0)\n-e /private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/main\npackaging==26.4\npluggy==1.7.0\nPygments==2.21.0\npytest==9.2.0\n",
+    "stderr": "WARNING: The directory '/Users/zwd/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.\n",
+    "seconds": 0.177
+  },
+  {
+    "family": "main",
+    "label": "origin-main-tests",
+    "command": [
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/main/bin/python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-v"
+    ],
+    "cwd": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/main",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "test_bounded_context (test_maef.FeedbackTests.test_bounded_context) ... ok\ntest_feedback_capture (test_maef.FeedbackTests.test_feedback_capture) ... ok\ntest_approval_publish_and_no_overwrite (test_maef.KnowledgeTests.test_approval_publish_and_no_overwrite) ... ok\ntest_capture_with_newline_is_stable (test_maef.KnowledgeTests.test_capture_with_newline_is_stable) ... ok\ntest_changed_evidence_invalidates_approval (test_maef.KnowledgeTests.test_changed_evidence_invalidates_approval) ... ok\ntest_path_escape_rejected (test_maef.KnowledgeTests.test_path_escape_rejected) ... ok\ntest_source_dedupe (test_maef.KnowledgeTests.test_source_dedupe) ... ok\ntest_symlink_escape_rejected (test_maef.KnowledgeTests.test_symlink_escape_rejected) ... ok\ntest_init_non_destructive (test_maef.ProjectTests.test_init_non_destructive) ... ok\ntest_project_integrate_previews_and_refuses_overwrite (test_maef.ProjectTests.test_project_integrate_previews_and_refuses_overwrite) ... ok\ntest_readonly_audit (test_maef.ProjectTests.test_readonly_audit) ... ok\ntest_scaffold_only_adds_missing_directories (test_maef.ProjectTests.test_scaffold_only_adds_missing_directories) ... ok\ntest_fencing_and_recovery (test_maef.TaskTests.test_fencing_and_recovery) ... ok\ntest_revision_conflict (test_maef.TaskTests.test_revision_conflict) ... ok\ntest_task_lifecycle_and_evidence (test_maef.TaskTests.test_task_lifecycle_and_evidence) ... ok\n\n----------------------------------------------------------------------\nRan 15 tests in 2.082s\n\nOK\n",
+    "seconds": 2.172
+  },
+  {
+    "family": "main",
+    "label": "origin-main-config",
+    "command": [
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/main/bin/python",
+      "scripts/verify_environment.py"
+    ],
+    "cwd": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/main",
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/main/scripts/verify_environment.py\", line 49, in <module>\n    main()\n  File \"/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/main/scripts/verify_environment.py\", line 22, in main\n    projects.integrate(str(root), str(repo), True)\n  File \"/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/main/src/maef/projects.py\", line 47, in integrate\n    framework = project_root(framework_repo)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/main/src/maef/common.py\", line 81, in project_root\n    top = git(root, 'rev-parse', '--show-toplevel')\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/main/src/maef/common.py\", line 72, in git\n    raise MAEFError(f\"Git 操作失败: git {' '.join(args)} — {proc.stderr.strip()}\")\nmaef.common.MAEFError: Git 操作失败: git rev-parse --show-toplevel — fatal: not a git repository (or any of the parent directories): .git\n",
+    "seconds": 0.142
+  },
+  {
+    "family": "main",
+    "label": "install-candidate",
+    "command": [
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/main/bin/python",
+      "-m",
+      "pip",
+      "install",
+      "--cache-dir",
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/pip-cache",
+      "-e",
+      "/Users/zwd/work/project/maef"
+    ],
+    "cwd": "/Users/zwd/work/project/maef",
+    "exit_code": 0,
+    "stdout": "Obtaining file:///Users/zwd/work/project/maef\n  Installing build dependencies: started\n  Installing build dependencies: finished with status 'done'\n  Checking if build backend supports build_editable: started\n  Checking if build backend supports build_editable: finished with status 'done'\n  Getting requirements to build editable: started\n  Getting requirements to build editable: finished with status 'done'\n  Preparing editable metadata (pyproject.toml): started\n  Preparing editable metadata (pyproject.toml): finished with status 'done'\nBuilding wheels for collected packages: maef-core\n  Building editable for maef-core (pyproject.toml): started\n  Building editable for maef-core (pyproject.toml): finished with status 'done'\n  Created wheel for maef-core: filename=maef_core-0.1.0-0.editable-py3-none-any.whl size=5260 sha256=5c01b65548519314c5d20c00e559b675c40b53aeb68a807b131fd6bbfffc2c21\n  Stored in directory: /private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/pip-ephem-wheel-cache-kwvttfoz/wheels/33/77/93/081b3e79ed809cea72181bc90520f79e6b4145813c36c49bd2\nSuccessfully built maef-core\nInstalling collected packages: maef-core\n  Attempting uninstall: maef-core\n    Found existing installation: maef-core 0.1.0\n    Uninstalling maef-core-0.1.0:\n      Successfully uninstalled maef-core-0.1.0\nSuccessfully installed maef-core-0.1.0\n",
+    "stderr": "\n[notice] A new release of pip is available: 26.2.1 -> 26.3\n[notice] To update, run: /private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/main/bin/python -m pip install --upgrade pip\n",
+    "seconds": 5.935
+  },
+  {
+    "family": "main",
+    "label": "candidate-tests",
+    "command": [
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/main/bin/python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-v"
+    ],
+    "cwd": "/Users/zwd/work/project/maef",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "test_bounded_context (test_maef.FeedbackTests.test_bounded_context) ... ok\ntest_feedback_capture (test_maef.FeedbackTests.test_feedback_capture) ... ok\ntest_approval_publish_and_no_overwrite (test_maef.KnowledgeTests.test_approval_publish_and_no_overwrite) ... ok\ntest_capture_with_newline_is_stable (test_maef.KnowledgeTests.test_capture_with_newline_is_stable) ... ok\ntest_changed_evidence_invalidates_approval (test_maef.KnowledgeTests.test_changed_evidence_invalidates_approval) ... ok\ntest_path_escape_rejected (test_maef.KnowledgeTests.test_path_escape_rejected) ... ok\ntest_source_dedupe (test_maef.KnowledgeTests.test_source_dedupe) ... ok\ntest_symlink_escape_rejected (test_maef.KnowledgeTests.test_symlink_escape_rejected) ... ok\ntest_init_non_destructive (test_maef.ProjectTests.test_init_non_destructive) ... ok\ntest_project_integrate_previews_and_refuses_overwrite (test_maef.ProjectTests.test_project_integrate_previews_and_refuses_overwrite) ... ok\ntest_readonly_audit (test_maef.ProjectTests.test_readonly_audit) ... ok\ntest_scaffold_only_adds_missing_directories (test_maef.ProjectTests.test_scaffold_only_adds_missing_directories) ... ok\ntest_fencing_and_recovery (test_maef.TaskTests.test_fencing_and_recovery) ... ok\ntest_revision_conflict (test_maef.TaskTests.test_revision_conflict) ... ok\ntest_task_lifecycle_and_evidence (test_maef.TaskTests.test_task_lifecycle_and_evidence) ... ok\n\n----------------------------------------------------------------------\nRan 15 tests in 2.029s\n\nOK\n",
+    "seconds": 2.114
+  },
+  {
+    "family": "main",
+    "label": "candidate-config",
+    "command": [
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/main/bin/python",
+      "scripts/verify_environment.py"
+    ],
+    "cwd": "/Users/zwd/work/project/maef",
+    "exit_code": 0,
+    "stdout": "PASS: TOML, generated JSON fields, candidate lock, session capture, SQLite integrity, feedback import\nLIMIT: no formal JSON Schema validator exists in Core v0.1.0; no UIM or real Runner validation\n",
+    "stderr": "",
+    "seconds": 0.204
+  },
+  {
+    "family": "main",
+    "label": "root-pytest-collection",
+    "command": [
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/main/bin/python",
+      "-m",
+      "pytest",
+      "--collect-only",
+      "-q",
+      "-p",
+      "no:cacheprovider"
+    ],
+    "cwd": "/Users/zwd/work/project/maef",
+    "exit_code": 0,
+    "stdout": "tests/test_maef.py::ProjectTests::test_init_non_destructive\ntests/test_maef.py::ProjectTests::test_project_integrate_previews_and_refuses_overwrite\ntests/test_maef.py::ProjectTests::test_readonly_audit\ntests/test_maef.py::ProjectTests::test_scaffold_only_adds_missing_directories\ntests/test_maef.py::KnowledgeTests::test_approval_publish_and_no_overwrite\ntests/test_maef.py::KnowledgeTests::test_capture_with_newline_is_stable\ntests/test_maef.py::KnowledgeTests::test_changed_evidence_invalidates_approval\ntests/test_maef.py::KnowledgeTests::test_path_escape_rejected\ntests/test_maef.py::KnowledgeTests::test_source_dedupe\ntests/test_maef.py::KnowledgeTests::test_symlink_escape_rejected\ntests/test_maef.py::TaskTests::test_fencing_and_recovery\ntests/test_maef.py::TaskTests::test_revision_conflict\ntests/test_maef.py::TaskTests::test_task_lifecycle_and_evidence\ntests/test_maef.py::FeedbackTests::test_bounded_context\ntests/test_maef.py::FeedbackTests::test_feedback_capture\n\n15 tests collected in 0.02s\n",
+    "stderr": "",
+    "seconds": 0.191
+  },
+  {
+    "family": "main",
+    "label": "root-unittest-discovery",
+    "command": [
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/main/bin/python",
+      "-m",
+      "unittest",
+      "discover",
+      "-v"
+    ],
+    "cwd": "/Users/zwd/work/project/maef",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "\n----------------------------------------------------------------------\nRan 0 tests in 0.000s\n\nOK\n",
+    "seconds": 0.041
+  },
+  {
+    "family": "core-p2.5",
+    "label": "install-original",
+    "command": [
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/core-p2.5/bin/python",
+      "-m",
+      "pip",
+      "install",
+      "--cache-dir",
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/pip-cache",
+      "-e",
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/core-p2.5[dev]"
+    ],
+    "cwd": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/core-p2.5",
+    "exit_code": 0,
+    "stdout": "Obtaining file:///private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/core-p2.5\n  Installing build dependencies: started\n  Installing build dependencies: finished with status 'done'\n  Checking if build backend supports build_editable: started\n  Checking if build backend supports build_editable: finished with status 'done'\n  Getting requirements to build editable: started\n  Getting requirements to build editable: finished with status 'done'\n  Preparing editable metadata (pyproject.toml): started\n  Preparing editable metadata (pyproject.toml): finished with status 'done'\nCollecting PyYAML<7,>=6 (from maef-core==0.2.5)\n  Downloading pyyaml-6.0.4-cp311-cp311-macosx_11_0_arm64.whl.metadata (2.3 kB)\nCollecting jsonschema<5,>=4.20 (from maef-core==0.2.5)\n  Downloading jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)\nCollecting referencing>=0.34 (from maef-core==0.2.5)\n  Downloading referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)\nCollecting cryptography>=42 (from maef-core==0.2.5)\n  Downloading cryptography-50.0.2-cp311-abi3-macosx_11_0_arm64.whl.metadata (4.4 kB)\nCollecting pytest<10,>=8 (from maef-core==0.2.5)\n  Using cached pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)\nCollecting attrs>=22.2.0 (from jsonschema<5,>=4.20->maef-core==0.2.5)\n  Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)\nCollecting jsonschema-specifications>=2023.03.6 (from jsonschema<5,>=4.20->maef-core==0.2.5)\n  Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)\nCollecting rpds-py>=0.25.0 (from jsonschema<5,>=4.20->maef-core==0.2.5)\n  Downloading rpds_py-2026.9.1-cp311-cp311-macosx_11_0_arm64.whl.metadata (4.1 kB)\nCollecting iniconfig>=2 (from pytest<10,>=8->maef-core==0.2.5)\n  Using cached iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)\nCollecting packaging>=24 (from pytest<10,>=8->maef-core==0.2.5)\n  Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)\nCollecting pluggy<2,>=1.6 (from pytest<10,>=8->maef-core==0.2.5)\n  Using cached pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)\nCollecting pygments>=2.15 (from pytest<10,>=8->maef-core==0.2.5)\n  Using cached pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)\nCollecting cffi>=2.0.0 (from cryptography>=42->maef-core==0.2.5)\n  Downloading cffi-2.1.1-cp311-cp311-macosx_11_0_arm64.whl.metadata (2.5 kB)\nCollecting pycparser (from cffi>=2.0.0->cryptography>=42->maef-core==0.2.5)\n  Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)\nCollecting typing-extensions>=4.4.0 (from referencing>=0.34->maef-core==0.2.5)\n  Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)\nDownloading jsonschema-4.26.0-py3-none-any.whl (90 kB)\nUsing cached pytest-9.2.0-py3-none-any.whl (411 kB)\nUsing cached pluggy-1.7.0-py3-none-any.whl (27 kB)\nDownloading pyyaml-6.0.4-cp311-cp311-macosx_11_0_arm64.whl (180 kB)\nDownloading attrs-26.1.0-py3-none-any.whl (67 kB)\nDownloading cryptography-50.0.2-cp311-abi3-macosx_11_0_arm64.whl (3.9 MB)\n   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 56.1 kB/s  0:01:19\nDownloading cffi-2.1.1-cp311-cp311-macosx_11_0_arm64.whl (184 kB)\nUsing cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)\nDownloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)\nUsing cached packaging-26.4-py3-none-any.whl (140 kB)\nUsing cached pygments-2.21.0-py3-none-any.whl (1.3 MB)\nDownloading referencing-0.37.0-py3-none-any.whl (26 kB)\nDownloading rpds_py-2026.9.1-cp311-cp311-macosx_11_0_arm64.whl (346 kB)\nDownloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)\nDownloading pycparser-3.12-py3-none-any.whl (62 kB)\nBuilding wheels for collected packages: maef-core\n  Building editable for maef-core (pyproject.toml): started\n  Building editable for maef-core (pyproject.toml): finished with status 'done'\n  Created wheel for maef-core: filename=maef_core-0.2.5-0.editable-py3-none-any.whl size=3174 sha256=9513097f4fb639573bde17fdd05a73f26b2d80ba53db6153f833862ee80f5bad\n  Stored in directory: /private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/pip-ephem-wheel-cache-4zvx2phw/wheels/97/3c/58/2c3cd8e35c43b42f1e97806938083777ca6939633973266c84\nSuccessfully built maef-core\nInstalling collected packages: typing-extensions, rpds-py, PyYAML, pygments, pycparser, pluggy, packaging, iniconfig, attrs, referencing, pytest, cffi, jsonschema-specifications, cryptography, jsonschema, maef-core\n\nSuccessfully installed PyYAML-6.0.4 attrs-26.1.0 cffi-2.1.1 cryptography-50.0.2 iniconfig-2.3.1 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 maef-core-0.2.5 packaging-26.4 pluggy-1.7.0 pycparser-3.12 pygments-2.21.0 pytest-9.2.0 referencing-0.37.0 rpds-py-2026.9.1 typing-extensions-4.16.0\n",
+    "stderr": "\n[notice] A new release of pip is available: 26.2.1 -> 26.3\n[notice] To update, run: /private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/core-p2.5/bin/python -m pip install --upgrade pip\n",
+    "seconds": 133.746
+  },
+  {
+    "family": "core-p2.5",
+    "label": "interpreter",
+    "command": [
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/core-p2.5/bin/python",
+      "-c",
+      "import sys; print(sys.version); print(sys.prefix)"
+    ],
+    "cwd": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/core-p2.5",
+    "exit_code": 0,
+    "stdout": "3.11.17 (main, Oct  1 2026, 00:48:48) [Clang 21.0.0 (clang-2100.3.34.2)]\n/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/core-p2.5\n",
+    "stderr": "",
+    "seconds": 0.04
+  },
+  {
+    "family": "core-p2.5",
+    "label": "dependencies",
+    "command": [
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/core-p2.5/bin/python",
+      "-m",
+      "pip",
+      "freeze"
+    ],
+    "cwd": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/core-p2.5",
+    "exit_code": 0,
+    "stdout": "attrs==26.1.0\ncffi==2.1.1\ncryptography==50.0.2\niniconfig==2.3.1\njsonschema==4.26.0\njsonschema-specifications==2025.9.1\nmaef-core==0.2.5\npackaging==26.4\npluggy==1.7.0\npycparser==3.12\nPygments==2.21.0\npytest==9.2.0\nPyYAML==6.0.4\nreferencing==0.37.0\nrpds-py==2026.9.1\ntyping_extensions==4.16.0\n",
+    "stderr": "WARNING: The directory '/Users/zwd/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.\n",
+    "seconds": 0.192
+  },
+  {
+    "family": "core-p2.5",
+    "label": "import-location",
+    "command": [
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/core-p2.5/bin/python",
+      "-c",
+      "import maef; print(maef.__file__)"
+    ],
+    "cwd": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/core-p2.5",
+    "exit_code": 0,
+    "stdout": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/core-p2.5/maef/__init__.py\n",
+    "stderr": "",
+    "seconds": 0.025
+  },
+  {
+    "family": "core-p2.5",
+    "label": "core-p2-bridge-tests",
+    "command": [
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/core-p2.5/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_core.py",
+      "tests/test_p2.py",
+      "tests/test_bridge.py",
+      "-p",
+      "no:cacheprovider"
+    ],
+    "cwd": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/core-p2.5",
+    "exit_code": 0,
+    "stdout": ".................................................                        [100%]\n49 passed in 23.82s\n",
+    "stderr": "",
+    "seconds": 25.424
+  },
+  {
+    "family": "core-p2.5",
+    "label": "reference-contracts-tests",
+    "command": [
+      "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/envs/core-p2.5/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "-p",
+      "no:cacheprovider"
+    ],
+    "cwd": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-validation-vroywoa4/sources/core-p2.5/contracts",
+    "exit_code": 0,
+    "stdout": "..........................                                               [100%]\n",
+    "stderr": "",
+    "seconds": 1.406
+  }
+]

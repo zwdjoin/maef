@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maef.local/schemas/v1.1/event.schema.json",
+  "title": "Domain event envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.1"
+    },
+    "event_id": {
+      "type": "string",
+      "pattern": "^EVT-[0-9a-f]{32}$"
+    },
+    "project_id": {
+      "$ref": "common.schema.json#/$defs/projectId"
+    },
+    "aggregate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "id"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "requirement",
+            "change",
+            "task_execution",
+            "bug",
+            "baseline",
+            "decision",
+            "agent_attempt",
+            "release"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "event_type": {
+      "type": "string",
+      "pattern": "^[a-z_]+\\.[a-z_]+$"
+    },
+    "occurred_at": {
+      "$ref": "common.schema.json#/$defs/utcTime"
+    },
+    "actor": {
+      "$ref": "common.schema.json#/$defs/actor"
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "causation_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "expected_previous_sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "payload": {
+      "type": "object"
+    },
+    "command_id": {
+      "type": "string",
+      "pattern": "^CMD-[A-Za-z0-9-]{3,64}$"
+    }
+  },
+  "required": [
+    "schema_version",
+    "event_id",
+    "project_id",
+    "aggregate",
+    "sequence",
+    "event_type",
+    "occurred_at",
+    "actor",
+    "correlation_id",
+    "causation_id",
+    "idempotency_key",
+    "expected_previous_sequence",
+    "payload",
+    "command_id"
+  ]
+}

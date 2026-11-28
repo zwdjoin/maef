@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maef.local/schemas/v1.1/agent-result.schema.json",
+  "title": "Agent output envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.1"
+    },
+    "contract_id": {
+      "type": "string",
+      "pattern": "^ACT-[0-9]{3,6}$"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^TASK-[0-9]{3,6}$"
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "completed",
+        "blocked",
+        "failed",
+        "needs_clarification"
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^EVI-[0-9]{3,6}$"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "proposals": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "unresolved_questions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "produced_at": {
+      "$ref": "common.schema.json#/$defs/utcTime"
+    },
+    "project_id": {
+      "$ref": "common.schema.json#/$defs/projectId"
+    },
+    "attempt_id": {
+      "type": "string",
+      "pattern": "^ATT-[A-Za-z0-9-]{3,64}$"
+    },
+    "lease_epoch": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "contract_digest": {
+      "$ref": "common.schema.json#/$defs/digest"
+    }
+  },
+  "required": [
+    "schema_version",
+    "contract_id",
+    "task_id",
+    "outcome",
+    "summary",
+    "artifacts",
+    "evidence_refs",
+    "proposals",
+    "unresolved_questions",
+    "produced_at",
+    "project_id",
+    "attempt_id",
+    "lease_epoch",
+    "contract_digest"
+  ]
+}

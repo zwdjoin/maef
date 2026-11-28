@@ -1,0 +1,17 @@
+schema_version: '1.1'
+project_id: demo-project
+id: TASK-015
+definition:
+  kind: spike
+  title: 研究新恢复策略
+  objective: 调查恢复策略的技术可能性，不修改已批准需求
+  requirement_refs: []
+  bug_refs: []
+  baseline_id: null
+  depends_on: []
+  owner_module: scheduler
+  expected_outputs:
+  - spike_report
+  source_commit: 89abcdef0123456789abcdef0123456789abcdef
+definition_digest: sha256:6c42df3efed96f1f971bfc32d01d823fcb93b1973831ee8afd782030e970a66c
+created_at: '2026-10-20T08:00:00Z'

@@ -1,0 +1,27 @@
+{
+  "project": {
+    "id": "REPLACE_ME",
+    "type": "generic"
+  },
+  "framework": {
+    "workflow": "standard"
+  },
+  "commands": {
+    "build": "",
+    "test": ""
+  },
+  "quality": {
+    "max_critical_findings": 0,
+    "require_evidence": true
+  },
+  "agents": [
+    "requirements",
+    "architect",
+    "developer",
+    "tester",
+    "reviewer",
+    "build",
+    "integration",
+    "platform_driver"
+  ]
+}

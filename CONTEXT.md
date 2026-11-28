@@ -10,3 +10,5 @@
 - 历史 P2.5 和原生 Skill 已找到，但尚未迁入当前仓库；先复用评估，再决定迁移方案。版本号不代表已证明的演进关系。
 
 权威入口：README.md、AGENTS.md、PROJECT_STATUS.md、HANDOVER.md、docs/architecture/ARCHITECTURE.md、docs/contracts/CONTRACTS.md、management/README.md。
+
+当前恢复阶段已进入第一批集成PR：历史原件在historical/独立保存，当前src/maef仍0.1.0。第一批只恢复和隔离验证，后续按docs/restoration/batch1-capabilities.yaml小范围实际接入，不将归档视作架构/生产批准。

@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maef.local/schemas/v1.1/task-definition.schema.json",
+  "title": "Immutable task definition",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.1"
+    },
+    "project_id": {
+      "$ref": "common.schema.json#/$defs/projectId"
+    },
+    "id": {
+      "$ref": "common.schema.json#/$defs/taskId"
+    },
+    "definition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "analysis",
+            "design",
+            "development",
+            "test",
+            "integration",
+            "bugfix",
+            "review",
+            "spike"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "objective": {
+          "type": "string"
+        },
+        "requirement_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/reqRefWithDigest"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "bug_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^BUG-[0-9]{3,6}$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "baseline_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^BL-[A-Za-z0-9._-]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "depends_on": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/taskId"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "owner_module": {
+          "type": "string"
+        },
+        "expected_outputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "source_commit": {
+          "$ref": "common.schema.json#/$defs/gitCommit"
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "objective",
+        "requirement_refs",
+        "baseline_id",
+        "depends_on",
+        "owner_module",
+        "expected_outputs",
+        "source_commit"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "design",
+                  "development",
+                  "test",
+                  "integration",
+                  "bugfix",
+                  "review"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "requirement_refs": {
+                "minItems": 1
+              },
+              "baseline_id": {
+                "type": "string",
+                "pattern": "^BL-[A-Za-z0-9._-]+$"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "definition_digest": {
+      "$ref": "common.schema.json#/$defs/digest"
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/utcTime"
+    }
+  },
+  "required": [
+    "schema_version",
+    "project_id",
+    "id",
+    "definition",
+    "definition_digest",
+    "created_at"
+  ]
+}

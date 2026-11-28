@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maef.local/schemas/v1.1/release.schema.json",
+  "title": "Delivered release manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.1"
+    },
+    "project_id": {
+      "$ref": "common.schema.json#/$defs/projectId"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^RELEASE-[A-Za-z0-9._-]+$"
+    },
+    "version": {
+      "type": "string"
+    },
+    "baseline_id": {
+      "type": "string",
+      "pattern": "^BL-[A-Za-z0-9._-]+$"
+    },
+    "baseline_digest": {
+      "$ref": "common.schema.json#/$defs/digest"
+    },
+    "source_commit": {
+      "$ref": "common.schema.json#/$defs/gitCommit"
+    },
+    "artifact_digest": {
+      "$ref": "common.schema.json#/$defs/digest"
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^EVI-[0-9]{3,6}$"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "published_at": {
+      "$ref": "common.schema.json#/$defs/utcTime"
+    }
+  },
+  "required": [
+    "schema_version",
+    "project_id",
+    "id",
+    "version",
+    "baseline_id",
+    "baseline_digest",
+    "source_commit",
+    "artifact_digest",
+    "evidence_refs",
+    "published_at"
+  ]
+}

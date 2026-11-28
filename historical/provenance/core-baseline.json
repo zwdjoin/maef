@@ -1,0 +1,17 @@
+{
+  "commit": "14e5239dec0342e752e1aaddc84c33e204530828",
+  "files": {
+    "pyproject.toml": "dd476d1bee689d9a6b5facb421b17b3998f6067c34d2278b2e28a2850cff7d38",
+    "src/maef/__init__.py": "1bec6fb068c03938b90c940bd166911e5c46679a16be3fedba00271a775be44b",
+    "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
+    "src/maef/cli.py": "4ab116c95255ac362deef223fc3e148c994e702df8506be287373584caa86d7b",
+    "src/maef/common.py": "142d6ea97019718ad2d941e718a4bf415bf464f4997ea01e874b13e51bd4b461",
+    "src/maef/context.py": "c3a5a49f7478e60cc02ceeac67c36433390a054695670b92b1f6dfe9c3477408",
+    "src/maef/feedback.py": "6cbf2f01801009b6864d66f6c793325cf39578335e168c888ef60fa863441e67",
+    "src/maef/knowledge.py": "efa5a911b8db19b6dc5e558e23e0370558e864795cea3ea403c0c0ab963d965c",
+    "src/maef/projects.py": "d1468463c354039103fac5f059bee6af4d52044fec88631bc74da1c549c34f68",
+    "src/maef/storage.py": "7c02fbab50b3ad632803fc0835ca8bfa68dd328a56ba0ab5d8bab4c0389d27e6",
+    "src/maef/tasks.py": "61b3db4a16af85359529ccc3bfc52d1996160f5cb261caf6077026d884de5e7e"
+  },
+  "note": "本批core未改变的离线校验；不是生产信任根"
+}

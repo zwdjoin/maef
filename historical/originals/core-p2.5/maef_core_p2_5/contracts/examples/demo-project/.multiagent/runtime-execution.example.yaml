@@ -1,0 +1,11 @@
+schema_version: '1.1'
+project_id: demo-project
+execution_id: RUN-001
+task_id: TASK-014
+task_definition_digest: sha256:c43f0d73d5ce087b6378221ae40bc6cbf5977c0e7fe16a6b958bee1affc2eaa7
+state: running
+aggregate_version: 3
+lease_epoch: 1
+current_attempt_id: ATT-001
+started_at: '2026-10-20T08:00:00Z'
+updated_at: '2026-10-20T08:00:00Z'

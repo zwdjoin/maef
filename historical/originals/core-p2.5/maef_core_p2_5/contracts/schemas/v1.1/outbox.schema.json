@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maef.local/schemas/v1.1/outbox.schema.json",
+  "title": "External operation intent (runtime-only)",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.1"
+    },
+    "outbox_id": {
+      "type": "string",
+      "pattern": "^OUT-[A-Za-z0-9-]{3,64}$"
+    },
+    "project_id": {
+      "$ref": "common.schema.json#/$defs/projectId"
+    },
+    "operation_key": {
+      "type": "string"
+    },
+    "operation_type": {
+      "type": "string"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "in_flight",
+        "observed",
+        "completed",
+        "needs_reconciliation",
+        "failed"
+      ]
+    },
+    "payload": {
+      "type": "object"
+    },
+    "external_ref": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/utcTime"
+    }
+  },
+  "required": [
+    "schema_version",
+    "outbox_id",
+    "project_id",
+    "operation_key",
+    "operation_type",
+    "state",
+    "payload",
+    "external_ref",
+    "created_at"
+  ]
+}

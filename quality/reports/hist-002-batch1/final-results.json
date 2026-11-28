@@ -1,0 +1,28 @@
+{
+  "final_status": "ALL_APPLICABLE_SUITES_PASSED",
+  "initial_failure": {
+    "command": "main/origin-main-config",
+    "exit_code": 1,
+    "cause": "harness exported files without .git; project_root requires a real Git checkout",
+    "resolution": "clone --no-hardlinks --no-checkout and checkout original main SHA, rerun main checks",
+    "retry_output": "main-checkout-retry/commands.json"
+  },
+  "historical_code_failures": [],
+  "historical_patches_applied": [],
+  "results": {
+    "origin_main_tests": 15,
+    "candidate_main_tests": 15,
+    "core_p2_bridge": 49,
+    "reference_contracts": 26,
+    "policy": 9,
+    "v3_2": 3,
+    "v3_3": 5,
+    "native": "7 TOML parses; shell syntax; empty template metrics N/A (no Python suite)"
+  },
+  "default_discovery": {
+    "pytest": 15,
+    "unittest_root": 0,
+    "unittest_explicit_tests": 15
+  },
+  "notes": "0 root unittest is package discovery behavior, not functional test coverage; actual current suite uses -s tests. Initial failed harness trace retained unmodified."
+}

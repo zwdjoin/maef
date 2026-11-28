@@ -1,0 +1,15 @@
+schema_version: '1.1'
+project_id: demo-project
+display_name: MAEF 演示项目（虚构）
+repository:
+  vcs: git
+  root: .
+  default_branch: main
+paths:
+  requirements: requirements
+  source: src
+  tests: tests
+  runtime: .multiagent/runtime
+policy_profile: standard
+max_parallel_agents: 3
+owner_principal: demo-product-owner

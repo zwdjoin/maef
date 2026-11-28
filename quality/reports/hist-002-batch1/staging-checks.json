@@ -1,0 +1,32 @@
+{
+  "whitespace": [
+    {
+      "command": [
+        "git",
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "exit_code": 2,
+      "stdout": "historical/originals/core-p2.5/maef_core_p2_5/VALIDATION_REPORT_P2_5.md:3: trailing whitespace.\n+**Version:** maef-core 0.2.5  \nhistorical/originals/core-p2.5/maef_core_p2_5/VALIDATION_REPORT_P2_5.md:4: trailing whitespace.\n+**Scope:** P2.5 cross-session collaboration added to P2 implementation  \nhistorical/originals/framework-v3.3/multi-agent-framework-v3.3/templates/api-evidence.md:4: new blank line at EOF.\nhistorical/originals/framework-v3.3/multi-agent-framework-v3.3/templates/minimal-change.md:11: new blank line at EOF.\nhistorical/originals/framework-v3.3/multi-agent-framework-v3.3/templates/rca.md:10: new blank line at EOF.\nhistorical/originals/framework-v3.3/multi-agent-framework-v3.3/templates/requirements.md:4: trailing whitespace.\n+- \nhistorical/originals/framework-v3.3/multi-agent-framework-v3.3/templates/requirements.md:8: trailing whitespace.\n+- impact=high; status=open; \nhistorical/originals/framework-v3.3/multi-agent-framework-v3.3/templates/requirements.md:11: trailing whitespace.\n+- \nhistorical/originals/framework-v3.3/multi-agent-framework-v3.3/templates/requirements.md:15: trailing whitespace.\n+- \n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--cached",
+        "--check",
+        "--",
+        ".",
+        ":(exclude)historical/originals/**"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "note": "原件已存在的Markdown尾空格/末尾空行原样保留；仅排除只读原件的自有新增文件检查通过；无测试/断言被降低",
+  "physical_originals_staged": 248,
+  "forbidden_artifacts_staged": false
+}

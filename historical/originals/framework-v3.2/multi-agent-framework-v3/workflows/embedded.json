@@ -1,0 +1,16 @@
+{
+  "name": "embedded",
+  "stages": [
+    "requirements",
+    "architect",
+    "platform_driver",
+    "developer",
+    "build",
+    "tester",
+    "reviewer",
+    "integration"
+  ],
+  "on_test_failure": "developer",
+  "on_design_issue": "architect",
+  "max_retry_without_review": 2
+}

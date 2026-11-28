@@ -1,0 +1,13 @@
+{
+  "name": "bugfix",
+  "stages": [
+    "requirements",
+    "developer",
+    "build",
+    "tester",
+    "reviewer"
+  ],
+  "on_test_failure": "developer",
+  "on_design_issue": "architect",
+  "max_retry_without_review": 2
+}

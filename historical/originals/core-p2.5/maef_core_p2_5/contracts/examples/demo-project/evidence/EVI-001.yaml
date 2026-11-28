@@ -1,0 +1,14 @@
+schema_version: '1.1'
+id: EVI-001
+kind: automated_test
+subject:
+  type: task
+  id: TASK-014
+verdict: pass
+artifact_ref: evidence/README.md
+artifact_sha256: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+git_commit: 89abcdef0123456789abcdef0123456789abcdef
+produced_by:
+  kind: service
+  principal_id: demo-ci
+produced_at: '2026-10-20T08:00:00Z'

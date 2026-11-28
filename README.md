@@ -103,3 +103,7 @@ maef project scaffold --path /Users/zwd/work/project/uim --apply
 ## 正式接管与后续协作
 
 2026-11-28 接管结果及功能状态见 `docs/verification/TAKEOVER_2026-11-28.md`；执行证据见 `quality/reports/takeover-2026-11-28/commands.json`。协作与管理入口为 `management/README.md`，恢复从根目录四个交接文件开始。后续候选任务见 `management/tasks/TAKEOVER_AND_BACKLOG.md`；实施前先核对历史资产，避免重复开发。
+
+## 历史实现恢复（第一批 PR）
+
+完整历史源码、契约、配置、测试与运维文档现保存在 `historical/originals/`，来源/摘要在 `historical/manifest.json`。它们与当前运行核心分离，不自动生效；当前CLI仍为Core0.1.0。参见 `historical/README.md`、`docs/restoration/BATCH1.md` 和30类 `docs/restoration/batch1-capabilities.yaml`。历史测试由显式隔离工具运行，默认pytest只收集当前tests。

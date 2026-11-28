@@ -1,0 +1,84 @@
+[
+  {
+    "package_id": "H2-A01",
+    "members": 143,
+    "unique_contents": 95,
+    "python_files": 25,
+    "test_functions": 75,
+    "parse_errors": [],
+    "categories": {
+      "document/template": 16,
+      "code": 19,
+      "contract/config": 102,
+      "test": 6
+    }
+  },
+  {
+    "package_id": "H2-A02",
+    "members": 141,
+    "unique_contents": 93,
+    "python_files": 24,
+    "test_functions": 75,
+    "parse_errors": [],
+    "categories": {
+      "contract/config": 102,
+      "document/template": 15,
+      "code": 18,
+      "test": 6
+    }
+  },
+  {
+    "package_id": "H2-A03",
+    "members": 22,
+    "unique_contents": 22,
+    "python_files": 6,
+    "test_functions": 9,
+    "parse_errors": [],
+    "categories": {
+      "contract/config": 10,
+      "document/template": 6,
+      "test": 4,
+      "code": 2
+    }
+  },
+  {
+    "package_id": "H2-A04",
+    "members": 29,
+    "unique_contents": 29,
+    "python_files": 0,
+    "test_functions": 0,
+    "parse_errors": [],
+    "categories": {
+      "document/template": 21,
+      "contract/config": 8
+    }
+  },
+  {
+    "package_id": "H2-A05",
+    "members": 36,
+    "unique_contents": 36,
+    "python_files": 9,
+    "test_functions": 3,
+    "parse_errors": [],
+    "categories": {
+      "document/template": 8,
+      "code": 7,
+      "contract/config": 19,
+      "test": 2
+    }
+  },
+  {
+    "package_id": "H2-A06",
+    "members": 18,
+    "unique_contents": 18,
+    "python_files": 2,
+    "test_functions": 5,
+    "parse_errors": [],
+    "categories": {
+      "contract/config": 9,
+      "test": 1,
+      "document/template": 7,
+      "code": 1
+    }
+  }
+]

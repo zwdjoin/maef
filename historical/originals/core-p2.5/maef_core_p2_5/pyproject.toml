@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "maef-core"
+version = "0.2.5"
+description = "MAEF Core P2.5: P2 governance and project-local session bridge"
+requires-python = ">=3.11"
+dependencies = ["PyYAML>=6,<7", "jsonschema>=4.20,<5", "referencing>=0.34", "cryptography>=42"]
+[project.optional-dependencies]
+dev = ["pytest>=8,<10"]
+[project.scripts]
+maef = "maef.cli:main"
+maef-mcp = "maef.mcp_server:main"
+[tool.setuptools.packages.find]
+include = ["maef*"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+maef = ["schemas/v1.1/*.json", "schemas/p2/*.json", "schemas/p2.5/*.json", "framework-build.json"]

@@ -1,0 +1,4 @@
+.multiagent/runtime/
+*.db
+*.db-*
+.maef-worktrees/

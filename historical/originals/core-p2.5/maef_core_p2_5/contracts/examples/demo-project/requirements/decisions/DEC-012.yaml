@@ -1,0 +1,24 @@
+schema_version: '1.1'
+project_id: demo-project
+id: DEC-012
+subject:
+  type: requirement
+  id: REQ-003
+  revision: 2
+subject_digest: sha256:8292ffbeaaaf58f7178873d5e0eb9691a8ddda220903f36ddb62226538e79e00
+action: approve
+rationale: 仅供契约验证的虚构审批；未验证第三方身份。
+actor:
+  kind: human
+  principal_id: demo-owner
+authority_proof:
+  provider: github
+  external_ref: https://github.com/EXAMPLE/DEMO/pull/012
+  verified_by: demo-verifier
+  verified_at: '2026-10-20T08:00:00Z'
+scope:
+  project_id: demo-project
+  operations:
+  - approve_requirement
+  target_release: null
+decided_at: '2026-10-20T08:00:00Z'

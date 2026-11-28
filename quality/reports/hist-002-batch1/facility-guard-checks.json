@@ -1,0 +1,42 @@
+[
+  {
+    "name": "help",
+    "command": [
+      ".venv/bin/python",
+      "tools/history/validate.py",
+      "--help"
+    ],
+    "exit_code": 0,
+    "stdout": "usage: validate.py [-h] --output OUTPUT [--work-root WORK_ROOT]\n                   [--family {all,main,core-p2.5,policy-starter,native-skill-v2.1,framework-v3.2,framework-v3.3}]\n\noptions:\n  -h, --help            show this help message and exit\n  --output OUTPUT\n  --work-root WORK_ROOT\n  --family {all,main,core-p2.5,policy-starter,native-skill-v2.1,framework-v3.2,framework-v3.3}\n",
+    "stderr": "",
+    "expected_rejection": false
+  },
+  {
+    "name": "reject-work-root",
+    "command": [
+      ".venv/bin/python",
+      "tools/history/validate.py",
+      "--output",
+      "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-history-guard-check-eght7i_i/out",
+      "--work-root",
+      "/Users/zwd/work/project/maef"
+    ],
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "Work root must be an external temporary directory\n",
+    "expected_rejection": true
+  },
+  {
+    "name": "reject-original-output",
+    "command": [
+      ".venv/bin/python",
+      "tools/history/validate.py",
+      "--output",
+      "/Users/zwd/work/project/maef/historical/originals/forbidden-output"
+    ],
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "Output must not be inside originals\n",
+    "expected_rejection": true
+  }
+]

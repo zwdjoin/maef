@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maef.local/schemas/v1.1/bug.schema.json",
+  "title": "Defect report",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^BUG-[0-9]{3,6}$"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "reported",
+        "triaged",
+        "confirmed",
+        "fixing",
+        "testing",
+        "closed",
+        "rejected"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "expected": {
+      "type": "string",
+      "minLength": 1
+    },
+    "actual": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reproduction_steps": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "environment": {
+      "type": "string",
+      "minLength": 1
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "critical",
+        "major",
+        "minor",
+        "cosmetic"
+      ]
+    },
+    "requirement_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/revisionRef"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^EVI-[0-9]{3,6}$"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/utcTime"
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "state",
+    "title",
+    "expected",
+    "actual",
+    "reproduction_steps",
+    "environment",
+    "severity",
+    "requirement_refs",
+    "created_at"
+  ]
+}

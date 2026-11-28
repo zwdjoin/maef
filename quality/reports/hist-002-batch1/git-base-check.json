@@ -1,0 +1,48 @@
+[
+  {
+    "command": [
+      "git",
+      "merge-base",
+      "14e5239dec0342e752e1aaddc84c33e204530828",
+      "00241c99061d1efe5c90cb5396d8d0b5d6d34ed9"
+    ],
+    "exit_code": 0,
+    "stdout": "14e5239dec0342e752e1aaddc84c33e204530828\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "log",
+      "--oneline",
+      "14e5239dec0342e752e1aaddc84c33e204530828..00241c9"
+    ],
+    "exit_code": 0,
+    "stdout": "00241c9 完成 HIST-002 全量历史成果对账并调整恢复优先计划\n3a7662a 复核 HIST-001 证据并完善 ADR 意见与 P0-01 可执行契约\n97766e6 准备 HIST-001 正式评审索引与待裁决 P0-01 只读契约\n1330641 完成 HIST-001 历史能力复用评审与待批准迁移设计\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "diff",
+      "14e5239dec0342e752e1aaddc84c33e204530828",
+      "--",
+      "src/maef",
+      "pyproject.toml"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "rev-parse",
+      "v0.1.0",
+      "v0.1.0^{}"
+    ],
+    "exit_code": 0,
+    "stdout": "1d6d13535984d349ff35570cffe80c09e451d5f4\n09c9c8f0e6d973214b873b6fb6feea8b519e6bad\n",
+    "stderr": ""
+  }
+]

@@ -1,0 +1,12 @@
+schema_version: '1.1'
+id: REL-001
+from:
+  type: requirement
+  id: REQ-003
+  revision: 2
+relation: implemented_by
+to:
+  type: task
+  id: TASK-014
+reason: 该任务实现需求修订版 r2
+recorded_at: '2026-10-20T08:00:00Z'

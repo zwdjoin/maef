@@ -1,0 +1,13 @@
+{
+  "commit": "00241c99061d1efe5c90cb5396d8d0b5d6d34ed9",
+  "files": [
+    "docs/research/HIST-002-全量文件台账.md",
+    "docs/research/HIST-002-历史成果补全对账.md",
+    "docs/research/HIST-002-能力对照矩阵.yaml",
+    "management/tasks/HIST-002-恢复优先开发计划.md",
+    "docs/verification/HISTORICAL_ASSETS.md",
+    "docs/research/HIST-001-证据复核与验收边界.md",
+    "docs/decisions/HIST-001-ADR评审意见.md"
+  ],
+  "note": "单文件复制，不带入评审分支根状态/交接或其整体提交；源文档相对引用可能仍指评审分支，当前入口以historical/README.md为准"
+}

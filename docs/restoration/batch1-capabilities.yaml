@@ -1,0 +1,826 @@
+status: PROPOSED_RUNTIME_ROLLOUT_NOT_IMPLEMENTED
+restoration_source_commit: 00241c99061d1efe5c90cb5396d8d0b5d6d34ed9
+main_base: 14e5239dec0342e752e1aaddc84c33e204530828
+capabilities:
+- capability_id: H2-C01
+  name: 领域契约/对象追溯/校验器
+  originals_status: RESTORED_UNCHANGED
+  original_locations:
+  - asset_id: H2-A01:004
+    path: historical/originals/core-p2.5/maef_core_p2_5/contracts/tools/validate.py
+    sha256: 24f18f3b384e5b3f15620eb6b3dfcb846d775ada821de2359031b0ece9f5116a
+  - asset_id: H2-A01:005
+    path: historical/originals/core-p2.5/maef_core_p2_5/contracts/tools/compatibility.py
+    sha256: 0acc225f9aa240c7aad323acccee2fc701e2ecaea882383d4385b92633934c8f
+  - asset_id: H2-A01:087
+    path: historical/originals/core-p2.5/maef_core_p2_5/maef/contracts.py
+    sha256: 9651a153eecaa147b0dfcfa9e52678dd5db16fae98f579e115e5a3a9717ee181
+  - asset_id: H2-A01:035
+    path: historical/originals/core-p2.5/maef_core_p2_5/contracts/tests/test_contracts.py
+    sha256: f940aa74d0695262195f75a040a67023db47e4da4bccd31c999b47e230d1bf8a
+  current_runtime_support: docs/contracts仅简版，无完整22+3+3机器契约
+  runtime_integration_changed_by_this_pr: false
+  recommended_historical_implementation:
+  - historical/originals/core-p2.5/maef_core_p2_5/contracts/tools/validate.py
+  - historical/originals/core-p2.5/maef_core_p2_5/contracts/tools/compatibility.py
+  - historical/originals/core-p2.5/maef_core_p2_5/maef/contracts.py
+  - historical/originals/core-p2.5/maef_core_p2_5/contracts/tests/test_contracts.py
+  required_fix_or_validation: 冻结既有Schema和摘要语义；Python规范JSON不得假称跨语言JCS
+  adaptation_boundary: 独立适配边界/临时解释器；maef同名包不得与src/maef混装
+  dependencies: 独立PyYAML/jsonschema/referencing环境；冻结Schema与摘要版本
+  acceptance: 保留原格式/摘要与cross-object约束，区分运行/参考模型
+  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  approval_status: UNCHANGED
+  evidence_scope_before_this_batch: 历史同源26参考测试已有记录；本轮静态读，不重跑
+  batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+- capability_id: H2-C02
+  name: 需求修订/变更/基线/Relation示例
+  originals_status: RESTORED_UNCHANGED
+  original_locations:
+  - asset_id: H2-A01:141
+    path: historical/originals/core-p2.5/maef_core_p2_5/docs/domain-contracts-v1_1.md
+    sha256: cdd641cd1d996dfad96aa5a5e0c6c913d8bd37f448ef45ad5877fdf9a1597e02
+  - asset_id: H2-A01:070
+    path: historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/requirements/revisions/REQ-003/r2.yaml
+    sha256: 11ead26b492622cfa89c83974cbedb15e757695caa8a9c27f7145c1848ed4822
+  - asset_id: H2-A01:066
+    path: historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/requirements/changes/CR-001.yaml
+    sha256: 0abdf3f63a331a8b5d44336c550ea29e7c49dbec67ab79ec484a8dfc9c258827
+  - asset_id: H2-A01:063
+    path: historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/requirements/baselines/BL-demo-v1.1.yaml
+    sha256: 9d55b1099454788ac6bf76780d7a1b1593847c84f860e481567b7d4852b5dea2
+  current_runtime_support: knowledge requirement类别+任务字符串；无等价修订域
+  runtime_integration_changed_by_this_pr: false
+  recommended_historical_implementation:
+  - historical/originals/core-p2.5/maef_core_p2_5/docs/domain-contracts-v1_1.md
+  - historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/requirements/revisions/REQ-003/r2.yaml
+  - historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/requirements/changes/CR-001.yaml
+  - historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/requirements/baselines/BL-demo-v1.1.yaml
+  required_fix_or_validation: 示例批准保留fixture标记；不将其导为真实批准
+  adaptation_boundary: 独立适配边界/临时解释器；maef同名包不得与src/maef混装
+  dependencies: H2-C01及真实项目来源/修订映射
+  acceptance: 保留原ID/修订/摘要；示例标fixture，不伪造批准
+  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  approval_status: UNCHANGED
+  evidence_scope_before_this_batch: 示例与Schema存在；不是实际业务批准
+  batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+- capability_id: H2-C03
+  name: Ed25519审批与操作员工具
+  originals_status: RESTORED_UNCHANGED
+  original_locations:
+  - asset_id: H2-A01:128
+    path: historical/originals/core-p2.5/maef_core_p2_5/maef/governance.py
+    sha256: 54903356445fd551961818a5fa5b8f3713e3f232658ad3842d768b41a7dcde98
+  - asset_id: H2-A01:132
+    path: historical/originals/core-p2.5/maef_core_p2_5/scripts/operator_sign.py
+    sha256: 3ff0ed00c47ff2f5b7a008d0088edc49cc7331c319c3bcf936143915de08e8bc
+  - asset_id: H2-A01:137
+    path: historical/originals/core-p2.5/maef_core_p2_5/tests/test_p2.py
+    sha256: 1ec25689aed640ecb7370882a077b83b90df074b13b87a2b59d887d5f734bde8
+  current_runtime_support: knowledge.approve为文本/摘要；不同信任级别
+  runtime_integration_changed_by_this_pr: false
+  recommended_historical_implementation:
+  - historical/originals/core-p2.5/maef_core_p2_5/maef/governance.py
+  - historical/originals/core-p2.5/maef_core_p2_5/scripts/operator_sign.py
+  - historical/originals/core-p2.5/maef_core_p2_5/tests/test_p2.py
+  required_fix_or_validation: H-01通用完成API旁路及外部信任根边界仍需独立修复/验证
+  adaptation_boundary: 独立适配边界/临时解释器；maef同名包不得与src/maef混装
+  dependencies: H2-C01/02/04、外部信任根/操作员流程与授权边界
+  acceptance: 保留签名链、离线信任根及已知H-01边界，不代签
+  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  approval_status: UNCHANGED
+  evidence_scope_before_this_batch: 同源15项P2记录；真实身份/密钥托管未验收
+  batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+- capability_id: H2-C04
+  name: SQLite执行/attempt/CAS/租约/fencing
+  originals_status: RESTORED_UNCHANGED
+  original_locations:
+  - asset_id: H2-A01:122
+    path: historical/originals/core-p2.5/maef_core_p2_5/maef/store.py
+    sha256: 8a5d4a73b8b9de847f1c07df5a89c89bc565ef433167f0773431f0b1b589d73c
+  - asset_id: H2-A01:134
+    path: historical/originals/core-p2.5/maef_core_p2_5/tests/test_core.py
+    sha256: 315ad40a2ead11120f354a8ef86ecb679fbf91c9febb0fe66454bc5c6c2f4ae8
+  current_runtime_support: src/maef/storage.py/tasks.py为简化模型
+  runtime_integration_changed_by_this_pr: false
+  recommended_historical_implementation:
+  - historical/originals/core-p2.5/maef_core_p2_5/maef/store.py
+  - historical/originals/core-p2.5/maef_core_p2_5/tests/test_core.py
+  required_fix_or_validation: H-01与当前C-01/C-02状态/租约缺口不得通过原件归档宣称已修复
+  adaptation_boundary: 独立适配边界/临时解释器；maef同名包不得与src/maef混装
+  dependencies: H2-C01和单机SQLite/身份状态映射
+  acceptance: 并行保留两代源；先契约映射再运行库迁移，不覆盖
+  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  approval_status: UNCHANGED
+  evidence_scope_before_this_batch: 同源Core18记录；C-01/C-02/H-01既有记录
+  batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+- capability_id: H2-C05
+  name: 事务Event/Outbox与unknown对账
+  originals_status: RESTORED_UNCHANGED
+  original_locations:
+  - asset_id: H2-A01:122
+    path: historical/originals/core-p2.5/maef_core_p2_5/maef/store.py
+    sha256: 8a5d4a73b8b9de847f1c07df5a89c89bc565ef433167f0773431f0b1b589d73c
+  - asset_id: H2-A01:033
+    path: historical/originals/core-p2.5/maef_core_p2_5/contracts/runtime/reference_store.py
+    sha256: 06fbefcccbfcd37d82a7dbb6f346489aa8b634bf3b77d47e7c506e58be41a15b
+  - asset_id: H2-A01:036
+    path: historical/originals/core-p2.5/maef_core_p2_5/contracts/tests/test_runtime.py
+    sha256: 45f07e39864a22ba0ccbf97afe63e2b6e5d83167dc07fedd2bd335e550a3bde7
+  current_runtime_support: 当前只有PENDING通知，无历史runner.start投递
+  runtime_integration_changed_by_this_pr: false
+  recommended_historical_implementation:
+  - historical/originals/core-p2.5/maef_core_p2_5/maef/store.py
+  - historical/originals/core-p2.5/maef_core_p2_5/contracts/runtime/reference_store.py
+  - historical/originals/core-p2.5/maef_core_p2_5/contracts/tests/test_runtime.py
+  required_fix_or_validation: 通知与执行intent分型；外部unknown不能自动重放
+  adaptation_boundary: 独立适配边界/临时解释器；maef同名包不得与src/maef混装
+  dependencies: H2-C04、Runner外部效果查询/对账语义
+  acceptance: 区分通知/intent，未知副作用不自动重放
+  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  approval_status: UNCHANGED
+  evidence_scope_before_this_batch: 参考pending保留≠外部重放；历史unknown恢复记录已定位
+  batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+- capability_id: H2-C06
+  name: Coordinator计划与有界批调度
+  originals_status: RESTORED_UNCHANGED
+  original_locations:
+  - asset_id: H2-A01:088
+    path: historical/originals/core-p2.5/maef_core_p2_5/maef/coordinator.py
+    sha256: d313ec047b8c0e0117d59f3fa9ee6f1f330cb5ef1fd69cd169a368f7fdb0df51
+  - asset_id: H2-A01:134
+    path: historical/originals/core-p2.5/maef_core_p2_5/tests/test_core.py
+    sha256: 315ad40a2ead11120f354a8ef86ecb679fbf91c9febb0fe66454bc5c6c2f4ae8
+  current_runtime_support: 仅角色文档，无运行时Coordinator
+  runtime_integration_changed_by_this_pr: false
+  recommended_historical_implementation:
+  - historical/originals/core-p2.5/maef_core_p2_5/maef/coordinator.py
+  - historical/originals/core-p2.5/maef_core_p2_5/tests/test_core.py
+  required_fix_or_validation: 全局容量竞争/queued过期仍需专项验证
+  adaptation_boundary: 独立适配边界/临时解释器；maef同名包不得与src/maef混装
+  dependencies: H2-C03/04/05/07，明确容量与并发事务规则
+  acceptance: 保留现有实现与全部测试；真实调度另行授权
+  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  approval_status: UNCHANGED
+  evidence_scope_before_this_batch: Fake/Mock已有记录，真实闭环/容量未证明
+  batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+- capability_id: H2-C07
+  name: CodexCLI/FakeRunner结果契约
+  originals_status: RESTORED_UNCHANGED
+  original_locations:
+  - asset_id: H2-A01:084
+    path: historical/originals/core-p2.5/maef_core_p2_5/maef/runners.py
+    sha256: 45d8541cac2c32e93fcbd085ed878b6c092114af3bf3f05c72f023df3db577d7
+  - asset_id: H2-A01:134
+    path: historical/originals/core-p2.5/maef_core_p2_5/tests/test_core.py
+    sha256: 315ad40a2ead11120f354a8ef86ecb679fbf91c9febb0fe66454bc5c6c2f4ae8
+  current_runtime_support: doctor仅检测可执行文件
+  runtime_integration_changed_by_this_pr: false
+  recommended_historical_implementation:
+  - historical/originals/core-p2.5/maef_core_p2_5/maef/runners.py
+  - historical/originals/core-p2.5/maef_core_p2_5/tests/test_core.py
+  required_fix_or_validation: 真实Runner/sandbox尚未验证，不能用Mock代替
+  adaptation_boundary: 独立适配边界/临时解释器；maef同名包不得与src/maef混装
+  dependencies: 独立Codex运行授权与环境、H2-C08，真实sandbox探针
+  acceptance: 原生协作与有界Runner职责分开，不能用Mock冒充实跑
+  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  approval_status: UNCHANGED
+  evidence_scope_before_this_batch: Mock和旧probe有证据；实际模型未验收
+  batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+- capability_id: H2-C08
+  name: 多种Worktree管理/范围检查
+  originals_status: RESTORED_UNCHANGED
+  original_locations:
+  - asset_id: H2-A01:084
+    path: historical/originals/core-p2.5/maef_core_p2_5/maef/runners.py
+    sha256: 45d8541cac2c32e93fcbd085ed878b6c092114af3bf3f05c72f023df3db577d7
+  - asset_id: H2-A05:013
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/engine.py
+    sha256: 507a672e07bef599040a0ddfb061e86e23bee1312f0bf684b1c0c8f0f4bf01ff
+  - asset_id: H2-A06:015
+    path: historical/originals/framework-v3.3/multi-agent-framework-v3.3/scripts/engine.py
+    sha256: 78674b9433980ca1a9f3e757aefbf57c0fdbdf06e14dcb372b1fb3c17f0e6c13
+  current_runtime_support: 当前仅约束文档
+  runtime_integration_changed_by_this_pr: false
+  recommended_historical_implementation:
+  - historical/originals/core-p2.5/maef_core_p2_5/maef/runners.py
+  - historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/engine.py
+  - historical/originals/framework-v3.3/multi-agent-framework-v3.3/scripts/engine.py
+  required_fix_or_validation: 不同task/attempt生命周期及范围算法差异需适配，Worktree非沙盒
+  adaptation_boundary: 独立适配边界/临时解释器；maef同名包不得与src/maef混装
+  dependencies: Git/受控源提交、Task或Attempt范围与生命周期
+  acceptance: 保留attempt与task生命周期差异，整合路径接口不合并DB
+  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  approval_status: UNCHANGED
+  evidence_scope_before_this_batch: 三种实现和相关测试源存在；语义不同
+  batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+- capability_id: H2-C09
+  name: QualityGate/集成提交/独立接受收据
+  originals_status: RESTORED_UNCHANGED
+  original_locations:
+  - asset_id: H2-A01:121
+    path: historical/originals/core-p2.5/maef_core_p2_5/maef/quality.py
+    sha256: a19308bf7e32060c2a5ef742dad48578d4288ffb54a8a47d15e3f3df8bd27fe9
+  - asset_id: H2-A01:137
+    path: historical/originals/core-p2.5/maef_core_p2_5/tests/test_p2.py
+    sha256: 1ec25689aed640ecb7370882a077b83b90df074b13b87a2b59d887d5f734bde8
+  current_runtime_support: finish非空文件不是等价Gate
+  runtime_integration_changed_by_this_pr: false
+  recommended_historical_implementation:
+  - historical/originals/core-p2.5/maef_core_p2_5/maef/quality.py
+  - historical/originals/core-p2.5/maef_core_p2_5/tests/test_p2.py
+  required_fix_or_validation: 完整树/环境与独立验证身份未闭环，保留H-01风险
+  adaptation_boundary: 独立适配边界/临时解释器；maef同名包不得与src/maef混装
+  dependencies: H2-C03/04/07/08、独立测试环境与精确集成提交
+  acceptance: 保留候选/测试/commit/签名绑定；保留已知缺口
+  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  approval_status: UNCHANGED
+  evidence_scope_before_this_batch: 同源P2测试有记录；完整树/外部CI未验收
+  batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+- capability_id: H2-C10
+  name: SessionBridge会话/心跳/消息/游标
+  originals_status: RESTORED_UNCHANGED
+  original_locations:
+  - asset_id: H2-A01:126
+    path: historical/originals/core-p2.5/maef_core_p2_5/maef/session_bridge.py
+    sha256: e0ef965bd60e5559fdfe41ee4b4b6f90b2d3c4186880b190144d4326637adc38
+  - asset_id: H2-A01:135
+    path: historical/originals/core-p2.5/maef_core_p2_5/tests/test_bridge.py
+    sha256: 206748c4fa2250d21150bf9ebaeafb94cd4d0e664075f4576bdf073c91edd0aa
+  current_runtime_support: session archive仅知识捕获
+  runtime_integration_changed_by_this_pr: false
+  recommended_historical_implementation:
+  - historical/originals/core-p2.5/maef_core_p2_5/maef/session_bridge.py
+  - historical/originals/core-p2.5/maef_core_p2_5/tests/test_bridge.py
+  required_fix_or_validation: 自述actor非认证身份，跨机传输未实现
+  adaptation_boundary: 独立适配边界/临时解释器；maef同名包不得与src/maef混装
+  dependencies: H2-C04/05与桥接表初始化/游标协议
+  acceptance: 保留原表/trigger与消息非可信边界，不重写桥
+  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  approval_status: UNCHANGED
+  evidence_scope_before_this_batch: 同源16项记录；无跨机认证传输
+  batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+- capability_id: H2-C11
+  name: 最小MCP stdio协作接口
+  originals_status: RESTORED_UNCHANGED
+  original_locations:
+  - asset_id: H2-A01:125
+    path: historical/originals/core-p2.5/maef_core_p2_5/maef/mcp_server.py
+    sha256: 383f690e8c6f720150a537ca8b7bb8e3c890f1184522e78b0a8a1229e0cca341
+  - asset_id: H2-A01:135
+    path: historical/originals/core-p2.5/maef_core_p2_5/tests/test_bridge.py
+    sha256: 206748c4fa2250d21150bf9ebaeafb94cd4d0e664075f4576bdf073c91edd0aa
+  current_runtime_support: 当前无MCP服务
+  runtime_integration_changed_by_this_pr: false
+  recommended_historical_implementation:
+  - historical/originals/core-p2.5/maef_core_p2_5/maef/mcp_server.py
+  - historical/originals/core-p2.5/maef_core_p2_5/tests/test_bridge.py
+  required_fix_or_validation: 仅stdio模拟测试，真实宿主注册/权限需验证
+  adaptation_boundary: 独立适配边界/临时解释器；maef同名包不得与src/maef混装
+  dependencies: H2-C10、限定项目/会话和宿主MCP配置
+  acceptance: 先保留MCP原接口，再隔离验证，不自动配置宿主
+  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  approval_status: UNCHANGED
+  evidence_scope_before_this_batch: stdio模拟有历史测试；实际Codex注册未验收
+  batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+- capability_id: H2-C12
+  name: 状态导出/上下文/交接
+  originals_status: RESTORED_UNCHANGED
+  original_locations:
+  - asset_id: H2-A01:126
+    path: historical/originals/core-p2.5/maef_core_p2_5/maef/session_bridge.py
+    sha256: e0ef965bd60e5559fdfe41ee4b4b6f90b2d3c4186880b190144d4326637adc38
+  - asset_id: H2-A04:023
+    path: historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/references/persistence.md
+    sha256: 063fe70de390fad0ccb5aebd20540ebaa420ef3c63d9e4b01b45e88966171ed4
+  - asset_id: H2-A04:018
+    path: historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/assets/templates/WORKLOG.md
+    sha256: bcc9950b7e06b604da122f9b30f231e6a3b0d1bbc8fda7f4b639f07be5fb9f58
+  current_runtime_support: context.build+四入口，部分互补
+  runtime_integration_changed_by_this_pr: false
+  recommended_historical_implementation:
+  - historical/originals/core-p2.5/maef_core_p2_5/maef/session_bridge.py
+  - historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/references/persistence.md
+  - historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/assets/templates/WORKLOG.md
+  required_fix_or_validation: 派生状态不授权，正文与消息语义分开
+  adaptation_boundary: 独立适配边界/临时解释器；maef同名包不得与src/maef混装
+  dependencies: H2-C10/18及项目Git知识/状态来源边界
+  acceptance: 保持正文与运行摘要分层，按来源关联不自动批准
+  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  approval_status: UNCHANGED
+  evidence_scope_before_this_batch: 有界/导出基础已有证据；快照不授权
+  batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+- capability_id: H2-C13
+  name: Editable安装兼容补丁
+  originals_status: RESTORED_UNCHANGED
+  original_locations:
+  - asset_id: H2-A01:082
+    path: historical/originals/core-p2.5/maef_core_p2_5/setup.py
+    sha256: b3440ffd28397b87c9c79f1cc0209585bd7caab54a05385948660588afabbe37
+  - asset_id: H2-A01:138
+    path: historical/originals/core-p2.5/maef_core_p2_5/INSTALL_TROUBLESHOOTING.md
+    sha256: b23d4117a6b60e2c9236ed20db1d456648946a0041fa1f0e94b7e77e8b0fbfc4
+  - asset_id: H2-A01:079
+    path: historical/originals/core-p2.5/maef_core_p2_5/pyproject.toml
+    sha256: b2f340ac5d939dc22e40ddac9207932fc3805fa22c6bc8733bcd97135109e1b4
+  current_runtime_support: 当前安装0.1.0，不含历史兼容shim
+  runtime_integration_changed_by_this_pr: false
+  recommended_historical_implementation:
+  - historical/originals/core-p2.5/maef_core_p2_5/setup.py
+  - historical/originals/core-p2.5/maef_core_p2_5/INSTALL_TROUBLESHOOTING.md
+  - historical/originals/core-p2.5/maef_core_p2_5/pyproject.toml
+  required_fix_or_validation: Linux旧pip兼容未在本机覆盖，不移动当前发行版本
+  adaptation_boundary: 独立适配边界/临时解释器；maef同名包不得与src/maef混装
+  dependencies: 独立Python3.11/pip/setuptools，Linux兼容环境另列
+  acceptance: 先按历史原件保留，仅验证包安装，不改核心版本
+  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  approval_status: UNCHANGED
+  evidence_scope_before_this_batch: 仅新增2件静态确认；Linux兼容未实跑
+  batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+- capability_id: H2-C14
+  name: 多项目部署/managed哈希锁/安全升级
+  originals_status: RESTORED_UNCHANGED
+  original_locations:
+  - asset_id: H2-A05:011
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/multi_agent.py
+    sha256: ed21d317418803dec715fa14b7b4919b91b1f9b83f9e8d0a5e73934743205d6d
+  - asset_id: H2-A05:029
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/tests/test_framework.py
+    sha256: b3602177f1f5bd71831502c53e3661671546c011b28d6f3df997bf1f5b23b5b0
+  - asset_id: H2-A05:039
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/templates/project.json
+    sha256: 4de22dae9b2a5865f19c56d6a7d389e6b592bdd798764929b365fecb923578f6
+  - asset_id: H2-A05:041
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/framework.json
+    sha256: 7cfed79fba9c1dd44e71436839c446a517b7fd61b418344aea5f1c11ef3ca05f
+  current_runtime_support: projects.integrate仅候选JSON，无managed升级
+  runtime_integration_changed_by_this_pr: false
+  recommended_historical_implementation:
+  - historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/multi_agent.py
+  - historical/originals/framework-v3.2/multi-agent-framework-v3/tests/test_framework.py
+  - historical/originals/framework-v3.2/multi-agent-framework-v3/templates/project.json
+  - historical/originals/framework-v3.2/multi-agent-framework-v3/framework.json
+  required_fix_or_validation: upgrade多文件过程非事务回滚；保留用户修改拒绝策略
+  adaptation_boundary: 后续显式适配模块/工具；不把historical加入默认PYTHONPATH
+  dependencies: managed文件哈希、项目配置与干净升级/备份语义
+  acceptance: 验证保留自定义文件/冲突拒绝；原升级非跨系统事务
+  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  approval_status: UNCHANGED
+  evidence_scope_before_this_batch: 3.2源码含init/validate/upgrade；相关测试源存在未跑
+  batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+- capability_id: H2-C15
+  name: GitHub当前SHA/非作者/权限人审验证
+  originals_status: RESTORED_UNCHANGED
+  original_locations:
+  - asset_id: H2-A05:007
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/github_gate.py
+    sha256: 553f96e8e65aecbf3f317248cdef763d94a5f6d3f47a7d9cb3d4a9abd40e03ce
+  - asset_id: H2-A05:040
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/templates/multi-agent-quality.yml
+    sha256: 67b9bc3d99158122a46741e68b692f5322bfba36653aef6f79c6e3796912a90f
+  current_runtime_support: 当前没有等价GitHub人审验证器
+  runtime_integration_changed_by_this_pr: false
+  recommended_historical_implementation:
+  - historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/github_gate.py
+  - historical/originals/framework-v3.2/multi-agent-framework-v3/templates/multi-agent-quality.yml
+  required_fix_or_validation: 真实API/权限未实跑，需Mock负向测试及受信执行来源
+  adaptation_boundary: 后续显式适配模块/工具；不把historical加入默认PYTHONPATH
+  dependencies: 受信平台API只读权限、当前PR SHA和真实审核身份
+  acceptance: 复用平台身份验证，外部夹具/服务验证另列，不重写
+  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  approval_status: UNCHANGED
+  evidence_scope_before_this_batch: API代码存在；包内无专用测试/真实服务证据
+  batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+- capability_id: H2-C16
+  name: 受保护基线Task-ID范围门禁
+  originals_status: RESTORED_UNCHANGED
+  original_locations:
+  - asset_id: H2-A03:018
+    path: historical/originals/policy-starter/codex-policy-starter-zh/scripts/policy_gate.py
+    sha256: df45a34a42239e738bbb5000cf087c0fd1f497570b8aa9ab2e8bd7fb728bc5b9
+  - asset_id: H2-A03:017
+    path: historical/originals/policy-starter/codex-policy-starter-zh/policy_tests/test_policy_gate.py
+    sha256: a2faac3c898dc19fb486c7c11eff95e992d425c8627cc7dc776f21b93ddff971
+  - asset_id: H2-A03:009
+    path: historical/originals/policy-starter/codex-policy-starter-zh/.github/workflows/quality-gate.yml
+    sha256: 83fa440342d5ab783fb6d1bf5f93ccedb9bcaed01226404b56a1cdee6ab1535d
+  - asset_id: H2-A03:020
+    path: historical/originals/policy-starter/codex-policy-starter-zh/tasks/approved/TASK-001.json
+    sha256: f1c44777c903f3136e1b0f1d115234db86974d21580a329c0aa51e5aa96b8a4e
+  current_runtime_support: AGENTS规则+基本CI，非保护基线范围执行器
+  runtime_integration_changed_by_this_pr: false
+  recommended_historical_implementation:
+  - historical/originals/policy-starter/codex-policy-starter-zh/scripts/policy_gate.py
+  - historical/originals/policy-starter/codex-policy-starter-zh/policy_tests/test_policy_gate.py
+  - historical/originals/policy-starter/codex-policy-starter-zh/.github/workflows/quality-gate.yml
+  - historical/originals/policy-starter/codex-policy-starter-zh/tasks/approved/TASK-001.json
+  required_fix_or_validation: 只证明保护基线路径范围，不证明代码语义或实际人审
+  adaptation_boundary: 后续显式适配模块/工具；不把historical加入默认PYTHONPATH
+  dependencies: Git base commit上的Task JSON、PR描述和diff；无DB依赖
+  acceptance: 保留base commit读取/治理路径保护，示例不当批准
+  next_pr_scope: 第二批建议：新增显式只读project scope-audit，复用policy_gate；不改任务/DB，不替代人审，旧CLI默认不变
+  approval_status: UNCHANGED
+  evidence_scope_before_this_batch: 4项Mock测试源+draft示例；本轮未运行
+  batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+- capability_id: H2-C17
+  name: 指标采集/标签同步/成熟窗口聚合
+  originals_status: RESTORED_UNCHANGED
+  original_locations:
+  - asset_id: H2-A05:008
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/metrics_ingest.py
+    sha256: 3d7edc1f666bd21d1e477bdf31dae55d1179269f62cbc9d4eb2f592645f20c4c
+  - asset_id: H2-A05:009
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/github_sync.py
+    sha256: 4bac88cc607eadbb346ebc9ae26a0a20e7318731e080498ae832135da41e04bd
+  - asset_id: H2-A05:013
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/engine.py
+    sha256: 507a672e07bef599040a0ddfb061e86e23bee1312f0bf684b1c0c8f0f4bf01ff
+  - asset_id: H2-A04:028
+    path: historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/scripts/metrics-summary.sh
+    sha256: 5516e34632f380f335f0b91de50556f0f19d43abd540e096b2836b71522e792e
+  current_runtime_support: 无等价运行指标模块
+  runtime_integration_changed_by_this_pr: false
+  recommended_historical_implementation:
+  - historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/metrics_ingest.py
+  - historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/github_sync.py
+  - historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/engine.py
+  - historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/scripts/metrics-summary.sh
+  required_fix_or_validation: 多指标分母/观察窗口不同，标签/字段不能自证人类分类
+  adaptation_boundary: 后续显式适配模块/工具；不把historical加入默认PYTHONPATH
+  dependencies: 来源明确的人工/CI数据、固定指标粒度及窗口
+  acceptance: 按实现恢复手工/CI观察和按需同步；不同分母/窗口不可混算
+  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  approval_status: UNCHANGED
+  evidence_scope_before_this_batch: 代码存在；README多处说待扩展与代码矛盾；未跑
+  batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+- capability_id: H2-C18
+  name: 原生Skill模式/角色/持久化工作流
+  originals_status: RESTORED_UNCHANGED
+  original_locations:
+  - asset_id: H2-A04:002
+    path: historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/SKILL.md
+    sha256: 41d2ace81694ebfbfbf44eb91492db62dd41472da539d622c1349c04eea05b2d
+  - asset_id: H2-A04:021
+    path: historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/references/complexity.md
+    sha256: db79449256be2e4b1507514ec0c057f51f7ae13c71c35e80d0581092e9549d65
+  - asset_id: H2-A04:022
+    path: historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/references/delegation.md
+    sha256: 971aec46bf9d3dff0164dbdc3a629d0a8f11208b69872781174f7622a18d6560
+  - asset_id: H2-A04:011
+    path: historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/assets/project-template/.codex/config.toml
+    sha256: 4a33b52d4953d0a7382dfe7df1cf06bf8898c830b251f409b7f7e1e20a0a874d
+  current_runtime_support: 根AGENTS有相似规则，未安装Skill原包
+  runtime_integration_changed_by_this_pr: false
+  recommended_historical_implementation:
+  - historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/SKILL.md
+  - historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/references/complexity.md
+  - historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/references/delegation.md
+  - historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/assets/project-template/.codex/config.toml
+  required_fix_or_validation: 尚未安装/激活Skill或实际加载角色
+  adaptation_boundary: 保持现有实现或待证据；无本轮运行接线
+  dependencies: 宿主实际原生协作能力/配置兼容与授权启用
+  acceptance: 按原件留档、冲突合并评审；不自动激活/代替宿主权限
+  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  approval_status: UNCHANGED
+  evidence_scope_before_this_batch: 29件与此前Downloads字节相同；仅语法/规则记录
+  batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+- capability_id: H2-C19
+  name: 角色扩展/三种workflow配置
+  originals_status: RESTORED_UNCHANGED
+  original_locations:
+  - asset_id: H2-A05:022
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/agents/platform_driver.toml
+    sha256: c173c93aca5d81107e03c2bd8ad3ff5ec6f7e6c46f37ec22d2dfd806f2de30e8
+  - asset_id: H2-A05:021
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/agents/build.toml
+    sha256: a6babdef32bc2b36583a802046e880a7c496cb81fee7e387e7b009114def121e
+  - asset_id: H2-A05:019
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/agents/integration.toml
+    sha256: c1c8845981a00ebb070738450464f3507a635223c31beb195e52efc9aa75aa7b
+  - asset_id: H2-A05:015
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/workflows/embedded.json
+    sha256: fa9e7f311d9bbf8958cc787aedf199bc0b2ceb4ccef75e08d176d7a997dedec8
+  - asset_id: H2-A05:016
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/workflows/standard.json
+    sha256: 688321603b30a74696f03e0b9429b535a85ba79fd7b0a420bad369131afb1fcc
+  - asset_id: H2-A05:017
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/workflows/bugfix.json
+    sha256: 0cbe05771a13d49fe514d370ae8e9493b3bcb350c8622d4479d02f02bd3b5cd4
+  current_runtime_support: 只有三种治理角色，无等价模板全集
+  runtime_integration_changed_by_this_pr: false
+  recommended_historical_implementation:
+  - historical/originals/framework-v3.2/multi-agent-framework-v3/agents/platform_driver.toml
+  - historical/originals/framework-v3.2/multi-agent-framework-v3/agents/build.toml
+  - historical/originals/framework-v3.2/multi-agent-framework-v3/agents/integration.toml
+  - historical/originals/framework-v3.2/multi-agent-framework-v3/workflows/embedded.json
+  - historical/originals/framework-v3.2/multi-agent-framework-v3/workflows/standard.json
+  - historical/originals/framework-v3.2/multi-agent-framework-v3/workflows/bugfix.json
+  required_fix_or_validation: 角色只是配置/指令，workflow数据不能自称执行器
+  adaptation_boundary: 后续显式适配模块/工具；不把historical加入默认PYTHONPATH
+  dependencies: H2-C18及按项目选择角色/workflow的规则
+  acceptance: 保留embedded专家资产，按需部署，不强制所有项目启用
+  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  approval_status: UNCHANGED
+  evidence_scope_before_this_batch: 角色/流程数据存在；不代表原生角色已运行
+  batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+- capability_id: H2-C20
+  name: JSON阶段引擎/修订/文件锁/审计
+  originals_status: RESTORED_UNCHANGED
+  original_locations:
+  - asset_id: H2-A05:013
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/engine.py
+    sha256: 507a672e07bef599040a0ddfb061e86e23bee1312f0bf684b1c0c8f0f4bf01ff
+  - asset_id: H2-A05:030
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/tests/test_engine.py
+    sha256: 7fddbc8c40172f8196074c5d4521ad5c9dd7e0649f254f98acf0ce82d6fc82bc
+  current_runtime_support: SQLite简化任务，状态不同
+  runtime_integration_changed_by_this_pr: false
+  recommended_historical_implementation:
+  - historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/engine.py
+  - historical/originals/framework-v3.2/multi-agent-framework-v3/tests/test_engine.py
+  required_fix_or_validation: flock为单机保护，不与SQLite状态直接互换
+  adaptation_boundary: 后续显式适配模块/工具；不把historical加入默认PYTHONPATH
+  dependencies: POSIX flock、任务JSON/证据字段及状态/角色映射
+  acceptance: 保留NEW→ACCEPTED域；本地flock不是跨机一致性
+  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  approval_status: UNCHANGED
+  evidence_scope_before_this_batch: 有2项引擎测试源码；本轮未执行
+  batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+- capability_id: H2-C21
+  name: 高影响假设/最小变更/API证据控制
+  originals_status: RESTORED_UNCHANGED
+  original_locations:
+  - asset_id: H2-A06:015
+    path: historical/originals/framework-v3.3/multi-agent-framework-v3.3/scripts/engine.py
+    sha256: 78674b9433980ca1a9f3e757aefbf57c0fdbdf06e14dcb372b1fb3c17f0e6c13
+  - asset_id: H2-A06:020
+    path: historical/originals/framework-v3.3/multi-agent-framework-v3.3/templates/requirements.md
+    sha256: 05cdd7bff9cf69b984429acf2df90e589e1ccfdce21a9b89a4f9561003f282ef
+  - asset_id: H2-A06:022
+    path: historical/originals/framework-v3.3/multi-agent-framework-v3.3/templates/minimal-change.md
+    sha256: 50baea3fcd905defae8cb4e241cd8c0e73bb700c119cb1be1b55f780185b365a
+  - asset_id: H2-A06:023
+    path: historical/originals/framework-v3.3/multi-agent-framework-v3.3/templates/api-evidence.md
+    sha256: d533fefcb4c711206d9b86d03cf8eca37eab6315e2e0a300c9d2e43641783c9f
+  - asset_id: H2-A06:005
+    path: historical/originals/framework-v3.3/multi-agent-framework-v3.3/tests/test_engine.py
+    sha256: c55e8de1e141808ea79233bc1746d249a5143490ad9e9ece51e81af7bca913a1
+  current_runtime_support: 当前只有规则或非空证据检查
+  runtime_integration_changed_by_this_pr: false
+  recommended_historical_implementation:
+  - historical/originals/framework-v3.3/multi-agent-framework-v3.3/scripts/engine.py
+  - historical/originals/framework-v3.3/multi-agent-framework-v3.3/templates/requirements.md
+  - historical/originals/framework-v3.3/multi-agent-framework-v3.3/templates/minimal-change.md
+  - historical/originals/framework-v3.3/multi-agent-framework-v3.3/templates/api-evidence.md
+  - historical/originals/framework-v3.3/multi-agent-framework-v3.3/tests/test_engine.py
+  required_fix_or_validation: 文本证据门槛不等API真实性，需项目化验收
+  adaptation_boundary: 后续显式适配模块/工具；不把historical加入默认PYTHONPATH
+  dependencies: 需求/最小变更/API来源的项目化可执行验收
+  acceptance: 先基线复测，保留控制意图；文本存在与真实测试/批准分开
+  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  approval_status: UNCHANGED
+  evidence_scope_before_this_batch: gate_check文本检测存在；不等于API真实性验证
+  batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+- capability_id: H2-C22
+  name: 两次失败RCA/变更回归记录
+  originals_status: RESTORED_UNCHANGED
+  original_locations:
+  - asset_id: H2-A06:015
+    path: historical/originals/framework-v3.3/multi-agent-framework-v3.3/scripts/engine.py
+    sha256: 78674b9433980ca1a9f3e757aefbf57c0fdbdf06e14dcb372b1fb3c17f0e6c13
+  - asset_id: H2-A06:025
+    path: historical/originals/framework-v3.3/multi-agent-framework-v3.3/templates/rca.md
+    sha256: 84a702642bedacdcb10c241724545477ad587ad0c974fe9061b2f94746ee42bc
+  - asset_id: H2-A06:005
+    path: historical/originals/framework-v3.3/multi-agent-framework-v3.3/tests/test_engine.py
+    sha256: c55e8de1e141808ea79233bc1746d249a5143490ad9e9ece51e81af7bca913a1
+  current_runtime_support: 当前无等价attempt/RCA记录器
+  runtime_integration_changed_by_this_pr: false
+  recommended_historical_implementation:
+  - historical/originals/framework-v3.3/multi-agent-framework-v3.3/scripts/engine.py
+  - historical/originals/framework-v3.3/multi-agent-framework-v3.3/templates/rca.md
+  - historical/originals/framework-v3.3/multi-agent-framework-v3.3/tests/test_engine.py
+  required_fix_or_validation: RCA/回归记录存在不等已执行真实回归命令
+  adaptation_boundary: 后续显式适配模块/工具；不把historical加入默认PYTHONPATH
+  dependencies: 真实失败事件与RCA、回归命令对应关系
+  acceptance: 恢复失败记录与RCA控制，不新造同类记录器
+  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  approval_status: UNCHANGED
+  evidence_scope_before_this_batch: attempt/add_change/gate_check及测试源存在；未执行
+  batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+- capability_id: H2-C23
+  name: 风险/影响映射配置与执行边界
+  originals_status: RESTORED_UNCHANGED
+  original_locations:
+  - asset_id: H2-A06:002
+    path: historical/originals/framework-v3.3/multi-agent-framework-v3.3/gates/policy.toml
+    sha256: e6268cf28b13cd0dfb52b3f1f17635dfb774e7a11619b1527d18e463043bc7ae
+  - asset_id: H2-A06:015
+    path: historical/originals/framework-v3.3/multi-agent-framework-v3.3/scripts/engine.py
+    sha256: 78674b9433980ca1a9f3e757aefbf57c0fdbdf06e14dcb372b1fb3c17f0e6c13
+  - asset_id: H2-A06:021
+    path: historical/originals/framework-v3.3/multi-agent-framework-v3.3/templates/approval.md
+    sha256: eeea7b32c991edc848d58c07445cc5098c9e5f8323a33a37d4bed17cf852ec2b
+  current_runtime_support: 当前无自动影响映射
+  runtime_integration_changed_by_this_pr: false
+  recommended_historical_implementation:
+  - historical/originals/framework-v3.3/multi-agent-framework-v3.3/gates/policy.toml
+  - historical/originals/framework-v3.3/multi-agent-framework-v3.3/scripts/engine.py
+  - historical/originals/framework-v3.3/multi-agent-framework-v3.3/templates/approval.md
+  required_fix_or_validation: risk.paths/impact_map自动消费未完整接线，优先明确配置实际行为
+  adaptation_boundary: 后续显式适配模块/工具；不把historical加入默认PYTHONPATH
+  dependencies: 风险配置消费逻辑与人工审批定义
+  acceptance: 先验证实际使用的配置键；未接线部分列修复/适配，不称全实现
+  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  approval_status: UNCHANGED
+  evidence_scope_before_this_batch: risk.paths/impact_map存在；engine实际主要看显式risk_categories，未见完整自动映射
+  batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+- capability_id: H2-C24
+  name: 构建/测试命令和真实输出采集
+  originals_status: RESTORED_UNCHANGED
+  original_locations:
+  - asset_id: H2-A05:010
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/ci_project.py
+    sha256: b4082f28f5d4fb563ce505db2088f007617b7127d0a0876fb12e916da2e9ab8e
+  - asset_id: H2-A05:013
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/engine.py
+    sha256: 507a672e07bef599040a0ddfb061e86e23bee1312f0bf684b1c0c8f0f4bf01ff
+  - asset_id: H2-A06:015
+    path: historical/originals/framework-v3.3/multi-agent-framework-v3.3/scripts/engine.py
+    sha256: 78674b9433980ca1a9f3e757aefbf57c0fdbdf06e14dcb372b1fb3c17f0e6c13
+  current_runtime_support: 基本Python CI，无多项目命令运行器
+  runtime_integration_changed_by_this_pr: false
+  recommended_historical_implementation:
+  - historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/ci_project.py
+  - historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/engine.py
+  - historical/originals/framework-v3.3/multi-agent-framework-v3.3/scripts/engine.py
+  required_fix_or_validation: v3.3单evidence.json可能覆盖多步证据，接入前明确保留策略
+  adaptation_boundary: 后续显式适配模块/工具；不把historical加入默认PYTHONPATH
+  dependencies: 独立受控测试执行环境、保留多步证据策略
+  acceptance: 保留原命令/退出码，明确多步证据覆盖与策略不相等
+  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  approval_status: UNCHANGED
+  evidence_scope_before_this_batch: v3.2 argv、v3.3 shell/单evidence文件不同；未跑
+  batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+- capability_id: H2-C25
+  name: CI/CODEOWNERS/PR模板/策略分层
+  originals_status: RESTORED_UNCHANGED
+  original_locations:
+  - asset_id: H2-A03:007
+    path: historical/originals/policy-starter/codex-policy-starter-zh/.github/CODEOWNERS
+    sha256: 3ff4d1272e7991fde21b5641c507bc01b1d94ad377341345a7ab132e8ad92029
+  - asset_id: H2-A03:008
+    path: historical/originals/policy-starter/codex-policy-starter-zh/.github/pull_request_template.md
+    sha256: 17bf1f511a0728a0ef0919bb1130813d5a4af1922c5e0eeb4b3672c8922cbaf3
+  - asset_id: H2-A03:013
+    path: historical/originals/policy-starter/codex-policy-starter-zh/docs/POLICY.md
+    sha256: b614d49fcff48f2f4fee1b0f4ea7b53e67be5dd9da0606ab0b443d2090e94229
+  - asset_id: H2-A05:040
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/templates/multi-agent-quality.yml
+    sha256: 67b9bc3d99158122a46741e68b692f5322bfba36653aef6f79c6e3796912a90f
+  - asset_id: H2-A06:018
+    path: historical/originals/framework-v3.3/multi-agent-framework-v3.3/.github/workflows/framework-ci.yml
+    sha256: bd1c9bbd2f2dcb8350e0f76d9ba4f4c15e84746bd84e90a760f7116969a998f0
+  current_runtime_support: 基本测试/文档CI，未有等价模板集
+  runtime_integration_changed_by_this_pr: false
+  recommended_historical_implementation:
+  - historical/originals/policy-starter/codex-policy-starter-zh/.github/CODEOWNERS
+  - historical/originals/policy-starter/codex-policy-starter-zh/.github/pull_request_template.md
+  - historical/originals/policy-starter/codex-policy-starter-zh/docs/POLICY.md
+  - historical/originals/framework-v3.2/multi-agent-framework-v3/templates/multi-agent-quality.yml
+  - historical/originals/framework-v3.3/multi-agent-framework-v3.3/.github/workflows/framework-ci.yml
+  required_fix_or_validation: CODEOWNERS占位/RequiredChecks未配置，历史工作流不是已部署保护
+  adaptation_boundary: 后续显式适配模块/工具；不把historical加入默认PYTHONPATH
+  dependencies: 受保护CI源、真实CODEOWNERS/required checks授权配置
+  acceptance: 保留多套执行信任源差别，不能直接覆盖当前CI
+  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  approval_status: UNCHANGED
+  evidence_scope_before_this_batch: 配置源存在；占位owner/required checks未部署验证
+  batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+- capability_id: H2-C26
+  name: 架构/运维/验证报告/模板体系
+  originals_status: RESTORED_UNCHANGED
+  original_locations:
+  - asset_id: H2-A01:140
+    path: historical/originals/core-p2.5/maef_core_p2_5/docs/ARCHITECTURE_P1.md
+    sha256: 6aa1fc20650a82d3c47e47db524e2739ede3a3c1272ca5d23f0da705c50491c6
+  - asset_id: H2-A01:145
+    path: historical/originals/core-p2.5/maef_core_p2_5/docs/ARCHITECTURE_P2.md
+    sha256: 3fc1beb349ddf4664b76357526c276e6ace6ab71aa0dfae329b3b6c4f21fdb09
+  - asset_id: H2-A01:146
+    path: historical/originals/core-p2.5/maef_core_p2_5/docs/ARCHITECTURE_P2_5.md
+    sha256: c834606084b53723e6f8b30d8e79f497c7de5f1067b15cbde633e4444e29c39e
+  - asset_id: H2-A01:081
+    path: historical/originals/core-p2.5/maef_core_p2_5/VALIDATION_REPORT.md
+    sha256: b41ea1a49de7a37eb403175b339c0bd708ff448d58b771690d0f5ff1f6e5065c
+  - asset_id: H2-A01:077
+    path: historical/originals/core-p2.5/maef_core_p2_5/VALIDATION_REPORT_P2_5.md
+    sha256: 35fa65d745080965fb44e354a024e0f67185c8d230281fb8bf407d6391e5191c
+  - asset_id: H2-A05:003
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/docs/V31_CHANGELOG.md
+    sha256: 11aeacf530a20cbb423a428af4142198c4657e0bdb54371a8c3e647f5c9a8484
+  - asset_id: H2-A05:004
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/docs/V32_GUIDE.md
+    sha256: 2343183e4169adf9e26e756b86a53325885961af1eb2ff568f32a8c702c6b9ee
+  - asset_id: H2-A06:012
+    path: historical/originals/framework-v3.3/multi-agent-framework-v3.3/README.md
+    sha256: 206bb914ebcc97a78ff882dbdb5e48d57f62c8c5c2ba0ded92df330f9fc1af3a
+  current_runtime_support: 已写评审摘要，不等于原全文入库
+  runtime_integration_changed_by_this_pr: false
+  recommended_historical_implementation:
+  - historical/originals/core-p2.5/maef_core_p2_5/docs/ARCHITECTURE_P1.md
+  - historical/originals/core-p2.5/maef_core_p2_5/docs/ARCHITECTURE_P2.md
+  - historical/originals/core-p2.5/maef_core_p2_5/docs/ARCHITECTURE_P2_5.md
+  - historical/originals/core-p2.5/maef_core_p2_5/VALIDATION_REPORT.md
+  - historical/originals/core-p2.5/maef_core_p2_5/VALIDATION_REPORT_P2_5.md
+  - historical/originals/framework-v3.2/multi-agent-framework-v3/docs/V31_CHANGELOG.md
+  - historical/originals/framework-v3.2/multi-agent-framework-v3/docs/V32_GUIDE.md
+  - historical/originals/framework-v3.3/multi-agent-framework-v3.3/README.md
+  required_fix_or_validation: 旧README的SKIP/待扩展与源码不同，保留原文另记勘误
+  adaptation_boundary: 独立适配边界/临时解释器；maef同名包不得与src/maef混装
+  dependencies: 原始来源清单与独立勘误（不覆盖旧报告）
+  acceptance: 原文完整留档+独立勘误，不改原作者报告/批准状态
+  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  approval_status: UNCHANGED
+  evidence_scope_before_this_batch: 历史报告是来源声明；本轮不把75/59自动记为新测试
+  batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+- capability_id: H2-C27
+  name: 历史数据格式/fixture/日志与迁移元信息
+  originals_status: RESTORED_UNCHANGED
+  original_locations:
+  - asset_id: H2-A01:032
+    path: historical/originals/core-p2.5/maef_core_p2_5/contracts/runtime/schema.sql
+    sha256: 4fc57d041e48c9e7dcd27ea0135279059289638ef8b39d8a2956538d71e0a7fc
+  - asset_id: H2-A01:165
+    path: historical/originals/core-p2.5/maef_core_p2_5/examples/v1_1_demo_reference/.multiagent/project.yaml
+    sha256: 2c6490fd1d1d297a13cde8ffecff810a1bca3d1edc1dc2fbac4afa66d5abdf33
+  - asset_id: H2-A05:033
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/templates/state.json
+    sha256: a78e4d894fce53f8b90ab0da2b0edc679923282cfc6740b2b56d9c88407c5ee3
+  - asset_id: H2-A05:034
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/templates/task.md
+    sha256: eea0f2b2cb7143b1d44be4dd4ce9f0fb52129e1822b6724ba2854b49a6046365
+  - asset_id: H2-A06:024
+    path: historical/originals/framework-v3.3/multi-agent-framework-v3.3/templates/task.json
+    sha256: adea54897112229761ffb47a42aae4f2f635595a6c2c0a32957e148301498f59
+  current_runtime_support: 当前.maef/runtime state和知识表为新格式
+  runtime_integration_changed_by_this_pr: false
+  recommended_historical_implementation:
+  - historical/originals/core-p2.5/maef_core_p2_5/contracts/runtime/schema.sql
+  - historical/originals/core-p2.5/maef_core_p2_5/examples/v1_1_demo_reference/.multiagent/project.yaml
+  - historical/originals/framework-v3.2/multi-agent-framework-v3/templates/state.json
+  - historical/originals/framework-v3.2/multi-agent-framework-v3/templates/task.md
+  - historical/originals/framework-v3.3/multi-agent-framework-v3.3/templates/task.json
+  required_fix_or_validation: 无真实旧业务库样本，禁止原地开未知DB
+  adaptation_boundary: 独立适配边界/临时解释器；maef同名包不得与src/maef混装
+  dependencies: 真实旧样本与只读预检/一致备份及无损映射
+  acceptance: 保持.multi-agent/.multiagent/.codex-multi-agent/.maef命名空间，不原地互开库
+  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  approval_status: UNCHANGED
+  evidence_scope_before_this_batch: 示例/格式存在，未发现真实业务历史库/签名发布
+  batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+- capability_id: H2-C28
+  name: 知识正文capture/propose/approve/publish
+  originals_status: NO_EQUIVALENT_ORIGINAL_LOCATED_IN_SIX_PACKAGES
+  original_locations: []
+  current_runtime_support: src/maef/knowledge.py已存在该基础能力
+  runtime_integration_changed_by_this_pr: false
+  recommended_historical_implementation: []
+  required_fix_or_validation: 当前C-03/C-04仍存在；历史未找到等价正文对账器
+  adaptation_boundary: 保持现有实现或待证据；无本轮运行接线
+  dependencies: 当前知识原文与元数据/摘要版本；P0残余缺口裁决
+  acceptance: 先恢复所有历史源再决定P0补缺；保留原P0草案待重新映射
+  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  approval_status: UNCHANGED
+  evidence_scope_before_this_batch: C-03/C-04既有证据；不是凭当前缺失推历史缺失
+  batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+- capability_id: H2-C29
+  name: UIM专属薄适配及验收
+  originals_status: NO_EQUIVALENT_ORIGINAL_LOCATED_IN_SIX_PACKAGES
+  original_locations: []
+  current_runtime_support: projects.py仅候选集成
+  runtime_integration_changed_by_this_pr: false
+  recommended_historical_implementation: []
+  required_fix_or_validation: 无真实UIM薄适配验收，本轮不访问UIM
+  adaptation_boundary: 保持现有实现或待证据；无本轮运行接线
+  dependencies: UIM独立材料、映射和单独验证授权
+  acceptance: 保留边界，获得对应项目材料/授权后单独验证
+  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  approval_status: UNCHANGED
+  evidence_scope_before_this_batch: 没有访问/修改UIM；不能证明所有历史都无实现
+  batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试
+- capability_id: H2-C30
+  name: 生产发布来源/远程持久守护/自动业务批准
+  originals_status: NO_EQUIVALENT_ORIGINAL_LOCATED_IN_SIX_PACKAGES
+  original_locations: []
+  current_runtime_support: 当前也不提供完整能力
+  runtime_integration_changed_by_this_pr: false
+  recommended_historical_implementation: []
+  required_fix_or_validation: 未有可信生产发行/远程守护证明，禁止宣称完成
+  adaptation_boundary: 保持现有实现或待证据；无本轮运行接线
+  dependencies: 真实发布来源、运维架构与相应批准
+  acceptance: 不得以文件存在或新版本名宣称生产完成；另立来源/兼容验收
+  next_pr_scope: 后续独立PR，先方案/许可来源核对和负向用例，不属于本批运行接入
+  approval_status: UNCHANGED
+  evidence_scope_before_this_batch: 开发manifest/原生角色描述不是生产证据
+  batch1_test_results: quality/reports/hist-002-batch1/final-results.json；只代表列明适用测试

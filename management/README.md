@@ -20,3 +20,5 @@
 跨会话操作：开始读取根目录四文件并核实 Git → ChatGPT 形成来源明确的需求/设计候选 → 人类或已授权流程批准 → Codex 实施与验证 → 更新状态和交接 → 中文提交 → 明确推送结果。
 
 正式批准应记录批准主体、来源、内容摘要和适用范围；当前文本约定不提供密码学认证。需要讨论的架构选择交给 ChatGPT 评审，不能以任务规划替代审批。
+
+第一批历史恢复入口：historical/README.md、docs/restoration/BATCH1.md、batch1-capabilities.yaml；原件完整性与隔离结果在quality/reports/hist-002-batch1/，不把原件恢复当运行接入。

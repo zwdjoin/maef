@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maef.local/schemas/v1.1/agent-attempt.schema.json",
+  "title": "Execution attempt with fencing token",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.1"
+    },
+    "project_id": {
+      "$ref": "common.schema.json#/$defs/projectId"
+    },
+    "attempt_id": {
+      "type": "string",
+      "pattern": "^ATT-[A-Za-z0-9-]{3,64}$"
+    },
+    "execution_id": {
+      "type": "string",
+      "pattern": "^RUN-[A-Za-z0-9-]{3,64}$"
+    },
+    "contract_id": {
+      "type": "string",
+      "pattern": "^ACT-[0-9]{3,6}$"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "created",
+        "running",
+        "succeeded",
+        "failed",
+        "timed_out",
+        "cancelled",
+        "orphaned",
+        "needs_reconciliation"
+      ]
+    },
+    "runner_id": {
+      "type": "string"
+    },
+    "lease_owner": {
+      "type": "string"
+    },
+    "lease_epoch": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "lease_expires_at": {
+      "$ref": "common.schema.json#/$defs/utcTime"
+    },
+    "heartbeat_at": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/utcTime"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "contract_digest": {
+      "$ref": "common.schema.json#/$defs/digest"
+    },
+    "source_commit": {
+      "$ref": "common.schema.json#/$defs/gitCommit"
+    },
+    "worktree_ref": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "session_ref": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/utcTime"
+    }
+  },
+  "required": [
+    "schema_version",
+    "project_id",
+    "attempt_id",
+    "execution_id",
+    "contract_id",
+    "state",
+    "runner_id",
+    "lease_owner",
+    "lease_epoch",
+    "lease_expires_at",
+    "heartbeat_at",
+    "contract_digest",
+    "source_commit",
+    "worktree_ref",
+    "session_ref",
+    "created_at"
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maef.local/schemas/v1.1/task-execution.schema.json",
+  "title": "Task execution state projection (runtime-only)",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.1"
+    },
+    "project_id": {
+      "$ref": "common.schema.json#/$defs/projectId"
+    },
+    "execution_id": {
+      "type": "string",
+      "pattern": "^RUN-[A-Za-z0-9-]{3,64}$"
+    },
+    "task_id": {
+      "$ref": "common.schema.json#/$defs/taskId"
+    },
+    "task_definition_digest": {
+      "$ref": "common.schema.json#/$defs/digest"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "planned",
+        "ready",
+        "leased",
+        "running",
+        "review",
+        "testing",
+        "completed",
+        "failed",
+        "blocked",
+        "stale",
+        "cancelled",
+        "needs_reconciliation"
+      ]
+    },
+    "aggregate_version": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "lease_epoch": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "current_attempt_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^ATT-[A-Za-z0-9-]{3,64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "started_at": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/utcTime"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "updated_at": {
+      "$ref": "common.schema.json#/$defs/utcTime"
+    }
+  },
+  "required": [
+    "schema_version",
+    "project_id",
+    "execution_id",
+    "task_id",
+    "task_definition_digest",
+    "state",
+    "aggregate_version",
+    "lease_epoch",
+    "current_attempt_id",
+    "started_at",
+    "updated_at"
+  ]
+}

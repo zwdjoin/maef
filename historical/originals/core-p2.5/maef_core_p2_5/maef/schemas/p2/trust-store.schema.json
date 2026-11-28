@@ -1,0 +1,21 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "title":"P2 operator-owned trust roots and mandatory local gate command",
+ "type":"object","additionalProperties":false,
+ "required":["schema_version","keys","quality_commands"],
+ "properties":{
+   "schema_version":{"const":"p2"},
+   "keys":{"type":"object","additionalProperties":{
+      "type":"object","additionalProperties":false,
+      "required":["enabled","principal_id","projects","operations","public_key"],
+      "properties":{
+        "enabled":{"type":"boolean"},
+        "principal_id":{"type":"string","minLength":1},
+        "projects":{"type":"array","minItems":1,"items":{"type":"string"},"uniqueItems":true},
+        "operations":{"type":"array","minItems":1,"items":{"enum":["approve_requirement","seal_baseline","authorize_task","accept_task"]},"uniqueItems":true},
+        "public_key":{"type":"string","minLength":40}
+      }
+   }},
+   "quality_commands":{"type":"object","additionalProperties":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}}}
+ }
+}

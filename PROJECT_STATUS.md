@@ -15,3 +15,12 @@
 ## Git 交付确认
 
 首轮交付提交 `30d0b4eab15fca939493518f33bed6d344f410d7` 已成功原子推送到 origin/main；原 v0.1.0 标签同步成功，远程标签对象及解引用提交与 Bundle 一致。首轮推送后工作区干净，HEAD 与 origin/main 差异为 0/0，记录见 `quality/reports/takeover-2026-11-28/git-delivery.json`。本条和交付证据作为后续文档提交推送；最终 SHA 以 `git rev-parse HEAD` 和远程复查为准。GitHub 云端 CI 结果尚未核验。
+
+## HIST-002 第一批集成状态（2026-11-29，当前有效）
+
+- 已核对00241c99061d1efe5c90cb5396d8d0b5d6d34ed9及HIST-001→HIST-002关系，从最新origin/main 14e5239创建integration/hist-002-batch1，未整体合并评审分支。
+- 六包389成员按家族恢复为248原样文件，Bridge141重复成员保留别名映射；v3.2/v3.3并列。来源/包和成员SHA256、重复包含关系、许可证核对在historical/。
+- 本轮真实测试：main基线15、候选15、P2.5 49、contracts26、policy9、v3.2 3、v3.3 5通过；Native7 TOML/shell/空模板指标通过。首次main烟测因验证目录缺.git失败已保留，改真实临时checkout后重验通过；无历史补丁。
+- 原件/导入边界通过，默认pytest只发现15项历史套件不混跑。src/maef/pyproject运行版本/入口未改变，DB未升级，Skill/历史CI未激活，UIM未访问。原件许可信息未随包提供，未推定MIT授权。
+- 30类能力纳入位置/当前支持/采用/修复与验证/下一PR范围已记录；原件恢复不等于运行接入。下一批建议仅只读scope-audit实际能力，详见docs/restoration/BATCH1.md。
+- 本批以PR交付待审查，不自动合并main或发布；根入口在main原文上追加本轮事实，未用旧评审交接覆盖新状态。

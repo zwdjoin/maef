@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maef.local/contracts/p2.5/message.schema.json",
+  "title": "MAEF Session Message (untrusted collaboration content)",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["message_type","title","body","idem_key"],
+  "properties": {
+    "message_type":{"enum":["progress","handoff","question","decision_request","note","blocker"]},
+    "title":{"type":"string","minLength":1,"maxLength":160},
+    "body":{"type":"string","minLength":1,"maxLength":8000},
+    "idem_key":{"type":"string","minLength":1,"maxLength":128},
+    "target":{"type":"string","pattern":"^SES-[a-f0-9]{32}$"}
+  }
+}

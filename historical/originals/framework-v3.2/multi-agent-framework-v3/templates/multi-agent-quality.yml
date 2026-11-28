@@ -1,0 +1,42 @@
+name: Multi-Agent Quality
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  pull_request_review:
+    types: [submitted, dismissed]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Framework integrity
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,pathlib,sys
+          lock=json.loads(pathlib.Path('.multi-agent/framework.lock').read_text())
+          bad=[name for name,digest in lock['managed'].items() if not pathlib.Path(name).is_file() or hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest()!=digest]
+          if bad:sys.exit('FAIL managed files changed: '+', '.join(bad))
+          PY
+      - name: State and evidence gate
+        run: python3 .multi-agent/bin/engine.py quality
+      - name: Build and test gate (fail closed)
+        run: python3 .multi-agent/bin/ci_project.py .
+      - name: GitHub authenticated review gate
+        if: (github.event_name == 'pull_request' && github.event.pull_request.draft == false) || github.event_name == 'pull_request_review'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          REQUIRED_APPROVALS: '1'
+        run: python3 .multi-agent/bin/github_gate.py

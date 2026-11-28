@@ -1,0 +1,16 @@
+{
+  "id": "TASK-001",
+  "status": "draft",
+  "category": "implementation",
+  "risk": "low",
+  "title": "示例：修复一个独立模块中的逻辑错误",
+  "allowed_paths": [
+    "src/**",
+    "tests/**"
+  ],
+  "acceptance_criteria": [
+    "现有公开行为保持正确且兼容",
+    "实际执行适用单元测试，并提供通过的证据"
+  ],
+  "approver_reference": "未审批的示例任务：在实际 GitHub 人工评审后，先把批准版本合入受保护目标分支"
+}

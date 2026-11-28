@@ -1,0 +1,7 @@
+{
+  "name": "maef",
+  "version": "1.1.0",
+  "commit": "fedcba9876543210fedcba9876543210fedcba98",
+  "artifact_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "note": "P1 DEVELOPMENT FIXTURE ONLY. Replace with a signed build manifest for real deployment; this is not an attestation."
+}

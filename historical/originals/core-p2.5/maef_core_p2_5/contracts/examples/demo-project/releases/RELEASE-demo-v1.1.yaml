@@ -1,0 +1,11 @@
+schema_version: '1.1'
+project_id: demo-project
+id: RELEASE-demo-v1.1
+version: v1.1
+baseline_id: BL-demo-v1.1
+baseline_digest: sha256:f901c55341192699942b8e6d15d5a8326e7f251a66ef18bdccfaf0297612b0e5
+source_commit: 89abcdef0123456789abcdef0123456789abcdef
+artifact_digest: sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+evidence_refs:
+- EVI-001
+published_at: '2026-10-20T08:00:00Z'

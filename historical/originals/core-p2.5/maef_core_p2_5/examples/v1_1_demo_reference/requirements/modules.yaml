@@ -1,0 +1,23 @@
+schema_version: '1.1'
+project_id: demo-project
+modules:
+- id: scheduler
+  description: 任务编排和恢复
+  owner_principal: team-scheduler
+  scope_paths:
+  - src/scheduler/**
+  depends_on:
+  - storage
+  - logging
+- id: storage
+  description: 持久化与检查点
+  owner_principal: team-storage
+  scope_paths:
+  - src/storage/**
+  depends_on: []
+- id: logging
+  description: 日志与审计
+  owner_principal: team-platform
+  scope_paths:
+  - src/logging/**
+  depends_on: []
