@@ -1,5 +1,11 @@
 # MAEF 跨会话交接
 
+## 2026-11-29 正式接管复核
+
+本机macOS ARM64，工作区接管时干净。PR #1～#3经GitHub接口核实已合并，PR #4保持OPEN。缺失受管文件保护已在85d965a5a516837d400508540a22ba1d4f04bd5f真实实现，本轮不重复开发。该准确实现提交的部署/恢复专项33项重新通过（exit 0），含缺失文件拒绝、锁及其他文件保持和未管理新资源首次创建；原始输出与命令在quality/reports/takeover-20261129/verification.json。历史测试数不作为本轮结果。
+
+PR #5最新b33dcae已包含本修复，仍以PR #4功能分支为base；后续文档交付通过普通merge同步，不强推。A：部署/恢复专项验证通过；B：消费项目文件协作由其独立PR记录；C：scheduler/lease/fencing/runner/签名治理/DB/Bridge均未因此接入；D：消费项目M0与业务验收无放行。下一步评审PR，不自动合并或发布。
+
 ## PR #4 受管文件删除保护修复交接（2026-11-29）
 
 审查修复已在 `feature/m1-deployment-handover` 工作树实施：`src/maef/deployment.py` 的 plan 对锁内但磁盘缺失路径返回 `MISSING_MANAGED`；apply 在写入前拒绝，避免无声重建或锁摘要更新。旧资源路径被上游移除而本地也缺失时同样拒绝。锁外新资源仍可 `create`。测试新增删除已管理模板后的无写入保护和合法新增资源；既有恢复/回滚用例运行通过。详细证据见 `quality/reports/m1-deployment/review-fix.json` 与 `tests/test_deployment.py`。

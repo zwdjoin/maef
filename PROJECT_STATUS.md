@@ -1,5 +1,11 @@
 # MAEF 项目状态
 
+## 2026-11-29 正式接管复核
+
+本机macOS ARM64，工作区接管时干净。PR #1～#3经GitHub接口核实已合并，PR #4保持OPEN。缺失受管文件保护已在85d965a5a516837d400508540a22ba1d4f04bd5f真实实现，本轮不重复开发。该准确实现提交的部署/恢复专项33项重新通过（exit 0），含缺失文件拒绝、锁及其他文件保持和未管理新资源首次创建；原始输出与命令在quality/reports/takeover-20261129/verification.json。历史测试数不作为本轮结果。
+
+PR #5最新b33dcae已包含本修复，仍以PR #4功能分支为base；后续文档交付通过普通merge同步，不强推。A：部署/恢复专项验证通过；B：消费项目文件协作由其独立PR记录；C：scheduler/lease/fencing/runner/签名治理/DB/Bridge均未因此接入；D：消费项目M0与业务验收无放行。下一步评审PR，不自动合并或发布。
+
 ## PR #4 受管文件缺失 fail-closed 修复（2026-11-29，当前工作）
 
 审查发现锁仍登记的受管目标文件被删除后，旧 plan 会把它当作新路径 `create`。已在 `feature/m1-deployment-handover` 修复：只要缺失路径仍列于锁清单即输出 `MISSING_MANAGED`；apply 在建 journal/写入之前拒绝。已从新资源集合移除但锁仍登记且目标缺失的路径同样拒绝。仅锁外的缺失新资源允许 `create`。
