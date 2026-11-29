@@ -33,6 +33,14 @@ PROFILE_FILES = {
         ".codex/config.toml": "codex-config.toml",
         ".codex/agents/maef-coordinator.toml": "maef-coordinator.toml",
     },
+    # An explicit sidecar for existing projects. It never owns host entry
+    # points (AGENTS.md or .codex configuration); those are observations only.
+    "project-sidecar": {
+        ".maef/templates/STATUS.md": "STATUS.md",
+        ".maef/templates/WORKLOG.md": "WORKLOG.md",
+        ".maef/templates/TASK.md": "TASK.md",
+        ".maef/templates/HANDOVER.md": "HANDOVER.md",
+    },
 }
 SEEDS = {
     "AGENTS.md": "AGENTS.md",
@@ -40,6 +48,30 @@ SEEDS = {
     ".maef/WORKLOG.md": "WORKLOG.md",
     ".maef/HANDOVER.md": "HANDOVER.md",
 }
+PROFILE_SEEDS = {
+    "single-agent": SEEDS,
+    "codex-collaboration": SEEDS,
+    # Existing-project records are created only by explicit project actions,
+    # never seeded/adopted during deployment.
+    "project-sidecar": {},
+}
+PROJECT_SIDECAR_GUARD_PATHS = (".maef/STATUS.md", ".maef/WORKLOG.md", ".maef/HANDOVER.md")
+PROJECT_OWNED_REFERENCE_PATHS = (
+    "AGENTS.md",
+    ".codex/config.toml",
+    "README.md",
+    "CONTEXT.md",
+    "PROJECT_STATUS.md",
+    "HANDOVER.md",
+    "engineering/project.yaml",
+    "engineering/baseline.lock.yaml",
+    "engineering/source_manifest.yaml",
+    "engineering/framework.lock.yaml",
+    "engineering/maef_adapter.yaml",
+    ".maef/STATUS.md",
+    ".maef/WORKLOG.md",
+    ".maef/HANDOVER.md",
+)
 LOCK = ".maef/framework.lock.json"
 STATE = ".maef/deployments"
 
@@ -91,6 +123,48 @@ def _resources(profile: str) -> dict[str, bytes]:
     return {target: base.joinpath(source).read_bytes() for target, source in PROFILE_FILES[profile].items()}
 
 
+def _profile_seeds(profile: str) -> dict[str, str]:
+    if profile not in PROFILE_SEEDS:
+        raise MAEFError(f"不支持的 profile: {profile}")
+    return PROFILE_SEEDS[profile]
+
+
+def _validate_external_references(profile: str, refs) -> bool:
+    if not isinstance(refs, dict):
+        return False
+    if profile != "project-sidecar":
+        return not refs
+    if set(refs) != set(PROJECT_OWNED_REFERENCE_PATHS):
+        return False
+    for ref in refs.values():
+        if not isinstance(ref, dict) or ref.get("owner") != "project":
+            return False
+        if ref.get("status") == "ABSENT":
+            if ref.get("sha256") is not None:
+                return False
+        elif ref.get("status") == "PRESENT":
+            digest = ref.get("sha256")
+            if not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+                return False
+        else:
+            return False
+    return True
+
+
+def _external_references(root: Path, profile: str) -> dict:
+    if profile != "project-sidecar":
+        return {}
+    observed = {}
+    for rel in PROJECT_OWNED_REFERENCE_PATHS:
+        data = _read(root, rel)
+        observed[rel] = {
+            "owner": "project",
+            "status": "PRESENT" if data is not None else "ABSENT",
+            "sha256": _sha(data) if data is not None else None,
+        }
+    return observed
+
+
 def _lock(root: Path):
     try:
         import fcntl
@@ -125,8 +199,13 @@ def _current_lock(root: Path):
         if (not isinstance(obj, dict) or obj.get("schema") != 1 or not isinstance(managed, dict)
                 or any(not isinstance(k, str) or not isinstance(v, str) or len(v) != 64 for k, v in managed.items())
                 or not isinstance(obj.get("user_seeded", []), list)
-                or any(not isinstance(x, str) for x in obj.get("user_seeded", []))):
+                or any(not isinstance(x, str) for x in obj.get("user_seeded", []))
+                or not isinstance(obj.get("external_references", {}), dict)):
             raise ValueError()
+        if not _validate_external_references(obj.get("profile"), obj.get("external_references", {})):
+            raise ValueError("external references")
+        if obj.get("profile") == "project-sidecar" and obj.get("user_seeded", []) != []:
+            raise ValueError("project-sidecar cannot claim user-seeded files")
         return obj
     except Exception as e:
         raise MAEFError("框架锁清单无效；停止以避免覆盖") from e
@@ -137,14 +216,27 @@ def plan(path: str, profile: str | None = None) -> dict:
     lock = _current_lock(root)
     profile = profile or lock.get("profile") or "single-agent"
     payloads = _resources(profile)
+    seed_payloads_map = _profile_seeds(profile)
+    existing_lock = _read(root, LOCK)
+    if existing_lock is not None and lock.get("profile") != profile and (
+            lock.get("profile") == "project-sidecar" or profile == "project-sidecar"):
+        raise MAEFError("已有部署锁属于其他 profile；禁止隐式采纳或转换")
+    external_refs = _external_references(root, profile)
+    if (profile == "project-sidecar" and existing_lock is not None
+            and lock.get("profile") == "project-sidecar"
+            and lock.get("external_references") != external_refs):
+        raise MAEFError("项目自有引用自上次记录后已变化；停止计划，不自动采纳，请先人工审查")
     desired = dict(payloads)
     lock_data = {"schema": 1, "profile": profile,
                  "framework_version": _version(),
                  "managed": {k: _sha(v) for k, v in payloads.items()},
-                 "user_seeded": sorted(SEEDS),
+                 "user_seeded": sorted(seed_payloads_map),
                  "host_status": "CONFIGURED_NOT_HOST_VERIFIED" if profile == "codex-collaboration" else "SINGLE_AGENT_FALLBACK"}
+    if profile == "project-sidecar":
+        lock_data["host_status"] = "NOT_CONFIGURED"
+        lock_data["external_references"] = external_refs
     desired[LOCK] = _json(lock_data)
-    seed_payloads = {rel: payloads[f".maef/templates/{source}"] for rel, source in SEEDS.items()}
+    seed_payloads = {rel: payloads[f".maef/templates/{source}"] for rel, source in seed_payloads_map.items()}
     seed_paths = set(lock.get("user_seeded", []))
     desired.update(seed_payloads)
     entries = []
@@ -175,10 +267,18 @@ def plan(path: str, profile: str | None = None) -> dict:
         entries.append({"path": rel, "action": "MISSING_MANAGED" if old is None else "keep_removed_upstream",
                         "before_sha256": _sha(old) if old else None,
                         "after_sha256": None, "bytes": len(old) if old else 0})
+    if profile == "project-sidecar" and existing_lock is None:
+        for rel in PROJECT_SIDECAR_GUARD_PATHS:
+            old = _read(root, rel)
+            entries.append({"path": rel, "action": "conflict" if old is not None else "guard_absent",
+                            "before_sha256": _sha(old) if old is not None else None,
+                            "after_sha256": None, "bytes": len(old) if old is not None else 0})
     src = {k: _sha(v) for k, v in sorted(payloads.items())}
     result = {"schema": 1, "project": str(root), "profile": profile,
               "framework_version": _version(), "source_resources": src,
         "entries": entries, "preconditions": {e["path"]: e["before_sha256"] for e in entries}}
+    if profile == "project-sidecar":
+        result["external_references"] = external_refs
     result["plan_sha256"] = _sha(_json(result))
     return result
 
@@ -188,13 +288,18 @@ def _version():
     return __version__
 
 
-def _payload_map(profile):
+def _payload_map(profile, external_references=None):
     values = _resources(profile)
-    values.update({rel: values[f".maef/templates/{source}"] for rel, source in SEEDS.items()})
-    values[LOCK] = _json({"schema": 1, "profile": profile, "framework_version": _version(),
-                          "managed": {k: _sha(v) for k, v in _resources(profile).items()},
-                          "user_seeded": sorted(SEEDS),
-                          "host_status": "CONFIGURED_NOT_HOST_VERIFIED" if profile == "codex-collaboration" else "SINGLE_AGENT_FALLBACK"})
+    seeds = _profile_seeds(profile)
+    values.update({rel: values[f".maef/templates/{source}"] for rel, source in seeds.items()})
+    lock = {"schema": 1, "profile": profile, "framework_version": _version(),
+            "managed": {k: _sha(v) for k, v in _resources(profile).items()},
+            "user_seeded": sorted(seeds),
+            "host_status": "CONFIGURED_NOT_HOST_VERIFIED" if profile == "codex-collaboration" else "SINGLE_AGENT_FALLBACK"}
+    if profile == "project-sidecar":
+        lock["host_status"] = "NOT_CONFIGURED"
+        lock["external_references"] = external_references or {}
+    values[LOCK] = _json(lock)
     return values
 
 
@@ -215,7 +320,7 @@ def apply(path: str, plan_file: str) -> dict:
     missing_managed = [e["path"] for e in fresh["entries"] if e["action"] == "MISSING_MANAGED"]
     if missing_managed:
         raise MAEFError("锁清单中的受管文件缺失；拒绝重建并停止: " + ", ".join(missing_managed))
-    payloads = _payload_map(fresh["profile"])
+    payloads = _payload_map(fresh["profile"], fresh.get("external_references"))
     fd = _lock(root)
     try:
         # Recheck all state after obtaining the project-scoped mutex.
@@ -229,6 +334,8 @@ def apply(path: str, plan_file: str) -> dict:
         journal = {"schema": 1, "operation": op, "project": str(root), "profile": fresh["profile"],
                    "state": "staging", "plan_sha256": claimed,
                    "source_resources": fresh["source_resources"],
+                   "external_references": fresh.get("external_references", {}),
+                   "user_seeded": sorted(_profile_seeds(fresh["profile"])),
                    "writes": [{"path": e["path"], "before_sha256": e["before_sha256"],
                                "after_sha256": e["after_sha256"], "status": "pending"}
                               for e in sorted(fresh["entries"], key=lambda x: x["path"] == LOCK)
@@ -269,8 +376,8 @@ def apply(path: str, plan_file: str) -> dict:
         journal["state"] = "complete"
         _persist(jpath, journal)
         return {"status": "APPLIED", "operation": op, "plan_sha256": claimed,
-                "managed": sorted(k for k in payloads if k != LOCK and k not in SEEDS),
-                "user_seed_files": sorted(SEEDS)}
+                "managed": sorted(k for k in payloads if k != LOCK and k not in _profile_seeds(fresh["profile"])),
+                "user_seed_files": sorted(_profile_seeds(fresh["profile"]))}
     finally:
         os.close(fd)
 
@@ -304,11 +411,24 @@ def audit(path: str) -> dict:
                       "status": "MISSING" if data is None else "CLEAN" if actual == expected else "DRIFTED"})
     user_records = [{"path": rel, "status": "PRESENT" if _read(root, rel) is not None else "MISSING_USER_FILE"}
                     for rel in lock.get("user_seeded", [])]
+    external = []
+    for rel, expected in sorted(lock.get("external_references", {}).items()):
+        data = _read(root, rel)
+        actual = {"owner": "project", "status": "PRESENT" if data is not None else "ABSENT",
+                  "sha256": _sha(data) if data is not None else None}
+        status = "UNCHANGED" if actual == expected else "PROJECT_OWNED_CHANGED"
+        external.append({"path": rel, "owner": "project", "current_status": actual["status"],
+                         "sha256": actual["sha256"], "status": status})
     clean_managed = all(x["status"] == "CLEAN" for x in items)
     complete_records = all(x["status"] == "PRESENT" for x in user_records)
-    return {"project": str(root), "status": "CLEAN" if clean_managed and complete_records else "ATTENTION",
+    external_stable = all(x["status"] == "UNCHANGED" for x in external)
+    result = {"project": str(root), "status": "CLEAN" if clean_managed and complete_records and external_stable else "ATTENTION",
             "managed": items, "user_records": user_records,
             "unknown_files": {"status": "NOT_SCANNED", "note": "仅检查锁清单路径，不枚举项目文件"}}
+    if lock.get("profile") == "project-sidecar":
+        result["profile"] = "project-sidecar"
+        result["external_references"] = external
+    return result
 
 
 def _load_journal(root: Path, operation: str, oprel: str) -> tuple[Path, dict]:
@@ -318,7 +438,12 @@ def _load_journal(root: Path, operation: str, oprel: str) -> tuple[Path, dict]:
     try:
         journal = json.loads(journal_path.read_text(encoding="utf-8"))
         profile = journal["profile"]
-        expected_paths = set(_payload_map(profile))
+        external_references = journal.get("external_references", {})
+        if not _validate_external_references(profile, external_references):
+            raise ValueError("external references")
+        if profile == "project-sidecar" and journal.get("user_seeded", []) != []:
+            raise ValueError("project-sidecar user_seeded")
+        expected_paths = set(_payload_map(profile, external_references))
         if not isinstance(journal, dict) or journal.get("schema") != 1 or journal.get("operation") != operation:
             raise ValueError("identity")
         if journal.get("project") != str(root) or journal.get("state") not in ("staging", "prepared", "applying", "complete", "rolled_back"):
@@ -363,6 +488,8 @@ def recover(path: str, operation: str, action: str) -> dict:
         if conflicts:
             raise MAEFError("检测到外部修改，恢复停止且不覆盖: " + ", ".join(conflicts))
         if action == "resume":
+            if journal.get("profile") == "project-sidecar" and _external_references(root, journal["profile"]) != journal.get("external_references", {}):
+                raise MAEFError("项目自有引用在中断后变化；停止 resume，保留项目文件")
             available = _resources(journal["profile"])
             source_hashes = {k: _sha(v) for k, v in sorted(available.items())}
             if source_hashes != journal.get("source_resources"):
@@ -373,10 +500,10 @@ def recover(path: str, operation: str, action: str) -> dict:
                 staged = _check_tree(root, oprel + "/stage/" + w["path"])
                 if not staged.is_file() or _sha(staged.read_bytes()) != w["after_sha256"]:
                     blob = available.get(w["path"])
-                    if w["path"] in SEEDS:
-                        blob = available.get(f".maef/templates/{SEEDS[w['path']]}")
+                    if w["path"] in _profile_seeds(journal["profile"]):
+                        blob = available.get(f".maef/templates/{_profile_seeds(journal['profile'])[w['path']]}")
                     if w["path"] == LOCK:
-                        blob = _payload_map(journal["profile"])[LOCK]
+                        blob = _payload_map(journal["profile"], journal.get("external_references"))[LOCK]
                     if blob is None or _sha(blob) != w["after_sha256"]:
                         raise MAEFError(f"恢复缺少匹配源资源: {w['path']}")
                     staged.parent.mkdir(parents=True, exist_ok=True)
@@ -452,19 +579,31 @@ def handover(path: str, action: str, progress: str | None = None,
                 "task_status_changed": False}
     if action != "create" or not all((progress, evidence, next_step)):
         raise MAEFError("handover create 需要 --progress、--evidence、--next")
-    lock = _current_lock(root)
-    body = ("# MAEF 跨会话交接\n\n"
-            f"- 框架版本：{lock.get('framework_version', '未部署')}\n"
-            f"- 来源资源摘要：{json.dumps(lock.get('managed', {}), ensure_ascii=False, sort_keys=True)}\n"
-            "- 状态：记录进度；不产生批准，不改变任务完成状态。\n\n"
-            f"## 当前进度\n\n{progress}\n\n## 验证证据\n\n{evidence}\n\n## 下一步\n\n{next_step}\n")
     target.parent.mkdir(parents=True, exist_ok=True)
     fd = _lock(root)
     try:
+        # Re-read under the project mutex so another MAEF operation cannot
+        # update the reference between validation and append.
+        lock = _current_lock(root)
+        if lock.get("profile") == "project-sidecar":
+            expected = lock.get("external_references", {}).get(".maef/HANDOVER.md")
+            current = _external_references(root, "project-sidecar").get(".maef/HANDOVER.md")
+            if expected != current:
+                raise MAEFError("项目交接记录与外部引用摘要不符；停止追加，先检查项目文件")
+        body = ("# MAEF 跨会话交接\n\n"
+                f"- 框架版本：{lock.get('framework_version', '未部署')}\n"
+                f"- 来源资源摘要：{json.dumps(lock.get('managed', {}), ensure_ascii=False, sort_keys=True)}\n"
+                "- 状态：记录进度；不产生批准，不改变任务完成状态。\n\n"
+                f"## 当前进度\n\n{progress}\n\n## 验证证据\n\n{evidence}\n\n## 下一步\n\n{next_step}\n")
         # Append only: existing handover history and user edits remain intact.
         with target.open("a", encoding="utf-8") as f:
             f.write("\n---\n\n" + body)
             f.flush(); os.fsync(f.fileno())
+        if lock.get("profile") == "project-sidecar":
+            lock["external_references"][".maef/HANDOVER.md"] = {
+                "owner": "project", "status": "PRESENT", "sha256": _sha(target.read_bytes())
+            }
+            _persist(_check_tree(root, LOCK), lock)
     finally:
         os.close(fd)
     return {"status": "APPENDED", "path": str(target), "task_status_changed": False}

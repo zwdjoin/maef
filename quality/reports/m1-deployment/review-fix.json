@@ -34,5 +34,32 @@
     "existing upgrade, interruption recovery, rollback, and conflict tests pass"
   ],
   "cloud_ci": "PENDING_AFTER_PUSH",
+  "stacked_branch_validation": {
+    "branch": "feature/existing-project-deployment-mode",
+    "base_pr4_commit": "85d965a5a516837d400508540a22ba1d4f04bd5f",
+    "commands": [
+      {
+        "command": "PYTHONPATH=\"$PWD/src\" /tmp/maef-contracts-py311/bin/python -m pytest -q tests/test_deployment.py",
+        "exit_code": 0,
+        "result": "39 passed, including project-sidecar coverage and MISSING_MANAGED regressions"
+      },
+      {
+        "command": "PYTHONPATH=\"$PWD/src\" /tmp/maef-contracts-py311/bin/python -m pytest -q tests",
+        "exit_code": 0,
+        "result": "120 passed, 20 subtests passed"
+      },
+      {
+        "command": "python3 tools/history/verify.py",
+        "exit_code": 0,
+        "result": "PASS_ORIGINALS_AND_BOUNDARIES; 389 source members, 248 physical files, 141 aliases"
+      },
+      {
+        "command": "git diff --check",
+        "exit_code": 0,
+        "result": "PASS"
+      }
+    ],
+    "cloud_ci": "PENDING_AFTER_PUSH"
+  },
   "unmerged": true
 }
