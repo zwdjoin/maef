@@ -12,6 +12,8 @@ plan: docs/restoration/POST_PR3_CAPABILITY_PLAN.md
 m1_update:
   status: IMPLEMENTED_ON_FEATURE_BRANCH_PR_PENDING
   branch: feature/m1-deployment-handover
+  pull_request: https://github.com/zwdjoin/maef/pull/4
+  implementation_commit: 82f60645b85ce31486b76a285aff41908d8ccd70
   scope: H2-C14 deployment/upgrade/recovery; C18 minimal Native collaboration profile; C19 one coordinator template only; C12 file handover subset
   current_main_adoption_status: NOT_INTEGRATED_PENDING_PR
   branch_local_verification: quality/reports/m1-deployment/verification.json
