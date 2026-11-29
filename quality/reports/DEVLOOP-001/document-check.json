@@ -1,0 +1,24 @@
+{
+  "required_documents_nonempty": [
+    "AGENTS.md",
+    "README.md",
+    "docs/architecture/ARCHITECTURE.md",
+    "docs/contracts/CONTRACTS.md",
+    "docs/roadmap/RELEASE_PLAN.md",
+    "CONTEXT.md",
+    "PROJECT_STATUS.md",
+    "HANDOVER.md",
+    "management/README.md",
+    "docs/research/DEVLOOP-001-研发闭环审计与设计.md",
+    "docs/decisions/ADR-DEVLOOP-001.md",
+    "management/tasks/DEVLOOP-001-实施与验收计划.md"
+  ],
+  "source_files_ast_indexed": 20,
+  "git_diff_check": {
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "runtime_tests": "NOT_RUN_DOCUMENT_ONLY",
+  "missing_historical_reference": "quality/reports/HIST-001/recheck/capability-evidence.yaml"
+}
