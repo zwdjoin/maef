@@ -1,0 +1,69 @@
+{
+  "reviewed_base": "5be6c3e1e9dc3982ff670fa90dc340965db6c7ae",
+  "reviewed_head": "d1a655f3daf5bde2fda1f401704bdb96f467b91a",
+  "target_branch": "design/native-codex-skill-20261129",
+  "main_before_and_after": "57f7e6ef698f7270213d23fa2ad5e35651da23d4",
+  "preflight_reviews": {
+    "reviews": []
+  },
+  "preflight_threads": {
+    "review_threads": []
+  },
+  "preflight_ci": {
+    "workflow_runs": [
+      {
+        "id": 46243525077,
+        "name": "MAEF Docs",
+        "status": "completed",
+        "conclusion": "success",
+        "run_number": 60,
+        "jobs_url": "https://api.github.com/repos/zwdjoin/maef/actions/runs/46243525077/jobs",
+        "logs_url": "https://api.github.com/repos/zwdjoin/maef/actions/runs/46243525077/logs",
+        "workflow_id": 433710703
+      },
+      {
+        "id": 46243525000,
+        "name": "MAEF Python CI",
+        "status": "completed",
+        "conclusion": "success",
+        "run_number": 60,
+        "jobs_url": "https://api.github.com/repos/zwdjoin/maef/actions/runs/46243525000/jobs",
+        "logs_url": "https://api.github.com/repos/zwdjoin/maef/actions/runs/46243525000/logs",
+        "workflow_id": 433710702
+      }
+    ]
+  },
+  "merge": {
+    "sha": "78f23fd94b793b00e81b7192d6c7c8d153b5cdaa",
+    "merged": true,
+    "message": "Pull Request successfully merged"
+  },
+  "merge_and_head_tree": "7f6b5999185d7e8be374880aac160ec66f1d645e",
+  "source_branch_retained": true,
+  "authorization": "User requested review, impact assessment and merge if acceptable.",
+  "limitations": [
+    "Local-only demonstration; no production authentication or Windows/NFS guarantees.",
+    "Raw CI log retained with six trailing-whitespace lines; not a source-code failure.",
+    "Audit records are in a separate branch; no additional main or dependency branch merge."
+  ],
+  "post_merge_ci": [
+    {
+      "id": 46244050640,
+      "name": "MAEF Docs",
+      "event": "push",
+      "head_sha": "78f23fd94b793b00e81b7192d6c7c8d153b5cdaa",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/zwdjoin/maef/actions/runs/46244050640"
+    },
+    {
+      "id": 46244050643,
+      "name": "MAEF Python CI",
+      "event": "push",
+      "head_sha": "78f23fd94b793b00e81b7192d6c7c8d153b5cdaa",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/zwdjoin/maef/actions/runs/46244050643"
+    }
+  ]
+}
