@@ -2,7 +2,7 @@
 
 ## M1 部署/交接能力交付（2026-11-29，当前有效）
 
-先读取 `docs/contracts/PROJECT_DEPLOYMENT.md`、`docs/restoration/M1-source-map.json`、`docs/restoration/CAPABILITY_STATUS_AFTER_PR3.yaml` 的 `m1_update`、`quality/reports/m1-deployment/verification.json`。用户已授权仅实施计划中 M1 的DEP-01～04，D1～D3未批准。本分支从最新 origin/main `f9edf1b673cece8fa4597f6b183f992f669420ce` 建立。PR #4：https://github.com/zwdjoin/maef/pull/4；功能提交 `82f60645b85ce31486b76a285aff41908d8ccd70`；状态记录更新后head会变化，须按最新PR head查询CI。
+先读取 `docs/contracts/PROJECT_DEPLOYMENT.md`、`docs/restoration/M1-source-map.json`、`docs/restoration/CAPABILITY_STATUS_AFTER_PR3.yaml` 的 `m1_update`、`quality/reports/m1-deployment/verification.json`。用户已授权仅实施计划中 M1 的DEP-01～04，D1～D3未批准。本分支从最新 origin/main `f9edf1b673cece8fa4597f6b183f992f669420ce` 建立。PR #4：https://github.com/zwdjoin/maef/pull/4；功能提交 `82f60645b85ce31486b76a285aff41908d8ccd70`，状态提交 `c522fd624820df0a2f4a49df4cb889132e126ae7`。PR head c522fd6 的Python 3.11/3.12/3.13基础与contracts矩阵以及文档检查均通过，详见验证JSON；后续提交须再次核验最新head检查。
 
 交付含显式 `project deploy/upgrade --apply --plan-file`、deployment-audit、recover resume/rollback、deployment-clean、handover create/recover。计划stdout默认只读，hash绑定源资源及受影响路径前态；框架管理模板可升级，AGENTS/STATUS/WORKLOG/HANDOVER种入后归项目维护。写前持久化完整写集和操作日志，stage/backup/journal保留至显式清理。锁清单最后替换，不宣称多文件事务；发现外部修改即拒绝恢复覆盖。
 

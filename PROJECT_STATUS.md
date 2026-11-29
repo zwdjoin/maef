@@ -8,7 +8,7 @@
 
 本地证据 `quality/reports/m1-deployment/verification.json`：原46项各套件15+25+6通过；新31项故障注入/恢复测试通过；全量112通过、20 subtests通过；原历史参考26通过；原件完整性检查通过；基础无可选依赖CLI与源码目录外wheel（22 Schema+7部署资源及全流程命令）验收通过。首次环境缺依赖和恢复日志缺失后续路径的探针失败均保留并修复。云端PR CI尚待运行，不能在CI完成前标记最终合入验收。
 
-契约/来源见 `docs/contracts/PROJECT_DEPLOYMENT.md`、`docs/restoration/M1-source-map.json`；能力状态在 `docs/restoration/CAPABILITY_STATUS_AFTER_PR3.yaml` 的 `m1_update`。独立PR #4 已创建：https://github.com/zwdjoin/maef/pull/4，功能实现提交 `82f60645b85ce31486b76a285aff41908d8ccd70`，当前云端CI待查；后续状态文档提交会推进PR head，最终以GitHub最新head及其检查为准。不自动合并。宿主真实加载、多文件原子事务、非合作写进程竞态与生产目标部署未验证。
+契约/来源见 `docs/contracts/PROJECT_DEPLOYMENT.md`、`docs/restoration/M1-source-map.json`；能力状态在 `docs/restoration/CAPABILITY_STATUS_AFTER_PR3.yaml` 的 `m1_update`。独立PR #4 已创建：https://github.com/zwdjoin/maef/pull/4；功能实现提交 `82f60645b85ce31486b76a285aff41908d8ccd70`，状态更新提交 `c522fd624820df0a2f4a49df4cb889132e126ae7`。该PR head的Python矩阵与文档检查均成功，证据见 `quality/reports/m1-deployment/verification.json`；若再有提交，须重新核对最新head检查。不自动合并。宿主真实加载、多文件原子事务、非合作写进程竞态与生产目标部署未验证。
 
 ## PR #3 合并与后续计划（2026-11-29，当前有效）
 

@@ -1,5 +1,12 @@
 {
-  "status": "LOCAL_ACCEPTANCE_PASS_CLOUD_CI_PENDING",
+  "status": "LOCAL_AND_CLOUD_CI_PASS_AT_C522FD6",
+  "cloud_ci": {
+    "tested_head": "c522fd624820df0a2f4a49df4cb889132e126ae7",
+    "python_run": "https://github.com/zwdjoin/maef/actions/runs/46219406792",
+    "python_result": "success; base and contracts jobs passed on Python 3.11, 3.12, and 3.13",
+    "docs_run": "https://github.com/zwdjoin/maef/actions/runs/46219406864",
+    "docs_result": "success"
+  },
   "scope": {
     "branch": "feature/m1-deployment-handover",
     "base": "origin/main",
@@ -27,7 +34,6 @@
     {"result": "first clean wheel-only install lacked optional contracts extras and failed the contract-registry portion; installed wheel with [contracts] in a fresh environment and reran successfully outside source tree."}
   ],
   "not_verified": [
-    "GitHub PR CI has not run yet",
     "Codex target-host configuration/role loading: CONFIGURED_NOT_HOST_VERIFIED",
     "adversarial non-cooperating concurrent filesystem writers and cross-file atomic transactions",
     "production project deployment; UIM; database creation/migration; real model execution"
