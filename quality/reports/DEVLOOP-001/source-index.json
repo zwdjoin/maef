@@ -1,0 +1,944 @@
+[
+  {
+    "path": "historical/originals/core-p2.5/maef_core_p2_5/maef/store.py",
+    "sha256": "8a5d4a73b8b9de847f1c07df5a89c89bc565ef433167f0773431f0b1b589d73c",
+    "symbols": [
+      {
+        "name": "Conflict",
+        "line": 17
+      },
+      {
+        "name": "StaleAttempt",
+        "line": 18
+      },
+      {
+        "name": "UnsafeReplay",
+        "line": 19
+      },
+      {
+        "name": "wire",
+        "line": 22
+      },
+      {
+        "name": "timestamp",
+        "line": 26
+      },
+      {
+        "name": "Store",
+        "line": 79
+      },
+      {
+        "name": "__init__",
+        "line": 80
+      },
+      {
+        "name": "close",
+        "line": 99
+      },
+      {
+        "name": "tx",
+        "line": 102
+      },
+      {
+        "name": "_row",
+        "line": 111
+      },
+      {
+        "name": "get",
+        "line": 115
+      },
+      {
+        "name": "all",
+        "line": 120
+      },
+      {
+        "name": "_replay",
+        "line": 123
+      },
+      {
+        "name": "_record",
+        "line": 132
+      },
+      {
+        "name": "_event",
+        "line": 136
+      },
+      {
+        "name": "register",
+        "line": 153
+      },
+      {
+        "name": "transition",
+        "line": 172
+      },
+      {
+        "name": "claim",
+        "line": 190
+      },
+      {
+        "name": "claim_outbox",
+        "line": 217
+      },
+      {
+        "name": "mark_outbox",
+        "line": 225
+      },
+      {
+        "name": "_check_attempt",
+        "line": 233
+      },
+      {
+        "name": "started",
+        "line": 241
+      },
+      {
+        "name": "heartbeat",
+        "line": 258
+      },
+      {
+        "name": "finish",
+        "line": 267
+      },
+      {
+        "name": "migrate",
+        "line": 292
+      },
+      {
+        "name": "candidate",
+        "line": 318
+      },
+      {
+        "name": "latest_gate",
+        "line": 322
+      },
+      {
+        "name": "record_gate",
+        "line": 326
+      },
+      {
+        "name": "complete",
+        "line": 344
+      },
+      {
+        "name": "acceptance",
+        "line": 372
+      },
+      {
+        "name": "reconcile_unknown",
+        "line": 380
+      },
+      {
+        "name": "events_for",
+        "line": 393
+      },
+      {
+        "name": "outbox",
+        "line": 396
+      },
+      {
+        "name": "mark_ambiguous",
+        "line": 399
+      },
+      {
+        "name": "snapshot",
+        "line": 409
+      },
+      {
+        "name": "outbox_envelopes",
+        "line": 421
+      }
+    ]
+  },
+  {
+    "path": "historical/originals/core-p2.5/maef_core_p2_5/maef/coordinator.py",
+    "sha256": "d313ec047b8c0e0117d59f3fa9ee6f1f330cb5ef1fd69cd169a368f7fdb0df51",
+    "symbols": [
+      {
+        "name": "iso",
+        "line": 19
+      },
+      {
+        "name": "Coordinator",
+        "line": 28
+      },
+      {
+        "name": "__init__",
+        "line": 29
+      },
+      {
+        "name": "close",
+        "line": 37
+      },
+      {
+        "name": "_delivery_ready",
+        "line": 39
+      },
+      {
+        "name": "sync",
+        "line": 47
+      },
+      {
+        "name": "plan",
+        "line": 54
+      },
+      {
+        "name": "_contract",
+        "line": 73
+      },
+      {
+        "name": "schedule",
+        "line": 97
+      },
+      {
+        "name": "dispatch_once",
+        "line": 116
+      },
+      {
+        "name": "dispatch_batch",
+        "line": 174
+      },
+      {
+        "name": "worker",
+        "line": 184
+      }
+    ]
+  },
+  {
+    "path": "historical/originals/core-p2.5/maef_core_p2_5/maef/p2_schema.py",
+    "sha256": "95bcf688cfb6e3ece9a9ba632eaf8c45d5b43da8b4999ca78d0c2789c6afdbdc",
+    "symbols": [
+      {
+        "name": "validate_p2",
+        "line": 6
+      }
+    ]
+  },
+  {
+    "path": "historical/originals/core-p2.5/maef_core_p2_5/maef/session_bridge.py",
+    "sha256": "e0ef965bd60e5559fdfe41ee4b4b6f90b2d3c4186880b190144d4326637adc38",
+    "symbols": [
+      {
+        "name": "_check_string",
+        "line": 67
+      },
+      {
+        "name": "_limit",
+        "line": 73
+      },
+      {
+        "name": "SessionBridge",
+        "line": 79
+      },
+      {
+        "name": "render_status",
+        "line": 287
+      },
+      {
+        "name": "export_status",
+        "line": 329
+      },
+      {
+        "name": "__init__",
+        "line": 85
+      },
+      {
+        "name": "initialize",
+        "line": 94
+      },
+      {
+        "name": "_session",
+        "line": 121
+      },
+      {
+        "name": "start",
+        "line": 128
+      },
+      {
+        "name": "heartbeat",
+        "line": 144
+      },
+      {
+        "name": "close",
+        "line": 151
+      },
+      {
+        "name": "sessions",
+        "line": 161
+      },
+      {
+        "name": "_append",
+        "line": 171
+      },
+      {
+        "name": "send",
+        "line": 176
+      },
+      {
+        "name": "feed",
+        "line": 201
+      },
+      {
+        "name": "inbox",
+        "line": 223
+      },
+      {
+        "name": "ack",
+        "line": 239
+      },
+      {
+        "name": "snapshot",
+        "line": 251
+      },
+      {
+        "name": "handoff",
+        "line": 273
+      }
+    ]
+  },
+  {
+    "path": "historical/originals/core-p2.5/maef_core_p2_5/maef/__init__.py",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "symbols": []
+  },
+  {
+    "path": "historical/originals/core-p2.5/maef_core_p2_5/maef/cli.py",
+    "sha256": "01cfe4130eadb5f1ca8955413d7682f6b066e165384f7a3d2b2d652cde79a919",
+    "symbols": [
+      {
+        "name": "main",
+        "line": 16
+      }
+    ]
+  },
+  {
+    "path": "historical/originals/core-p2.5/maef_core_p2_5/maef/runners.py",
+    "sha256": "45d8541cac2c32e93fcbd085ed878b6c092114af3bf3f05c72f023df3db577d7",
+    "symbols": [
+      {
+        "name": "RunnerFailure",
+        "line": 18
+      },
+      {
+        "name": "RunOutput",
+        "line": 35
+      },
+      {
+        "name": "GitWorkspace",
+        "line": 41
+      },
+      {
+        "name": "assert_changed_paths",
+        "line": 76
+      },
+      {
+        "name": "FakeRunner",
+        "line": 86
+      },
+      {
+        "name": "CodexCLIRunner",
+        "line": 95
+      },
+      {
+        "name": "__init__",
+        "line": 43
+      },
+      {
+        "name": "create",
+        "line": 47
+      },
+      {
+        "name": "changed_paths",
+        "line": 57
+      },
+      {
+        "name": "run",
+        "line": 89
+      },
+      {
+        "name": "__init__",
+        "line": 97
+      },
+      {
+        "name": "probe",
+        "line": 101
+      },
+      {
+        "name": "run",
+        "line": 115
+      }
+    ]
+  },
+  {
+    "path": "historical/originals/core-p2.5/maef_core_p2_5/maef/contracts.py",
+    "sha256": "9651a153eecaa147b0dfcfa9e52678dd5db16fae98f579e115e5a3a9717ee181",
+    "symbols": [
+      {
+        "name": "digest",
+        "line": 12
+      },
+      {
+        "name": "registry",
+        "line": 18
+      },
+      {
+        "name": "validate",
+        "line": 30
+      }
+    ]
+  },
+  {
+    "path": "historical/originals/core-p2.5/maef_core_p2_5/maef/quality.py",
+    "sha256": "a19308bf7e32060c2a5ef742dad48578d4288ffb54a8a47d15e3f3df8bd27fe9",
+    "symbols": [
+      {
+        "name": "artifact_digest",
+        "line": 20
+      },
+      {
+        "name": "QualityGate",
+        "line": 34
+      },
+      {
+        "name": "__init__",
+        "line": 35
+      },
+      {
+        "name": "candidate",
+        "line": 38
+      },
+      {
+        "name": "run",
+        "line": 54
+      },
+      {
+        "name": "acceptance_subject",
+        "line": 83
+      },
+      {
+        "name": "accept",
+        "line": 123
+      }
+    ]
+  },
+  {
+    "path": "historical/originals/core-p2.5/maef_core_p2_5/maef/__main__.py",
+    "sha256": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
+    "symbols": []
+  },
+  {
+    "path": "historical/originals/core-p2.5/maef_core_p2_5/maef/project.py",
+    "sha256": "048f2b5cbb003a6143f617aced9ef571f6b54ddc707ebb492acf0385a4cfeb3b",
+    "symbols": [
+      {
+        "name": "ProjectError",
+        "line": 15
+      },
+      {
+        "name": "safe_path",
+        "line": 19
+      },
+      {
+        "name": "read_yaml",
+        "line": 29
+      },
+      {
+        "name": "git",
+        "line": 36
+      },
+      {
+        "name": "Project",
+        "line": 44
+      },
+      {
+        "name": "load_project",
+        "line": 125
+      },
+      {
+        "name": "id",
+        "line": 51
+      },
+      {
+        "name": "runtime",
+        "line": 55
+      },
+      {
+        "name": "task_files",
+        "line": 59
+      },
+      {
+        "name": "validate_tasks",
+        "line": 71
+      },
+      {
+        "name": "assert_source",
+        "line": 108
+      },
+      {
+        "name": "assert_delivery_ready",
+        "line": 116
+      },
+      {
+        "name": "walk",
+        "line": 94
+      }
+    ]
+  },
+  {
+    "path": "historical/originals/core-p2.5/maef_core_p2_5/maef/mcp_server.py",
+    "sha256": "383f690e8c6f720150a537ca8b7bb8e3c890f1184522e78b0a8a1229e0cca341",
+    "symbols": [
+      {
+        "name": "_response",
+        "line": 43
+      },
+      {
+        "name": "BridgeMCP",
+        "line": 50
+      },
+      {
+        "name": "main",
+        "line": 107
+      },
+      {
+        "name": "__init__",
+        "line": 51
+      },
+      {
+        "name": "handle",
+        "line": 56
+      },
+      {
+        "name": "dispatch",
+        "line": 86
+      },
+      {
+        "name": "fields",
+        "line": 89
+      }
+    ]
+  },
+  {
+    "path": "historical/originals/core-p2.5/maef_core_p2_5/maef/governance.py",
+    "sha256": "54903356445fd551961818a5fa5b8f3713e3f232658ad3842d768b41a7dcde98",
+    "symbols": [
+      {
+        "name": "AuthorizationError",
+        "line": 18
+      },
+      {
+        "name": "canonical",
+        "line": 21
+      },
+      {
+        "name": "make_signature",
+        "line": 25
+      },
+      {
+        "name": "TrustStore",
+        "line": 35
+      },
+      {
+        "name": "ApprovalVerifier",
+        "line": 67
+      },
+      {
+        "name": "external_trust_path",
+        "line": 146
+      },
+      {
+        "name": "__init__",
+        "line": 36
+      },
+      {
+        "name": "verify",
+        "line": 46
+      },
+      {
+        "name": "__init__",
+        "line": 68
+      },
+      {
+        "name": "_yaml",
+        "line": 72
+      },
+      {
+        "name": "signed_decision",
+        "line": 79
+      },
+      {
+        "name": "verify_task",
+        "line": 92
+      },
+      {
+        "name": "ancestor",
+        "line": 135
+      }
+    ]
+  },
+  {
+    "path": "historical/originals/core-p2.5/maef_core_p2_5/tests/test_core.py",
+    "sha256": "315ad40a2ead11120f354a8ef86ecb679fbf91c9febb0fe66454bc5c6c2f4ae8",
+    "symbols": [
+      {
+        "name": "make_ready",
+        "line": 16
+      },
+      {
+        "name": "test_project_load_and_schema",
+        "line": 23
+      },
+      {
+        "name": "test_lock_mismatch_fail_closed",
+        "line": 29
+      },
+      {
+        "name": "test_path_escape",
+        "line": 36
+      },
+      {
+        "name": "test_static_task_digest_guard",
+        "line": 42
+      },
+      {
+        "name": "test_coordinator_offline_end_to_end",
+        "line": 49
+      },
+      {
+        "name": "test_fake_runner_is_not_delivery_approval",
+        "line": 68
+      },
+      {
+        "name": "test_concurrent_claim_single_winner",
+        "line": 83
+      },
+      {
+        "name": "test_dedup_and_reused_key",
+        "line": 101
+      },
+      {
+        "name": "test_expired_stale_epoch_denied",
+        "line": 111
+      },
+      {
+        "name": "test_restart_unknown_outbox_never_replayed",
+        "line": 120
+      },
+      {
+        "name": "test_project_db_isolation",
+        "line": 133
+      },
+      {
+        "name": "test_cli_tick",
+        "line": 138
+      },
+      {
+        "name": "test_codex_cli_adapter_mock_and_worktree",
+        "line": 146
+      },
+      {
+        "name": "test_codex_failure_fails_closed",
+        "line": 173
+      },
+      {
+        "name": "test_event_and_outbox_v1_1_schema",
+        "line": 191
+      },
+      {
+        "name": "test_parallel_dispatch_two_tasks",
+        "line": 204
+      },
+      {
+        "name": "test_changed_paths_detected_and_denied",
+        "line": 220
+      },
+      {
+        "name": "test_runtime_db_must_be_git_ignored",
+        "line": 232
+      },
+      {
+        "name": "claim_one",
+        "line": 85
+      }
+    ]
+  },
+  {
+    "path": "historical/originals/core-p2.5/maef_core_p2_5/tests/test_p2.py",
+    "sha256": "1ec25689aed640ecb7370882a077b83b90df074b13b87a2b59d887d5f734bde8",
+    "symbols": [
+      {
+        "name": "git",
+        "line": 22
+      },
+      {
+        "name": "commit",
+        "line": 25
+      },
+      {
+        "name": "put",
+        "line": 29
+      },
+      {
+        "name": "fixture_project",
+        "line": 34
+      },
+      {
+        "name": "PatchRunner",
+        "line": 87
+      },
+      {
+        "name": "start",
+        "line": 95
+      },
+      {
+        "name": "test_trusted_requirement_and_baseline",
+        "line": 105
+      },
+      {
+        "name": "test_delivery_without_trust_fails_closed",
+        "line": 113
+      },
+      {
+        "name": "test_fake_runner_cannot_complete",
+        "line": 121
+      },
+      {
+        "name": "test_full_p2_signed_approval_quality_integration_acceptance",
+        "line": 129
+      },
+      {
+        "name": "test_modified_requirement_denies_start",
+        "line": 153
+      },
+      {
+        "name": "test_forged_signer_and_bad_policy",
+        "line": 162
+      },
+      {
+        "name": "test_quality_fails_and_cannot_accept",
+        "line": 170
+      },
+      {
+        "name": "test_mutated_worktree_fails_integrity",
+        "line": 182
+      },
+      {
+        "name": "test_wrong_integration_and_signer_denied",
+        "line": 191
+      },
+      {
+        "name": "test_concurrent_accept_cas_one_winner",
+        "line": 208
+      },
+      {
+        "name": "test_migration_from_p1_has_backup",
+        "line": 231
+      },
+      {
+        "name": "test_unsigned_mutated_task_denied",
+        "line": 245
+      },
+      {
+        "name": "test_trust_store_inside_project_denied",
+        "line": 257
+      },
+      {
+        "name": "test_policy_change_invalidates_old_gate",
+        "line": 265
+      },
+      {
+        "name": "test_current_head_undoes_integration",
+        "line": 280
+      },
+      {
+        "name": "sign",
+        "line": 40
+      },
+      {
+        "name": "run",
+        "line": 88
+      },
+      {
+        "name": "complete",
+        "line": 217
+      }
+    ]
+  },
+  {
+    "path": "historical/originals/core-p2.5/maef_core_p2_5/tests/test_bridge.py",
+    "sha256": "206748c4fa2250d21150bf9ebaeafb94cd4d0e664075f4576bdf073c91edd0aa",
+    "symbols": [
+      {
+        "name": "store_and_bridge",
+        "line": 17
+      },
+      {
+        "name": "test_backfill_p2_task_events",
+        "line": 24
+      },
+      {
+        "name": "test_idempotent_initialize",
+        "line": 39
+      },
+      {
+        "name": "test_sessions_messaging_ack_resume",
+        "line": 47
+      },
+      {
+        "name": "test_broadcast_and_unknown_target",
+        "line": 65
+      },
+      {
+        "name": "test_closed_session_cannot_send",
+        "line": 75
+      },
+      {
+        "name": "test_concurrent_senders_monotonic_feed",
+        "line": 84
+      },
+      {
+        "name": "test_mcp_no_governance_mutations",
+        "line": 103
+      },
+      {
+        "name": "test_mcp_stdio_roundtrip",
+        "line": 121
+      },
+      {
+        "name": "test_export_does_not_leak_body",
+        "line": 137
+      },
+      {
+        "name": "test_bridge_not_shared_between_projects",
+        "line": 150
+      },
+      {
+        "name": "test_cli_bridge_commands",
+        "line": 162
+      },
+      {
+        "name": "test_mcp_rejects_closed_session",
+        "line": 180
+      },
+      {
+        "name": "test_public_p25_schemas",
+        "line": 187
+      },
+      {
+        "name": "test_global_feed_redacts_private_messages",
+        "line": 202
+      },
+      {
+        "name": "test_status_symlink_cannot_overwrite_project_file",
+        "line": 219
+      },
+      {
+        "name": "test_execution_feed_rollback_is_atomic",
+        "line": 231
+      },
+      {
+        "name": "send",
+        "line": 88
+      },
+      {
+        "name": "cli",
+        "line": 164
+      }
+    ]
+  },
+  {
+    "path": "src/maef/tasks.py",
+    "sha256": "61b3db4a16af85359529ccc3bfc52d1996160f5cb261caf6077026d884de5e7e",
+    "symbols": [
+      {
+        "name": "create",
+        "line": 20
+      },
+      {
+        "name": "get",
+        "line": 33
+      },
+      {
+        "name": "transition",
+        "line": 40
+      },
+      {
+        "name": "lease",
+        "line": 57
+      },
+      {
+        "name": "require_lease",
+        "line": 74
+      },
+      {
+        "name": "start",
+        "line": 80
+      },
+      {
+        "name": "verify",
+        "line": 91
+      },
+      {
+        "name": "finish",
+        "line": 102
+      },
+      {
+        "name": "recover",
+        "line": 116
+      }
+    ]
+  },
+  {
+    "path": "src/maef/storage.py",
+    "sha256": "7c02fbab50b3ad632803fc0835ca8bfa68dd328a56ba0ab5d8bab4c0389d27e6",
+    "symbols": [
+      {
+        "name": "Store",
+        "line": 37
+      },
+      {
+        "name": "__init__",
+        "line": 38
+      },
+      {
+        "name": "transaction",
+        "line": 54
+      },
+      {
+        "name": "event",
+        "line": 64
+      },
+      {
+        "name": "close",
+        "line": 69
+      }
+    ]
+  },
+  {
+    "path": "historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/github_gate.py",
+    "sha256": "553f96e8e65aecbf3f317248cdef763d94a5f6d3f47a7d9cb3d4a9abd40e03ce",
+    "symbols": [
+      {
+        "name": "get",
+        "line": 5
+      },
+      {
+        "name": "verify",
+        "line": 9
+      }
+    ]
+  },
+  {
+    "path": "historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/github_sync.py",
+    "sha256": "4bac88cc607eadbb346ebc9ae26a0a20e7318731e080498ae832135da41e04bd",
+    "symbols": [
+      {
+        "name": "fetch",
+        "line": 10
+      },
+      {
+        "name": "sync",
+        "line": 13
+      }
+    ]
+  }
+]

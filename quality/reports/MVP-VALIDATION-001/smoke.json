@@ -1,0 +1,397 @@
+{
+  "framework_commit": "6fc5d1810f4142b6af5d198e53854976cb07b6d7",
+  "project": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe",
+  "scope": "Real CLI against synthetic disposable project; current Codex initiates commands; no independent reviewer/agent-loading proof.",
+  "auto_merge": false,
+  "database_created": false,
+  "status": "PASS",
+  "base_sha": "0ea4ca60333ffe98daeae1d14239f33072080887",
+  "implementation_sha": "07bb7f3e8eb041d6ad08b2fa5734923d553e8391",
+  "negative_sha": "b757c3e46ee62c8e96e19f9ec53379ff654cdc87",
+  "scenarios": [
+    "sidecar preservation",
+    "real test failure then fix",
+    "in-scope PASS",
+    "out-of-scope BLOCK",
+    "separate-process handover recovery",
+    "missing-managed apply rejection"
+  ],
+  "commands": [
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "/private/tmp/maef-mvp-validation-20261129",
+      "expected_exit": 0,
+      "exit_code": 0,
+      "stdout": "6fc5d1810f4142b6af5d198e53854976cb07b6d7\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "init",
+        "-b",
+        "main"
+      ],
+      "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe",
+      "expected_exit": 0,
+      "exit_code": 0,
+      "stdout": "Initialized empty Git repository in /private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe/.git/\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "add",
+        "."
+      ],
+      "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe",
+      "expected_exit": 0,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "user.name=MVP fixture",
+        "-c",
+        "user.email=fixture@example.invalid",
+        "-c",
+        "commit.gpgsign=false",
+        "commit",
+        "-m",
+        "Synthetic task and initial failing example"
+      ],
+      "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe",
+      "expected_exit": 0,
+      "exit_code": 0,
+      "stdout": "[main (root-commit) 0ea4ca6] Synthetic task and initial failing example\n 5 files changed, 26 insertions(+)\n create mode 100644 .codex/config.toml\n create mode 100644 AGENTS.md\n create mode 100644 src/name.py\n create mode 100644 tasks/approved/TASK-001.json\n create mode 100644 tests/test_name.py\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe",
+      "expected_exit": 0,
+      "exit_code": 0,
+      "stdout": "0ea4ca60333ffe98daeae1d14239f33072080887\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/zwd/work/project/maef/.venv/bin/python",
+        "-m",
+        "maef",
+        "project",
+        "deploy",
+        "--path",
+        "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe",
+        "--profile",
+        "project-sidecar"
+      ],
+      "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe",
+      "expected_exit": 0,
+      "exit_code": 0,
+      "stdout": "{\n  \"schema\": 1,\n  \"project\": \"/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe\",\n  \"profile\": \"project-sidecar\",\n  \"framework_version\": \"0.1.0\",\n  \"source_resources\": {\n    \".maef/templates/HANDOVER.md\": \"ede19f6d74a1acd6717dee5785b3df2f0f2648a49dd6d96609c94ffe9202eb47\",\n    \".maef/templates/STATUS.md\": \"745a65a3525c0bef7fbab880fea946981029164c9408f2c90d99b86fd5a9373f\",\n    \".maef/templates/TASK.md\": \"4790085be528ffa12c25bcbc170597d85b5f67c927f6c44c4397c70eca0efbd9\",\n    \".maef/templates/WORKLOG.md\": \"465eccb7a069c37b70d12a76666e6d0edc9e740ad39f364f4337cb0c27ccd833\"\n  },\n  \"entries\": [\n    {\n      \"path\": \".maef/framework.lock.json\",\n      \"action\": \"create\",\n      \"before_sha256\": null,\n      \"after_sha256\": \"6d983150fd2ac93270de50b77a2a82fa6f6187d4d232dea67c352aef161aa0ce\",\n      \"bytes\": 1698\n    },\n    {\n      \"path\": \".maef/templates/HANDOVER.md\",\n      \"action\": \"create\",\n      \"before_sha256\": null,\n      \"after_sha256\": \"ede19f6d74a1acd6717dee5785b3df2f0f2648a49dd6d96609c94ffe9202eb47\",\n      \"bytes\": 197\n    },\n    {\n      \"path\": \".maef/templates/STATUS.md\",\n      \"action\": \"create\",\n      \"before_sha256\": null,\n      \"after_sha256\": \"745a65a3525c0bef7fbab880fea946981029164c9408f2c90d99b86fd5a9373f\",\n      \"bytes\": 255\n    },\n    {\n      \"path\": \".maef/templates/TASK.md\",\n      \"action\": \"create\",\n      \"before_sha256\": null,\n      \"after_sha256\": \"4790085be528ffa12c25bcbc170597d85b5f67c927f6c44c4397c70eca0efbd9\",\n      \"bytes\": 263\n    },\n    {\n      \"path\": \".maef/templates/WORKLOG.md\",\n      \"action\": \"create\",\n      \"before_sha256\": null,\n      \"after_sha256\": \"465eccb7a069c37b70d12a76666e6d0edc9e740ad39f364f4337cb0c27ccd833\",\n      \"bytes\": 170\n    },\n    {\n      \"path\": \".maef/STATUS.md\",\n      \"action\": \"guard_absent\",\n      \"before_sha256\": null,\n      \"after_sha256\": null,\n      \"bytes\": 0\n    },\n    {\n      \"path\": \".maef/WORKLOG.md\",\n      \"action\": \"guard_absent\",\n      \"before_sha256\": null,\n      \"after_sha256\": null,\n      \"bytes\": 0\n    },\n    {\n      \"path\": \".maef/HANDOVER.md\",\n      \"action\": \"guard_absent\",\n      \"before_sha256\": null,\n      \"after_sha256\": null,\n      \"bytes\": 0\n    }\n  ],\n  \"preconditions\": {\n    \".maef/framework.lock.json\": null,\n    \".maef/templates/HANDOVER.md\": null,\n    \".maef/templates/STATUS.md\": null,\n    \".maef/templates/TASK.md\": null,\n    \".maef/templates/WORKLOG.md\": null,\n    \".maef/STATUS.md\": null,\n    \".maef/WORKLOG.md\": null,\n    \".maef/HANDOVER.md\": null\n  },\n  \"external_references\": {\n    \"AGENTS.md\": {\n      \"owner\": \"project\",\n      \"status\": \"PRESENT\",\n      \"sha256\": \"080f2f7cd3fbd189ba35382e51fe5c2b5e9555580267f65829ed1b87c8bd97ee\"\n    },\n    \".codex/config.toml\": {\n      \"owner\": \"project\",\n      \"status\": \"PRESENT\",\n      \"sha256\": \"c0d341d4a3006c849d988391505f7ec4fed45d7fb74bd08131afddfed73a8f8f\"\n    },\n    \"README.md\": {\n      \"owner\": \"project\",\n      \"status\": \"ABSENT\",\n      \"sha256\": null\n    },\n    \"CONTEXT.md\": {\n      \"owner\": \"project\",\n      \"status\": \"ABSENT\",\n      \"sha256\": null\n    },\n    \"PROJECT_STATUS.md\": {\n      \"owner\": \"project\",\n      \"status\": \"ABSENT\",\n      \"sha256\": null\n    },\n    \"HANDOVER.md\": {\n      \"owner\": \"project\",\n      \"status\": \"ABSENT\",\n      \"sha256\": null\n    },\n    \"engineering/project.yaml\": {\n      \"owner\": \"project\",\n      \"status\": \"ABSENT\",\n      \"sha256\": null\n    },\n    \"engineering/baseline.lock.yaml\": {\n      \"owner\": \"project\",\n      \"status\": \"ABSENT\",\n      \"sha256\": null\n    },\n    \"engineering/source_manifest.yaml\": {\n      \"owner\": \"project\",\n      \"status\": \"ABSENT\",\n      \"sha256\": null\n    },\n    \"engineering/framework.lock.yaml\": {\n      \"owner\": \"project\",\n      \"status\": \"ABSENT\",\n      \"sha256\": null\n    },\n    \"engineering/maef_adapter.yaml\": {\n      \"owner\": \"project\",\n      \"status\": \"ABSENT\",\n      \"sha256\": null\n    },\n    \".maef/STATUS.md\": {\n      \"owner\": \"project\",\n      \"status\": \"ABSENT\",\n      \"sha256\": null\n    },\n    \".maef/WORKLOG.md\": {\n      \"owner\": \"project\",\n      \"status\": \"ABSENT\",\n      \"sha256\": null\n    },\n    \".maef/HANDOVER.md\": {\n      \"owner\": \"project\",\n      \"status\": \"ABSENT\",\n      \"sha256\": null\n    }\n  },\n  \"plan_sha256\": \"cf719c416fa5f84e105b1ae5854fbbc1c79ef3f20a80b5635a2477cc04d1a84a\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/zwd/work/project/maef/.venv/bin/python",
+        "-m",
+        "maef",
+        "project",
+        "deploy",
+        "--path",
+        "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe",
+        "--profile",
+        "project-sidecar",
+        "--apply",
+        "--plan-file",
+        "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe-plan.json"
+      ],
+      "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe",
+      "expected_exit": 0,
+      "exit_code": 0,
+      "stdout": "{\n  \"status\": \"APPLIED\",\n  \"operation\": \"f6a5e5e2e97b44f98183cbaf0106a850\",\n  \"plan_sha256\": \"cf719c416fa5f84e105b1ae5854fbbc1c79ef3f20a80b5635a2477cc04d1a84a\",\n  \"managed\": [\n    \".maef/templates/HANDOVER.md\",\n    \".maef/templates/STATUS.md\",\n    \".maef/templates/TASK.md\",\n    \".maef/templates/WORKLOG.md\"\n  ],\n  \"user_seed_files\": []\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/zwd/work/project/maef/.venv/bin/python",
+        "-m",
+        "maef",
+        "project",
+        "deployment-audit",
+        "--path",
+        "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe"
+      ],
+      "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe",
+      "expected_exit": 0,
+      "exit_code": 0,
+      "stdout": "{\n  \"project\": \"/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe\",\n  \"status\": \"CLEAN\",\n  \"managed\": [\n    {\n      \"path\": \".maef/templates/HANDOVER.md\",\n      \"expected_sha256\": \"ede19f6d74a1acd6717dee5785b3df2f0f2648a49dd6d96609c94ffe9202eb47\",\n      \"actual_sha256\": \"ede19f6d74a1acd6717dee5785b3df2f0f2648a49dd6d96609c94ffe9202eb47\",\n      \"status\": \"CLEAN\"\n    },\n    {\n      \"path\": \".maef/templates/STATUS.md\",\n      \"expected_sha256\": \"745a65a3525c0bef7fbab880fea946981029164c9408f2c90d99b86fd5a9373f\",\n      \"actual_sha256\": \"745a65a3525c0bef7fbab880fea946981029164c9408f2c90d99b86fd5a9373f\",\n      \"status\": \"CLEAN\"\n    },\n    {\n      \"path\": \".maef/templates/TASK.md\",\n      \"expected_sha256\": \"4790085be528ffa12c25bcbc170597d85b5f67c927f6c44c4397c70eca0efbd9\",\n      \"actual_sha256\": \"4790085be528ffa12c25bcbc170597d85b5f67c927f6c44c4397c70eca0efbd9\",\n      \"status\": \"CLEAN\"\n    },\n    {\n      \"path\": \".maef/templates/WORKLOG.md\",\n      \"expected_sha256\": \"465eccb7a069c37b70d12a76666e6d0edc9e740ad39f364f4337cb0c27ccd833\",\n      \"actual_sha256\": \"465eccb7a069c37b70d12a76666e6d0edc9e740ad39f364f4337cb0c27ccd833\",\n      \"status\": \"CLEAN\"\n    }\n  ],\n  \"user_records\": [],\n  \"unknown_files\": {\n    \"status\": \"NOT_SCANNED\",\n    \"note\": \"仅检查锁清单路径，不枚举项目文件\"\n  },\n  \"profile\": \"project-sidecar\",\n  \"external_references\": [\n    {\n      \"path\": \".codex/config.toml\",\n      \"owner\": \"project\",\n      \"current_status\": \"PRESENT\",\n      \"sha256\": \"c0d341d4a3006c849d988391505f7ec4fed45d7fb74bd08131afddfed73a8f8f\",\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \".maef/HANDOVER.md\",\n      \"owner\": \"project\",\n      \"current_status\": \"ABSENT\",\n      \"sha256\": null,\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \".maef/STATUS.md\",\n      \"owner\": \"project\",\n      \"current_status\": \"ABSENT\",\n      \"sha256\": null,\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \".maef/WORKLOG.md\",\n      \"owner\": \"project\",\n      \"current_status\": \"ABSENT\",\n      \"sha256\": null,\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \"AGENTS.md\",\n      \"owner\": \"project\",\n      \"current_status\": \"PRESENT\",\n      \"sha256\": \"080f2f7cd3fbd189ba35382e51fe5c2b5e9555580267f65829ed1b87c8bd97ee\",\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \"CONTEXT.md\",\n      \"owner\": \"project\",\n      \"current_status\": \"ABSENT\",\n      \"sha256\": null,\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \"HANDOVER.md\",\n      \"owner\": \"project\",\n      \"current_status\": \"ABSENT\",\n      \"sha256\": null,\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \"PROJECT_STATUS.md\",\n      \"owner\": \"project\",\n      \"current_status\": \"ABSENT\",\n      \"sha256\": null,\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \"README.md\",\n      \"owner\": \"project\",\n      \"current_status\": \"ABSENT\",\n      \"sha256\": null,\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \"engineering/baseline.lock.yaml\",\n      \"owner\": \"project\",\n      \"current_status\": \"ABSENT\",\n      \"sha256\": null,\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \"engineering/framework.lock.yaml\",\n      \"owner\": \"project\",\n      \"current_status\": \"ABSENT\",\n      \"sha256\": null,\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \"engineering/maef_adapter.yaml\",\n      \"owner\": \"project\",\n      \"current_status\": \"ABSENT\",\n      \"sha256\": null,\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \"engineering/project.yaml\",\n      \"owner\": \"project\",\n      \"current_status\": \"ABSENT\",\n      \"sha256\": null,\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \"engineering/source_manifest.yaml\",\n      \"owner\": \"project\",\n      \"current_status\": \"ABSENT\",\n      \"sha256\": null,\n      \"status\": \"UNCHANGED\"\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/zwd/work/project/maef/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe",
+      "expected_exit": 1,
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "test_empty (test_name.NormalizeTests.test_empty) ... ok\ntest_spaces (test_name.NormalizeTests.test_spaces) ... FAIL\n\n======================================================================\nFAIL: test_spaces (test_name.NormalizeTests.test_spaces)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe/tests/test_name.py\", line 8, in test_spaces\n    def test_spaces(self): self.assertEqual(module.normalize_name('  Ada   Lovelace  '), 'Ada Lovelace')\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'Ada   Lovelace' != 'Ada Lovelace'\n- Ada   Lovelace\n?    --\n+ Ada Lovelace\n\n\n----------------------------------------------------------------------\nRan 2 tests in 0.002s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "command": [
+        "git",
+        "add",
+        "src/name.py"
+      ],
+      "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe",
+      "expected_exit": 0,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "user.name=MVP fixture",
+        "-c",
+        "user.email=fixture@example.invalid",
+        "-c",
+        "commit.gpgsign=false",
+        "commit",
+        "-m",
+        "Fix whitespace normalization in synthetic task"
+      ],
+      "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe",
+      "expected_exit": 0,
+      "exit_code": 0,
+      "stdout": "[main 07bb7f3] Fix whitespace normalization in synthetic task\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe",
+      "expected_exit": 0,
+      "exit_code": 0,
+      "stdout": "07bb7f3e8eb041d6ad08b2fa5734923d553e8391\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/zwd/work/project/maef/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe",
+      "expected_exit": 0,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "test_empty (test_name.NormalizeTests.test_empty) ... ok\ntest_spaces (test_name.NormalizeTests.test_spaces) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n"
+    },
+    {
+      "command": [
+        "/Users/zwd/work/project/maef/.venv/bin/python",
+        "-m",
+        "maef",
+        "project",
+        "scope-audit",
+        "--path",
+        "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe",
+        "--base",
+        "0ea4ca60333ffe98daeae1d14239f33072080887",
+        "--head",
+        "07bb7f3e8eb041d6ad08b2fa5734923d553e8391",
+        "--task-id",
+        "TASK-001"
+      ],
+      "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe",
+      "expected_exit": 0,
+      "exit_code": 0,
+      "stdout": "{\n  \"schema_version\": 1,\n  \"status\": \"PASS\",\n  \"exit_code\": 0,\n  \"requested\": {\n    \"project\": \"/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe\",\n    \"base\": \"0ea4ca60333ffe98daeae1d14239f33072080887\",\n    \"head\": \"07bb7f3e8eb041d6ad08b2fa5734923d553e8391\",\n    \"task_ids\": [\n      \"TASK-001\"\n    ]\n  },\n  \"comparison\": \"merge-base(base,head)..head\",\n  \"rename_detection\": \"disabled: deletion + addition\",\n  \"notice\": \"PASS only means committed paths match the supplied base task scope; it does not establish baseline trust, human approval, tests or business acceptance.\",\n  \"issues\": [],\n  \"project\": \"/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe\",\n  \"base_sha\": \"0ea4ca60333ffe98daeae1d14239f33072080887\",\n  \"head_sha\": \"07bb7f3e8eb041d6ad08b2fa5734923d553e8391\",\n  \"merge_base_sha\": \"0ea4ca60333ffe98daeae1d14239f33072080887\",\n  \"checked_range\": {\n    \"from_sha\": \"0ea4ca60333ffe98daeae1d14239f33072080887\",\n    \"to_sha\": \"07bb7f3e8eb041d6ad08b2fa5734923d553e8391\"\n  },\n  \"task_source\": {\n    \"commit_sha\": \"0ea4ca60333ffe98daeae1d14239f33072080887\",\n    \"path\": \"tasks/approved/TASK-001.json\",\n    \"sha256\": \"30511642c79bcccc6868978ee8ae1e14f2de96cbc3d5236573ea459587dae58d\"\n  },\n  \"task_id\": \"TASK-001\",\n  \"category\": \"implementation\",\n  \"allowed_paths\": [\n    \"src/*\",\n    \"tests/*\"\n  ],\n  \"changes\": [\n    {\n      \"change\": \"M\",\n      \"path\": \"src/name.py\"\n    }\n  ],\n  \"out_of_scope\": [],\n  \"governance_paths\": []\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "add",
+        "outside.txt"
+      ],
+      "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe",
+      "expected_exit": 0,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "user.name=MVP fixture",
+        "-c",
+        "user.email=fixture@example.invalid",
+        "-c",
+        "commit.gpgsign=false",
+        "commit",
+        "-m",
+        "Negative fixture: out-of-scope change"
+      ],
+      "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe",
+      "expected_exit": 0,
+      "exit_code": 0,
+      "stdout": "[main b757c3e] Negative fixture: out-of-scope change\n 1 file changed, 1 insertion(+)\n create mode 100644 outside.txt\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe",
+      "expected_exit": 0,
+      "exit_code": 0,
+      "stdout": "b757c3e46ee62c8e96e19f9ec53379ff654cdc87\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/zwd/work/project/maef/.venv/bin/python",
+        "-m",
+        "maef",
+        "project",
+        "scope-audit",
+        "--path",
+        "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe",
+        "--base",
+        "0ea4ca60333ffe98daeae1d14239f33072080887",
+        "--head",
+        "b757c3e46ee62c8e96e19f9ec53379ff654cdc87",
+        "--task-id",
+        "TASK-001"
+      ],
+      "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe",
+      "expected_exit": 1,
+      "exit_code": 1,
+      "stdout": "{\n  \"schema_version\": 1,\n  \"status\": \"BLOCK\",\n  \"exit_code\": 1,\n  \"requested\": {\n    \"project\": \"/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe\",\n    \"base\": \"0ea4ca60333ffe98daeae1d14239f33072080887\",\n    \"head\": \"b757c3e46ee62c8e96e19f9ec53379ff654cdc87\",\n    \"task_ids\": [\n      \"TASK-001\"\n    ]\n  },\n  \"comparison\": \"merge-base(base,head)..head\",\n  \"rename_detection\": \"disabled: deletion + addition\",\n  \"notice\": \"PASS only means committed paths match the supplied base task scope; it does not establish baseline trust, human approval, tests or business acceptance.\",\n  \"issues\": [\n    {\n      \"code\": \"OUT_OF_SCOPE\",\n      \"message\": \"Changed paths outside allowed_paths\"\n    }\n  ],\n  \"project\": \"/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe\",\n  \"base_sha\": \"0ea4ca60333ffe98daeae1d14239f33072080887\",\n  \"head_sha\": \"b757c3e46ee62c8e96e19f9ec53379ff654cdc87\",\n  \"merge_base_sha\": \"0ea4ca60333ffe98daeae1d14239f33072080887\",\n  \"checked_range\": {\n    \"from_sha\": \"0ea4ca60333ffe98daeae1d14239f33072080887\",\n    \"to_sha\": \"b757c3e46ee62c8e96e19f9ec53379ff654cdc87\"\n  },\n  \"task_source\": {\n    \"commit_sha\": \"0ea4ca60333ffe98daeae1d14239f33072080887\",\n    \"path\": \"tasks/approved/TASK-001.json\",\n    \"sha256\": \"30511642c79bcccc6868978ee8ae1e14f2de96cbc3d5236573ea459587dae58d\"\n  },\n  \"task_id\": \"TASK-001\",\n  \"category\": \"implementation\",\n  \"allowed_paths\": [\n    \"src/*\",\n    \"tests/*\"\n  ],\n  \"changes\": [\n    {\n      \"change\": \"A\",\n      \"path\": \"outside.txt\"\n    },\n    {\n      \"change\": \"M\",\n      \"path\": \"src/name.py\"\n    }\n  ],\n  \"out_of_scope\": [\n    \"outside.txt\"\n  ],\n  \"governance_paths\": []\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/zwd/work/project/maef/.venv/bin/python",
+        "-m",
+        "maef",
+        "project",
+        "handover",
+        "--path",
+        "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe",
+        "--create",
+        "--progress",
+        "Fixture fix tested and scope checked",
+        "--evidence",
+        "implementation=07bb7f3e8eb041d6ad08b2fa5734923d553e8391; unittest=2 passed; scope=PASS; later negative commit BLOCK",
+        "--next",
+        "Independent review and real project approval remain required"
+      ],
+      "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe",
+      "expected_exit": 0,
+      "exit_code": 0,
+      "stdout": "{\n  \"status\": \"APPENDED\",\n  \"path\": \"/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe/.maef/HANDOVER.md\",\n  \"task_status_changed\": false\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/zwd/work/project/maef/.venv/bin/python",
+        "-m",
+        "maef",
+        "project",
+        "handover",
+        "--path",
+        "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe",
+        "--recover"
+      ],
+      "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe",
+      "expected_exit": 0,
+      "exit_code": 0,
+      "stdout": "{\n  \"status\": \"RECOVERED\",\n  \"handover\": \"\\n---\\n\\n# MAEF 跨会话交接\\n\\n- 框架版本：0.1.0\\n- 来源资源摘要：{\\\".maef/templates/HANDOVER.md\\\": \\\"ede19f6d74a1acd6717dee5785b3df2f0f2648a49dd6d96609c94ffe9202eb47\\\", \\\".maef/templates/STATUS.md\\\": \\\"745a65a3525c0bef7fbab880fea946981029164c9408f2c90d99b86fd5a9373f\\\", \\\".maef/templates/TASK.md\\\": \\\"4790085be528ffa12c25bcbc170597d85b5f67c927f6c44c4397c70eca0efbd9\\\", \\\".maef/templates/WORKLOG.md\\\": \\\"465eccb7a069c37b70d12a76666e6d0edc9e740ad39f364f4337cb0c27ccd833\\\"}\\n- 状态：记录进度；不产生批准，不改变任务完成状态。\\n\\n## 当前进度\\n\\nFixture fix tested and scope checked\\n\\n## 验证证据\\n\\nimplementation=07bb7f3e8eb041d6ad08b2fa5734923d553e8391; unittest=2 passed; scope=PASS; later negative commit BLOCK\\n\\n## 下一步\\n\\nIndependent review and real project approval remain required\\n\",\n  \"task_status_changed\": false\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/zwd/work/project/maef/.venv/bin/python",
+        "-m",
+        "maef",
+        "project",
+        "deployment-audit",
+        "--path",
+        "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe"
+      ],
+      "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe",
+      "expected_exit": 0,
+      "exit_code": 0,
+      "stdout": "{\n  \"project\": \"/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe\",\n  \"status\": \"CLEAN\",\n  \"managed\": [\n    {\n      \"path\": \".maef/templates/HANDOVER.md\",\n      \"expected_sha256\": \"ede19f6d74a1acd6717dee5785b3df2f0f2648a49dd6d96609c94ffe9202eb47\",\n      \"actual_sha256\": \"ede19f6d74a1acd6717dee5785b3df2f0f2648a49dd6d96609c94ffe9202eb47\",\n      \"status\": \"CLEAN\"\n    },\n    {\n      \"path\": \".maef/templates/STATUS.md\",\n      \"expected_sha256\": \"745a65a3525c0bef7fbab880fea946981029164c9408f2c90d99b86fd5a9373f\",\n      \"actual_sha256\": \"745a65a3525c0bef7fbab880fea946981029164c9408f2c90d99b86fd5a9373f\",\n      \"status\": \"CLEAN\"\n    },\n    {\n      \"path\": \".maef/templates/TASK.md\",\n      \"expected_sha256\": \"4790085be528ffa12c25bcbc170597d85b5f67c927f6c44c4397c70eca0efbd9\",\n      \"actual_sha256\": \"4790085be528ffa12c25bcbc170597d85b5f67c927f6c44c4397c70eca0efbd9\",\n      \"status\": \"CLEAN\"\n    },\n    {\n      \"path\": \".maef/templates/WORKLOG.md\",\n      \"expected_sha256\": \"465eccb7a069c37b70d12a76666e6d0edc9e740ad39f364f4337cb0c27ccd833\",\n      \"actual_sha256\": \"465eccb7a069c37b70d12a76666e6d0edc9e740ad39f364f4337cb0c27ccd833\",\n      \"status\": \"CLEAN\"\n    }\n  ],\n  \"user_records\": [],\n  \"unknown_files\": {\n    \"status\": \"NOT_SCANNED\",\n    \"note\": \"仅检查锁清单路径，不枚举项目文件\"\n  },\n  \"profile\": \"project-sidecar\",\n  \"external_references\": [\n    {\n      \"path\": \".codex/config.toml\",\n      \"owner\": \"project\",\n      \"current_status\": \"PRESENT\",\n      \"sha256\": \"c0d341d4a3006c849d988391505f7ec4fed45d7fb74bd08131afddfed73a8f8f\",\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \".maef/HANDOVER.md\",\n      \"owner\": \"project\",\n      \"current_status\": \"PRESENT\",\n      \"sha256\": \"b4000a8dd8462477979da7ecfaeb5d4ba019f513e156cdc82c378b328112caa8\",\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \".maef/STATUS.md\",\n      \"owner\": \"project\",\n      \"current_status\": \"ABSENT\",\n      \"sha256\": null,\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \".maef/WORKLOG.md\",\n      \"owner\": \"project\",\n      \"current_status\": \"ABSENT\",\n      \"sha256\": null,\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \"AGENTS.md\",\n      \"owner\": \"project\",\n      \"current_status\": \"PRESENT\",\n      \"sha256\": \"080f2f7cd3fbd189ba35382e51fe5c2b5e9555580267f65829ed1b87c8bd97ee\",\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \"CONTEXT.md\",\n      \"owner\": \"project\",\n      \"current_status\": \"ABSENT\",\n      \"sha256\": null,\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \"HANDOVER.md\",\n      \"owner\": \"project\",\n      \"current_status\": \"ABSENT\",\n      \"sha256\": null,\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \"PROJECT_STATUS.md\",\n      \"owner\": \"project\",\n      \"current_status\": \"ABSENT\",\n      \"sha256\": null,\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \"README.md\",\n      \"owner\": \"project\",\n      \"current_status\": \"ABSENT\",\n      \"sha256\": null,\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \"engineering/baseline.lock.yaml\",\n      \"owner\": \"project\",\n      \"current_status\": \"ABSENT\",\n      \"sha256\": null,\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \"engineering/framework.lock.yaml\",\n      \"owner\": \"project\",\n      \"current_status\": \"ABSENT\",\n      \"sha256\": null,\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \"engineering/maef_adapter.yaml\",\n      \"owner\": \"project\",\n      \"current_status\": \"ABSENT\",\n      \"sha256\": null,\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \"engineering/project.yaml\",\n      \"owner\": \"project\",\n      \"current_status\": \"ABSENT\",\n      \"sha256\": null,\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \"engineering/source_manifest.yaml\",\n      \"owner\": \"project\",\n      \"current_status\": \"ABSENT\",\n      \"sha256\": null,\n      \"status\": \"UNCHANGED\"\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/zwd/work/project/maef/.venv/bin/python",
+        "-m",
+        "maef",
+        "project",
+        "upgrade",
+        "--path",
+        "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe"
+      ],
+      "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe",
+      "expected_exit": 0,
+      "exit_code": 0,
+      "stdout": "{\n  \"schema\": 1,\n  \"project\": \"/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe\",\n  \"profile\": \"project-sidecar\",\n  \"framework_version\": \"0.1.0\",\n  \"source_resources\": {\n    \".maef/templates/HANDOVER.md\": \"ede19f6d74a1acd6717dee5785b3df2f0f2648a49dd6d96609c94ffe9202eb47\",\n    \".maef/templates/STATUS.md\": \"745a65a3525c0bef7fbab880fea946981029164c9408f2c90d99b86fd5a9373f\",\n    \".maef/templates/TASK.md\": \"4790085be528ffa12c25bcbc170597d85b5f67c927f6c44c4397c70eca0efbd9\",\n    \".maef/templates/WORKLOG.md\": \"465eccb7a069c37b70d12a76666e6d0edc9e740ad39f364f4337cb0c27ccd833\"\n  },\n  \"entries\": [\n    {\n      \"path\": \".maef/framework.lock.json\",\n      \"action\": \"keep\",\n      \"before_sha256\": \"5700bae8edca29354efb065a871d9eb0d54cf6b96456f32d6e82f2f5193c8de7\",\n      \"after_sha256\": \"5700bae8edca29354efb065a871d9eb0d54cf6b96456f32d6e82f2f5193c8de7\",\n      \"bytes\": 1761\n    },\n    {\n      \"path\": \".maef/templates/HANDOVER.md\",\n      \"action\": \"keep\",\n      \"before_sha256\": \"ede19f6d74a1acd6717dee5785b3df2f0f2648a49dd6d96609c94ffe9202eb47\",\n      \"after_sha256\": \"ede19f6d74a1acd6717dee5785b3df2f0f2648a49dd6d96609c94ffe9202eb47\",\n      \"bytes\": 197\n    },\n    {\n      \"path\": \".maef/templates/STATUS.md\",\n      \"action\": \"keep\",\n      \"before_sha256\": \"745a65a3525c0bef7fbab880fea946981029164c9408f2c90d99b86fd5a9373f\",\n      \"after_sha256\": \"745a65a3525c0bef7fbab880fea946981029164c9408f2c90d99b86fd5a9373f\",\n      \"bytes\": 255\n    },\n    {\n      \"path\": \".maef/templates/TASK.md\",\n      \"action\": \"MISSING_MANAGED\",\n      \"before_sha256\": null,\n      \"after_sha256\": \"4790085be528ffa12c25bcbc170597d85b5f67c927f6c44c4397c70eca0efbd9\",\n      \"bytes\": 263\n    },\n    {\n      \"path\": \".maef/templates/WORKLOG.md\",\n      \"action\": \"keep\",\n      \"before_sha256\": \"465eccb7a069c37b70d12a76666e6d0edc9e740ad39f364f4337cb0c27ccd833\",\n      \"after_sha256\": \"465eccb7a069c37b70d12a76666e6d0edc9e740ad39f364f4337cb0c27ccd833\",\n      \"bytes\": 170\n    }\n  ],\n  \"preconditions\": {\n    \".maef/framework.lock.json\": \"5700bae8edca29354efb065a871d9eb0d54cf6b96456f32d6e82f2f5193c8de7\",\n    \".maef/templates/HANDOVER.md\": \"ede19f6d74a1acd6717dee5785b3df2f0f2648a49dd6d96609c94ffe9202eb47\",\n    \".maef/templates/STATUS.md\": \"745a65a3525c0bef7fbab880fea946981029164c9408f2c90d99b86fd5a9373f\",\n    \".maef/templates/TASK.md\": null,\n    \".maef/templates/WORKLOG.md\": \"465eccb7a069c37b70d12a76666e6d0edc9e740ad39f364f4337cb0c27ccd833\"\n  },\n  \"external_references\": {\n    \"AGENTS.md\": {\n      \"owner\": \"project\",\n      \"status\": \"PRESENT\",\n      \"sha256\": \"080f2f7cd3fbd189ba35382e51fe5c2b5e9555580267f65829ed1b87c8bd97ee\"\n    },\n    \".codex/config.toml\": {\n      \"owner\": \"project\",\n      \"status\": \"PRESENT\",\n      \"sha256\": \"c0d341d4a3006c849d988391505f7ec4fed45d7fb74bd08131afddfed73a8f8f\"\n    },\n    \"README.md\": {\n      \"owner\": \"project\",\n      \"status\": \"ABSENT\",\n      \"sha256\": null\n    },\n    \"CONTEXT.md\": {\n      \"owner\": \"project\",\n      \"status\": \"ABSENT\",\n      \"sha256\": null\n    },\n    \"PROJECT_STATUS.md\": {\n      \"owner\": \"project\",\n      \"status\": \"ABSENT\",\n      \"sha256\": null\n    },\n    \"HANDOVER.md\": {\n      \"owner\": \"project\",\n      \"status\": \"ABSENT\",\n      \"sha256\": null\n    },\n    \"engineering/project.yaml\": {\n      \"owner\": \"project\",\n      \"status\": \"ABSENT\",\n      \"sha256\": null\n    },\n    \"engineering/baseline.lock.yaml\": {\n      \"owner\": \"project\",\n      \"status\": \"ABSENT\",\n      \"sha256\": null\n    },\n    \"engineering/source_manifest.yaml\": {\n      \"owner\": \"project\",\n      \"status\": \"ABSENT\",\n      \"sha256\": null\n    },\n    \"engineering/framework.lock.yaml\": {\n      \"owner\": \"project\",\n      \"status\": \"ABSENT\",\n      \"sha256\": null\n    },\n    \"engineering/maef_adapter.yaml\": {\n      \"owner\": \"project\",\n      \"status\": \"ABSENT\",\n      \"sha256\": null\n    },\n    \".maef/STATUS.md\": {\n      \"owner\": \"project\",\n      \"status\": \"ABSENT\",\n      \"sha256\": null\n    },\n    \".maef/WORKLOG.md\": {\n      \"owner\": \"project\",\n      \"status\": \"ABSENT\",\n      \"sha256\": null\n    },\n    \".maef/HANDOVER.md\": {\n      \"owner\": \"project\",\n      \"status\": \"PRESENT\",\n      \"sha256\": \"b4000a8dd8462477979da7ecfaeb5d4ba019f513e156cdc82c378b328112caa8\"\n    }\n  },\n  \"plan_sha256\": \"7111d61de11c2a7082daf9eceb3cb345bd40dd124f3ea512613f3de5e20925a9\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/zwd/work/project/maef/.venv/bin/python",
+        "-m",
+        "maef",
+        "project",
+        "upgrade",
+        "--path",
+        "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe",
+        "--apply",
+        "--plan-file",
+        "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe-plan.json"
+      ],
+      "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-mvp-2_qkxixe",
+      "expected_exit": 2,
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "MAEF 错误: 锁清单中的受管文件缺失；拒绝重建并停止: .maef/templates/TASK.md\n"
+    }
+  ]
+}

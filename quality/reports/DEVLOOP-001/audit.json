@@ -1,0 +1,111 @@
+{
+  "commands": [
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "stdout": "f6e266b0b612ddc1b6b2a6c88840202cade17793\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "status",
+        "--short",
+        "--branch"
+      ],
+      "exit_code": 0,
+      "stdout": "## review/autonomous-development-loop...origin/main\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "tag"
+      ],
+      "exit_code": 0,
+      "stdout": "v0.1.0\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "gh",
+        "pr",
+        "list",
+        "--state",
+        "open",
+        "--json",
+        "number,title,headRefOid,baseRefName"
+      ],
+      "exit_code": 0,
+      "stdout": "[]\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "gh",
+        "run",
+        "list",
+        "--branch",
+        "main",
+        "--limit",
+        "2",
+        "--json",
+        "headSha,conclusion,url"
+      ],
+      "exit_code": 0,
+      "stdout": "[{\"conclusion\":\"success\",\"headSha\":\"f6e266b0b612ddc1b6b2a6c88840202cade17793\",\"url\":\"https://github.com/zwdjoin/maef/actions/runs/46239408518\"},{\"conclusion\":\"success\",\"headSha\":\"f6e266b0b612ddc1b6b2a6c88840202cade17793\",\"url\":\"https://github.com/zwdjoin/maef/actions/runs/46239408615\"}]\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "gh",
+        "api",
+        "repos/zwdjoin/maef/rulesets"
+      ],
+      "exit_code": 1,
+      "stdout": "{\"message\":\"Upgrade to GitHub Pro or make this repository public to enable this feature.\",\"documentation_url\":\"https://docs.github.com/rest/repos/rules#get-all-repository-rulesets\",\"status\":\"403\"}",
+      "stderr": "gh: Upgrade to GitHub Pro or make this repository public to enable this feature. (HTTP 403)\n"
+    },
+    {
+      "command": [
+        "gh",
+        "api",
+        "repos/zwdjoin/maef/branches/main/protection"
+      ],
+      "exit_code": 1,
+      "stdout": "{\"message\":\"Upgrade to GitHub Pro or make this repository public to enable this feature.\",\"documentation_url\":\"https://docs.github.com/rest/branches/branch-protection#get-branch-protection\",\"status\":\"403\"}",
+      "stderr": "gh: Upgrade to GitHub Pro or make this repository public to enable this feature. (HTTP 403)\n"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/history/verify.py"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"status\": \"PASS_ORIGINALS_AND_BOUNDARIES\",\n  \"source_members\": 389,\n  \"physical_files\": 248,\n  \"bridge_aliases\": 141,\n  \"batch1_core_baseline_checked\": false,\n  \"default_runtime\": \"src/maef 0.1.0\",\n  \"historical_runtime_activated\": false,\n  \"license_status\": \"NO_EXPLICIT_HISTORICAL_LICENSE_FOUND_NOT_RELICENSED\"\n}\n",
+      "stderr": ""
+    }
+  ],
+  "source_sha256": {
+    "historical/originals/core-p2.5/maef_core_p2_5/maef/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "historical/originals/core-p2.5/maef_core_p2_5/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
+    "historical/originals/core-p2.5/maef_core_p2_5/maef/cli.py": "01cfe4130eadb5f1ca8955413d7682f6b066e165384f7a3d2b2d652cde79a919",
+    "historical/originals/core-p2.5/maef_core_p2_5/maef/contracts.py": "9651a153eecaa147b0dfcfa9e52678dd5db16fae98f579e115e5a3a9717ee181",
+    "historical/originals/core-p2.5/maef_core_p2_5/maef/coordinator.py": "d313ec047b8c0e0117d59f3fa9ee6f1f330cb5ef1fd69cd169a368f7fdb0df51",
+    "historical/originals/core-p2.5/maef_core_p2_5/maef/governance.py": "54903356445fd551961818a5fa5b8f3713e3f232658ad3842d768b41a7dcde98",
+    "historical/originals/core-p2.5/maef_core_p2_5/maef/mcp_server.py": "383f690e8c6f720150a537ca8b7bb8e3c890f1184522e78b0a8a1229e0cca341",
+    "historical/originals/core-p2.5/maef_core_p2_5/maef/p2_schema.py": "95bcf688cfb6e3ece9a9ba632eaf8c45d5b43da8b4999ca78d0c2789c6afdbdc",
+    "historical/originals/core-p2.5/maef_core_p2_5/maef/project.py": "048f2b5cbb003a6143f617aced9ef571f6b54ddc707ebb492acf0385a4cfeb3b",
+    "historical/originals/core-p2.5/maef_core_p2_5/maef/quality.py": "a19308bf7e32060c2a5ef742dad48578d4288ffb54a8a47d15e3f3df8bd27fe9",
+    "historical/originals/core-p2.5/maef_core_p2_5/maef/runners.py": "45d8541cac2c32e93fcbd085ed878b6c092114af3bf3f05c72f023df3db577d7",
+    "historical/originals/core-p2.5/maef_core_p2_5/maef/session_bridge.py": "e0ef965bd60e5559fdfe41ee4b4b6f90b2d3c4186880b190144d4326637adc38",
+    "historical/originals/core-p2.5/maef_core_p2_5/maef/store.py": "8a5d4a73b8b9de847f1c07df5a89c89bc565ef433167f0773431f0b1b589d73c",
+    "src/maef/deployment.py": "997b9f01f031fa26673c78c54a1395abb6ef5457228a350c3d874a3ad3fd8352",
+    "src/maef/storage.py": "7c02fbab50b3ad632803fc0835ca8bfa68dd328a56ba0ab5d8bab4c0389d27e6",
+    "src/maef/tasks.py": "61b3db4a16af85359529ccc3bfc52d1996160f5cb261caf6077026d884de5e7e"
+  }
+}

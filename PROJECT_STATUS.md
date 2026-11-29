@@ -1,5 +1,20 @@
 # MAEF 项目状态
 
+## 2026-11-29 文件协作MVP已开始实测
+
+用户要求尽快开始MAEF MVP验证，本轮在validation/maef-mvp-20261129独立worktree执行，基线6fc5d18。真实CLI的临时合成项目验证通过：边车保护、测试失败及修复、范围PASS/越界BLOCK、跨进程交接恢复、缺失受管文件拒绝。入口scripts/validate_mvp.py，报告quality/reports/MVP-VALIDATION-001/README.md。维护层全量120 passed、20 subtests passed，历史完整性通过；首次依赖环境失败原始输出保留。
+
+这是现有文件协作MVP的运行验证；样例修复为脚本夹具，不证明独立Reviewer或自主研发闭环。DL-01尚未实现，ADR保持PROPOSED。未启用模型/自动合并、未迁库或改UIM。下一步在已批准小任务试用原生Codex文件协作；若要自主闭环，限定实施DL-01并单独验收。已知引用更新与DEP-FIX缺口不关闭。
+
+## 2026-11-29 当前有效：PR4/5合并及DEVLOOP-001设计
+
+PR4已合并295197f4c4ba0bf67d43c47ca45aab8ac2524df5，PR5已合并f6e266b0b612ddc1b6b2a6c88840202cade17793；main两项CI成功。旧段落OPEN/堆叠状态仅作历史。本轮从最新main创建review/autonomous-development-loop；无运行核心改动。原始查询/源码摘要/完整性结果见quality/reports/DEVLOOP-001/audit.json。
+
+已完成研发闭环代码审计、历史复用、官方能力调研、风险/证据/恢复设计及候选任务/验收计划。入口docs/research/DEVLOOP-001-研发闭环审计与设计.md、docs/decisions/ADR-DEVLOOP-001.md、management/tasks/DEVLOOP-001-实施与验收计划.md。全部PROPOSED，不启用自动合并/模型/数据库/保护规则，不改UIM。D1～D3/HIST-001批准状态不变。
+
+下一步推荐限定授权DL-01离线门禁与事件模拟；DEP-FIX可独立安排：无journal操作目录清理和handover追加/锁摘要双写中断仍未修复。真实Reviewer隔离、额度API和生产合并闭环未验证；UIM M0/冻结/业务验收不放行。本轮仅文档检查和历史完整性，不将旧120/26测试计为本轮运行。
+
+
 ## 2026-11-29 接管：边车复核及引用更新缺口
 
 PR #5仍堆叠于PR #4；已包含85d965a安全修复，并普通merge同步d582693的本轮复核记录。仅交接文件发生合并冲突，合并时保留两侧记录，无源码冲突。对准确b33dcae实施提交的部署/恢复专项39项重新通过；原件检查PASS_ORIGINALS_AND_BOUNDARIES。证据quality/reports/takeover-20261129/sidecar-verification.json。历史结果不计为本轮测试。
