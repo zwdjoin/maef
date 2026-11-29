@@ -27,3 +27,10 @@
 真实wheel在新临时虚拟环境安装，源码外verify_distribution.py --mode wheel通过（exit0），保留22参考Schema、7部署资源及原CLI/部署/恢复/交接流程，wheel-outside-source.*；同环境新progress check读取本次真实账本通过，wheel-progress-check.json。未安装到用户全局环境。
 
 revision2保留revision1，纠正任务模板允许路径为src/maef/deployment_templates/*，更新为仅等待最新PR CI。主Agent记录变化来源，不回改历史。
+
+## 交付
+
+PR #9：https://github.com/zwdjoin/maef/pull/9，独立分支，不自动合并。
+5727b66的push及PR Python矩阵3.11/3.12/3.13与文档工作流全部成功，原始API响应ci-5727b66.json。revision3将实现任务记为DONE，引用本机准确实现SHA的测试；CI证据按实际5727b66保存，未伪称在6cb4144执行。无技术阻塞，下一步用户评审；recover-revision-3.json返回ready=true仅表示账本/代码一致，绝不授予合并或产品执行权限。
+
+本次最终提交仅归档状态/证据/账本，最新SHA及CI按Git/PR读取，避免自引用。未把文档归档引入为新实现SHA或复写旧测试证据。

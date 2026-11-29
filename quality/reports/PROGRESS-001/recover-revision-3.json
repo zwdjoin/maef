@@ -1,0 +1,33 @@
+{
+  "status": "RECOVERED",
+  "exit_code": 0,
+  "revision": 3,
+  "current_head": "5727b66c24cbac02eeb8847b595915f12c5031d2",
+  "checkpoint": {
+    "coordinator": "/root",
+    "run_id": "progress-traceability-20261129",
+    "head_commit": "5727b66c24cbac02eeb8847b595915f12c5031d2",
+    "current_task": null,
+    "next_action": "等待用户评审PR#9；未获授权不合并。下一任务从此账本及HANDOVER恢复",
+    "blockers": []
+  },
+  "task_stages": {
+    "TASK-PROGRESS-001": "DONE"
+  },
+  "test_results": {
+    "TEST-PROGRESS-6CB": "PASS",
+    "TEST-MAINTAINED-6CB": "PASS"
+  },
+  "stale_tasks": [],
+  "dirty_paths": [
+    ".maef/progress.json",
+    "quality/reports/PROGRESS-001/ci-5727b66.json",
+    "quality/reports/PROGRESS-001/record-revision-3.json",
+    "quality/reports/PROGRESS-001/recover-postcommit.json"
+  ],
+  "issues": [],
+  "revalidation_required": false,
+  "ready_to_resume": true,
+  "next_action": "等待用户评审PR#9；未获授权不合并。下一任务从此账本及HANDOVER恢复",
+  "notice": "Coordination records only; no authenticated approval, test execution, task lease or formal acceptance."
+}

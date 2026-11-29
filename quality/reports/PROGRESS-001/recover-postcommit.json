@@ -1,0 +1,30 @@
+{
+  "status": "NEEDS_REVALIDATION",
+  "exit_code": 1,
+  "revision": 2,
+  "current_head": "5727b66c24cbac02eeb8847b595915f12c5031d2",
+  "checkpoint": {
+    "coordinator": "/root",
+    "run_id": "progress-traceability-20261129",
+    "head_commit": "6cb4144dbec6d1731aa9ae7c920e53c8cf7c4e41",
+    "current_task": "TASK-PROGRESS-001",
+    "next_action": "推送独立PR，核对最新SHA CI后交付审核，不自动合并",
+    "blockers": [
+      "等待远端最新PR CI"
+    ]
+  },
+  "task_stages": {
+    "TASK-PROGRESS-001": "VERIFYING"
+  },
+  "test_results": {
+    "TEST-PROGRESS-6CB": "PASS",
+    "TEST-MAINTAINED-6CB": "PASS"
+  },
+  "stale_tasks": [],
+  "dirty_paths": [],
+  "issues": [],
+  "revalidation_required": true,
+  "ready_to_resume": false,
+  "next_action": "推送独立PR，核对最新SHA CI后交付审核，不自动合并",
+  "notice": "Coordination records only; no authenticated approval, test execution, task lease or formal acceptance."
+}

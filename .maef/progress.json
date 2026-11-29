@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project_id": "maef",
-  "revision": 2,
+  "revision": 3,
   "history": [
     {
       "revision": 1,
@@ -184,6 +184,98 @@
           "blockers": [
             "等待远端最新PR CI"
           ]
+        }
+      }
+    },
+    {
+      "revision": 3,
+      "note": "本地测试、独立评审、wheel及5727b66推送/PR CI全部通过；实现任务完成，等待用户评审，不自动合并",
+      "snapshot": {
+        "changes": {
+          "CHG-PROGRESS-001": {
+            "title": "原生协作需求—任务—测试—提交及主Agent更新约定",
+            "source_ref": "2026-11-29 用户当前请求：完善关联记录，让每次原生协作留下可恢复的项目进度",
+            "status": "AUTHORIZED"
+          }
+        },
+        "tasks": {
+          "TASK-PROGRESS-001": {
+            "title": "实现并独立验证轻量进度账本及Skill约定",
+            "change_ids": [
+              "CHG-PROGRESS-001"
+            ],
+            "dependencies": [],
+            "allowed_paths": [
+              "src/maef/progress.py",
+              "src/maef/cli.py",
+              "src/maef/deployment_templates/*",
+              "tests/test_progress.py",
+              "skills/maef-native-development/*",
+              "docs/contracts/PROJECT_PROGRESS.md",
+              "AGENTS.md",
+              "README.md"
+            ],
+            "owner": "/root",
+            "run_id": "progress-traceability-20261129",
+            "stage": "DONE",
+            "implementation_commit": "6cb4144dbec6d1731aa9ae7c920e53c8cf7c4e41",
+            "required_tests": [
+              "TEST-PROGRESS-6CB",
+              "TEST-MAINTAINED-6CB"
+            ]
+          }
+        },
+        "tests": {
+          "TEST-PROGRESS-6CB": {
+            "task_ids": [
+              "TASK-PROGRESS-001"
+            ],
+            "commit": "6cb4144dbec6d1731aa9ae7c920e53c8cf7c4e41",
+            "command": [
+              "/private/tmp/maef-contracts-py311/bin/python",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "tests",
+              "-p",
+              "test_progress.py",
+              "-v"
+            ],
+            "result": "PASS",
+            "exit_code": 0,
+            "artifact": {
+              "path": "quality/reports/PROGRESS-001/progress-6cb4144.stderr",
+              "sha256": "202862f0ea38f1826ec4fcd6da83b35304649445229642eec6215ba959be23d9"
+            }
+          },
+          "TEST-MAINTAINED-6CB": {
+            "task_ids": [
+              "TASK-PROGRESS-001"
+            ],
+            "commit": "6cb4144dbec6d1731aa9ae7c920e53c8cf7c4e41",
+            "command": [
+              "/private/tmp/maef-contracts-py311/bin/python",
+              "-m",
+              "pytest",
+              "-q",
+              "tests"
+            ],
+            "result": "PASS",
+            "exit_code": 0,
+            "artifact": {
+              "path": "quality/reports/PROGRESS-001/maintained-6cb4144.stdout",
+              "sha256": "4da13aa0230b4a890cbdb2fdda0142b1c342ecc895c85080d4600dcafff76775"
+            }
+          }
+        },
+        "checkpoint": {
+          "coordinator": "/root",
+          "run_id": "progress-traceability-20261129",
+          "head_commit": "5727b66c24cbac02eeb8847b595915f12c5031d2",
+          "current_task": null,
+          "next_action": "等待用户评审PR#9；未获授权不合并。下一任务从此账本及HANDOVER恢复",
+          "blockers": []
         }
       }
     }

@@ -6,7 +6,7 @@
 
 准确实现6cb4144dbec6d1731aa9ae7c920e53c8cf7c4e41，完整147项与38 subtests、专项19项通过；原生独立评审稳定SHA无阻断。实际需求及测试链保存在.maef/progress.json，证据quality/reports/PROGRESS-001/。失败测试保留，复跑新ID，恢复发现代码/证据变化需复核；账本不认证授权或验收。
 
-当前独立分支feature/progress-traceability-20261129；真实wheel源码外旧能力及新progress检查通过；下一步核对最新PR CI、提交评审，不自动合并。新会话先检查Git，再运行maef progress recover --project ROOT并读取revision/阻塞/下一步。原Skill PR #8已合入main a01ee5b；下方待合并措辞为历史记录。未改UIM、数据库、保护规则、全局Skill或发布。
+当前独立分支feature/progress-traceability-20261129；真实wheel源码外旧能力及新progress检查通过；PR #9（https://github.com/zwdjoin/maef/pull/9）已创建，5727b66的push/PR CI全部通过；账本revision3记录实现DONE，下一步用户评审，不自动合并。新会话先检查Git，再运行maef progress recover --project ROOT并读取revision/阻塞/下一步。原Skill PR #8已合入main a01ee5b；下方待合并措辞为历史记录。未改UIM、数据库、保护规则、全局Skill或发布。
 
 ## 2026-11-29 Skill主线整合与同步维护
 
