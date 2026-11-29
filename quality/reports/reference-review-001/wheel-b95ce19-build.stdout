@@ -1,0 +1,9 @@
+Processing ./.
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: maef-core
+  Building wheel for maef-core (pyproject.toml): started
+  Building wheel for maef-core (pyproject.toml): finished with status 'done'
+  Created wheel for maef-core: filename=maef_core-0.1.0-py3-none-any.whl size=88607 sha256=4e1b7b6e35af848f512a13b16aff5132ea3d5f50a32044eb2f47d69741dae95e
+  Stored in directory: /private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/pip-ephem-wheel-cache-n90g01d9/wheels/eb/2e/be/06395e09e7d7f0d02e7299685c2866466dd24a4a21b60284f0
+Successfully built maef-core

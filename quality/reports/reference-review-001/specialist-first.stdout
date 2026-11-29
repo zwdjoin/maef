@@ -1,0 +1,27 @@
+...............F.                                                        [100%]
+=================================== FAILURES ===================================
+______ test_lock_written_journal_interruption_reconciles_without_rewrite _______
+
+project = PosixPath('/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/pytest-of-zwd/pytest-72/test_lock_written_journal_inte0/project')
+tmp_path = PosixPath('/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/pytest-of-zwd/pytest-72/test_lock_written_journal_inte0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x105f8bdd0>
+
+    def test_lock_written_journal_interruption_reconciles_without_rewrite(project,tmp_path,monkeypatch):
+        root=project;(root/'AGENTS.md').write_text('new')
+        planfile=save(tmp_path,r.plan(str(root),['AGENTS.md'],'review.txt'))
+        original=d._persist;lock_written=False
+        def interrupted(path,value):
+            nonlocal lock_written
+            if lock_written and Path(path).name=='journal.json':raise OSError('injected journal commit failure')
+            result=original(path,value)
+            if Path(path)==root/d.LOCK:lock_written=True
+            return result
+        with monkeypatch.context() as m:
+            m.setattr(d,'_persist',interrupted)
+>           with pytest.raises(OSError):r.apply(str(root),planfile)
+E           Failed: DID NOT RAISE OSError
+
+tests/test_reference_review.py:112: Failed
+=========================== short test summary info ============================
+FAILED tests/test_reference_review.py::test_lock_written_journal_interruption_reconciles_without_rewrite
+1 failed, 16 passed in 4.09s

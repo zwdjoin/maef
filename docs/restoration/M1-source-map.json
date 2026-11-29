@@ -6,22 +6,116 @@
       "maintained": "src/maef/deployment.py",
       "kind": "adapted_runtime",
       "sources": [
-        {"asset_id": "H2-A05:011", "path": "historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/multi_agent.py", "sha256": "ed21d317418803dec715fa14b7b4919b91b1f9b83f9e8d0a5e73934743205d6d", "reused": "managed path list, SHA-256 lock and refuse-overwrite-on-drift rule", "added": "read-only plan binding, locking, persistent staging/backups/journal, per-path recovery, rollback checks"}
+        {
+          "asset_id": "H2-A05:011",
+          "path": "historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/multi_agent.py",
+          "sha256": "ed21d317418803dec715fa14b7b4919b91b1f9b83f9e8d0a5e73934743205d6d",
+          "reused": "managed path list, SHA-256 lock and refuse-overwrite-on-drift rule",
+          "added": "read-only plan binding, locking, persistent staging/backups/journal, per-path recovery, rollback checks"
+        }
       ]
     },
-    {"maintained": "src/maef/deployment.py:project-sidecar", "kind": "adapted_existing_project_profile", "sources": [
-      {"asset_id": "H2-A05:011", "path": "historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/multi_agent.py", "sha256": "ed21d317418803dec715fa14b7b4919b91b1f9b83f9e8d0a5e73934743205d6d", "reused": "managed resource hash inventory and refuse-on-drift behavior", "adaptation": "explicit sidecar profile with project-owned external reference snapshots; no host entry point write"},
-      {"asset_id": "H2-A04:023", "path": "historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/references/persistence.md", "sha256": "063fe70de390fad0ccb5aebd20540ebaa420ef3c63d9e4b01b45e88966171ed4", "reused": "handover template and append/recover semantics"}
-    ], "verification": "local: tests/test_deployment.py project-sidecar cases and full maintained suite; branch CI pending"},
-    {"maintained": "src/maef/deployment_templates/AGENTS.md", "kind": "adapted_project_seed", "source": {"asset_id": "H2-A04:012", "path": "historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/assets/project-template/AGENTS.md", "sha256": "de8b779d37360fe70a4b58f98440021c083b434fb3afcfa03ef52f3c3ad10bd6"}},
-    {"maintained": "src/maef/deployment_templates/STATUS.md", "kind": "adapted_template", "source": {"asset_id": "H2-A04:016", "path": "historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/assets/templates/STATUS.md", "sha256": "466953adef5728f69389c520e4581dd7f397f3a85d92e563bf1af6b936e47147"}},
-    {"maintained": "src/maef/deployment_templates/WORKLOG.md", "kind": "adapted_template", "source": {"asset_id": "H2-A04:018", "path": "historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/assets/templates/WORKLOG.md", "sha256": "bcc9950b7e06b604da122f9b30f231e6a3b0d1bbc8fda7f4b639f07be5fb9f58"}},
-    {"maintained": "src/maef/deployment_templates/TASK.md", "kind": "adapted_template", "source": {"asset_id": "H2-A04:017", "path": "historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/assets/templates/TASK.md", "sha256": "e15ad193ccd5e2eda4ca6789d588c9746434f5e4319f78a86140d2990976332e"}},
-    {"maintained": "src/maef/deployment_templates/HANDOVER.md", "kind": "adapted_template", "source": {"asset_id": "H2-A04:023", "path": "historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/references/persistence.md", "sha256": "063fe70de390fad0ccb5aebd20540ebaa420ef3c63d9e4b01b45e88966171ed4"}},
-    {"maintained": "src/maef/deployment_templates/codex-config.toml", "kind": "adapted_optional_profile", "source": {"asset_id": "H2-A04:011", "path": "historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/assets/project-template/.codex/config.toml", "sha256": "4a33b52d4953d0a7382dfe7df1cf06bf8898c830b251f409b7f7e1e20a0a874d"}},
-    {"maintained": "src/maef/deployment_templates/maef-coordinator.toml", "kind": "adapted_optional_profile", "sources": [
-      {"path": "historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/references/delegation.md", "sha256": "971aec46bf9d3dff0164dbdc3a629d0a8f11208b69872781174f7622a18d6560"},
-      {"path": "historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/references/worktree.md", "sha256": "6198df7d45c5aadb74bab0886621222d44f1b06452b33945117f3cbea6fd20f3"}
-    ]}
-  ]
+    {
+      "maintained": "src/maef/deployment.py:project-sidecar",
+      "kind": "adapted_existing_project_profile",
+      "sources": [
+        {
+          "asset_id": "H2-A05:011",
+          "path": "historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/multi_agent.py",
+          "sha256": "ed21d317418803dec715fa14b7b4919b91b1f9b83f9e8d0a5e73934743205d6d",
+          "reused": "managed resource hash inventory and refuse-on-drift behavior",
+          "adaptation": "explicit sidecar profile with project-owned external reference snapshots; no host entry point write"
+        },
+        {
+          "asset_id": "H2-A04:023",
+          "path": "historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/references/persistence.md",
+          "sha256": "063fe70de390fad0ccb5aebd20540ebaa420ef3c63d9e4b01b45e88966171ed4",
+          "reused": "handover template and append/recover semantics"
+        }
+      ],
+      "verification": "local: tests/test_deployment.py project-sidecar cases and full maintained suite; branch CI pending"
+    },
+    {
+      "maintained": "src/maef/deployment_templates/AGENTS.md",
+      "kind": "adapted_project_seed",
+      "source": {
+        "asset_id": "H2-A04:012",
+        "path": "historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/assets/project-template/AGENTS.md",
+        "sha256": "de8b779d37360fe70a4b58f98440021c083b434fb3afcfa03ef52f3c3ad10bd6"
+      }
+    },
+    {
+      "maintained": "src/maef/deployment_templates/STATUS.md",
+      "kind": "adapted_template",
+      "source": {
+        "asset_id": "H2-A04:016",
+        "path": "historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/assets/templates/STATUS.md",
+        "sha256": "466953adef5728f69389c520e4581dd7f397f3a85d92e563bf1af6b936e47147"
+      }
+    },
+    {
+      "maintained": "src/maef/deployment_templates/WORKLOG.md",
+      "kind": "adapted_template",
+      "source": {
+        "asset_id": "H2-A04:018",
+        "path": "historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/assets/templates/WORKLOG.md",
+        "sha256": "bcc9950b7e06b604da122f9b30f231e6a3b0d1bbc8fda7f4b639f07be5fb9f58"
+      }
+    },
+    {
+      "maintained": "src/maef/deployment_templates/TASK.md",
+      "kind": "adapted_template",
+      "source": {
+        "asset_id": "H2-A04:017",
+        "path": "historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/assets/templates/TASK.md",
+        "sha256": "e15ad193ccd5e2eda4ca6789d588c9746434f5e4319f78a86140d2990976332e"
+      }
+    },
+    {
+      "maintained": "src/maef/deployment_templates/HANDOVER.md",
+      "kind": "adapted_template",
+      "source": {
+        "asset_id": "H2-A04:023",
+        "path": "historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/references/persistence.md",
+        "sha256": "063fe70de390fad0ccb5aebd20540ebaa420ef3c63d9e4b01b45e88966171ed4"
+      }
+    },
+    {
+      "maintained": "src/maef/deployment_templates/codex-config.toml",
+      "kind": "adapted_optional_profile",
+      "source": {
+        "asset_id": "H2-A04:011",
+        "path": "historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/assets/project-template/.codex/config.toml",
+        "sha256": "4a33b52d4953d0a7382dfe7df1cf06bf8898c830b251f409b7f7e1e20a0a874d"
+      }
+    },
+    {
+      "maintained": "src/maef/deployment_templates/maef-coordinator.toml",
+      "kind": "adapted_optional_profile",
+      "sources": [
+        {
+          "path": "historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/references/delegation.md",
+          "sha256": "971aec46bf9d3dff0164dbdc3a629d0a8f11208b69872781174f7622a18d6560"
+        },
+        {
+          "path": "historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/references/worktree.md",
+          "sha256": "6198df7d45c5aadb74bab0886621222d44f1b06452b33945117f3cbea6fd20f3"
+        }
+      ]
+    }
+  ],
+  "reference_review_update": {
+    "task": "REFERENCE-REVIEW-001",
+    "baseline": "e08744d7d82b7ac58d60ac36cff3db7cae13dd60",
+    "status": "LOCALLY_VERIFIED_INDEPENDENT_REVIEWED",
+    "source": "user-authorized bounded extension of existing deployment lock/journal/sidecar references",
+    "reused": [
+      "src/maef/deployment.py _root/_read/_check_tree/_lock/_persist and project-owned reference inventory"
+    ],
+    "historical_originals_modified": false,
+    "approval_boundary": "evidence digest is local integrity binding, not identity, signature or approval",
+    "implementation": "b95ce19",
+    "implemented": "src/maef/reference_review.py",
+    "verification": "quality/reports/reference-review-001/"
+  }
 }
