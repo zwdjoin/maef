@@ -20,4 +20,4 @@ where = ["src"]
 contracts = ["PyYAML>=6,<7", "jsonschema>=4.18,<5", "referencing>=0.30,<1", "rfc3339-validator>=0.1.4,<1"]
 
 [tool.setuptools.package-data]
-maef = ["contract_schemas/v1_1/*.schema.json"]
+maef = ["contract_schemas/v1_1/*.schema.json", "deployment_templates/*.md", "deployment_templates/*.toml"]

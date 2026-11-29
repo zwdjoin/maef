@@ -9,6 +9,19 @@ counts:
   NOT_INTEGRATED: 6
   BLOCKED_RUNTIME: 11
 plan: docs/restoration/POST_PR3_CAPABILITY_PLAN.md
+m1_update:
+  status: IMPLEMENTED_ON_FEATURE_BRANCH_PR_PENDING
+  branch: feature/m1-deployment-handover
+  scope: H2-C14 deployment/upgrade/recovery; C18 minimal Native collaboration profile; C19 one coordinator template only; C12 file handover subset
+  current_main_adoption_status: NOT_INTEGRATED_PENDING_PR
+  branch_local_verification: quality/reports/m1-deployment/verification.json
+  implementation: src/maef/deployment.py
+  contract: docs/contracts/PROJECT_DEPLOYMENT.md
+  source_map: docs/restoration/M1-source-map.json
+  verification: quality/reports/m1-deployment/verification.json
+  host_status: CONFIGURED_NOT_HOST_VERIFIED
+  d1_d3: UNCHANGED_PENDING_REVIEW
+  production_uim_database: NOT_AUTHORIZED
 capabilities:
 - capability_id: H2-C01
   name: 领域契约/对象追溯/校验器
@@ -232,11 +245,11 @@ capabilities:
 - capability_id: H2-C12
   name: 状态导出/上下文/交接
   adoption_status: PARTIAL_PROTOTYPE_OR_MANUAL
-  current_support: context.build、四入口及文件交接已可用
-  not_delivered: 历史Bridge状态导出未接入
+  current_support: context.build、四入口及人工文件交接可用；M1候选能力尚未并入main
+  not_delivered: 历史Bridge状态导出和M1文件交接候选待PR审查；心跳/消息游标/ack未接入
   blockers_or_dependencies:
   - 完整动态导出依赖C10；文件子集无此依赖
-  next_action: M1文件恢复，M4动态导出
+  next_action: M1候选合并后保留文件子能力；M4动态导出依赖C10状态语义
   current_or_inspected_entry: src/maef/context.py
   historical_sources:
   - asset_id: H2-A01:126
@@ -248,6 +261,7 @@ capabilities:
   historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
     turn)
   current_verification: quality/reports/pr3-merge-2026-11-29/main-merge-ci.json
+  branch_candidate: src/maef/deployment.py; local tests only, not yet on main
   architecture_approval: UNCHANGED
 - capability_id: H2-C13
   name: Editable安装兼容补丁
@@ -271,10 +285,10 @@ capabilities:
 - capability_id: H2-C14
   name: 多项目部署/managed哈希锁/安全升级
   adoption_status: PARTIAL_PROTOTYPE_OR_MANUAL
-  current_support: init/integrate/scaffold为候选配置，非历史managed升级
-  not_delivered: managed哈希锁/漂移/安全升级未运行接入
+  current_support: main上的init/integrate/scaffold为候选配置，非历史managed升级；M1分支有待审部署/恢复实现
+  not_delivered: M1 PR未合并；目标项目生产写入未授权；恢复不构成多文件原子事务
   blockers_or_dependencies: []
-  next_action: 推荐M1，与Native资料合成一个可运行部署批次
+  next_action: 审查M1独立PR；真实目标项目另需明确授权
   current_or_inspected_entry: src/maef/projects.py
   historical_sources:
   - asset_id: H2-A05:011
@@ -287,7 +301,8 @@ capabilities:
     path: historical/originals/framework-v3.2/multi-agent-framework-v3/framework.json
   historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
     turn)
-  current_verification: source inspection and existing records; no new runtime acceptance
+  current_verification: source inspection and existing records; no new runtime acceptance on main
+  branch_candidate: src/maef/deployment.py; local tests only, not yet on main
   architecture_approval: UNCHANGED
 - capability_id: H2-C15
   name: GitHub当前SHA/非作者/权限人审验证
@@ -354,10 +369,10 @@ capabilities:
 - capability_id: H2-C18
   name: 原生Skill模式/角色/持久化工作流
   adoption_status: PARTIAL_PROTOTYPE_OR_MANUAL
-  current_support: AGENTS有原生协作原则；未安装/激活Skill角色模板
-  not_delivered: 历史Skill原件已恢复，宿主实际加载未验证
+  current_support: main AGENTS有协作原则；M1分支提供可选单角色项目配置候选
+  not_delivered: M1 PR未合并；未安装全局Skill，Codex真实宿主加载未验证
   blockers_or_dependencies: []
-  next_action: M1受控项目级模板；不全局安装、不冒称已加载
+  next_action: 审查M1单角色候选；宿主真实验证需在明确目标环境另行授权
   current_or_inspected_entry: AGENTS.md
   historical_sources:
   - asset_id: H2-A04:002
@@ -370,15 +385,16 @@ capabilities:
     path: historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/assets/project-template/.codex/config.toml
   historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
     turn)
-  current_verification: source inspection and existing records; no new runtime acceptance
+  current_verification: source inspection and existing records; no new runtime acceptance on main
+  branch_candidate: src/maef/deployment_templates/; local verification only, not yet on main
   architecture_approval: UNCHANGED
 - capability_id: H2-C19
   name: 角色扩展/三种workflow配置
   adoption_status: PARTIAL_PROTOTYPE_OR_MANUAL
-  current_support: 当前只有部分角色/工作流文档
-  not_delivered: 历史多角色及三workflow配置未激活
+  current_support: main无历史多角色接入；M1分支提供一个受限coordinator角色模板，未真实宿主验证
+  not_delivered: 多角色协作、三种历史workflow及原生子Agent实际委派未接入
   blockers_or_dependencies: []
-  next_action: M1按最小profile选择；不默认全角色/固定模型
+  next_action: 审查M1单角色候选；不扩展角色或并行度，宿主验证另定范围
   current_or_inspected_entry: historical/originals/framework-v3.2/multi-agent-framework-v3/agents
   historical_sources:
   - asset_id: H2-A05:022
@@ -395,7 +411,8 @@ capabilities:
     path: historical/originals/framework-v3.2/multi-agent-framework-v3/workflows/bugfix.json
   historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
     turn)
-  current_verification: source inspection and existing records; no new runtime acceptance
+  current_verification: source inspection and existing records; no new runtime acceptance on main
+  branch_candidate: src/maef/deployment_templates/maef-coordinator.toml; local verification only, not yet on main
   architecture_approval: UNCHANGED
 - capability_id: H2-C20
   name: JSON阶段引擎/修订/文件锁/审计

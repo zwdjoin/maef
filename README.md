@@ -125,3 +125,21 @@ maef contract validate --path '/absolute/project' --schema-version 1.1
 ```
 
 复用历史22个参考Schema和原摘要/引用规则，JSON PASS=0/FAIL=1/ERROR=2。仅显式只读扫描，不初始化项目/数据库，不验证身份、签名或业务批准。基础安装不加载可选依赖；输入预算、重复键/合并键/链接策略与验收见 [参考契约校验](docs/contracts/CONTRACT_VALIDATION.md)。
+
+## 项目资料部署、升级与跨会话交接（M1）
+
+部署命令默认只输出不落盘的计划；确认计划后显式保存并应用。只提供单 Agent 资料回退，或一个 Codex 协作角色模板；后者状态保持 `CONFIGURED_NOT_HOST_VERIFIED`，不能据静态 TOML 解析宣称宿主已经加载。
+
+```bash
+maef project deploy --path '/tmp/maef demo project' --profile single-agent > /tmp/maef-plan.json
+maef project deploy --path '/tmp/maef demo project' --apply --plan-file /tmp/maef-plan.json
+maef project deployment-audit --path '/tmp/maef demo project'
+maef project upgrade --path '/tmp/maef demo project' > /tmp/maef-upgrade-plan.json
+maef project recover --path '/tmp/maef demo project' --operation OPERATION_ID --action resume
+maef project deployment-clean --path '/tmp/maef demo project' --operation OPERATION_ID
+maef project handover --path '/tmp/maef demo project' --create \
+  --progress '当前进度' --evidence '实际验证命令及结果' --next '下一步'
+maef project handover --path '/tmp/maef demo project' --recover
+```
+
+升级只改锁清单中的模板；初始化后 `AGENTS.md`、状态、工作日志和交接记录归项目维护，不会被升级重置。恢复按每个路径的旧/新/外部状态决定继续或回滚；检测到外部改动即停止。该机制不是多文件原子事务，恢复资料默认保留，清理需显式 `maef project deployment-clean`。完整契约和限制见 [项目部署契约](docs/contracts/PROJECT_DEPLOYMENT.md)，历史来源和摘要见 [M1 来源映射](docs/restoration/M1-source-map.json)。

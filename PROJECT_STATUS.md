@@ -1,5 +1,15 @@
 # MAEF 项目状态
 
+## M1 部署/交接能力实施（2026-11-29，当前有效）
+
+用户已限定授权 POST_PR3_CAPABILITY_PLAN.md 的 M1/DEP-01～DEP-04。本分支 `feature/m1-deployment-handover` 基于当前 `origin/main` `f9edf1b673cece8fa4597f6b183f992f669420ce`；实施仅写维护源码/模板、CLI、测试、CI及文档，所有部署目标均为临时项目。D1～D3仍待评审。
+
+已完成候选实现：只读部署/升级计划、显式摘要绑定 apply、managed drift audit、互斥及逐路径备份/journal/resume/rollback，锁清单最后写；部署记录只首次缺失时种入并转为项目维护，handover追加/只读恢复。single-agent回退可运行；可选Codex profile只配一个角色且锁标为 `CONFIGURED_NOT_HOST_VERIFIED`。原件/manifest/provenance未改，旧CLI行为未改，UIM/数据库/模型未访问。
+
+本地证据 `quality/reports/m1-deployment/verification.json`：原46项各套件15+25+6通过；新31项故障注入/恢复测试通过；全量112通过、20 subtests通过；原历史参考26通过；原件完整性检查通过；基础无可选依赖CLI与源码目录外wheel（22 Schema+7部署资源及全流程命令）验收通过。首次环境缺依赖和恢复日志缺失后续路径的探针失败均保留并修复。云端PR CI尚待运行，不能在CI完成前标记最终合入验收。
+
+契约/来源见 `docs/contracts/PROJECT_DEPLOYMENT.md`、`docs/restoration/M1-source-map.json`；能力状态在 `docs/restoration/CAPABILITY_STATUS_AFTER_PR3.yaml` 的 `m1_update`。下一步是复核最终差异、提交推送并创建独立PR，待云端CI；不自动合并。宿主真实加载、多文件原子事务、非合作写进程竞态与生产目标部署未验证。
+
 ## PR #3 合并与后续计划（2026-11-29，当前有效）
 
 用户仅批准head ef368364fc19ef288697b1a705633cea1113ee24；核对目标main、最新14项检查全部成功、reviews/threads/行内评论无阻断。仓库仍未配置required checks。通过expected_head_sha限定的GitHub merge成功合并PR #3，合并点c11b7acc1f279449a9834063404bd0ef9b73424c，本地main已快进同步；功能分支/历史原件/来源/正式标签保留，不发布版本。

@@ -26,6 +26,17 @@ def make_parser():
     v = ps.add_parser('scaffold'); v.add_argument('--path', required=True); v.add_argument('--apply', action='store_true')
     v = ps.add_parser('integrate'); v.add_argument('--path', required=True)
     v.add_argument('--framework-repo', required=True); v.add_argument('--apply', action='store_true')
+    for cmd in ('deploy','upgrade'):
+        v = ps.add_parser(cmd); v.add_argument('--path', required=True)
+        v.add_argument('--profile', choices=['single-agent','codex-collaboration'], default='single-agent' if cmd == 'deploy' else None)
+        v.add_argument('--apply', action='store_true'); v.add_argument('--plan-file')
+    v = ps.add_parser('deployment-audit'); v.add_argument('--path', required=True)
+    v = ps.add_parser('recover'); v.add_argument('--path', required=True)
+    v.add_argument('--operation', required=True); v.add_argument('--action', required=True, choices=['resume','rollback'])
+    v = ps.add_parser('deployment-clean'); v.add_argument('--path', required=True); v.add_argument('--operation', required=True)
+    v = ps.add_parser('handover'); v.add_argument('--path', required=True)
+    mode = v.add_mutually_exclusive_group(required=True); mode.add_argument('--create', action='store_true'); mode.add_argument('--recover', action='store_true')
+    v.add_argument('--progress'); v.add_argument('--evidence'); v.add_argument('--next')
 
     contract = sub.add_parser('contract'); cs = contract.add_subparsers(dest='cmd', required=True)
     v = cs.add_parser('validate'); v.add_argument('--path'); v.add_argument('--schema-version')
@@ -87,6 +98,25 @@ def execute(a):
         if a.cmd == 'init': return projects.initialize(a.path, a.name, a.mode)
         if a.cmd == 'integrate': return projects.integrate(a.path, a.framework_repo, a.apply)
         if a.cmd == 'scaffold': return projects.scaffold(a.path, a.apply)
+        if a.cmd in ('deploy','upgrade'):
+            from . import deployment
+            if a.apply:
+                if not a.plan_file: raise MAEFError('--apply requires --plan-file')
+                return deployment.apply(a.path, a.plan_file)
+            if a.plan_file: raise MAEFError('--plan-file is valid only with --apply')
+            return deployment.plan(a.path, a.profile)
+        if a.cmd == 'deployment-audit':
+            from .deployment import audit
+            return audit(a.path)
+        if a.cmd == 'recover':
+            from .deployment import recover
+            return recover(a.path, a.operation, a.action)
+        if a.cmd == 'deployment-clean':
+            from .deployment import clean
+            return clean(a.path, a.operation)
+        if a.cmd == 'handover':
+            from .deployment import handover
+            return handover(a.path, 'recover' if a.recover else 'create', a.progress, a.evidence, a.next)
 
     if a.area == 'doctor':
         codex = shutil.which('codex')
@@ -147,6 +177,12 @@ def main():
     except (MAEFError, FileNotFoundError, ValueError) as e:
         print(f'MAEF 错误: {e}', file=sys.stderr)
         return 2
+    except OSError as e:
+        if 'args' in locals() and args.area == 'project' and args.cmd in (
+                'deploy', 'upgrade', 'deployment-audit', 'recover', 'deployment-clean', 'handover'):
+            print(f'MAEF 错误: {e}', file=sys.stderr)
+            return 2
+        raise
     if args.area == 'contract': return result['exit_code']
     if args.area == 'project' and args.cmd == 'scope-audit': return result['exit_code']
     return 0

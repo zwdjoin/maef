@@ -13,6 +13,8 @@
 
 当前恢复阶段已进入第一批集成PR：历史原件在historical/独立保存，当前src/maef仍0.1.0。第一批只恢复和隔离验证，后续按docs/restoration/batch1-capabilities.yaml小范围实际接入，不将归档视作架构/生产批准。
 
+2026-11-29 M1最新实施状态：已在`feature/m1-deployment-handover`按限定授权完成项目部署/升级/恢复及文件交接实现；PR待创建/CI待运行。所有目标写入均在临时项目。恢复行为、边界、验证与未验证项见`docs/contracts/PROJECT_DEPLOYMENT.md`及`quality/reports/m1-deployment/verification.json`。Codex角色配置为CONFIGURED_NOT_HOST_VERIFIED，D1-D3和生产/UIM/DB批准不变。
+
 2026-11-29 最新：第一批 PR #1 已合并到 main a2a28264b411df91730658dfc13cca222a476b0a；第二批仅受维护只读 scope-audit，详见 docs/restoration/BATCH2.md。归档原件没有激活为运行包；显式适配能力只涉及 H2-C16，不改变正式批准、数据库及 UIM 边界。
 
 2026-11-29最新有效：PR #2按获批c9cfa9d已合并，合并点1e173872ccd4bc71027a477dcca2e33d8dd03ea7；main CI成功。下一建议为H2-C01只读领域契约校验，仍为候选，见docs/restoration/NEXT_CAPABILITY_RECOMMENDATION.md；原有阶段交接保留作历史，不能将候选视作实施批准。

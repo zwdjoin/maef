@@ -1,5 +1,13 @@
 # MAEF 跨会话交接
 
+## M1 部署/交接能力交付（2026-11-29，当前有效）
+
+先读取 `docs/contracts/PROJECT_DEPLOYMENT.md`、`docs/restoration/M1-source-map.json`、`docs/restoration/CAPABILITY_STATUS_AFTER_PR3.yaml` 的 `m1_update`、`quality/reports/m1-deployment/verification.json`。用户已授权仅实施计划中 M1 的DEP-01～04，D1～D3未批准。本分支从最新 origin/main `f9edf1b673cece8fa4597f6b183f992f669420ce` 建立；现有PR/CI状态以 GitHub 查询为准。
+
+交付含显式 `project deploy/upgrade --apply --plan-file`、deployment-audit、recover resume/rollback、deployment-clean、handover create/recover。计划stdout默认只读，hash绑定源资源及受影响路径前态；框架管理模板可升级，AGENTS/STATUS/WORKLOG/HANDOVER种入后归项目维护。写前持久化完整写集和操作日志，stage/backup/journal保留至显式清理。锁清单最后替换，不宣称多文件事务；发现外部修改即拒绝恢复覆盖。
+
+本地全量维护测试112通过、20 subtests；新部署/恢复用例31通过；历史参考26通过；原件完整性、基础无extras CLI与源码外wheel全流程验证通过。首轮缺少extras和第一版journal恢复缺陷都有记录，已修复后重跑。云CI待PR运行。Codex profile只静态配置单个角色，`CONFIGURED_NOT_HOST_VERIFIED`，单Agent文字回退可用；无真实项目/UIM/DB/模型触碰。下一位复查源边界及PR云端检查，不合并。
+
 ## PR #3 合并与后续计划（2026-11-29，当前有效）
 
 用户仅批准head ef368364fc19ef288697b1a705633cea1113ee24；核对目标main、最新14项检查全部成功、reviews/threads/行内评论无阻断。仓库仍未配置required checks。通过expected_head_sha限定的GitHub merge成功合并PR #3，合并点c11b7acc1f279449a9834063404bd0ef9b73424c，本地main已快进同步；功能分支/历史原件/来源/正式标签保留，不发布版本。
