@@ -46,6 +46,8 @@ def plan(path, paths, evidence):
     if not paths or len(set(paths))!=len(paths) or any(x not in refs or refs[x].get('owner')!='project' for x in paths): raise MAEFError('未登记或重复引用')
     observed=d._external_references(root,'project-sidecar')
     if any(observed[x]!=refs[x] for x in refs if x not in paths): raise MAEFError('存在未列引用变化')
+    evidence=d._safe_rel(evidence)
+    if evidence in (d.LOCK,'.maef/deploy.lock') or evidence==STATE or evidence.startswith(STATE+'/'): raise MAEFError('证据不得位于本操作可写元数据路径')
     eraw=d._read(root,evidence)
     if eraw is None: raise MAEFError('缺少复核证据')
     obj=dict(schema=1,project=str(root),head=_head(root),lock_sha256=d._sha(raw),paths=sorted(paths),evidence=evidence,evidence_sha256=d._sha(eraw),observed=observed,changes={x:dict(before=refs[x],after=observed[x]) for x in sorted(paths)})

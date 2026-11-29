@@ -13,3 +13,5 @@ CLI：`maef project reference-review --path ROOT --reference PATH --evidence REV
 旧DEP-FIX仍开放：部署首次journal前目录残留和旧handover双写。新复核若创建操作目录后尚无journal便中断，锁尚未写入；后续操作报告未知操作并停止，须人工保存目录/锁/项目证据对账，不能盲目clean或重放。已持久journal后可按前后摘要恢复。本次不承诺无journal未知操作自动清理；UIM试用不调用旧handover create。
 
 有效journal存在时，lock.tmp只接受已记录before/after的精确字节；resume/rollback先重查全部外部前置状态，然后仅复用与目标方向匹配的暂存数据。未知暂存摘要或链接拒绝，不删除。journal.tmp仅在与本次待写journal字节完全一致时对账提交，不盲目重放。证据缺失与空证据严格区分，任一恢复都要求证据仍存在且摘要匹配。
+
+复核证据不能使用framework.lock.json、deploy.lock或deployments操作元数据作自身证据，避免应用改写证据导致不可恢复；应使用独立项目审查报告。

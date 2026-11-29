@@ -6,7 +6,7 @@
     "docs/contracts/CONTRACT_VALIDATION.md": "4657b8aad4e07a4a9d4f2ced7f936baa930e835c3f965ea59bc9506d8178b029",
     "docs/contracts/PROJECT_DEPLOYMENT.md": "c2e56220169c90e675cfe8e8b6335380b537f9b8146785a1cc3b23abe47e9673",
     "docs/contracts/PROJECT_PROGRESS.md": "9be218f46990a5218fef548ebe8096b20606e7ba13efe071713247ff366a11ec",
-    "docs/contracts/PROJECT_REFERENCE_REVIEW.md": "10ca90920eab4ea1488707eafa9755855a997b417f612ae6ee6720130fac24e6",
+    "docs/contracts/PROJECT_REFERENCE_REVIEW.md": "64797282780bff30f31448f0ec82c6459333abb137aa81692f0e2446d0801f96",
     "docs/contracts/PROJECT_REFERENCE_REVIEW_GAP.md": "900ce15b1b9552a84bde0d475f0af083963f55da316d7f169515913207490a42",
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "34ee247cd2ef4515d73ccc4b06d33b84264d3bbacadd7975f51533b1d2e8320e",
@@ -52,7 +52,7 @@
     "src/maef/knowledge.py": "efa5a911b8db19b6dc5e558e23e0370558e864795cea3ea403c0c0ab963d965c",
     "src/maef/progress.py": "3187db12a73298fec825b151cca09d209de957dd94c20a2b3afc42a0d5d612e1",
     "src/maef/projects.py": "d1468463c354039103fac5f059bee6af4d52044fec88631bc74da1c549c34f68",
-    "src/maef/reference_review.py": "851f069c043a0d654a0a2480cf0edf3db4b64aa21b9518f598f6d9f206b9839f",
+    "src/maef/reference_review.py": "4138f48a2197125db0390e93acde7abd318ccea714b8286d46e67cb96d8b5288",
     "src/maef/scope_audit.py": "e29add0f069d4d952a21c6e5ae55a75c3f9520b32da51fc1f2401cf9b322b275",
     "src/maef/storage.py": "7c02fbab50b3ad632803fc0835ca8bfa68dd328a56ba0ab5d8bab4c0389d27e6",
     "src/maef/tasks.py": "61b3db4a16af85359529ccc3bfc52d1996160f5cb261caf6077026d884de5e7e"
@@ -65,5 +65,5 @@
     "skills/maef-native-development/references/progress.md": "bc899bc4ab6bdb65cd5e9e57baad0e11174067e91506891785fd4f601a8c8e34",
     "skills/maef-native-development/references/startup.md": "c8e94e7cb8ee43b3e9624c2fdf581ff0ec5f703d1d23478e018bd05cfdba6b5b"
   },
-  "review_note": "独立评审修复空证据删除误判并覆盖暂存锁中断对账；精确写集及旧能力边界不变"
+  "review_note": "独立评审补拒绝以框架锁和操作元数据作自身证据，明确证据信任边界；原工具保持"
 }

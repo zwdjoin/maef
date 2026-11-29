@@ -175,3 +175,8 @@ def test_staged_lock_interruption_reconciles(project,tmp_path,monkeypatch):
     journal=next(json.loads(x.read_text()) for x in journals if json.loads(x.read_text()).get('kind')=='reference-review')
     assert r.recover(str(project),journal['operation'],'resume')['status']=='complete'
     assert d.audit(str(project))['status']=='CLEAN'
+
+
+@pytest.mark.parametrize('evidence',[d.LOCK,'.maef/deploy.lock','.maef/deployments/anything'])
+def test_evidence_cannot_be_operation_owned_metadata(project,evidence):
+    with pytest.raises(MAEFError): r.plan(str(project),['AGENTS.md'],evidence)
