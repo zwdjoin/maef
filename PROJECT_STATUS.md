@@ -1,5 +1,13 @@
 # MAEF 项目状态
 
+## 2026-11-29 真实原生多Agent开发已验证
+
+用户授权真实小系统验证及Skill改进，本轮在validation/native-inventory-20261129独立分支开发本地库存CLI/HTTP系统。三个原生子Agent分别持久层、传输层、独立测试；第四个独立Reviewer审查稳定SHA。契约先提交1207e2b，原实现81d406f，三项真实P2修复8eb58ac，经独立复审关闭；最终新系统15项通过，维护层120+20 subtests通过（维护源码未改），失败证据保留。
+
+入口examples/native_inventory/README.md；证据quality/reports/NATIVE-INVENTORY-001/README.md及REVIEW.md。Skill已基于测试发现范围遗漏、运行时锁路径碰撞、错误协议边界和稳定SHA审查问题小范围改进；不是脚本模拟实现，也不声称原生实例=权限隔离。技能按路径实际读取，自动发现/全局安装仍未验证。
+
+未改MAEF核心、UIM、数据库或保护规则，未自动合并/发布。下一步在其他获批任务验证这些经验的可迁移性和跨会话恢复；大型生产开发能力、Windows/网络文件系统等不在本轮结论内。
+
 ## 2026-11-29 当前定位：原生多Agent与经验Skill优先
 
 用户明确重申MAEF面向大型系统开发，尽量利用Codex原生多Agent自动协作，主要沉淀实际问题的可复用解决方案，并在开发前通过Skill建立项目规则。方向记录docs/decisions/NATIVE-FIRST-001.md；维护技能草案skills/maef-native-development/SKILL.md。复用历史Native资料，不新增调度/模型循环或数据库。
