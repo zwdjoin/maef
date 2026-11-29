@@ -52,7 +52,7 @@
     "src/maef/knowledge.py": "efa5a911b8db19b6dc5e558e23e0370558e864795cea3ea403c0c0ab963d965c",
     "src/maef/progress.py": "3187db12a73298fec825b151cca09d209de957dd94c20a2b3afc42a0d5d612e1",
     "src/maef/projects.py": "d1468463c354039103fac5f059bee6af4d52044fec88631bc74da1c549c34f68",
-    "src/maef/reference_review.py": "f86439ece8887292ca3231ccad1d9d0fdb27fd36769a664073417c3ffe8378c4",
+    "src/maef/reference_review.py": "a07f0c61cb0d80d552471b34c5bdbcca8f0c714fb4fd66e612882dc37f07be3b",
     "src/maef/scope_audit.py": "e29add0f069d4d952a21c6e5ae55a75c3f9520b32da51fc1f2401cf9b322b275",
     "src/maef/storage.py": "7c02fbab50b3ad632803fc0835ca8bfa68dd328a56ba0ab5d8bab4c0389d27e6",
     "src/maef/tasks.py": "61b3db4a16af85359529ccc3bfc52d1996160f5cb261caf6077026d884de5e7e"
@@ -65,5 +65,5 @@
     "skills/maef-native-development/references/progress.md": "bc899bc4ab6bdb65cd5e9e57baad0e11174067e91506891785fd4f601a8c8e34",
     "skills/maef-native-development/references/startup.md": "c8e94e7cb8ee43b3e9624c2fdf581ff0ec5f703d1d23478e018bd05cfdba6b5b"
   },
-  "review_note": "复核项目引用显式计划应用恢复、精确日志写集和临时路径拒绝；保留旧功能与信任边界"
+  "review_note": "引用锁暂存限定操作目录deployments内；复核精确写集、恢复与原有能力保持"
 }

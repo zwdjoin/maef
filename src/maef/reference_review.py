@@ -91,7 +91,7 @@ def _finish(root,j,jpath,action):
     if raw not in (j['before'].encode(),j['after'].encode()): raise MAEFError('锁被外部修改；拒绝覆盖')
     target='after' if action=='resume' else 'before'
     if raw!=j[target].encode():
-        target_path=d._check_tree(root,d.LOCK);tmp=target_path.with_suffix('.reference-tmp')
+        target_path=d._check_tree(root,d.LOCK);tmp=jpath.parent/'lock.tmp'
         if tmp.exists() or tmp.is_symlink(): raise MAEFError('未知锁暂存结果；先对账')
         with tmp.open('xb') as f:
             f.write(j[target].encode());f.flush();os.fsync(f.fileno())
