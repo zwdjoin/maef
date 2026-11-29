@@ -1,0 +1,131 @@
+{
+  "prs": [
+    {
+      "url": "https://github.com/zwdjoin/maef/pull/4",
+      "number": 4,
+      "state": "open",
+      "merged": false,
+      "mergeable": true,
+      "draft": false,
+      "body": "## 范围\n\n按用户限定授权实施 POST_PR3_CAPABILITY_PLAN.md 的 M1/DEP-01～DEP-04：C14 受控项目资料部署/升级/恢复，C18/C19 最小 Native 协作资料，以及 C12 文件交接子集。基于 main `f9edf1b673cece8fa4597f6b183f992f669420ce`，功能提交 `82f60645b85ce31486b76a285aff41908d8ccd70`。\n\n## 可运行交付\n\n- `maef project deploy` / `upgrade` 默认只输出计划；`--apply --plan-file` 才写入，计划摘要绑定源资源摘要和目标前置摘要。\n- `deployment-audit` 对账管理文件和用户记录缺失状态；用户记录不因升级重置。\n- `recover --action resume|rollback` 按完整持久写集检查每条路径的旧/新/外部状态；检测外部修改时拒绝覆盖。锁清单最后更新，但不宣称多文件原子事务。\n- `deployment-clean` 仅显式清理完成/回滚操作元数据；handover create 追加来源版本、进度、验证证据和下一步，recover 只读且不更新任务状态。\n- 单 Agent 回退；可选 Codex profile 仅一个 coordinator 角色，不改用户模型设置，状态 `CONFIGURED_NOT_HOST_VERIFIED`。\n\n## 验证\n\n- 维护层：112 passed，20 subtests passed。\n- 新增部署/恢复：31 passed，含12个目标文件写入点故障注入、重复恢复、外部编辑保护、同项目并发互斥、双项目隔离、冲突/路径逃逸及 `.git` 不变。\n- 原历史参考：26 passed；原件摘要/来源/安装/发现边界检查通过（389来源成员、248物理文件、141别名）。\n- 基础无 contracts extras 下原46项及新增31项、CLI smoke通过。\n- 源码目录外 wheel smoke：22个Schema及7个部署资源在包内；deploy/upgrade/audit/recover/clean/handover CLI均运行通过。\n- 本地证据：`quality/reports/m1-deployment/verification.json`。\n\n## 边界与未验证\n\n仅使用临时项目；未触碰真实项目、UIM、数据库、模型或全局 Skill。历史原件、manifest/provenance、现有命令语义和版本标签未改。D1～D3仍待评审。本机没有真实 Codex 目标宿主加载证据；非合作并发写入的窄竞态和跨文件原子事务不作保证。\n\n请运行 PR CI；不自动合并或发布版本。",
+      "title": "接入可恢复项目部署与文件交接（M1）",
+      "base": "main",
+      "base_sha": "f9edf1b673cece8fa4597f6b183f992f669420ce",
+      "head": "feature/m1-deployment-handover",
+      "head_sha": "d582693521b1ec72145b37bfcc8db9e91061f9e6",
+      "head_repo_id": 1475457072,
+      "head_repo_full_name": "zwdjoin/maef",
+      "merge_commit_sha": "f6fe2f4ccaaf071622254276a972298573d245ba",
+      "user": {
+        "login": "zwdjoin",
+        "name": "zwdjoin",
+        "email": null,
+        "avatar_url": "https://avatars.githubusercontent.com/u/1177243?v=4",
+        "id": 1177243
+      },
+      "requested_reviewers": null,
+      "requested_team_reviewers": null,
+      "diff": null,
+      "comments": null,
+      "created_at": "2026-11-29T03:12:30Z",
+      "updated_at": "2026-11-29T07:11:43Z",
+      "closed_at": null,
+      "merged_at": null,
+      "commits": 5,
+      "changed_files": 24,
+      "additions": 1251,
+      "deletions": 23,
+      "display_url": "https://github.com/zwdjoin/maef/pull/4",
+      "display_title": "接入可恢复项目部署与文件交接（M1）"
+    },
+    {
+      "url": "https://github.com/zwdjoin/maef/pull/5",
+      "number": 5,
+      "state": "open",
+      "merged": false,
+      "mergeable": true,
+      "draft": false,
+      "body": "## 范围\n\n新增显式 `project-sidecar` profile，用于已有项目的受控资料接入。只管理 `.maef/templates/*` 和 `.maef/framework.lock.json`；不创建/管理根 `AGENTS.md`、`.codex/config.toml`，不自动创建活动协作记录，不导入既有 `.maef` 文件。\n\n项目自有入口、文档、UIM 元数据及活动记录以 owner=project 的摘要引用记录，排除在部署/升级/恢复/回滚写集之外。计划绑定引用快照；已部署后引用变化会阻止 plan/apply/resume，不会被升级隐式采纳。handover create 是显式项目写操作，成功后才更新 HANDOVER 引用摘要。宿主入口未修改，宿主加载未验证。原有 profile 的冲突规则不变。\n\n## 验证\n\n- `tests/test_deployment.py`: 37 passed\n- 完整维护测试：118 passed，20 subtests passed\n- 基础套件：15 + 25 + 6 passed\n- `scripts/verify_environment.py`: exit 0\n- `tools/history/verify.py`: `PASS_ORIGINALS_AND_BOUNDARIES`\n- JSON/YAML 解析与 `git diff --check`: PASS\n\n完整命令与范围记录：`quality/reports/project-sidecar/verification.json`。\n\n## 限制\n\n不接入 scheduler、lease、fencing token、runner、数据库或 UIM 运行时。PR #4 仍为本分支的目标基线，未合并；本 PR 不自动合并或发布。\n",
+      "title": "增加已有项目边车部署与交接模式",
+      "base": "feature/m1-deployment-handover",
+      "base_sha": "d582693521b1ec72145b37bfcc8db9e91061f9e6",
+      "head": "feature/existing-project-deployment-mode",
+      "head_sha": "1976cb059b456f8223bc8efb605f1ccd3f6b1ce3",
+      "head_repo_id": 1475457072,
+      "head_repo_full_name": "zwdjoin/maef",
+      "merge_commit_sha": "dc95bb734091f2f5f9c77bd67584dcb0268799f6",
+      "user": {
+        "login": "zwdjoin",
+        "name": "zwdjoin",
+        "email": null,
+        "avatar_url": "https://avatars.githubusercontent.com/u/1177243?v=4",
+        "id": 1177243
+      },
+      "requested_reviewers": null,
+      "requested_team_reviewers": null,
+      "diff": null,
+      "comments": null,
+      "created_at": "2026-11-29T06:29:07Z",
+      "updated_at": "2026-11-29T07:12:57Z",
+      "closed_at": null,
+      "merged_at": null,
+      "commits": 6,
+      "changed_files": 13,
+      "additions": 631,
+      "deletions": 26,
+      "display_url": "https://github.com/zwdjoin/maef/pull/5",
+      "display_title": "增加已有项目边车部署与交接模式"
+    }
+  ],
+  "workflow_runs": [
+    {
+      "workflow_runs": [
+        {
+          "id": 46236869439,
+          "name": "MAEF Docs",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 43,
+          "jobs_url": "https://api.github.com/repos/zwdjoin/maef/actions/runs/46236869439/jobs",
+          "logs_url": "https://api.github.com/repos/zwdjoin/maef/actions/runs/46236869439/logs",
+          "workflow_id": 433710703
+        },
+        {
+          "id": 46236869523,
+          "name": "MAEF Python CI",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 43,
+          "jobs_url": "https://api.github.com/repos/zwdjoin/maef/actions/runs/46236869523/jobs",
+          "logs_url": "https://api.github.com/repos/zwdjoin/maef/actions/runs/46236869523/logs",
+          "workflow_id": 433710702
+        }
+      ]
+    },
+    {
+      "workflow_runs": [
+        {
+          "id": 46236964021,
+          "name": "MAEF Docs",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 45,
+          "jobs_url": "https://api.github.com/repos/zwdjoin/maef/actions/runs/46236964021/jobs",
+          "logs_url": "https://api.github.com/repos/zwdjoin/maef/actions/runs/46236964021/logs",
+          "workflow_id": 433710703
+        },
+        {
+          "id": 46236963995,
+          "name": "MAEF Python CI",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 45,
+          "jobs_url": "https://api.github.com/repos/zwdjoin/maef/actions/runs/46236963995/jobs",
+          "logs_url": "https://api.github.com/repos/zwdjoin/maef/actions/runs/46236963995/logs",
+          "workflow_id": 433710702
+        }
+      ]
+    }
+  ],
+  "note": "Snapshot bound to named head SHAs; later evidence commits require fresh CI. UIM strict freeze-readiness remains blocked; do not lower gate."
+}
