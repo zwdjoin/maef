@@ -2,11 +2,11 @@
 
 ## 现有项目边车试用交接（2026-11-29，当前工作）
 
-本轮具体入口：`docs/contracts/PROJECT_DEPLOYMENT.md` 的 project-sidecar、`docs/restoration/M1-source-map.json`、`docs/restoration/CAPABILITY_STATUS_AFTER_PR3.yaml` 的 `m1_update.existing_project_sidecar`、`quality/reports/project-sidecar/verification.json`。MAEF 功能分支 `feature/existing-project-deployment-mode` 基于 `feature/m1-deployment-handover` head `6a1beb334634937b211e6b238e1f8162e662cffd`；尚待本地提交、推送和 GitHub CI。PR #4 不合并。该实现只保留模板/锁为受管文件，外部项目入口和交接记录不进部署/升级/恢复写集；首次不创建活动记录，显式 handover create 才写项目自有记录。现有 Codex 配置/AGENTS 不动；host status 为 NOT_CONFIGURED。
+本轮具体入口：`docs/contracts/PROJECT_DEPLOYMENT.md` 的 project-sidecar、`docs/restoration/M1-source-map.json`、`docs/restoration/CAPABILITY_STATUS_AFTER_PR3.yaml` 的 `m1_update.existing_project_sidecar`、`quality/reports/project-sidecar/verification.json`。MAEF 功能分支 `feature/existing-project-deployment-mode` 基于 `feature/m1-deployment-handover` head `6a1beb334634937b211e6b238e1f8162e662cffd`；实现提交 `0c6206859494bc5b40f8ff45bade01a3e518fcd5`。PR #5（https://github.com/zwdjoin/maef/pull/5）base 为 `feature/m1-deployment-handover`，当前 head 与实现 SHA 相同，7类最新云端检查全部成功，保持 OPEN、不合并。PR #4 未获合并授权，仍保持原状态。该实现只保留模板/锁为受管文件，外部项目入口和交接记录不进部署/升级/恢复写集；首次不创建活动记录，显式 handover create 才写项目自有记录。现有 Codex 配置/AGENTS 不动；host status 为 NOT_CONFIGURED。
 
-已实际通过本地专项37、全量118+20 subtests、基础15+25+6、环境探针和历史原件完整性检查。UIM试用另在 `/private/tmp/uim-m1-trial-worktree` 的 `review-maef-m1-trial` 分支进行，初始UIM SHA `9266ea2805f37d75dccfd68f1e870183aa98f356`；只将适配报告、计划、原文件摘要和命令输出放在该UIM评审分支。先完成MAEF commit，再对其固定SHA plan-only，检查 `.maef` active-record guard 和所有 entries，无冲突后才 apply；比较 AGENTS/config、协作记录及 `.git` 的内容/模式/mtime。之后针对 CREATED 的 `UIM-ENG-BOOT-001` 只运行规则允许的只读 M0 结构检查，不伪造 scheduler/lease/fencing，也不改任务、冻结或验收状态。执行显式 handover create/recover，再将UIM专属报告和证据提交、推送为独立PR；不合并。
+已实际通过本地专项37、全量118+20 subtests、基础15+25+6、环境探针和历史原件完整性检查。消费项目试用独立于MAEF仓库；项目专属适配报告、计划、原文件摘要和命令输出仅在消费项目自己的review分支。使用固定MAEF commit先plan-only，检查 `.maef` guard 和entries，无冲突后才apply；验证项目自有入口/配置和协作记录不变。只运行消费项目规则允许的只读工程检查，不伪造scheduler/lease/fencing，也不改任务、冻结或验收状态。执行显式handover create/recover，项目专属报告和证据由消费项目独立PR提交；不合并。
 
-验收报告需分开：A MAEF M1部署/恢复；B UIM资料部署及文件交接；C scheduler/lease/runner 未实现或未验证；D UIM M0/业务验收依据实际 gate 输出（历史事实为 BLOCKED，不因资料接入改变）。MAEF与UIM均不得发布或自动合并，仓库保护、数据库和UIM既有规则均不变。最新SHA、PR链接、CI和UIM结果完成后再更新本交接。
+验收报告需分开：A MAEF M1部署/恢复；B 消费项目资料部署及文件交接；C scheduler/lease/runner 未实现或未验证；D 消费项目自身验收依据其真实gate输出，不因资料接入改变。两个仓库均不得发布或自动合并，仓库保护、数据库和项目既有规则均不变。消费项目专属结果不复制到MAEF管理文档。
 
 ## M1 部署/交接能力交付（2026-11-29，当前有效）
 

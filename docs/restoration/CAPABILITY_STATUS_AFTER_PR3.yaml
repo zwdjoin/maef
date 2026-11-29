@@ -25,9 +25,12 @@ m1_update:
   d1_d3: UNCHANGED_PENDING_REVIEW
   production_uim_database: NOT_AUTHORIZED
   existing_project_sidecar:
-    status: IMPLEMENTED_ON_STACKED_FEATURE_BRANCH_PR_PENDING
+    status: IMPLEMENTED_ON_STACKED_FEATURE_BRANCH_PR_OPEN_CHECKS_PASSED
     branch: feature/existing-project-deployment-mode
     base: feature/m1-deployment-handover
+    pull_request: https://github.com/zwdjoin/maef/pull/5
+    implementation_commit: 0c6206859494bc5b40f8ff45bade01a3e518fcd5
+    cloud_checks: PASS_ALL_BASE_CONTRACTS_AND_DOCS
     profile: project-sidecar
     behavior: preserves existing host/project files as external references; same-name .maef conflicts remain fail-closed
     managed_paths: [.maef/templates/STATUS.md, .maef/templates/WORKLOG.md, .maef/templates/TASK.md, .maef/templates/HANDOVER.md, .maef/framework.lock.json]

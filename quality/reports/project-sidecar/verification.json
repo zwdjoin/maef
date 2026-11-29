@@ -1,7 +1,20 @@
 {
-  "status": "LOCAL_VERIFICATION_PASSED_BRANCH_CI_PENDING",
+  "status": "LOCAL_AND_PR_HEAD_CI_PASSED",
   "branch": "feature/existing-project-deployment-mode",
   "base_commit": "6a1beb334634937b211e6b238e1f8162e662cffd",
+  "implementation_commit": "0c6206859494bc5b40f8ff45bade01a3e518fcd5",
+  "pull_request": "https://github.com/zwdjoin/maef/pull/5",
+  "pull_request_head_at_ci": "0c6206859494bc5b40f8ff45bade01a3e518fcd5",
+  "pull_request_base": "feature/m1-deployment-handover",
+  "cloud_checks": {
+    "base_python_3_11": "PASS",
+    "base_python_3_12": "PASS",
+    "base_python_3_13": "PASS",
+    "contracts_python_3_11": "PASS",
+    "contracts_python_3_12": "PASS",
+    "contracts_python_3_13": "PASS",
+    "document_contract": "PASS"
+  },
   "scope": "explicit existing-project project-sidecar deployment and handover; temporary fixtures only",
   "commands": [
     {
@@ -54,7 +67,6 @@
     "same maintained suite and historical original/boundary checks"
   ],
   "not_verified": [
-    "branch GitHub CI (not yet pushed)",
     "real host loading of deployed materials",
     "scheduler, lease, fencing, runner, database or UIM runtime acceptance",
     "non-cooperative concurrent writers and multi-file crash atomicity"
