@@ -1,0 +1,26 @@
+{
+  "implementation_commit": "b33dcae4a78fe1d08d9d0e03558178b8cfdd064b",
+  "commands": [
+    {
+      "command": [
+        "/Users/zwd/work/project/maef/.venv/bin/python",
+        "-m",
+        "pytest",
+        "tests/test_deployment.py",
+        "-q"
+      ],
+      "exit_code": 0,
+      "stdout": ".......................................                                  [100%]\n39 passed in 6.72s\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/zwd/work/project/maef/.venv/bin/python",
+        "tools/history/verify.py"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"status\": \"PASS_ORIGINALS_AND_BOUNDARIES\",\n  \"source_members\": 389,\n  \"physical_files\": 248,\n  \"bridge_aliases\": 141,\n  \"batch1_core_baseline_checked\": false,\n  \"default_runtime\": \"src/maef 0.1.0\",\n  \"historical_runtime_activated\": false,\n  \"license_status\": \"NO_EXPLICIT_HISTORICAL_LICENSE_FOUND_NOT_RELICENSED\"\n}\n",
+      "stderr": ""
+    }
+  ]
+}

@@ -1,5 +1,11 @@
 # MAEF 项目状态
 
+## 2026-11-29 接管：边车复核及引用更新缺口
+
+PR #5仍堆叠于PR #4；已包含85d965a安全修复，并普通merge同步d582693的本轮复核记录。仅交接文件发生合并冲突，合并时保留两侧记录，无源码冲突。对准确b33dcae实施提交的部署/恢复专项39项重新通过；原件检查PASS_ORIGINALS_AND_BOUNDARIES。证据quality/reports/takeover-20261129/sidecar-verification.json。历史结果不计为本轮测试。
+
+已明确正常项目自有文件更新缺少受控引用更新接口，详见docs/contracts/PROJECT_REFERENCE_REVIEW_GAP.md：audit报告变化，plan/apply/resume阻断；禁止手改锁或升级静默采纳。此处仅记录具体缺口和候选协议，不重复开发、不宣称已实现。模板写集不包含项目自有文件；现有测试已覆盖回滚不触碰外部文件。下一步评审该缺口的独立实现方案；PR保持开放，不自动合并或发布。scheduler/lease/runner/签名/数据库/Bridge及消费项目产品验收未因此接入或放行。
+
 ## 2026-11-29 正式接管复核
 
 本机macOS ARM64，工作区接管时干净。PR #1～#3经GitHub接口核实已合并，PR #4保持OPEN。缺失受管文件保护已在85d965a5a516837d400508540a22ba1d4f04bd5f真实实现，本轮不重复开发。该准确实现提交的部署/恢复专项33项重新通过（exit 0），含缺失文件拒绝、锁及其他文件保持和未管理新资源首次创建；原始输出与命令在quality/reports/takeover-20261129/verification.json。历史测试数不作为本轮结果。
