@@ -1,5 +1,17 @@
 # MAEF 项目上下文
 
+## 2026-11-29 Skill主线整合与同步维护
+
+用户已授权Skill能力合main、以后MAEF更新同步Skill、保持原有能力。本分支从main 57f7e6e整合技能分支78f23fd，新增同步实现457e579：canonical Skill随wheel交付到安装前缀share/maef/skills，默认只读CI检查代码/契约/版本/Skill漂移与wheel完整性，显式复核后才refresh清单。AGENTS和docs/contracts/SKILL_SYNC.md记录后续维护约定；外部已复制的用户Skill须显式更新，不自动覆盖或冒充宿主加载。
+
+本机128项及28 subtests通过；真实wheel源码外烟测保留22Schema、7部署资源及原CLI/部署恢复交接能力，6份安装Skill文件逐字相同。src/maef和历史原件相对main未改，未削弱原测试。证据quality/reports/SKILL-MAIN-SYNC-001/。独立评审已通过，待最新PR CI后按用户授权合main，不发布或迁库，不改UIM。
+
+## 2026-11-29 当前定位：原生多Agent与经验Skill优先
+
+用户明确重申MAEF面向大型系统开发，尽量利用Codex原生多Agent自动协作，主要沉淀实际问题的可复用解决方案，并在开发前通过Skill建立项目规则。方向记录docs/decisions/NATIVE-FIRST-001.md；维护技能草案skills/maef-native-development/SKILL.md。复用历史Native资料，不新增调度/模型循环或数据库。
+
+此前MVP样例仅证明文件协作，不构成原生多Agent大型开发验收。DL-01及DEVLOOP五项ADR仍候选，不作为所有MVP验证的统一前置。下一批优先真实获批小系统的原生分工/测试/评审/集成及经验反馈。当前技能仅仓库内可审查产物，未全局安装或配置宿主，加载NOT_VERIFIED；消费项目规则和审批状态不变。
+
 愿景：通过可持久、可追溯的工程知识和受控执行状态，支持人类、ChatGPT 与 Codex 跨会话持续开发软件，并可复用于多个项目。
 
 - 工程：`/Users/zwd/work/project/maef`；远程：`git@github.com:zwdjoin/maef.git`；主分支 main。

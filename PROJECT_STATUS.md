@@ -1,5 +1,29 @@
 # MAEF 项目状态
 
+## 2026-11-29 Skill主线整合与同步维护
+
+用户已授权Skill能力合main、以后MAEF更新同步Skill、保持原有能力。本分支从main 57f7e6e整合技能分支78f23fd，新增同步实现457e579：canonical Skill随wheel交付到安装前缀share/maef/skills，默认只读CI检查代码/契约/版本/Skill漂移与wheel完整性，显式复核后才refresh清单。AGENTS和docs/contracts/SKILL_SYNC.md记录后续维护约定；外部已复制的用户Skill须显式更新，不自动覆盖或冒充宿主加载。
+
+本机128项及28 subtests通过；真实wheel源码外烟测保留22Schema、7部署资源及原CLI/部署恢复交接能力，6份安装Skill文件逐字相同。src/maef和历史原件相对main未改，未削弱原测试。证据quality/reports/SKILL-MAIN-SYNC-001/。独立评审已通过，待最新PR CI后按用户授权合main，不发布或迁库，不改UIM。
+
+## 2026-11-29 最新补充：跨版本CI驱动修复
+
+首轮CI仅Python3.13的循环链接错误分类失败，失败原件已保存。原作者按strict解析边界修复为6f6b339，测试/契约不放宽，原独立Reviewer再按准确SHA导出复审15项通过、无新增阻断。本机仅3.11；最新Linux/Python矩阵以PR当前head的CI为准。最终本机证据已更新final-verification.json，8eb58ac旧证据另存。Skill增加运行时版本异常语义回归经验。
+
+## 2026-11-29 真实原生多Agent开发已验证
+
+用户授权真实小系统验证及Skill改进，本轮在validation/native-inventory-20261129独立分支开发本地库存CLI/HTTP系统。三个原生子Agent分别持久层、传输层、独立测试；第四个独立Reviewer审查稳定SHA。契约先提交1207e2b，原实现81d406f，三项真实P2修复8eb58ac，经独立复审关闭；最终新系统15项通过，维护层120+20 subtests通过（维护源码未改），失败证据保留。
+
+入口examples/native_inventory/README.md；证据quality/reports/NATIVE-INVENTORY-001/README.md及REVIEW.md。Skill已基于测试发现范围遗漏、运行时锁路径碰撞、错误协议边界和稳定SHA审查问题小范围改进；不是脚本模拟实现，也不声称原生实例=权限隔离。技能按路径实际读取，自动发现/全局安装仍未验证。
+
+未改MAEF核心、UIM、数据库或保护规则，未自动合并/发布。下一步在其他获批任务验证这些经验的可迁移性和跨会话恢复；大型生产开发能力、Windows/网络文件系统等不在本轮结论内。
+
+## 2026-11-29 当前定位：原生多Agent与经验Skill优先
+
+用户明确重申MAEF面向大型系统开发，尽量利用Codex原生多Agent自动协作，主要沉淀实际问题的可复用解决方案，并在开发前通过Skill建立项目规则。方向记录docs/decisions/NATIVE-FIRST-001.md；维护技能草案skills/maef-native-development/SKILL.md。复用历史Native资料，不新增调度/模型循环或数据库。
+
+此前MVP样例仅证明文件协作，不构成原生多Agent大型开发验收。DL-01及DEVLOOP五项ADR仍候选，不作为所有MVP验证的统一前置。下一批优先真实获批小系统的原生分工/测试/评审/集成及经验反馈。当前技能仅仓库内可审查产物，未全局安装或配置宿主，加载NOT_VERIFIED；消费项目规则和审批状态不变。
+
 ## 2026-11-29 文件协作MVP已开始实测
 
 用户要求尽快开始MAEF MVP验证，本轮在validation/maef-mvp-20261129独立worktree执行，基线6fc5d18。真实CLI的临时合成项目验证通过：边车保护、测试失败及修复、范围PASS/越界BLOCK、跨进程交接恢复、缺失受管文件拒绝。入口scripts/validate_mvp.py，报告quality/reports/MVP-VALIDATION-001/README.md。维护层全量120 passed、20 subtests passed，历史完整性通过；首次依赖环境失败原始输出保留。

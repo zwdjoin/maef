@@ -1,5 +1,9 @@
 # MAEF — Multi-Agent Engineering Framework
 
+## 原生Codex协作与随版Skill
+
+MAEF保留现有CLI、部署/恢复、范围检查、参考契约、知识/任务状态和历史资产，同时提供维护技能`skills/maef-native-development/SKILL.md`，支持开发前建立规则、原生多Agent协作及经验反馈。Skill随安装包交付；代码与Skill的同步策略及使用边界见[同步维护约定](docs/contracts/SKILL_SYNC.md)。不会自动安装全局Codex技能或改变现有项目配置。
+
 面向 ChatGPT + Codex + Git 的工程知识连续性和研发执行治理框架。**本仓库为可运行的 Core v0.1.0 初始实现，不代表完整生产级 MAEF 已完成，也不代表 UIM M0 通过验收。**
 
 ## 核心定位

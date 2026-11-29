@@ -1,0 +1,10 @@
+{
+  "status": "PASS_ORIGINALS_AND_BOUNDARIES",
+  "source_members": 389,
+  "physical_files": 248,
+  "bridge_aliases": 141,
+  "batch1_core_baseline_checked": false,
+  "default_runtime": "src/maef 0.1.0",
+  "historical_runtime_activated": false,
+  "license_status": "NO_EXPLICIT_HISTORICAL_LICENSE_FOUND_NOT_RELICENSED"
+}

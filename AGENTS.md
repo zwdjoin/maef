@@ -20,3 +20,18 @@
 - 需求、研究、验证、ADR、任务、质量和版本记录入口见 management/README.md；候选事项必须保留待评审状态。
 - 开发前核对 docs/verification/HISTORICAL_ASSETS.md；不得将 Core v0.1.0 等同于历史 P1/P2/P2.5 或原生 Skill，不未经评审替换架构。
 - 不提交 Bundle、运行数据库、虚拟环境或凭据；保留原始历史与正式标签，禁止强推或自动合并无关历史。
+
+## 2026-11-29 用户重申：原生能力与经验复用优先
+
+- MAEF目标是尽量使用Codex原生多Agent自动协作，在已授权规则下完成大型系统开发；主要职责是把开发中遇到的问题解决方案沉淀为可复用方法。
+- 优先开发前Skill/项目规则、原生分工、实际验证和经验反馈；按实际收益使用原生子Agent，不机械配置角色数。
+- 优先复用historical/originals/native-skill-v2.1资料；维护技能位于skills/maef-native-development/SKILL.md。本条不代表已安装或宿主加载成功。
+- 调度器、数据库、Bridge或模型路由不作为默认新增目标。只有原生能力缺口明确且获授权时才增加必要工具；消费项目既有强制执行规则仍需受控变更。
+- 设计方向不自动批准DEVLOOP分项ADR、签名信任、自动合并、消费项目产品范围或对外发布。来源/边界见docs/decisions/NATIVE-FIRST-001.md。
+
+## 框架与Skill同步维护
+
+- 用户要求保留MAEF原有能力，并将维护Skill作为框架组成部分一同更新。核心接口、参考Schema、历史原件及现有CLI不得因Skill路线被静默删改。
+- 改动src/maef、相关docs/contracts、pyproject或维护Skill时，复核其说明和边界，补必要回归，然后显式刷新skills/maef-native-development/sync.json并说明本次复核内容。默认CI只检查，不自动刷新。
+- 运行python scripts/verify_skill_sync.py；交付wheel时增加--wheel检查，保证包中完整Skill与源码一致。摘要同步不替代语义评审或审批。
+- canonical Skill仅维护skills/下的一份，安装包随框架包含同版资料；不自动覆盖全局/消费项目Skill副本，不把文件交付当宿主已加载。

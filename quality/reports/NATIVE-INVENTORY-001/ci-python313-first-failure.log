@@ -1,0 +1,52 @@
+##[group]Run PYTHONPATH=examples/native_inventory /tmp/maef-base/bin/python -m unittest discover -s examples/native_inventory/tests -v
+2026-11-29T08:33:39.6455750Z [36;1mPYTHONPATH=examples/native_inventory /tmp/maef-base/bin/python -m unittest discover -s examples/native_inventory/tests -v[0m
+2026-11-29T08:33:39.6485618Z shell: /usr/bin/bash -e {0}
+2026-11-29T08:33:39.6485829Z env:
+2026-11-29T08:33:39.6486058Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-11-29T08:33:39.6486415Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-11-29T08:33:39.6486783Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-11-29T08:33:39.6487094Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-11-29T08:33:39.6487393Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-11-29T08:33:39.6487688Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-11-29T08:33:39.6487940Z ##[endgroup]
+2026-11-29T08:33:39.8718223Z test_real_cli_restart_and_error_json (test_inventory.CLITests.test_real_cli_restart_and_error_json) ... ok
+2026-11-29T08:33:40.5759463Z test_adjust_errors_and_duplicate_sku (test_inventory.HTTPTests.test_adjust_errors_and_duplicate_sku) ... ok
+2026-11-29T08:33:41.1493638Z test_full_http_lifecycle_and_persistence (test_inventory.HTTPTests.test_full_http_lifecycle_and_persistence) ... ok
+2026-11-29T08:33:41.6520278Z test_http_surrogate_name_is_rejected_and_server_survives (test_inventory.HTTPTests.test_http_surrogate_name_is_rejected_and_server_survives) ... ok
+2026-11-29T08:33:42.1587192Z test_invalid_http_inputs (test_inventory.HTTPTests.test_invalid_http_inputs) ... ok
+2026-11-29T08:33:42.6602020Z test_no_public_binding (test_inventory.HTTPTests.test_no_public_binding) ... ok
+2026-11-29T08:33:43.2517561Z test_concurrent_instances_no_lost_updates (test_inventory.StoreTests.test_concurrent_instances_no_lost_updates) ... ok
+2026-11-29T08:33:43.4442889Z test_concurrent_processes_no_lost_updates (test_inventory.StoreTests.test_concurrent_processes_no_lost_updates) ... ok
+2026-11-29T08:33:43.4444442Z test_corrupt_file_never_rebuilt (test_inventory.StoreTests.test_corrupt_file_never_rebuilt) ... ok
+2026-11-29T08:33:43.4445413Z test_corrupt_surrogate_name_is_storage_error (test_inventory.StoreTests.test_corrupt_surrogate_name_is_storage_error) ... ok
+2026-11-29T08:33:43.4460946Z test_create_sort_persist_and_isolate (test_inventory.StoreTests.test_create_sort_persist_and_isolate) ... ok
+2026-11-29T08:33:43.4483397Z test_data_filename_matching_other_lock_sidecar_is_independent (test_inventory.StoreTests.test_data_filename_matching_other_lock_sidecar_is_independent) ... ok
+2026-11-29T08:33:43.4495045Z test_self_referential_symlink_is_invalid_path (test_inventory.StoreTests.test_self_referential_symlink_is_invalid_path) ... FAIL
+2026-11-29T08:33:43.4504945Z test_surrogate_name_rejected_without_mutation (test_inventory.StoreTests.test_surrogate_name_rejected_without_mutation) ... ok
+2026-11-29T08:33:43.4528869Z test_validation_and_failed_updates_preserve_data (test_inventory.StoreTests.test_validation_and_failed_updates_preserve_data) ... ok
+2026-11-29T08:33:43.4529708Z 
+2026-11-29T08:33:43.4530039Z ======================================================================
+2026-11-29T08:33:43.4530914Z FAIL: test_self_referential_symlink_is_invalid_path (test_inventory.StoreTests.test_self_referential_symlink_is_invalid_path)
+2026-11-29T08:33:43.4531805Z ----------------------------------------------------------------------
+2026-11-29T08:33:43.4532355Z Traceback (most recent call last):
+2026-11-29T08:33:43.4538954Z   File "/home/runner/work/maef/maef/examples/native_inventory/tests/test_inventory.py", line 91, in test_self_referential_symlink_is_invalid_path
+2026-11-29T08:33:43.4540190Z     self.error('INVALID_INPUT',400,lambda:InventoryStore(self.path).list_items())
+2026-11-29T08:33:43.4540846Z     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-29T08:33:43.4541969Z   File "/home/runner/work/maef/maef/examples/native_inventory/tests/test_inventory.py", line 29, in error
+2026-11-29T08:33:43.4542904Z     self.assertEqual((caught.exception.code, caught.exception.status), (code, status))
+2026-11-29T08:33:43.4543584Z     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-29T08:33:43.4544422Z AssertionError: Tuples differ: ('STORAGE_ERROR', 500) != ('INVALID_INPUT', 400)
+2026-11-29T08:33:43.4544917Z 
+2026-11-29T08:33:43.4545150Z First differing element 0:
+2026-11-29T08:33:43.4545552Z 'STORAGE_ERROR'
+2026-11-29T08:33:43.4545900Z 'INVALID_INPUT'
+2026-11-29T08:33:43.4546151Z 
+2026-11-29T08:33:43.4546371Z - ('STORAGE_ERROR', 500)
+2026-11-29T08:33:43.4546744Z + ('INVALID_INPUT', 400)
+2026-11-29T08:33:43.4547023Z 
+2026-11-29T08:33:43.4547308Z ----------------------------------------------------------------------
+2026-11-29T08:33:43.4547802Z Ran 15 tests in 3.728s
+2026-11-29T08:33:43.4548077Z 
+2026-11-29T08:33:43.4548292Z FAILED (failures=1)
+2026-11-29T08:33:43.4676330Z ##[error]Process completed with exit code 1.
+2026-11-29T08:33:43.4823297Z 

@@ -30,6 +30,12 @@ jobs:
         run: |
           /tmp/maef-base/bin/python -m pip install pytest
           /tmp/maef-base/bin/python -m pytest -q tests/test_deployment.py
+      - name: Native multi-agent inventory example acceptance
+        run: PYTHONPATH=examples/native_inventory /tmp/maef-base/bin/python -m unittest discover -s examples/native_inventory/tests -v
+      - name: Framework and Skill synchronization
+        run: |
+          /tmp/maef-base/bin/python scripts/verify_skill_sync.py
+          /tmp/maef-base/bin/python -m unittest discover -s tests -p test_skill_sync.py -v
       - run: /tmp/maef-base/bin/python scripts/verify_environment.py
       - run: /tmp/maef-base/bin/python tools/history/verify.py
   contracts:
@@ -57,6 +63,8 @@ jobs:
         shell: bash
         run: |
           /tmp/maef-full/bin/python -m pip wheel --no-deps . --wheel-dir /tmp/maef-wheels
+          wheels=(/tmp/maef-wheels/*.whl)
+          /tmp/maef-full/bin/python scripts/verify_skill_sync.py --wheel "${wheels[0]}"
           python -m venv /tmp/maef-wheel
           wheels=(/tmp/maef-wheels/*.whl)
           /tmp/maef-wheel/bin/python -m pip install "${wheels[0]}[contracts]"

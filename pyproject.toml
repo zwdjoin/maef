@@ -21,3 +21,8 @@ contracts = ["PyYAML>=6,<7", "jsonschema>=4.18,<5", "referencing>=0.30,<1", "rfc
 
 [tool.setuptools.package-data]
 maef = ["contract_schemas/v1_1/*.schema.json", "deployment_templates/*.md", "deployment_templates/*.toml"]
+
+[tool.setuptools.data-files]
+"share/maef/skills/maef-native-development" = ["skills/maef-native-development/SKILL.md", "skills/maef-native-development/sync.json"]
+"share/maef/skills/maef-native-development/references" = ["skills/maef-native-development/references/*.md"]
+"share/maef/skills/maef-native-development/agents" = ["skills/maef-native-development/agents/*.yaml"]

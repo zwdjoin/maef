@@ -1,0 +1,20 @@
+test_real_cli_restart_and_error_json (test_inventory.CLITests.test_real_cli_restart_and_error_json) ... ok
+test_adjust_errors_and_duplicate_sku (test_inventory.HTTPTests.test_adjust_errors_and_duplicate_sku) ... ok
+test_full_http_lifecycle_and_persistence (test_inventory.HTTPTests.test_full_http_lifecycle_and_persistence) ... ok
+test_http_surrogate_name_is_rejected_and_server_survives (test_inventory.HTTPTests.test_http_surrogate_name_is_rejected_and_server_survives) ... ok
+test_invalid_http_inputs (test_inventory.HTTPTests.test_invalid_http_inputs) ... ok
+test_no_public_binding (test_inventory.HTTPTests.test_no_public_binding) ... ok
+test_concurrent_instances_no_lost_updates (test_inventory.StoreTests.test_concurrent_instances_no_lost_updates) ... ok
+test_concurrent_processes_no_lost_updates (test_inventory.StoreTests.test_concurrent_processes_no_lost_updates) ... ok
+test_corrupt_file_never_rebuilt (test_inventory.StoreTests.test_corrupt_file_never_rebuilt) ... ok
+test_corrupt_surrogate_name_is_storage_error (test_inventory.StoreTests.test_corrupt_surrogate_name_is_storage_error) ... ok
+test_create_sort_persist_and_isolate (test_inventory.StoreTests.test_create_sort_persist_and_isolate) ... ok
+test_data_filename_matching_other_lock_sidecar_is_independent (test_inventory.StoreTests.test_data_filename_matching_other_lock_sidecar_is_independent) ... ok
+test_self_referential_symlink_is_invalid_path (test_inventory.StoreTests.test_self_referential_symlink_is_invalid_path) ... ok
+test_surrogate_name_rejected_without_mutation (test_inventory.StoreTests.test_surrogate_name_rejected_without_mutation) ... ok
+test_validation_and_failed_updates_preserve_data (test_inventory.StoreTests.test_validation_and_failed_updates_preserve_data) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 3.294s
+
+OK
