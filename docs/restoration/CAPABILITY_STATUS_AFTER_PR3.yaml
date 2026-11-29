@@ -24,6 +24,20 @@ m1_update:
   host_status: CONFIGURED_NOT_HOST_VERIFIED
   d1_d3: UNCHANGED_PENDING_REVIEW
   production_uim_database: NOT_AUTHORIZED
+  existing_project_sidecar:
+    status: IMPLEMENTED_ON_STACKED_FEATURE_BRANCH_PR_PENDING
+    branch: feature/existing-project-deployment-mode
+    base: feature/m1-deployment-handover
+    profile: project-sidecar
+    behavior: preserves existing host/project files as external references; same-name .maef conflicts remain fail-closed
+    managed_paths: [.maef/templates/STATUS.md, .maef/templates/WORKLOG.md, .maef/templates/TASK.md, .maef/templates/HANDOVER.md, .maef/framework.lock.json]
+    automatic_user_records: none
+    explicit_handover: maef project handover --create; project-owned digest tracked after successful append
+    external_references_in_write_sets: false
+    recovery_protection: plan-bound references; changed references stop apply/resume; rollback only operation-owned managed paths
+    host_entrypoint_modified: false
+    host_load_status: NOT_VERIFIED
+    current_main_adoption_status: NOT_INTEGRATED_PENDING_PR
 capabilities:
 - capability_id: H2-C01
   name: 领域契约/对象追溯/校验器
@@ -263,7 +277,7 @@ capabilities:
   historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
     turn)
   current_verification: quality/reports/pr3-merge-2026-11-29/main-merge-ci.json
-  branch_candidate: src/maef/deployment.py; local tests only, not yet on main
+  branch_candidate: src/maef/deployment.py project-sidecar profile on feature/existing-project-deployment-mode; pending independent PR and CI, not on main
   architecture_approval: UNCHANGED
 - capability_id: H2-C13
   name: Editable安装兼容补丁

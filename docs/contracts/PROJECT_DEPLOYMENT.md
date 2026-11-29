@@ -4,7 +4,7 @@
 
 ## 命令及边界
 
-- `maef project deploy --path PROJECT [--profile single-agent|codex-collaboration]`：只生成 JSON 计划并写 stdout，不创建目录/文件。默认 profile 为 `single-agent`。
+- `maef project deploy --path PROJECT [--profile single-agent|codex-collaboration|project-sidecar]`：只生成 JSON 计划并写 stdout，不创建目录/文件。默认 profile 仍为 `single-agent`。
 - `maef project deploy --path PROJECT --apply --plan-file PLAN.json`：应用先前计划。计划文件由调用方保存；必须包含原计划摘要。
 - `maef project upgrade --path PROJECT [--profile PROFILE]`：只生成升级计划；省略 profile 时沿用项目锁中 profile。
 - `maef project upgrade --path PROJECT --apply --plan-file PLAN.json`：仅更新框架管理模板，用户记录保持原样。
@@ -15,6 +15,17 @@
 - `maef project handover --path PROJECT --recover`：只读恢复交接文本，不改任务状态。
 
 所有命令要求项目目录已存在，不初始化 MAEF 数据库、不运行项目命令/hooks/模型，也不读写 UIM。部署不运行 Codex 来证明配置已加载。`single-agent` 是确定可用的文字协作回退；`codex-collaboration` 仅表示写入了一个项目配置和一个 MAEF coordinator role 模板，锁状态为 `CONFIGURED_NOT_HOST_VERIFIED`。
+
+### 现有项目边车模式
+
+`project-sidecar` 是显式的现有项目接入 profile，不改变 `single-agent` 或 `codex-collaboration` 的冲突规则。部署只允许创建/升级 `.maef/templates/{STATUS,WORKLOG,TASK,HANDOVER}.md` 和 `.maef/framework.lock.json`；首次部署不会创建 `.maef/{STATUS,WORKLOG,HANDOVER}.md`。这些同名记录是 guard 路径：若已存在则停止；apply 后若新出现也会因计划前置状态变化而停止。根 `AGENTS.md`、`.codex/config.toml`、项目 README/CONTEXT/STATUS/HANDOVER、显式列出的 `engineering/*` 元数据及 `.maef` 活动记录只作为 `external_references` 记录 owner=`project`、存在状态及 SHA-256；这些路径绝不进入部署写集、升级写集或恢复/回滚写集。摘要只是本地观察，不认证文件来源或信任其内容。计划绑定引用摘要；plan 后变化使 apply 失效，已部署引用后续变化也会阻止新计划，不会在升级时隐式采纳。`deployment-audit` 报告引用改变，但不会修复或覆盖。
+
+边车模式不创建或管理根 Agent 入口或宿主配置，锁中的 `host_status` 为 `NOT_CONFIGURED`。模板或交接资料是否被真实宿主发现/加载没有得到证明。首次部署后，`maef project handover --create ...` 可显式创建/追加项目自有 `.maef/HANDOVER.md`；其摘要只在该显式操作成功后更新到锁中，随后审计可核对该文件。rollback 仍只按本次操作拥有的受管写集执行。任何部署时同名 `.maef` 活动记录、已有不同 profile 的 MAEF 锁、符号链接或前置状态漂移仍按冲突停止；不会自动采纳既有 `.maef` 文件，也不会靠编辑锁或伪造 `user_seeded` 绕过。项目其余未枚举文件保持未知且不扫描、不触碰。
+
+```bash
+maef project deploy --path PROJECT --profile project-sidecar > /tmp/maef-plan.json
+maef project deploy --path PROJECT --profile project-sidecar --apply --plan-file /tmp/maef-plan.json
+```
 
 ## 文件所有权
 
@@ -35,6 +46,8 @@
 4. `.maef/framework.lock.json` 最后替换。它是本地对账数据，不是来源认证/签名，不能证明发布者身份或审批。
 5. 恢复对日志中的每个写路径按当前摘要判为 old/new/external。存在任何 external 则整次停止；resume 只把 old 内容替换成 staged 的 new，new 不重写；rollback 只逆序处理 new，只有摘要仍等于本次 new 才删除创建文件或用摘要正确的备份还原旧文件。重复 resume/rollback 可安全重复。
 6. stage、backup、journal 在 terminal 状态保留，供审查和再次核对。只有显式 `deployment-clean` 可清理 terminal 操作拥有的元数据；活动/未知状态不可清理。
+
+边车 profile 的 project-owned 引用不属于 `journal.writes`。恢复时 resume 要求引用快照仍匹配；rollback 仅处理本次托管资料写入且摘要匹配的路径，绝不回滚外部引用或项目维护的交接记录。
 
 并发/恢复保护针对遵循项目互斥文件的 MAEF 进程；任意编辑器/其他工具无法被 POSIX advisory lock 阻止。在单文件替换前的最后摘要检查到 replace 之间仍存在很短的非合作写入竞态，因此对抗恶意并发写入、跨文件崩溃原子性和硬件断电后的全目录事务不作保证。宿主 Codex 版本/配置加载没有真实端到端证据，不能把 TOML 可解析或 profile 已配置称为 Agent 已加载。
 

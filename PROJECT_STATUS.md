@@ -1,5 +1,13 @@
 # MAEF 项目状态
 
+## 现有项目边车接入与 UIM 试用（2026-11-29，进行中）
+
+用户授权实现通用 `project-sidecar` 部署模式并在新 UIM worktree 试用；两个独立 PR 均不得自动合并。MAEF 功能分支从 PR #4 当前 head `6a1beb334634937b211e6b238e1f8162e662cffd` 派生，PR #4 本身仍待审查。边车模式仅部署 `.maef/templates/{STATUS,WORKLOG,TASK,HANDOVER}.md` 与 `.maef/framework.lock.json`；不创建/管理根 `AGENTS.md` 或现有 Codex 配置，不自动种入活动记录。项目自有文件和活动记录只存外部引用摘要，不进入写集；同名冲突、链接、伪造种子和计划后漂移继续 fail-closed。宿主入口未修改，资料真实加载未验证。
+
+本地实测：部署专项37项通过；完整维护套件118项及20个 subtests 通过；基础套件15+25+6通过；`scripts/verify_environment.py` 与历史原件/边界检查通过。实际命令在 `quality/reports/project-sidecar/verification.json`。历史原件与来源清单不变。UIM 专属内容和实际试用证据只写在 UIM review worktree，不写入本仓库。
+
+MAEF 运行能力接入及 UIM 资料试用尚未完成：下一步先提交并推送本分支取得固定提交和云端 CI，再以该 SHA 在独立 UIM worktree 生成计划；只有目标写集无冲突时才显式 apply。scheduler/lease/fencing/runner 当前未接入或未验证，UIM M0 和业务验收必须按真实结果独立报告。PR链接、UIM试用报告、宿主加载状态不得提前标作完成。
+
 ## M1 部署/交接能力实施（2026-11-29，当前有效）
 
 用户已限定授权 POST_PR3_CAPABILITY_PLAN.md 的 M1/DEP-01～DEP-04。本分支 `feature/m1-deployment-handover` 基于当前 `origin/main` `f9edf1b673cece8fa4597f6b183f992f669420ce`；实施仅写维护源码/模板、CLI、测试、CI及文档，所有部署目标均为临时项目。D1～D3仍待评审。

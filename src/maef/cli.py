@@ -28,7 +28,7 @@ def make_parser():
     v.add_argument('--framework-repo', required=True); v.add_argument('--apply', action='store_true')
     for cmd in ('deploy','upgrade'):
         v = ps.add_parser(cmd); v.add_argument('--path', required=True)
-        v.add_argument('--profile', choices=['single-agent','codex-collaboration'], default='single-agent' if cmd == 'deploy' else None)
+        v.add_argument('--profile', choices=['single-agent','codex-collaboration','project-sidecar'], default='single-agent' if cmd == 'deploy' else None)
         v.add_argument('--apply', action='store_true'); v.add_argument('--plan-file')
     v = ps.add_parser('deployment-audit'); v.add_argument('--path', required=True)
     v = ps.add_parser('recover'); v.add_argument('--path', required=True)

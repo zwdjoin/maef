@@ -1,0 +1,62 @@
+{
+  "status": "LOCAL_VERIFICATION_PASSED_BRANCH_CI_PENDING",
+  "branch": "feature/existing-project-deployment-mode",
+  "base_commit": "6a1beb334634937b211e6b238e1f8162e662cffd",
+  "scope": "explicit existing-project project-sidecar deployment and handover; temporary fixtures only",
+  "commands": [
+    {
+      "command": "PYTHONPATH=\"$PWD/src\" /Users/zwd/work/project/maef/.venv/bin/python -m pytest -q tests/test_deployment.py",
+      "exit_code": 0,
+      "result": "37 passed"
+    },
+    {
+      "command": "PYTHONPATH=\"$PWD/src\" /tmp/maef-contracts-py311/bin/python -m pytest -q",
+      "exit_code": 0,
+      "result": "118 passed, 20 subtests passed"
+    },
+    {
+      "command": "PYTHONPATH=\"$PWD/src\" /Users/zwd/work/project/maef/.venv/bin/python -m unittest discover -s tests -p test_maef.py -v",
+      "exit_code": 0,
+      "result": "15 passed"
+    },
+    {
+      "command": "PYTHONPATH=\"$PWD/src\" /Users/zwd/work/project/maef/.venv/bin/python -m unittest discover -s tests -p test_scope_audit.py -v",
+      "exit_code": 0,
+      "result": "25 passed"
+    },
+    {
+      "command": "PYTHONPATH=\"$PWD/src\" /Users/zwd/work/project/maef/.venv/bin/python -m unittest discover -s tests -p test_history_verifier.py -v",
+      "exit_code": 0,
+      "result": "6 passed"
+    },
+    {
+      "command": "PYTHONPATH=\"$PWD/src\" /Users/zwd/work/project/maef/.venv/bin/python scripts/verify_environment.py",
+      "exit_code": 0,
+      "result": "TOML, generated JSON fields, candidate lock, session capture, SQLite integrity and feedback import PASS; formal JSON Schema, UIM and real Runner not tested"
+    },
+    {
+      "command": "python3 tools/history/verify.py",
+      "exit_code": 0,
+      "result": "PASS_ORIGINALS_AND_BOUNDARIES; 389 source members, 248 physical files, 141 bridge aliases; historical runtime inactive"
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0,
+      "result": "PASS"
+    }
+  ],
+  "coverage": [
+    "sidecar managed templates and lock only; no automatic user-record seeding",
+    "existing root AGENTS.md and Codex config remain byte-identical across apply and upgrade",
+    "project-owned references excluded from journal writes; stale plan, post-install reference drift, post-plan new .maef path, collision, symlink and forged user_seeded reject",
+    "interrupted upgrade rollback and resume; changed external references refuse resume; rollback preserves project files",
+    "explicit handover create/recover updates the observed project-owned digest; later manual edit is preserved and blocks append",
+    "same maintained suite and historical original/boundary checks"
+  ],
+  "not_verified": [
+    "branch GitHub CI (not yet pushed)",
+    "real host loading of deployed materials",
+    "scheduler, lease, fencing, runner, database or UIM runtime acceptance",
+    "non-cooperative concurrent writers and multi-file crash atomicity"
+  ]
+}

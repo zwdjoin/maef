@@ -1,5 +1,13 @@
 # MAEF 跨会话交接
 
+## 现有项目边车试用交接（2026-11-29，当前工作）
+
+本轮具体入口：`docs/contracts/PROJECT_DEPLOYMENT.md` 的 project-sidecar、`docs/restoration/M1-source-map.json`、`docs/restoration/CAPABILITY_STATUS_AFTER_PR3.yaml` 的 `m1_update.existing_project_sidecar`、`quality/reports/project-sidecar/verification.json`。MAEF 功能分支 `feature/existing-project-deployment-mode` 基于 `feature/m1-deployment-handover` head `6a1beb334634937b211e6b238e1f8162e662cffd`；尚待本地提交、推送和 GitHub CI。PR #4 不合并。该实现只保留模板/锁为受管文件，外部项目入口和交接记录不进部署/升级/恢复写集；首次不创建活动记录，显式 handover create 才写项目自有记录。现有 Codex 配置/AGENTS 不动；host status 为 NOT_CONFIGURED。
+
+已实际通过本地专项37、全量118+20 subtests、基础15+25+6、环境探针和历史原件完整性检查。UIM试用另在 `/private/tmp/uim-m1-trial-worktree` 的 `review-maef-m1-trial` 分支进行，初始UIM SHA `9266ea2805f37d75dccfd68f1e870183aa98f356`；只将适配报告、计划、原文件摘要和命令输出放在该UIM评审分支。先完成MAEF commit，再对其固定SHA plan-only，检查 `.maef` active-record guard 和所有 entries，无冲突后才 apply；比较 AGENTS/config、协作记录及 `.git` 的内容/模式/mtime。之后针对 CREATED 的 `UIM-ENG-BOOT-001` 只运行规则允许的只读 M0 结构检查，不伪造 scheduler/lease/fencing，也不改任务、冻结或验收状态。执行显式 handover create/recover，再将UIM专属报告和证据提交、推送为独立PR；不合并。
+
+验收报告需分开：A MAEF M1部署/恢复；B UIM资料部署及文件交接；C scheduler/lease/runner 未实现或未验证；D UIM M0/业务验收依据实际 gate 输出（历史事实为 BLOCKED，不因资料接入改变）。MAEF与UIM均不得发布或自动合并，仓库保护、数据库和UIM既有规则均不变。最新SHA、PR链接、CI和UIM结果完成后再更新本交接。
+
 ## M1 部署/交接能力交付（2026-11-29，当前有效）
 
 先读取 `docs/contracts/PROJECT_DEPLOYMENT.md`、`docs/restoration/M1-source-map.json`、`docs/restoration/CAPABILITY_STATUS_AFTER_PR3.yaml` 的 `m1_update`、`quality/reports/m1-deployment/verification.json`。用户已授权仅实施计划中 M1 的DEP-01～04，D1～D3未批准。本分支从最新 origin/main `f9edf1b673cece8fa4597f6b183f992f669420ce` 建立。PR #4：https://github.com/zwdjoin/maef/pull/4；功能提交 `82f60645b85ce31486b76a285aff41908d8ccd70`，状态提交 `c522fd624820df0a2f4a49df4cb889132e126ae7`。PR head c522fd6 的Python 3.11/3.12/3.13基础与contracts矩阵以及文档检查均通过，详见验证JSON；后续提交须再次核验最新head检查。

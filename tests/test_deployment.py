@@ -321,3 +321,264 @@ def test_cli_plan_apply_audit_and_handover(tmp_path):
     git_after = {p.relative_to(root): (p.read_bytes(), p.stat().st_mode, p.stat().st_mtime_ns)
                  for p in (root / ".git").rglob("*") if p.is_file()}
     assert git_before == git_after
+
+
+def test_project_sidecar_plan_apply_audit_upgrade_preserve_external_and_user_files(tmp_path, monkeypatch):
+    root = _project(tmp_path)
+    project_files = {
+        "AGENTS.md": b"project rules\n",
+        ".codex/config.toml": b"approval_policy = 'never'\n",
+        "README.md": b"project readme\n",
+        "engineering/framework.lock.yaml": b"version: null\n",
+    }
+    for rel, data in project_files.items():
+        target = root / rel; target.parent.mkdir(parents=True, exist_ok=True); target.write_bytes(data)
+
+    plan = deployment.plan(str(root), "project-sidecar")
+    allowed = {
+        ".maef/framework.lock.json", ".maef/STATUS.md", ".maef/WORKLOG.md", ".maef/HANDOVER.md",
+        ".maef/templates/STATUS.md", ".maef/templates/WORKLOG.md",
+        ".maef/templates/TASK.md", ".maef/templates/HANDOVER.md",
+    }
+    assert {entry["path"] for entry in plan["entries"]} <= allowed
+    assert not {"AGENTS.md", ".codex/config.toml"} & {entry["path"] for entry in plan["entries"]}
+    assert set(plan["external_references"]) == set(deployment.PROJECT_OWNED_REFERENCE_PATHS)
+    assert all(ref["owner"] == "project" for ref in plan["external_references"].values())
+    planfile = tmp_path / "sidecar-plan.json"; planfile.write_text(json.dumps(plan))
+    result = deployment.apply(str(root), str(planfile))
+    assert result["status"] == "APPLIED"
+    assert result["user_seed_files"] == []
+    assert not (root / ".maef/HANDOVER.md").exists()
+    assert not (root / ".maef/STATUS.md").exists()
+    assert not (root / ".maef/WORKLOG.md").exists()
+    for rel, data in project_files.items():
+        assert (root / rel).read_bytes() == data
+    lock = json.loads((root / deployment.LOCK).read_text())
+    assert lock["profile"] == "project-sidecar"
+    assert set(lock["managed"]) == set(deployment.PROFILE_FILES["project-sidecar"])
+    assert not {"AGENTS.md", ".codex/config.toml"} & set(lock["managed"])
+    assert lock["host_status"] == "NOT_CONFIGURED"
+    assert lock["user_seeded"] == []
+    assert deployment.audit(str(root))["status"] == "CLEAN"
+
+    user_handover = root / ".maef/HANDOVER.md"
+    assert deployment.handover(str(root), "create", "checkpoint", "recorded", "continue")["status"] == "APPENDED"
+    user_handover_bytes = user_handover.read_bytes()
+    real_resources = deployment._resources
+    monkeypatch.setattr(deployment, "_resources", lambda profile: {
+        **real_resources(profile), ".maef/templates/STATUS.md": b"updated sidecar template\n"
+    })
+    upgrade = deployment.plan(str(root), "project-sidecar")
+    planfile.write_text(json.dumps(upgrade))
+    deployment.apply(str(root), str(planfile))
+    assert user_handover.read_bytes() == user_handover_bytes
+    for rel, data in project_files.items():
+        assert (root / rel).read_bytes() == data
+    assert (root / ".maef/templates/STATUS.md").read_bytes() == b"updated sidecar template\n"
+
+
+def test_project_sidecar_stale_refs_and_same_name_conflicts_fail_closed(tmp_path):
+    root = _project(tmp_path)
+    agents = root / "AGENTS.md"; agents.write_text("original project rules\n")
+    plan = deployment.plan(str(root), "project-sidecar")
+    planfile = tmp_path / "sidecar-stale.json"; planfile.write_text(json.dumps(plan))
+    agents.write_text("project owner updated rules after plan\n")
+    with pytest.raises(MAEFError, match="计划后"):
+        deployment.apply(str(root), str(planfile))
+    assert not (root / deployment.LOCK).exists()
+    assert agents.read_text() == "project owner updated rules after plan\n"
+
+    tracked = _project(tmp_path, "sidecar-existing-reference-drift")
+    tracked_agents = tracked / "AGENTS.md"; tracked_agents.write_text("baseline rules\n")
+    _apply(tracked, tmp_path, "project-sidecar")
+    tracked_agents.write_text("owner edit after installation\n")
+    with pytest.raises(MAEFError, match="不自动采纳"):
+        deployment.plan(str(tracked), "project-sidecar")
+    assert tracked_agents.read_text() == "owner edit after installation\n"
+
+    collision_root = _project(tmp_path, "existing-sidecar-record")
+    existing = collision_root / ".maef/HANDOVER.md"
+    existing.parent.mkdir(parents=True); existing.write_text("pre-existing project record\n")
+    before = existing.read_bytes()
+    collision = deployment.plan(str(collision_root), "project-sidecar")
+    assert next(e for e in collision["entries"] if e["path"] == ".maef/HANDOVER.md")["action"] == "conflict"
+    conflict_file = tmp_path / "sidecar-conflict.json"; conflict_file.write_text(json.dumps(collision))
+    with pytest.raises(MAEFError, match="冲突"):
+        deployment.apply(str(collision_root), str(conflict_file))
+    assert existing.read_bytes() == before
+    assert not (collision_root / deployment.LOCK).exists()
+
+    added_root = _project(tmp_path, "sidecar-new-path")
+    stale = deployment.plan(str(added_root), "project-sidecar")
+    stale_file = tmp_path / "sidecar-new-path.json"; stale_file.write_text(json.dumps(stale))
+    new_record = added_root / ".maef/STATUS.md"; new_record.parent.mkdir(); new_record.write_text("external record\n")
+    with pytest.raises(MAEFError, match="计划后"):
+        deployment.apply(str(added_root), str(stale_file))
+    assert new_record.read_text() == "external record\n"
+    assert not (added_root / deployment.LOCK).exists()
+
+
+def test_project_sidecar_audit_and_rollback_exclude_external_and_user_paths(tmp_path, monkeypatch):
+    root = _project(tmp_path)
+    external = {
+        "AGENTS.md": b"rules\n",
+        ".codex/config.toml": b"sandbox_mode='workspace-write'\n",
+        "engineering/framework.lock.yaml": b"framework: external\n",
+    }
+    for rel, data in external.items():
+        target = root / rel; target.parent.mkdir(parents=True, exist_ok=True); target.write_bytes(data)
+    _apply(root, tmp_path, "project-sidecar")
+    handover = root / ".maef/HANDOVER.md"
+    deployment.handover(str(root), "create", "checkpoint", "preservation test", "continue")
+    handover_before = handover.read_bytes()
+
+    real_resources = deployment._resources
+    monkeypatch.setattr(deployment, "_resources", lambda profile: {
+        **real_resources(profile),
+        ".maef/templates/HANDOVER.md": b"new template one\n",
+        ".maef/templates/STATUS.md": b"new template two\n",
+    })
+    upgrade = deployment.plan(str(root), "project-sidecar")
+    planfile = tmp_path / "sidecar-rollback.json"; planfile.write_text(json.dumps(upgrade))
+    real_replace = os.replace; failed = False
+    def inject(src, dst):
+        nonlocal failed
+        if not failed and Path(dst) == root / ".maef/templates/STATUS.md":
+            failed = True
+            raise RuntimeError("injected sidecar upgrade interruption")
+        return real_replace(src, dst)
+    monkeypatch.setattr(deployment.os, "replace", inject)
+    with pytest.raises(RuntimeError, match="injected sidecar"):
+        deployment.apply(str(root), str(planfile))
+    monkeypatch.setattr(deployment.os, "replace", real_replace)
+    external["AGENTS.md"] = b"project owner changed rules\n"
+    (root / "AGENTS.md").write_bytes(external["AGENTS.md"])
+    audit = deployment.audit(str(root))
+    assert audit["status"] == "ATTENTION"
+    assert next(x for x in audit["external_references"] if x["path"] == "AGENTS.md")["status"] == "PROJECT_OWNED_CHANGED"
+    operation = max((root / deployment.STATE).iterdir(), key=lambda p: p.stat().st_mtime_ns).name
+    assert deployment.recover(str(root), operation, "rollback")["status"] == "rolled_back"
+    assert deployment.recover(str(root), operation, "rollback")["status"] == "rolled_back"
+    for rel, data in external.items():
+        assert (root / rel).read_bytes() == data
+    assert handover.read_bytes() == handover_before
+    journal = json.loads(max((root / deployment.STATE).iterdir(), key=lambda p: p.stat().st_mtime_ns)
+                         .joinpath("journal.json").read_text())
+    assert not set(external) & {write["path"] for write in journal["writes"]}
+    assert not {".maef/HANDOVER.md", ".maef/STATUS.md", ".maef/WORKLOG.md"} & {write["path"] for write in journal["writes"]}
+
+
+def test_project_sidecar_resume_rebuilds_stage_but_refuses_changed_project_file(tmp_path, monkeypatch):
+    root = _project(tmp_path)
+    agents = root / "AGENTS.md"; agents.write_text("original rules\n")
+    plan = deployment.plan(str(root), "project-sidecar")
+    planfile = tmp_path / "sidecar-resume.json"; planfile.write_text(json.dumps(plan))
+    real_replace = os.replace; hit = False
+    def injected(src, dst):
+        nonlocal hit
+        if not hit and Path(dst) == root / ".maef/templates/HANDOVER.md":
+            real_replace(src, dst); hit = True
+            raise RuntimeError("injected sidecar install interruption")
+        return real_replace(src, dst)
+    monkeypatch.setattr(deployment.os, "replace", injected)
+    with pytest.raises(RuntimeError, match="injected sidecar"):
+        deployment.apply(str(root), str(planfile))
+    monkeypatch.setattr(deployment.os, "replace", real_replace)
+    operation = max((root / deployment.STATE).iterdir(), key=lambda p: p.stat().st_mtime_ns).name
+    journal = root / deployment.STATE / operation / "journal.json"
+    record = json.loads(journal.read_text())
+    # Simulate loss of a not-yet-replaced stage file; resume must recreate it
+    # from the profile's own resource mapping, including project-sidecar seeds.
+    missing_stage = root / deployment.STATE / operation / "stage/.maef/templates/STATUS.md"
+    missing_stage.unlink()
+    assert deployment.recover(str(root), operation, "resume")["status"] == "complete"
+    assert (root / ".maef/templates/STATUS.md").is_file()
+    assert not (root / ".maef/HANDOVER.md").exists()
+    assert json.loads((root / deployment.LOCK).read_text())["profile"] == "project-sidecar"
+    assert agents.read_text() == "original rules\n"
+
+    # A later interrupted sidecar operation may not resume against changed
+    # external references. It can still be rolled back by its owned write set.
+    real_resources = deployment._resources
+    monkeypatch.setattr(deployment, "_resources", lambda profile: {
+        **real_resources(profile), ".maef/templates/STATUS.md": b"sidecar next version\n"
+    })
+    update_plan = deployment.plan(str(root), "project-sidecar")
+    planfile.write_text(json.dumps(update_plan))
+    fail_target = root / ".maef/templates/STATUS.md"
+    hit = False
+    def interrupt(src, dst):
+        nonlocal hit
+        if not hit and Path(dst) == fail_target:
+            hit = True
+            raise RuntimeError("interrupted before sidecar template replace")
+        return real_replace(src, dst)
+    monkeypatch.setattr(deployment.os, "replace", interrupt)
+    with pytest.raises(RuntimeError):
+        deployment.apply(str(root), str(planfile))
+    monkeypatch.setattr(deployment.os, "replace", real_replace)
+    operation2 = max((root / deployment.STATE).iterdir(), key=lambda p: p.stat().st_mtime_ns).name
+    agents.write_text("owner changed rules again\n")
+    with pytest.raises(MAEFError, match="项目自有引用"):
+        deployment.recover(str(root), operation2, "resume")
+    assert agents.read_text() == "owner changed rules again\n"
+    assert deployment.recover(str(root), operation2, "rollback")["status"] == "rolled_back"
+    assert agents.read_text() == "owner changed rules again\n"
+
+
+def test_project_sidecar_rejects_reference_links_and_other_profile_locks(tmp_path):
+    root = _project(tmp_path)
+    outside = tmp_path / "outside-config.toml"; outside.write_text("secret\n")
+    (root / ".codex").mkdir()
+    (root / ".codex/config.toml").symlink_to(outside)
+    with pytest.raises(MAEFError, match="链接"):
+        deployment.plan(str(root), "project-sidecar")
+
+    locked = _project(tmp_path, "existing-other-profile-lock")
+    lock_path = locked / deployment.LOCK; lock_path.parent.mkdir()
+    lock_path.write_text(json.dumps({"schema": 1, "profile": "single-agent", "managed": {}, "user_seeded": []}))
+    with pytest.raises(MAEFError, match="其他 profile"):
+        deployment.plan(str(locked), "project-sidecar")
+
+    fake_seed = _project(tmp_path, "forged-sidecar-seed")
+    target = fake_seed / ".maef/HANDOVER.md"; target.parent.mkdir(); target.write_text("pre-existing record\n")
+    refs = deployment._external_references(fake_seed, "project-sidecar")
+    forged = {"schema": 1, "profile": "project-sidecar", "managed": {},
+              "user_seeded": [".maef/HANDOVER.md"], "external_references": refs}
+    (fake_seed / deployment.LOCK).write_text(json.dumps(forged))
+    with pytest.raises(MAEFError, match="框架锁清单无效"):
+        deployment.plan(str(fake_seed), "project-sidecar")
+
+
+def test_project_sidecar_cli_apply_audit_handover_and_recover(tmp_path):
+    root = _project(tmp_path, "sidecar-cli")
+    (root / "AGENTS.md").write_text("external host rules\n")
+    env = dict(os.environ); env["PYTHONPATH"] = str(Path(__file__).resolve().parents[1] / "src")
+    planproc = subprocess.run([sys.executable, "-m", "maef.cli", "project", "deploy", "--path", str(root),
+                               "--profile", "project-sidecar"], capture_output=True, text=True, env=env)
+    assert planproc.returncode == 0, planproc.stderr
+    planfile = tmp_path / "sidecar-cli-plan.json"; planfile.write_text(planproc.stdout)
+    applied = subprocess.run([sys.executable, "-m", "maef.cli", "project", "deploy", "--path", str(root),
+                              "--profile", "project-sidecar", "--apply", "--plan-file", str(planfile)],
+                             capture_output=True, text=True, env=env)
+    assert applied.returncode == 0, applied.stderr
+    assert (root / "AGENTS.md").read_text() == "external host rules\n"
+    hand = subprocess.run([sys.executable, "-m", "maef.cli", "project", "handover", "--path", str(root), "--create",
+                           "--progress", "M0 read-only inspection", "--evidence", "8 checks passed",
+                           "--next", "Keep M0 blocked pending source recovery"],
+                          capture_output=True, text=True, env=env)
+    assert hand.returncode == 0, hand.stderr
+    assert deployment.audit(str(root))["status"] == "CLEAN"
+    recovered = subprocess.run([sys.executable, "-m", "maef.cli", "project", "handover", "--path", str(root), "--recover"],
+                               capture_output=True, text=True, env=env)
+    assert recovered.returncode == 0 and "8 checks passed" in recovered.stdout
+    original_handover = (root / ".maef/HANDOVER.md").read_bytes()
+    (root / ".maef/HANDOVER.md").write_bytes(original_handover + b"\nproject owner edit\n")
+    refused = subprocess.run([sys.executable, "-m", "maef.cli", "project", "handover", "--path", str(root), "--create",
+                              "--progress", "another checkpoint", "--evidence", "manual edit preserved",
+                              "--next", "inspect the difference"], capture_output=True, text=True, env=env)
+    assert refused.returncode != 0
+    assert "摘要不符" in refused.stderr
+    assert (root / ".maef/HANDOVER.md").read_bytes() == original_handover + b"\nproject owner edit\n"
+    lock = json.loads((root / deployment.LOCK).read_text())
+    assert lock["host_status"] == "NOT_CONFIGURED"
