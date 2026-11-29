@@ -1,5 +1,13 @@
 # MAEF 跨会话交接
 
+## 2026-11-29 当前：原生协作进度关联
+
+本轮按用户请求实现需求变更→任务→测试→实现SHA→证据→下一步的项目自有账本，新增maef progress init/record/check/recover；主Agent在分工、测试、提交、阻塞与交接时单点更新。契约docs/contracts/PROJECT_PROGRESS.md；Skill及原TASK/STATUS/WORKLOG/HANDOVER模板同步，不改变原Task/SQLite权威、不新增scheduler。
+
+准确实现6cb4144dbec6d1731aa9ae7c920e53c8cf7c4e41，完整147项与38 subtests、专项19项通过；原生独立评审稳定SHA无阻断。实际需求及测试链保存在.maef/progress.json，证据quality/reports/PROGRESS-001/。失败测试保留，复跑新ID，恢复发现代码/证据变化需复核；账本不认证授权或验收。
+
+当前独立分支feature/progress-traceability-20261129；真实wheel源码外旧能力及新progress检查通过；下一步核对最新PR CI、提交评审，不自动合并。新会话先检查Git，再运行maef progress recover --project ROOT并读取revision/阻塞/下一步。原Skill PR #8已合入main a01ee5b；下方待合并措辞为历史记录。未改UIM、数据库、保护规则、全局Skill或发布。
+
 ## 2026-11-29 Skill主线整合与同步维护
 
 用户已授权Skill能力合main、以后MAEF更新同步Skill、保持原有能力。本分支从main 57f7e6e整合技能分支78f23fd，新增同步实现457e579：canonical Skill随wheel交付到安装前缀share/maef/skills，默认只读CI检查代码/契约/版本/Skill漂移与wheel完整性，显式复核后才refresh清单。AGENTS和docs/contracts/SKILL_SYNC.md记录后续维护约定；外部已复制的用户Skill须显式更新，不自动覆盖或冒充宿主加载。
