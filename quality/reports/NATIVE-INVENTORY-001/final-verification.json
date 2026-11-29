@@ -1,5 +1,5 @@
 {
-  "implementation_commit": "8eb58ac8dae2232b4b33c678b779402e4992c1f3",
+  "implementation_commit": "6f6b339f9a89d2ae98332cd3b9e91cb5d180e4d9",
   "command": [
     "/private/tmp/maef-contracts-py311/bin/python",
     "-m",
@@ -19,7 +19,7 @@
   "test_count": 15,
   "implementation_files": {
     "examples/native_inventory/tests/test_inventory.py": "710f766f55904cf90a95f9c2b7e35af501b666eb3da762310102f1789e37f4d1",
-    "examples/native_inventory/inventory/store.py": "5080822aba2f8a96d0d972b4b140754324e21b92c6282f2d62528d90b947c7f4",
+    "examples/native_inventory/inventory/store.py": "8df31068a1c5ca32db920433073e0b88a77e070cbb6d6d54e53134f52ae9ca4d",
     "examples/native_inventory/inventory/server.py": "f25fad5e5e1561ce79ac004b88078072121c0fd93df1c95c105171405e4b6b72",
     "examples/native_inventory/inventory/__init__.py": "6a5d0ce005a3aa8bd039f6163130dd320b120e00c57a26dc4c862887dfd01e40",
     "examples/native_inventory/inventory/shared.py": "d7f49b375ee6afb7f4b1db0eb106f2a4fbd5a852a005edebf4e48df150111de1",
@@ -34,5 +34,6 @@
     "result": "120 passed, 20 subtests passed",
     "unchanged_paths_since_preparation": []
   },
-  "runtime": "Actual native Agent implementation, independent tests and reviewer; no subprocess model coordinator, no global skill installation or implicit skill auto-loading claim."
+  "runtime": "Actual native Agent implementation, independent tests and reviewer; no subprocess model coordinator, no global skill installation or implicit skill auto-loading claim.",
+  "local_python": "3.11; Python3.12/3.13 must be verified by current remote matrix"
 }

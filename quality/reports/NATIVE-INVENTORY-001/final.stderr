@@ -15,6 +15,6 @@ test_surrogate_name_rejected_without_mutation (test_inventory.StoreTests.test_su
 test_validation_and_failed_updates_preserve_data (test_inventory.StoreTests.test_validation_and_failed_updates_preserve_data) ... ok
 
 ----------------------------------------------------------------------
-Ran 15 tests in 3.294s
+Ran 15 tests in 3.278s
 
 OK

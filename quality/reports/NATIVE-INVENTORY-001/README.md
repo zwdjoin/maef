@@ -36,3 +36,7 @@ SESSION.md记录主Agent实际spawn三个原生子Agent及其写入范围。stor
 ## 边界
 
 仅验证获授权原生Agent协作；没有启用自主全局scheduler/lease/runner、签名审批、数据库迁移、Bridge、自动合并或发布。MAEF核心与UIM不改。后续可用更大真实需求验证跨会话恢复/多模块集成，不将本轮小系统结果等同完整大型系统能力验收。
+
+## Python3.13远端回归增量
+
+首轮head3a66287的远端Ubuntu/Python3.13在循环链接测试失败，3.11/3.12及全部contracts矩阵通过，原始失败证据ci-python313-first-failure.*保留。原因是默认非严格Path.resolve在3.13延迟错误，原修复只转换抛出的RuntimeError不足。修复实现6f6b339f9a89d2ae98332cd3b9e91cb5d180e4d9先严格解析，仅普通FileNotFound回退，测试断言不变；本机3.11重新15项通过，原8eb58ac证据另存。本机没有3.13，当前远端矩阵结果需按PR最新head核对，不把旧head失败抹去。

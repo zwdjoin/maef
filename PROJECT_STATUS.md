@@ -1,5 +1,9 @@
 # MAEF 项目状态
 
+## 2026-11-29 最新补充：跨版本CI驱动修复
+
+首轮CI仅Python3.13的循环链接错误分类失败，失败原件已保存。原作者按strict解析边界修复为6f6b339，测试/契约不放宽，原独立Reviewer再按准确SHA导出复审15项通过、无新增阻断。本机仅3.11；最新Linux/Python矩阵以PR当前head的CI为准。最终本机证据已更新final-verification.json，8eb58ac旧证据另存。Skill增加运行时版本异常语义回归经验。
+
 ## 2026-11-29 真实原生多Agent开发已验证
 
 用户授权真实小系统验证及Skill改进，本轮在validation/native-inventory-20261129独立分支开发本地库存CLI/HTTP系统。三个原生子Agent分别持久层、传输层、独立测试；第四个独立Reviewer审查稳定SHA。契约先提交1207e2b，原实现81d406f，三项真实P2修复8eb58ac，经独立复审关闭；最终新系统15项通过，维护层120+20 subtests通过（维护源码未改），失败证据保留。

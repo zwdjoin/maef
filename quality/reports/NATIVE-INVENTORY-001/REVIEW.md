@@ -29,3 +29,9 @@ PYTHONDONTWRITEBYTECODE=1 /private/tmp/maef-contracts-py311/bin/python \
 实际15 tests，3.132秒，OK，exit0。NI-01～03均关闭；修复差异未发现新增阻断问题。主Agent在准确修复提交另行集成复验15项通过，证据final-verification.json。
 
 限制：macOS/Python3.11，Linux以独立CI为准；网络文件系统、Windows、断电、敌对文件系统及独立凭据/权限隔离均未证明。未将普通本地文件锁称为MAEF调度器或分布式锁。
+
+## Python3.13远端回归增量
+
+首轮head3a66287的远端Ubuntu/Python3.13在循环链接测试失败，3.11/3.12及全部contracts矩阵通过，原始失败证据ci-python313-first-failure.*保留。原因是默认非严格Path.resolve在3.13延迟错误，原修复只转换抛出的RuntimeError不足。修复实现6f6b339f9a89d2ae98332cd3b9e91cb5d180e4d9先严格解析，仅普通FileNotFound回退，测试断言不变；本机3.11重新15项通过，原8eb58ac证据另存。本机没有3.13，当前远端矩阵结果需按PR最新head核对，不把旧head失败抹去。
+
+独立Reviewer已对6f6b339再次git archive复审：15项测试3.422秒、exit0，普通新文件创建及循环链接400另外通过，未发现新增阻断问题。实际本机版本3.11.17，3.13仍须按最新CI判断。
