@@ -6,7 +6,7 @@
 
 本地实测：部署专项37项通过；完整维护套件118项及20个 subtests 通过；基础套件15+25+6通过；`scripts/verify_environment.py` 与历史原件/边界检查通过。实际命令在 `quality/reports/project-sidecar/verification.json`。历史原件与来源清单不变。消费项目专属内容和试用证据仅保存在该项目自己的 review 分支。
 
-MAEF 本轮通用边车能力已提交并推送，PR #5（https://github.com/zwdjoin/maef/pull/5）以 `0c6206859494bc5b40f8ff45bade01a3e518fcd5` 为实现 head；Python 3.11/3.12/3.13 base/contracts 与文档检查全部通过，详见 `quality/reports/project-sidecar/verification.json`。PR 未合并。scheduler/lease/fencing/runner 未接入或未验证；宿主加载未验证。后续只在 MAEF 代码有变更时更新本分支，不把文档测试或消费者试用表述为运行能力验收。
+MAEF 本轮通用边车能力实现提交为 `0c6206859494bc5b40f8ff45bade01a3e518fcd5`；PR #5（https://github.com/zwdjoin/maef/pull/5）base 为 `feature/m1-deployment-handover`。实现提交及状态跟进提交 `971faf8c5f019de4d1f3d84b0e56d589b3314700` 的 Python 3.11/3.12/3.13 base/contracts 与文档检查全部通过，详见 `quality/reports/project-sidecar/verification.json`。PR 未合并。scheduler/lease/fencing/runner 未接入或未验证；宿主加载未验证。后续只在 MAEF 代码有变更时更新本分支，不把文档测试或消费者试用表述为运行能力验收。
 
 ## M1 部署/交接能力实施（2026-11-29，当前有效）
 

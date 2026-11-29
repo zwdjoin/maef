@@ -30,6 +30,7 @@ m1_update:
     base: feature/m1-deployment-handover
     pull_request: https://github.com/zwdjoin/maef/pull/5
     implementation_commit: 0c6206859494bc5b40f8ff45bade01a3e518fcd5
+    status_verification_commit: 971faf8c5f019de4d1f3d84b0e56d589b3314700
     cloud_checks: PASS_ALL_BASE_CONTRACTS_AND_DOCS
     profile: project-sidecar
     behavior: preserves existing host/project files as external references; same-name .maef conflicts remain fail-closed

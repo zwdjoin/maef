@@ -3,6 +3,7 @@
   "branch": "feature/existing-project-deployment-mode",
   "base_commit": "6a1beb334634937b211e6b238e1f8162e662cffd",
   "implementation_commit": "0c6206859494bc5b40f8ff45bade01a3e518fcd5",
+  "status_verification_commit": "971faf8c5f019de4d1f3d84b0e56d589b3314700",
   "pull_request": "https://github.com/zwdjoin/maef/pull/5",
   "pull_request_head_at_ci": "0c6206859494bc5b40f8ff45bade01a3e518fcd5",
   "pull_request_base": "feature/m1-deployment-handover",
@@ -15,6 +16,7 @@
     "contracts_python_3_13": "PASS",
     "document_contract": "PASS"
   },
+  "status_verification_commit_cloud_checks": "All base/contracts Python 3.11/3.12/3.13 and document-contract checks passed after status-only follow-up commit 971faf8c5f019de4d1f3d84b0e56d589b3314700.",
   "scope": "explicit existing-project project-sidecar deployment and handover; temporary fixtures only",
   "commands": [
     {
