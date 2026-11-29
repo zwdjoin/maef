@@ -1,0 +1,33 @@
+{
+  "base_commit": "6fc5d1810f4142b6af5d198e53854976cb07b6d7",
+  "runs": [
+    {
+      "command": "PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 /Users/zwd/work/project/maef/.venv/bin/python -m pytest -q",
+      "exit_code": 1,
+      "evidence": "pytest.stdout",
+      "reason": "Optional contract dependencies missing"
+    },
+    {
+      "command": "PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 /private/tmp/maef-m1-wheel-final/bin/python -m pytest -q",
+      "exit_code": 1,
+      "evidence": "pytest-full.stderr",
+      "reason": "pytest unavailable; environment probe also failed"
+    },
+    {
+      "command": "PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 /private/tmp/maef-contracts-py311/bin/python -m pytest -q",
+      "evidence": "pytest-complete.stdout",
+      "exit_code": 0,
+      "result": "120 passed, 20 subtests passed"
+    },
+    {
+      "command": "/Users/zwd/work/project/maef/.venv/bin/python scripts/validate_mvp.py",
+      "exit_code": 0,
+      "evidence": "smoke.json"
+    },
+    {
+      "command": "/private/tmp/maef-contracts-py311/bin/python tools/history/verify.py",
+      "exit_code": 0,
+      "evidence": "history.json"
+    }
+  ]
+}

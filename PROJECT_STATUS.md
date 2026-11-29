@@ -1,5 +1,11 @@
 # MAEF 项目状态
 
+## 2026-11-29 文件协作MVP已开始实测
+
+用户要求尽快开始MAEF MVP验证，本轮在validation/maef-mvp-20261129独立worktree执行，基线6fc5d18。真实CLI的临时合成项目验证通过：边车保护、测试失败及修复、范围PASS/越界BLOCK、跨进程交接恢复、缺失受管文件拒绝。入口scripts/validate_mvp.py，报告quality/reports/MVP-VALIDATION-001/README.md。维护层全量120 passed、20 subtests passed，历史完整性通过；首次依赖环境失败原始输出保留。
+
+这是现有文件协作MVP的运行验证；样例修复为脚本夹具，不证明独立Reviewer或自主研发闭环。DL-01尚未实现，ADR保持PROPOSED。未启用模型/自动合并、未迁库或改UIM。下一步在已批准小任务试用原生Codex文件协作；若要自主闭环，限定实施DL-01并单独验收。已知引用更新与DEP-FIX缺口不关闭。
+
 ## 2026-11-29 当前有效：PR4/5合并及DEVLOOP-001设计
 
 PR4已合并295197f4c4ba0bf67d43c47ca45aab8ac2524df5，PR5已合并f6e266b0b612ddc1b6b2a6c88840202cade17793；main两项CI成功。旧段落OPEN/堆叠状态仅作历史。本轮从最新main创建review/autonomous-development-loop；无运行核心改动。原始查询/源码摘要/完整性结果见quality/reports/DEVLOOP-001/audit.json。

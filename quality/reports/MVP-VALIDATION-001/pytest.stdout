@@ -1,0 +1,1195 @@
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE..................................... [ 60%]
+................................................             [100%]
+==================================== ERRORS ====================================
+_ ERROR at setup of ContractValidationTests.test_aliases_recursive_aliases_and_expansion_rejected _
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+_ ERROR at setup of ContractValidationTests.test_all_schemas_identical_to_history _
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+______ ERROR at setup of ContractValidationTests.test_cli_json_exit_codes ______
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+__________ ERROR at setup of ContractValidationTests.test_cyclic_link __________
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+_ ERROR at setup of ContractValidationTests.test_declared_date_time_format_cannot_silently_skip _
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+_______ ERROR at setup of ContractValidationTests.test_dependency_cycle ________
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+_________ ERROR at setup of ContractValidationTests.test_depth_budget __________
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+____ ERROR at setup of ContractValidationTests.test_digest_algorithm_frozen ____
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+_______ ERROR at setup of ContractValidationTests.test_digest_tampering ________
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+_ ERROR at setup of ContractValidationTests.test_document_total_bytes_scan_and_diagnostic_budgets _
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+______ ERROR at setup of ContractValidationTests.test_duplicate_identity _______
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+_ ERROR at setup of ContractValidationTests.test_duplicate_keys_all_levels_and_equal_values _
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+_ ERROR at setup of ContractValidationTests.test_empty_project_missing_descriptors _
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+_________ ERROR at setup of ContractValidationTests.test_event_budget __________
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+_ ERROR at setup of ContractValidationTests.test_historical_baseline_not_replaced_by_active_framework _
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+_ ERROR at setup of ContractValidationTests.test_input_ref_is_not_executed_as_schema _
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+_ ERROR at setup of ContractValidationTests.test_invalid_nested_structure_skips_associated_semantics _
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+_ ERROR at setup of ContractValidationTests.test_invalid_yaml_and_multiple_documents _
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+_ ERROR at setup of ContractValidationTests.test_io_and_incomplete_scan_never_pass _
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+_______ ERROR at setup of ContractValidationTests.test_large_file_budget _______
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+_ ERROR at setup of ContractValidationTests.test_leaf_external_and_internal_links_rejected_without_content_leak _
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+_ ERROR at setup of ContractValidationTests.test_merge_keys_explicitly_forbidden _
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+_ ERROR at setup of ContractValidationTests.test_missing_dependencies_structured_and_lazy _
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+_ ERROR at setup of ContractValidationTests.test_missing_or_modified_schema_resources _
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+_______ ERROR at setup of ContractValidationTests.test_missing_reference _______
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+_ ERROR at setup of ContractValidationTests.test_non_string_yaml_keys_are_diagnostics_not_serialization_failures _
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+_ ERROR at setup of ContractValidationTests.test_offline_registry_denies_unknown_https_and_file_refs _
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+___ ERROR at setup of ContractValidationTests.test_parent_directory_symlink ____
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+_ ERROR at setup of ContractValidationTests.test_readonly_files_directories_git_and_no_project_commands _
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+_____ ERROR at setup of ContractValidationTests.test_special_file_rejected _____
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+__ ERROR at setup of ContractValidationTests.test_stale_contract_and_fencing ___
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+_ ERROR at setup of ContractValidationTests.test_unexpected_semantic_failure_is_incomplete _
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+_ ERROR at setup of ContractValidationTests.test_unknown_ref_inside_resource_is_fail_closed _
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+_ ERROR at setup of ContractValidationTests.test_unsupported_version_and_missing_inputs _
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+_ ERROR at setup of ContractValidationTests.test_valid_fixture_and_provenance __
+
+    def _dependencies():
+        try:
+>           import yaml
+E           ModuleNotFoundError: No module named 'yaml'
+
+src/maef/contract_validation.py:68: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class 'test_contract_validation.ContractValidationTests'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.yaml = cv._dependencies()[0]  # deliberate failure if contracts extra is absent
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_contract_validation.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _dependencies():
+        try:
+            import yaml
+            import rfc3339_validator  # required for declared date-time format, not an optional silent no-op
+            from jsonschema import Draft202012Validator, FormatChecker
+            from referencing import Registry, Resource
+            from referencing.exceptions import NoSuchResource
+        except ImportError as exc:
+>           raise InputError('DEPENDENCY_MISSING') from exc
+E           maef.contract_validation.InputError: DEPENDENCY_MISSING
+
+src/maef/contract_validation.py:74: InputError
+=========================== short test summary info ============================
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_aliases_recursive_aliases_and_expansion_rejected
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_all_schemas_identical_to_history
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_cli_json_exit_codes
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_cyclic_link
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_declared_date_time_format_cannot_silently_skip
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_dependency_cycle
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_depth_budget
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_digest_algorithm_frozen
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_digest_tampering
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_document_total_bytes_scan_and_diagnostic_budgets
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_duplicate_identity
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_duplicate_keys_all_levels_and_equal_values
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_empty_project_missing_descriptors
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_event_budget
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_historical_baseline_not_replaced_by_active_framework
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_input_ref_is_not_executed_as_schema
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_invalid_nested_structure_skips_associated_semantics
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_invalid_yaml_and_multiple_documents
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_io_and_incomplete_scan_never_pass
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_large_file_budget
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_leaf_external_and_internal_links_rejected_without_content_leak
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_merge_keys_explicitly_forbidden
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_missing_dependencies_structured_and_lazy
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_missing_or_modified_schema_resources
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_missing_reference
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_non_string_yaml_keys_are_diagnostics_not_serialization_failures
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_offline_registry_denies_unknown_https_and_file_refs
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_parent_directory_symlink
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_readonly_files_directories_git_and_no_project_commands
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_special_file_rejected
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_stale_contract_and_fencing
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_unexpected_semantic_failure_is_incomplete
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_unknown_ref_inside_resource_is_fail_closed
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_unsupported_version_and_missing_inputs
+ERROR tests/test_contract_validation.py::ContractValidationTests::test_valid_fixture_and_provenance
+85 passed, 35 errors, 12 subtests passed in 20.56s
