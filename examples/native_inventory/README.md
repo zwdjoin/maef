@@ -33,3 +33,5 @@ curl -s -H 'Content-Type: application/json' -d '{"delta":-1}' http://127.0.0.1:8
 ```sh
 PYTHONPATH=examples/native_inventory python3 -m unittest discover -s examples/native_inventory/tests -v
 ```
+
+运行边界：使用Unix本地文件锁；本轮在macOS验证，Linux由本分支CI验收。同一目录的库存操作通过目录inode锁保守串行，避免锁文件名占用其他数据路径；不承诺Windows、网络文件系统或断电事务保证。名称须为有效UTF-8文本；循环链接等非法路径按输入错误处理。

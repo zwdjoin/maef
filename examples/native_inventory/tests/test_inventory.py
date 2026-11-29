@@ -63,6 +63,34 @@ class StoreTests(unittest.TestCase):
         self.error('STORAGE_ERROR',500,lambda:self.store.create_item('x','Name',1))
         self.assertEqual(self.path.read_bytes(),bad)
 
+    def test_surrogate_name_rejected_without_mutation(self):
+        self.store.create_item('existing','Valid',2)
+        before=self.path.read_bytes()
+        self.error('INVALID_INPUT',400,lambda:self.store.create_item('SKU',chr(0xD800),1))
+        self.assertEqual(self.path.read_bytes(),before)
+
+    def test_corrupt_surrogate_name_is_storage_error(self):
+        document={'version':1,'items':{'SKU':{'sku':'SKU','name':chr(0xD800),'quantity':1}}}
+        bad=json.dumps(document,ensure_ascii=True).encode('ascii')
+        self.path.write_bytes(bad)
+        self.error('STORAGE_ERROR',500,self.store.list_items)
+        self.assertEqual(self.path.read_bytes(),bad)
+
+    def test_data_filename_matching_other_lock_sidecar_is_independent(self):
+        first=InventoryStore(self.path)
+        second=InventoryStore(Path(str(self.path)+'.lock'))
+        first.create_item('A','Alpha',2)
+        second.create_item('B','Beta',3)
+        self.assertEqual(first.list_items(),[{'sku':'A','name':'Alpha','quantity':2}])
+        self.assertEqual(second.list_items(),[{'sku':'B','name':'Beta','quantity':3}])
+        first.adjust_stock('A',1)
+        self.assertEqual(second.list_items()[0]['quantity'],3)
+
+    def test_self_referential_symlink_is_invalid_path(self):
+        self.path.symlink_to(self.path.name)
+        self.error('INVALID_INPUT',400,lambda:InventoryStore(self.path).list_items())
+        self.assertTrue(self.path.is_symlink())
+
     def test_concurrent_instances_no_lost_updates(self):
         self.store.create_item('x','Count',0)
         def increment(_):
@@ -159,6 +187,12 @@ class HTTPTests(unittest.TestCase):
                 status,data=self.request('POST','/items/B/adjust',body)
                 self.assertEqual((status,data['error']['code']),(400,'INVALID_INPUT'))
         self.assertEqual(self.request('GET','/items')[1]['items'][0]['quantity'],1000000000)
+
+    def test_http_surrogate_name_is_rejected_and_server_survives(self):
+        raw=json.dumps({'sku':'SKU','name':chr(0xD800),'quantity':1},ensure_ascii=True).encode('ascii')
+        status,data=self.request('POST','/items',raw=raw)
+        self.assertEqual((status,data['error']['code']),(400,'INVALID_INPUT'))
+        self.assertEqual(self.request('GET','/items'),(200,{'items':[]}))
 
     def test_no_public_binding(self):
         from inventory.server import make_server

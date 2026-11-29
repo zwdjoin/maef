@@ -11,8 +11,8 @@
 包路径examples/native_inventory/inventory；运行PYTHONPATH=examples/native_inventory python -m inventory --data /tmp/inventory.json <command>。
 
 - shared.py（主Agent）：InventoryError(code,message,status)，属性code/message/status。继承Exception。to_dict()返回{"error":{"code":code,"message":message}}。
-- store.py（storage Agent）：InventoryStore(path)，list_items()->list[dict]，create_item(sku,name,quantity)->dict，adjust_stock(sku,delta)->dict。商品字段恰为sku/name/quantity，按sku排序。错误统一InventoryError，不向调用者泄漏I/O异常正文。缺数据文件为空库，操作加独立文件锁、更新原子替换；同数据文件跨Store/进程并发无丢更新。持久格式内部可选，文件损坏不得静默重建。失败不改变原数据。使用者自行选择本地文件，不作为敌对文件系统安全边界。
-- SKU为ASCII [A-Za-z0-9_-]{1,40}；name为str，trim后1～120字符；quantity为int且非bool，0～1000000000；delta为int且非bool、非0，调整后数量同范围。错误INVALID_INPUT/400，NOT_FOUND/404，DUPLICATE_SKU/409，INSUFFICIENT_STOCK/409，STORAGE_ERROR/500；超上限INVALID_INPUT/400。
+- store.py（storage Agent）：InventoryStore(path)，list_items()->list[dict]，create_item(sku,name,quantity)->dict，adjust_stock(sku,delta)->dict。商品字段恰为sku/name/quantity，按sku排序。错误统一InventoryError，不向调用者泄漏I/O异常正文。缺数据文件为空库，操作使用父目录inode合作flock（同目录不同文件保守串行，不创建可与数据路径碰撞的锁文件）、更新原子替换；同数据文件跨Store/进程并发无丢更新。持久格式内部可选，文件损坏不得静默重建。失败不改变原数据。使用者自行选择本地文件，不作为敌对文件系统安全边界。
+- SKU为ASCII [A-Za-z0-9_-]{1,40}；name为str，trim后1～120字符；quantity为int且非bool，0～1000000000；delta为int且非bool、非0，调整后数量同范围。name需能严格UTF-8编码；无法解析的循环符号链接等无效数据路径统一INVALID_INPUT/400，读写已选存储的I/O错误或损坏数据为STORAGE_ERROR/500。错误INVALID_INPUT/400，NOT_FOUND/404，DUPLICATE_SKU/409，INSUFFICIENT_STOCK/409，STORAGE_ERROR/500；超上限INVALID_INPUT/400。
 - cli.py及__main__.py（transport Agent）：--data必填；list；add SKU --name NAME --quantity INT；adjust SKU --delta INT；serve --port PORT（默认8000）。JSON输出stdout：列表{"items":[...]}、创建/调整{"item":{...}}；错误JSON stderr，业务错误exit2，解析错误沿用argparse exit2。无日志混入JSON。
 - server.py（transport Agent）：make_server(path,host='127.0.0.1',port=0)返回ThreadingHTTPServer供CLI或测试使用；只允许loopback绑定。GET /items ->200 {items:[]}；POST /items body {sku,name,quantity}->201 {item:{}}；POST /items/{sku}/adjust body {delta}->200 {item:{}}。统一错误JSON及上述HTTP状态。拒绝未知字段、非object/畸形JSON、未知路径、超过64KiB body；响应Content-Type application/json; charset=utf-8及Content-Length。无需CORS/浏览器页面。
 

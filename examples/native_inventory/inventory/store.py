@@ -1,6 +1,7 @@
 """Atomic JSON inventory storage for a local Unix filesystem.
 
-All readers and writers use a stable sidecar flock, never the replaced data inode.
+All readers and writers flock the parent directory inode, never a user data name.
+Files in one directory serialize cooperatively; different directories are independent.
 This is cooperative local concurrency, not a hostile-filesystem security boundary.
 """
 from __future__ import annotations
@@ -38,7 +39,12 @@ def _quantity(value):
 def _name(value):
     if not isinstance(value, str) or not 1 <= len(value.strip()) <= 120:
         raise _invalid("name must contain 1 to 120 characters after trimming")
-    return value.strip()
+    value = value.strip()
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        raise _invalid("name must be valid UTF-8 text") from exc
+    return value
 
 
 def _unique_object(pairs):
@@ -54,19 +60,21 @@ class InventoryStore:
     def __init__(self, path):
         try:
             self.path = Path(path).resolve()
-            self.lock_path = self.path.with_name(self.path.name + ".lock")
-        except (TypeError, ValueError, OSError) as exc:
+        except (TypeError, ValueError, OSError, RuntimeError) as exc:
             raise _invalid("data path must be a valid local file path") from exc
 
     @contextmanager
     def _locked(self):
         try:
-            with self.lock_path.open("a+b") as lock:
-                fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+            directory_fd = os.open(self.path.parent, os.O_RDONLY)
+            try:
+                fcntl.flock(directory_fd, fcntl.LOCK_EX)
                 try:
                     yield
                 finally:
-                    fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+                    fcntl.flock(directory_fd, fcntl.LOCK_UN)
+            finally:
+                os.close(directory_fd)
         except OSError as exc:
             raise InventoryError("STORAGE_ERROR", "Unable to access inventory storage", 500) from exc
 
