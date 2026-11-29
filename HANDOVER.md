@@ -1,5 +1,11 @@
 # MAEF 跨会话交接
 
+## 2026-11-29 正式接管复核
+
+本机macOS ARM64，工作区接管时干净。PR #1～#3经GitHub接口核实已合并，PR #4保持OPEN。缺失受管文件保护已在85d965a5a516837d400508540a22ba1d4f04bd5f真实实现，本轮不重复开发。该准确实现提交的部署/恢复专项33项重新通过（exit 0），含缺失文件拒绝、锁及其他文件保持和未管理新资源首次创建；原始输出与命令在quality/reports/takeover-20261129/verification.json。历史测试数不作为本轮结果。
+
+PR #5最新b33dcae已包含本修复，仍以PR #4功能分支为base；后续文档交付通过普通merge同步，不强推。A：部署/恢复专项验证通过；B：消费项目文件协作由其独立PR记录；C：scheduler/lease/fencing/runner/签名治理/DB/Bridge均未因此接入；D：消费项目M0与业务验收无放行。下一步评审PR，不自动合并或发布。
+
 ## 现有项目边车试用交接（2026-11-29，当前工作）
 
 本轮具体入口：`docs/contracts/PROJECT_DEPLOYMENT.md` 的 project-sidecar、`docs/restoration/M1-source-map.json`、`docs/restoration/CAPABILITY_STATUS_AFTER_PR3.yaml` 的 `m1_update.existing_project_sidecar`、`quality/reports/project-sidecar/verification.json`。MAEF 功能分支 `feature/existing-project-deployment-mode` 基于 M1 分支 head `6a1beb334634937b211e6b238e1f8162e662cffd`；实现提交 `0c6206859494bc5b40f8ff45bade01a3e518fcd5`，状态记录跟进提交 `971faf8c5f019de4d1f3d84b0e56d589b3314700`。PR #5（https://github.com/zwdjoin/maef/pull/5）base 为 `feature/m1-deployment-handover`；实现与状态记录提交的7类云端检查均通过，PR 保持 OPEN、不合并。PR #4 未获合并授权，仍保持原状态。实现只保留模板/锁为受管文件，外部项目入口和交接记录不进部署/升级/恢复写集；首次不创建活动记录，显式 handover create 才写项目自有记录。现有 Codex 配置/AGENTS 不动；host status 为 NOT_CONFIGURED。消费项目专属资料和试用证据仅保存在其独立 review 分支。

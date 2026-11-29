@@ -1,0 +1,13 @@
+{
+  "implementation_commit": "85d965a5a516837d400508540a22ba1d4f04bd5f",
+  "command": [
+    "/Users/zwd/work/project/maef/.venv/bin/python",
+    "-m",
+    "pytest",
+    "tests/test_deployment.py",
+    "-q"
+  ],
+  "exit_code": 0,
+  "stdout": ".................................                                        [100%]\n33 passed in 4.99s\n",
+  "stderr": ""
+}

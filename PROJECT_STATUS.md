@@ -1,5 +1,11 @@
 # MAEF 项目状态
 
+## 2026-11-29 正式接管复核
+
+本机macOS ARM64，工作区接管时干净。PR #1～#3经GitHub接口核实已合并，PR #4保持OPEN。缺失受管文件保护已在85d965a5a516837d400508540a22ba1d4f04bd5f真实实现，本轮不重复开发。该准确实现提交的部署/恢复专项33项重新通过（exit 0），含缺失文件拒绝、锁及其他文件保持和未管理新资源首次创建；原始输出与命令在quality/reports/takeover-20261129/verification.json。历史测试数不作为本轮结果。
+
+PR #5最新b33dcae已包含本修复，仍以PR #4功能分支为base；后续文档交付通过普通merge同步，不强推。A：部署/恢复专项验证通过；B：消费项目文件协作由其独立PR记录；C：scheduler/lease/fencing/runner/签名治理/DB/Bridge均未因此接入；D：消费项目M0与业务验收无放行。下一步评审PR，不自动合并或发布。
+
 ## 现有项目边车接入试用（2026-11-29，进行中）
 
 用户授权实现通用 `project-sidecar` 部署模式并在独立消费项目 worktree 试用；MAEF 与消费项目各自保留独立 PR，不自动合并。MAEF 功能分支从 M1 分支 head `6a1beb334634937b211e6b238e1f8162e662cffd` 派生。边车模式仅部署 `.maef/templates/{STATUS,WORKLOG,TASK,HANDOVER}.md` 与 `.maef/framework.lock.json`；不创建/管理根 `AGENTS.md` 或现有 Codex 配置，不自动种入活动记录。项目自有文件和活动记录只存外部引用摘要，不进入写集；同名冲突、链接、伪造种子和计划后漂移继续 fail-closed。宿主入口未修改，资料真实加载未验证。
