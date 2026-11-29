@@ -1,0 +1,41 @@
+{
+  "status": "LOCAL_AND_CLOUD_CI_PASS_AT_C522FD6",
+  "cloud_ci": {
+    "tested_head": "c522fd624820df0a2f4a49df4cb889132e126ae7",
+    "python_run": "https://github.com/zwdjoin/maef/actions/runs/46219406792",
+    "python_result": "success; base and contracts jobs passed on Python 3.11, 3.12, and 3.13",
+    "docs_run": "https://github.com/zwdjoin/maef/actions/runs/46219406864",
+    "docs_result": "success"
+  },
+  "scope": {
+    "branch": "feature/m1-deployment-handover",
+    "base": "origin/main",
+    "project_writes": "temporary projects only",
+    "real_uim_or_model_or_database_used": false,
+    "historical_originals_modified": false,
+    "d1_d3_approved": false
+  },
+  "results": [
+    {"command": ".venv/bin/python -m unittest discover -s tests -p test_maef.py -q", "exit_code": 0, "result": "15 tests passed"},
+    {"command": ".venv/bin/python -m unittest discover -s tests -p test_scope_audit.py -q", "exit_code": 0, "result": "25 tests passed"},
+    {"command": ".venv/bin/python -m unittest discover -s tests -p test_history_verifier.py -q", "exit_code": 0, "result": "6 tests passed"},
+    {"command": ".venv/bin/python -m pytest -q tests/test_deployment.py", "exit_code": 0, "result": "31 tests passed; includes 12 project-file replace fault points, repeat resume/rollback, external-change and journal path escape refusal, same-project flock serialization, two-project isolation, user-file conflicts, unchanged .git fixture, and task record preservation"},
+    {"command": "/tmp/maef-contracts-py311/bin/python -m pytest -q tests", "exit_code": 0, "result": "112 tests passed; 20 subtests passed"},
+    {"command": "/tmp/maef-contracts-py311/bin/python tests/fixtures/contract_validation/verify_reference.py --source historical/originals/core-p2.5/maef_core_p2_5/contracts --output /tmp/maef-m1-reference-final", "exit_code": 0, "result": "26 unchanged historical reference tests passed in temporary copy"},
+    {"command": "/tmp/maef-contracts-py311/bin/python tools/history/verify.py", "exit_code": 0, "result": "PASS_ORIGINALS_AND_BOUNDARIES; 389 source members, 248 physical files, 141 aliases; no history baseline override"},
+    {"command": ".venv/bin/python tests/fixtures/contract_validation/verify_distribution.py --mode base --fixture tests/fixtures/contract_validation/demo-project", "exit_code": 0, "result": "PASS_BASE_WITHOUT_EXTRAS; existing CLI and project deploy/audit/handover work without contracts dependencies"},
+    {"command": "/tmp/maef-contracts-py311/bin/python -m pip wheel --no-deps . --wheel-dir /tmp/maef-m1-wheels-final4", "exit_code": 0, "result": "built maef_core-0.1.0-py3-none-any.whl; SHA-256 727f352d5710e9fb4cef5857ba08fe6c1178cc5c6e1940265960b4aaa790ed40"},
+    {"command": "cd /tmp && PYTHONPATH='' /tmp/maef-m1-wheel-final/bin/python /Users/zwd/work/project/maef/tests/fixtures/contract_validation/verify_distribution.py --mode wheel --fixture /Users/zwd/work/project/maef/tests/fixtures/contract_validation/demo-project", "exit_code": 0, "result": "PASS_WHEEL_OUTSIDE_SOURCE; package loaded from site-packages; 22 schemas and 7 deployment resources present; deploy/upgrade/audit/recover/clean/handover CLI smoke passed"},
+    {"command": "python3 -m json.tool docs/restoration/M1-source-map.json plus SHA-256 comparison of each listed historical path", "exit_code": 0, "result": "source map JSON valid; every cited source SHA-256 matched on disk"}
+  ],
+  "prior_failures_retained_as_context": [
+    {"command": ".venv/bin/python -m pytest -q", "exit_code": 1, "result": "initial base-only environment lacked optional contracts dependencies: 69 passed, 35 errors at that point; final full suite rerun in contracts environment passed 112 tests"},
+    {"result": "first recovery fault-injection draft exposed an incomplete journal inventory: resume skipped files not yet listed. Journal now persists the full write set before staging; all 12 target replacement interruption points subsequently resume successfully."},
+    {"result": "first clean wheel-only install lacked optional contracts extras and failed the contract-registry portion; installed wheel with [contracts] in a fresh environment and reran successfully outside source tree."}
+  ],
+  "not_verified": [
+    "Codex target-host configuration/role loading: CONFIGURED_NOT_HOST_VERIFIED",
+    "adversarial non-cooperating concurrent filesystem writers and cross-file atomic transactions",
+    "production project deployment; UIM; database creation/migration; real model execution"
+  ]
+}

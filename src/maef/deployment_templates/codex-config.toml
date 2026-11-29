@@ -1,0 +1,5 @@
+# MAEF 单个项目级角色配置。继承用户模型与推理设置。
+# 仅启用此角色配置；宿主加载状态需在目标 Codex 环境中实际核验。
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 1

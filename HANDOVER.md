@@ -1,5 +1,25 @@
 # MAEF 跨会话交接
 
+## 2026-11-29 正式接管复核
+
+本机macOS ARM64，工作区接管时干净。PR #1～#3经GitHub接口核实已合并，PR #4保持OPEN。缺失受管文件保护已在85d965a5a516837d400508540a22ba1d4f04bd5f真实实现，本轮不重复开发。该准确实现提交的部署/恢复专项33项重新通过（exit 0），含缺失文件拒绝、锁及其他文件保持和未管理新资源首次创建；原始输出与命令在quality/reports/takeover-20261129/verification.json。历史测试数不作为本轮结果。
+
+PR #5最新b33dcae已包含本修复，仍以PR #4功能分支为base；后续文档交付通过普通merge同步，不强推。A：部署/恢复专项验证通过；B：消费项目文件协作由其独立PR记录；C：scheduler/lease/fencing/runner/签名治理/DB/Bridge均未因此接入；D：消费项目M0与业务验收无放行。下一步评审PR，不自动合并或发布。
+
+## PR #4 受管文件删除保护修复交接（2026-11-29）
+
+审查修复已在 `feature/m1-deployment-handover` 工作树实施：`src/maef/deployment.py` 的 plan 对锁内但磁盘缺失路径返回 `MISSING_MANAGED`；apply 在写入前拒绝，避免无声重建或锁摘要更新。旧资源路径被上游移除而本地也缺失时同样拒绝。锁外新资源仍可 `create`。测试新增删除已管理模板后的无写入保护和合法新增资源；既有恢复/回滚用例运行通过。详细证据见 `quality/reports/m1-deployment/review-fix.json` 与 `tests/test_deployment.py`。
+
+PR #4 是主修复分支；PR #5 以 `feature/m1-deployment-handover` 为 base。修复提交推送后，将 PR #5 的功能分支通过普通 merge 同步主修复分支，禁止 force push。最终核对两个 PR 最新 head/CI；两者保持 OPEN，不合并。
+
+## M1 部署/交接能力交付（2026-11-29，当前有效）
+
+先读取 `docs/contracts/PROJECT_DEPLOYMENT.md`、`docs/restoration/M1-source-map.json`、`docs/restoration/CAPABILITY_STATUS_AFTER_PR3.yaml` 的 `m1_update`、`quality/reports/m1-deployment/verification.json`。用户已授权仅实施计划中 M1 的DEP-01～04，D1～D3未批准。本分支从最新 origin/main `f9edf1b673cece8fa4597f6b183f992f669420ce` 建立。PR #4：https://github.com/zwdjoin/maef/pull/4；功能提交 `82f60645b85ce31486b76a285aff41908d8ccd70`，状态提交 `c522fd624820df0a2f4a49df4cb889132e126ae7`。PR head c522fd6 的Python 3.11/3.12/3.13基础与contracts矩阵以及文档检查均通过，详见验证JSON；后续提交须再次核验最新head检查。
+
+交付含显式 `project deploy/upgrade --apply --plan-file`、deployment-audit、recover resume/rollback、deployment-clean、handover create/recover。计划stdout默认只读，hash绑定源资源及受影响路径前态；框架管理模板可升级，AGENTS/STATUS/WORKLOG/HANDOVER种入后归项目维护。写前持久化完整写集和操作日志，stage/backup/journal保留至显式清理。锁清单最后替换，不宣称多文件事务；发现外部修改即拒绝恢复覆盖。
+
+本地全量维护测试112通过、20 subtests；新部署/恢复用例31通过；历史参考26通过；原件完整性、基础无extras CLI与源码外wheel全流程验证通过。首轮缺少extras和第一版journal恢复缺陷都有记录，已修复后重跑。PR CI以最新head为准。Codex profile只静态配置单个角色，`CONFIGURED_NOT_HOST_VERIFIED`，单Agent文字回退可用；无真实项目/UIM/DB/模型触碰。下一位复查源边界及PR云端检查，不合并。
+
 ## PR #3 合并与后续计划（2026-11-29，当前有效）
 
 用户仅批准head ef368364fc19ef288697b1a705633cea1113ee24；核对目标main、最新14项检查全部成功、reviews/threads/行内评论无阻断。仓库仍未配置required checks。通过expected_head_sha限定的GitHub merge成功合并PR #3，合并点c11b7acc1f279449a9834063404bd0ef9b73424c，本地main已快进同步；功能分支/历史原件/来源/正式标签保留，不发布版本。
