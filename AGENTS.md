@@ -28,3 +28,10 @@
 - 优先复用historical/originals/native-skill-v2.1资料；维护技能位于skills/maef-native-development/SKILL.md。本条不代表已安装或宿主加载成功。
 - 调度器、数据库、Bridge或模型路由不作为默认新增目标。只有原生能力缺口明确且获授权时才增加必要工具；消费项目既有强制执行规则仍需受控变更。
 - 设计方向不自动批准DEVLOOP分项ADR、签名信任、自动合并、消费项目产品范围或对外发布。来源/边界见docs/decisions/NATIVE-FIRST-001.md。
+
+## 框架与Skill同步维护
+
+- 用户要求保留MAEF原有能力，并将维护Skill作为框架组成部分一同更新。核心接口、参考Schema、历史原件及现有CLI不得因Skill路线被静默删改。
+- 改动src/maef、相关docs/contracts、pyproject或维护Skill时，复核其说明和边界，补必要回归，然后显式刷新skills/maef-native-development/sync.json并说明本次复核内容。默认CI只检查，不自动刷新。
+- 运行python scripts/verify_skill_sync.py；交付wheel时增加--wheel检查，保证包中完整Skill与源码一致。摘要同步不替代语义评审或审批。
+- canonical Skill仅维护skills/下的一份，安装包随框架包含同版资料；不自动覆盖全局/消费项目Skill副本，不把文件交付当宿主已加载。
