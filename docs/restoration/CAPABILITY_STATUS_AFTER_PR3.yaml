@@ -24,6 +24,10 @@ m1_update:
   host_status: CONFIGURED_NOT_HOST_VERIFIED
   d1_d3: UNCHANGED_PENDING_REVIEW
   production_uim_database: NOT_AUTHORIZED
+  managed_missing_path_protection:
+    status: IMPLEMENTED_LOCAL_TESTS_PASS_CI_PENDING
+    action: MISSING_MANAGED
+    behavior: refuse_apply_without_recreating_locked_missing_paths_or_refreshing_lock_digest
 capabilities:
 - capability_id: H2-C01
   name: 领域契约/对象追溯/校验器

@@ -1,5 +1,11 @@
 # MAEF 项目状态
 
+## PR #4 受管文件缺失 fail-closed 修复（2026-11-29，当前工作）
+
+审查发现锁仍登记的受管目标文件被删除后，旧 plan 会把它当作新路径 `create`。已在 `feature/m1-deployment-handover` 修复：只要缺失路径仍列于锁清单即输出 `MISSING_MANAGED`；apply 在建 journal/写入之前拒绝。已从新资源集合移除但锁仍登记且目标缺失的路径同样拒绝。仅锁外的缺失新资源允许 `create`。
+
+新增回归覆盖：删除管理模板后拒绝 plan/apply 且锁、其他模板、用户记录不变；允许升级添加未管理的新资源。PR #4 原有升级、resume/rollback、逐写入故障测试保持通过。本地本轮结果见 `quality/reports/m1-deployment/review-fix.json`；云端CI与PR最新head待推送后复核。PR #4/#5 均不自动合并。
+
 ## M1 部署/交接能力实施（2026-11-29，当前有效）
 
 用户已限定授权 POST_PR3_CAPABILITY_PLAN.md 的 M1/DEP-01～DEP-04。本分支 `feature/m1-deployment-handover` 基于当前 `origin/main` `f9edf1b673cece8fa4597f6b183f992f669420ce`；实施仅写维护源码/模板、CLI、测试、CI及文档，所有部署目标均为临时项目。D1～D3仍待评审。
