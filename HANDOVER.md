@@ -1,5 +1,18 @@
 # MAEF 跨会话交接
 
+## PR #3 合并与后续计划（2026-11-29，当前有效）
+
+用户仅批准head ef368364fc19ef288697b1a705633cea1113ee24；核对目标main、最新14项检查全部成功、reviews/threads/行内评论无阻断。仓库仍未配置required checks。通过expected_head_sha限定的GitHub merge成功合并PR #3，合并点c11b7acc1f279449a9834063404bd0ef9b73424c，本地main已快进同步；功能分支/历史原件/来源/正式标签保留，不发布版本。
+
+主线合并点7项检查成功：base/contracts各Python3.11/3.12/3.13+文档，包含原46、完整81、原参考26及源码外wheel验证；原始记录quality/reports/pr3-merge-2026-11-29/main-merge-ci.json。本轮本地只检查历史完整性、文档/台账/路径和Git范围，不把旧测试或静态检查算新运行。后续提交仅状态/计划/验证证据，不改变运行核心，最新main SHA按Git查询，避免自引用。
+
+最新30类台账为docs/restoration/CAPABILITY_STATUS_AFTER_PR3.yaml：2项限定子能力接入（C01/C16）、11项原型/手工部分支持、6项未接入、11项完整接入前置受阻。分类和每项未交付内容明确，不能当生产完成率；C01不含可信审批/域管理/运行loader，C16不证明基线信任或人审。
+
+后续建议和具体决策见docs/restoration/POST_PR3_CAPABILITY_PLAN.md：推荐将C14受控部署升级+C18/C19原生协作资料+C12文件交接子集作为一个可运行批次（部署/检查/升级/恢复/交接），不再机械拆微小PR。三项真正架构决策D1定义权威及派生任务映射、D2外部审批信任根、D3运行库隔离/迁移边界均保持待评审，分别阻塞后续治理/执行/Bridge，不阻塞下一批模板部署设计及临时夹具。
+
+本轮没有实施下一批、批准其他ADR、迁移数据库、修改仓库保护或升级UIM。以上取代历史段落中PR #3 OPEN/待合并等旧阶段状态；下一位先读此节、最新台账、计划及本批证据，再核对Git。下一行动是用户选择是否授权推荐M1范围，而非默认开始开发或部署真实项目。
+
+
 ## H2-C01 限定实施交接（2026-11-29，当前有效）
 
 交付PR：https://github.com/zwdjoin/maef/pull/3 ，base main，保持OPEN不自动合并。功能提交a0cdfff3da8b18c7ff2ddc9d82ce12fbd680af99；测试注入修正提交fa4fed07dafe1a10b2b7298891cb59116eb12b89的14项云端检查全部成功（base/contracts各Python3.11/3.12/3.13+文档，push/PR各一组）。CI完成完整81项、原参考26项及源码目录外wheel验收。原始证据quality/reports/contract-validation/ci-validated-fa4fed0.json；后续仅记录交付，不改变实现，最终head按Git/PR查询。首轮失败及修复保留，不以旧head失败否认已验证新head，也不隐去失败。

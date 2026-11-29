@@ -20,3 +20,5 @@
 2026-11-29 H2-C01最新：只读参考校验CV-01～CV-04获限定实施授权，独立分支完成适配/本地81项与原26项验证、22资源wheel验收，独立PR待审；详见docs/contracts/CONTRACT_VALIDATION.md。其他ADR、Schema语义、数据库、生产和UIM批准不变。
 
 H2-C01正式评审入口：https://github.com/zwdjoin/maef/pull/3 ，OPEN不自动合并；修正测试后的fa4fed0全部14项CI成功，完整证据在quality/reports/contract-validation/，最新head以PR为准。
+
+2026-11-29当前有效：PR #3按精确获批ef36836合并于c11b7acc1f279449a9834063404bd0ef9b73424c，主线7项检查成功。C01/C16仅限定子能力接入；最新台账CAPABILITY_STATUS_AFTER_PR3.yaml和后续计划POST_PR3_CAPABILITY_PLAN.md在docs/restoration/。推荐M1受控部署升级+Native协作/文件交接，仍是计划，不批准新能力实施、ADR、数据库、保护规则或UIM变更。

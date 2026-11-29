@@ -1,0 +1,591 @@
+[
+  {
+    "conclusion": "success",
+    "headSha": "c11b7acc1f279449a9834063404bd0ef9b73424c",
+    "jobs": [
+      {
+        "completedAt": "2026-11-29T01:18:12Z",
+        "conclusion": "success",
+        "databaseId": 141182850569,
+        "name": "contracts (3.12)",
+        "startedAt": "2026-11-29T01:17:32Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-11-29T01:17:33Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-11-29T01:17:32Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:34Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-11-29T01:17:33Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:34Z",
+            "conclusion": "success",
+            "name": "Run actions/setup-python@v5",
+            "number": 3,
+            "startedAt": "2026-11-29T01:17:34Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:58Z",
+            "conclusion": "success",
+            "name": "Full install and all maintained tests (missing extras must fail)",
+            "number": 4,
+            "startedAt": "2026-11-29T01:17:34Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:18:03Z",
+            "conclusion": "success",
+            "name": "Unchanged historical reference 26 regression tests in temporary copy",
+            "number": 5,
+            "startedAt": "2026-11-29T01:17:58Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:18:10Z",
+            "conclusion": "success",
+            "name": "Wheel resources and functionality outside checkout",
+            "number": 6,
+            "startedAt": "2026-11-29T01:18:03Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:18:11Z",
+            "conclusion": "success",
+            "name": "Post Run actions/setup-python@v5",
+            "number": 11,
+            "startedAt": "2026-11-29T01:18:10Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:18:11Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 12,
+            "startedAt": "2026-11-29T01:18:11Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:18:11Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 13,
+            "startedAt": "2026-11-29T01:18:11Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/zwdjoin/maef/actions/runs/46210481056/job/141182850569"
+      },
+      {
+        "completedAt": "2026-11-29T01:17:48Z",
+        "conclusion": "success",
+        "databaseId": 141182850785,
+        "name": "base (3.11)",
+        "startedAt": "2026-11-29T01:17:32Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-11-29T01:17:34Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-11-29T01:17:33Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:35Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-11-29T01:17:34Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:35Z",
+            "conclusion": "success",
+            "name": "Run actions/setup-python@v5",
+            "number": 3,
+            "startedAt": "2026-11-29T01:17:35Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:41Z",
+            "conclusion": "success",
+            "name": "Base install without contracts dependencies",
+            "number": 4,
+            "startedAt": "2026-11-29T01:17:35Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:44Z",
+            "conclusion": "success",
+            "name": "Existing 46 regression tests (base install)",
+            "number": 5,
+            "startedAt": "2026-11-29T01:17:41Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:45Z",
+            "conclusion": "success",
+            "name": "Run /tmp/maef-base/bin/python scripts/verify_environment.py",
+            "number": 6,
+            "startedAt": "2026-11-29T01:17:44Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:45Z",
+            "conclusion": "success",
+            "name": "Run /tmp/maef-base/bin/python tools/history/verify.py",
+            "number": 7,
+            "startedAt": "2026-11-29T01:17:45Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:45Z",
+            "conclusion": "success",
+            "name": "Post Run actions/setup-python@v5",
+            "number": 13,
+            "startedAt": "2026-11-29T01:17:45Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:45Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 14,
+            "startedAt": "2026-11-29T01:17:45Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:45Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 15,
+            "startedAt": "2026-11-29T01:17:45Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/zwdjoin/maef/actions/runs/46210481056/job/141182850785"
+      },
+      {
+        "completedAt": "2026-11-29T01:18:07Z",
+        "conclusion": "success",
+        "databaseId": 141182850828,
+        "name": "contracts (3.13)",
+        "startedAt": "2026-11-29T01:17:32Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-11-29T01:17:34Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-11-29T01:17:33Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:37Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-11-29T01:17:34Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:37Z",
+            "conclusion": "success",
+            "name": "Run actions/setup-python@v5",
+            "number": 3,
+            "startedAt": "2026-11-29T01:17:37Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:56Z",
+            "conclusion": "success",
+            "name": "Full install and all maintained tests (missing extras must fail)",
+            "number": 4,
+            "startedAt": "2026-11-29T01:17:37Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:59Z",
+            "conclusion": "success",
+            "name": "Unchanged historical reference 26 regression tests in temporary copy",
+            "number": 5,
+            "startedAt": "2026-11-29T01:17:56Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:18:04Z",
+            "conclusion": "success",
+            "name": "Wheel resources and functionality outside checkout",
+            "number": 6,
+            "startedAt": "2026-11-29T01:17:59Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:18:04Z",
+            "conclusion": "success",
+            "name": "Post Run actions/setup-python@v5",
+            "number": 11,
+            "startedAt": "2026-11-29T01:18:04Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:18:04Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 12,
+            "startedAt": "2026-11-29T01:18:04Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:18:04Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 13,
+            "startedAt": "2026-11-29T01:18:04Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/zwdjoin/maef/actions/runs/46210481056/job/141182850828"
+      },
+      {
+        "completedAt": "2026-11-29T01:17:48Z",
+        "conclusion": "success",
+        "databaseId": 141182850840,
+        "name": "base (3.12)",
+        "startedAt": "2026-11-29T01:17:32Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-11-29T01:17:33Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-11-29T01:17:33Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:34Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-11-29T01:17:33Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:35Z",
+            "conclusion": "success",
+            "name": "Run actions/setup-python@v5",
+            "number": 3,
+            "startedAt": "2026-11-29T01:17:34Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:41Z",
+            "conclusion": "success",
+            "name": "Base install without contracts dependencies",
+            "number": 4,
+            "startedAt": "2026-11-29T01:17:35Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:45Z",
+            "conclusion": "success",
+            "name": "Existing 46 regression tests (base install)",
+            "number": 5,
+            "startedAt": "2026-11-29T01:17:41Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:46Z",
+            "conclusion": "success",
+            "name": "Run /tmp/maef-base/bin/python scripts/verify_environment.py",
+            "number": 6,
+            "startedAt": "2026-11-29T01:17:45Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:46Z",
+            "conclusion": "success",
+            "name": "Run /tmp/maef-base/bin/python tools/history/verify.py",
+            "number": 7,
+            "startedAt": "2026-11-29T01:17:46Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:46Z",
+            "conclusion": "success",
+            "name": "Post Run actions/setup-python@v5",
+            "number": 13,
+            "startedAt": "2026-11-29T01:17:46Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:46Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 14,
+            "startedAt": "2026-11-29T01:17:46Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:46Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 15,
+            "startedAt": "2026-11-29T01:17:46Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/zwdjoin/maef/actions/runs/46210481056/job/141182850840"
+      },
+      {
+        "completedAt": "2026-11-29T01:18:01Z",
+        "conclusion": "success",
+        "databaseId": 141182850860,
+        "name": "contracts (3.11)",
+        "startedAt": "2026-11-29T01:17:32Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-11-29T01:17:33Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-11-29T01:17:33Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:34Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-11-29T01:17:33Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:35Z",
+            "conclusion": "success",
+            "name": "Run actions/setup-python@v5",
+            "number": 3,
+            "startedAt": "2026-11-29T01:17:34Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:51Z",
+            "conclusion": "success",
+            "name": "Full install and all maintained tests (missing extras must fail)",
+            "number": 4,
+            "startedAt": "2026-11-29T01:17:35Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:53Z",
+            "conclusion": "success",
+            "name": "Unchanged historical reference 26 regression tests in temporary copy",
+            "number": 5,
+            "startedAt": "2026-11-29T01:17:51Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:59Z",
+            "conclusion": "success",
+            "name": "Wheel resources and functionality outside checkout",
+            "number": 6,
+            "startedAt": "2026-11-29T01:17:53Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:59Z",
+            "conclusion": "success",
+            "name": "Post Run actions/setup-python@v5",
+            "number": 11,
+            "startedAt": "2026-11-29T01:17:59Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:59Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 12,
+            "startedAt": "2026-11-29T01:17:59Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:59Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 13,
+            "startedAt": "2026-11-29T01:17:59Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/zwdjoin/maef/actions/runs/46210481056/job/141182850860"
+      },
+      {
+        "completedAt": "2026-11-29T01:17:50Z",
+        "conclusion": "success",
+        "databaseId": 141182850916,
+        "name": "base (3.13)",
+        "startedAt": "2026-11-29T01:17:32Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-11-29T01:17:34Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-11-29T01:17:33Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:35Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-11-29T01:17:34Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:35Z",
+            "conclusion": "success",
+            "name": "Run actions/setup-python@v5",
+            "number": 3,
+            "startedAt": "2026-11-29T01:17:35Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:42Z",
+            "conclusion": "success",
+            "name": "Base install without contracts dependencies",
+            "number": 4,
+            "startedAt": "2026-11-29T01:17:35Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:46Z",
+            "conclusion": "success",
+            "name": "Existing 46 regression tests (base install)",
+            "number": 5,
+            "startedAt": "2026-11-29T01:17:42Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:47Z",
+            "conclusion": "success",
+            "name": "Run /tmp/maef-base/bin/python scripts/verify_environment.py",
+            "number": 6,
+            "startedAt": "2026-11-29T01:17:46Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:47Z",
+            "conclusion": "success",
+            "name": "Run /tmp/maef-base/bin/python tools/history/verify.py",
+            "number": 7,
+            "startedAt": "2026-11-29T01:17:47Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:47Z",
+            "conclusion": "success",
+            "name": "Post Run actions/setup-python@v5",
+            "number": 13,
+            "startedAt": "2026-11-29T01:17:47Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:47Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 14,
+            "startedAt": "2026-11-29T01:17:47Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:47Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 15,
+            "startedAt": "2026-11-29T01:17:47Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/zwdjoin/maef/actions/runs/46210481056/job/141182850916"
+      }
+    ],
+    "status": "completed",
+    "url": "https://github.com/zwdjoin/maef/actions/runs/46210481056"
+  },
+  {
+    "conclusion": "success",
+    "headSha": "c11b7acc1f279449a9834063404bd0ef9b73424c",
+    "jobs": [
+      {
+        "completedAt": "2026-11-29T01:17:36Z",
+        "conclusion": "success",
+        "databaseId": 141182850529,
+        "name": "document-contract",
+        "startedAt": "2026-11-29T01:17:32Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-11-29T01:17:33Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-11-29T01:17:32Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:34Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-11-29T01:17:33Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:34Z",
+            "conclusion": "success",
+            "name": "Required project documents",
+            "number": 3,
+            "startedAt": "2026-11-29T01:17:34Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:34Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 6,
+            "startedAt": "2026-11-29T01:17:34Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-29T01:17:34Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 7,
+            "startedAt": "2026-11-29T01:17:34Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/zwdjoin/maef/actions/runs/46210481060/job/141182850529"
+      }
+    ],
+    "status": "completed",
+    "url": "https://github.com/zwdjoin/maef/actions/runs/46210481060"
+  }
+]

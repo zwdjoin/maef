@@ -1,4 +1,6 @@
-status: H2_C01_LIMITED_IMPLEMENTATION_PR_NOT_MERGED
+current_status_matrix: docs/restoration/CAPABILITY_STATUS_AFTER_PR3.yaml
+merged_commit: c11b7acc1f279449a9834063404bd0ef9b73424c
+status: H2_C01_LIMITED_IMPLEMENTATION_MERGED_MAIN
 previous_matrix: docs/restoration/batch2-capabilities.yaml
 main_base: 493d79b198a837c0d9ca03deae54437c8367d87b
 capabilities:
@@ -6,7 +8,7 @@ capabilities:
   name: 领域契约/对象追溯/校验器
   changed_by_this_pr: true
   subcapability: read-only reference schema/digest/local-reference validation
-  status: INTEGRATED_READ_ONLY_REFERENCE_VALIDATED_PR_PENDING
+  status: INTEGRATED_READ_ONLY_REFERENCE_VALIDATED_MAIN
   implementation: src/maef/contract_validation.py
   source_map: docs/restoration/H2-C01-source-map.json
   acceptance: docs/contracts/CONTRACT_VALIDATION.md

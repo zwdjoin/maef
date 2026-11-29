@@ -1,5 +1,7 @@
 # HIST-002 恢复优先开发计划
 
+> 当前有效（2026-11-29，PR #3合并后）：原件恢复、C16只读范围及C01只读参考校验已经合入main；旧批次序号不再是执行顺序。最新30类事实见docs/restoration/CAPABILITY_STATUS_AFTER_PR3.yaml，候选连贯里程碑及D1/D2/D3见docs/restoration/POST_PR3_CAPABILITY_PLAN.md。推荐下一批M1受控部署/升级/协作资料，不自动实施；真正依赖决策仅阻塞相应后续运行接线。
+
 > 最新覆盖（2026-11-29）：历史原件恢复已完成；H2-C16随PR #2合并点1e173872ccd4bc71027a477dcca2e33d8dd03ea7接入。下一项改为H2-C01只读参考契约校验，详见docs/restoration/NEXT_CAPABILITY_RECOMMENDATION.md，状态PROPOSED。本表旧批次和命令保留为历史来源，不再按其序号机械排期，不授权新能力实施。
 
 > 第一批集成进度：B1/B2/B4原件已在historical/originals隔离恢复，适用基线测试实际通过；无默认运行接入。源表保留原阶段建议，当前结果及下一批scope-audit见docs/restoration/BATCH1.md。本集成尚待PR审查，未合并main/发布。

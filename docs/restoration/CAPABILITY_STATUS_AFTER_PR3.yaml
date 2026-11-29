@@ -1,0 +1,620 @@
+status: POST_PR3_FACTS_AND_PROPOSED_PLAN
+merge_commit: c11b7acc1f279449a9834063404bd0ef9b73424c
+approved_head: ef368364fc19ef288697b1a705633cea1113ee24
+classification_note: INTEGRATED_SCOPED means accepted sub-capability only; PARTIAL includes prototype/manual equivalents,
+  not historical runtime adoption; blockers do not prevent independent research
+counts:
+  INTEGRATED_SCOPED: 2
+  PARTIAL_PROTOTYPE_OR_MANUAL: 11
+  NOT_INTEGRATED: 6
+  BLOCKED_RUNTIME: 11
+plan: docs/restoration/POST_PR3_CAPABILITY_PLAN.md
+capabilities:
+- capability_id: H2-C01
+  name: 领域契约/对象追溯/校验器
+  adoption_status: INTEGRATED_SCOPED
+  current_support: 参考v1.1结构/摘要/本地引用、22资源及离线边界已验收
+  not_delivered: 运行loader、域对象管理、验签与兼容协商未接入
+  blockers_or_dependencies: []
+  next_action: 维护已交付子能力，后续域权威需D1
+  current_or_inspected_entry: src/maef/contract_validation.py
+  historical_sources:
+  - asset_id: H2-A01:004
+    path: historical/originals/core-p2.5/maef_core_p2_5/contracts/tools/validate.py
+  - asset_id: H2-A01:005
+    path: historical/originals/core-p2.5/maef_core_p2_5/contracts/tools/compatibility.py
+  - asset_id: H2-A01:087
+    path: historical/originals/core-p2.5/maef_core_p2_5/maef/contracts.py
+  - asset_id: H2-A01:035
+    path: historical/originals/core-p2.5/maef_core_p2_5/contracts/tests/test_contracts.py
+  historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
+    turn)
+  current_verification: quality/reports/pr3-merge-2026-11-29/main-merge-ci.json
+  architecture_approval: UNCHANGED
+- capability_id: H2-C02
+  name: 需求修订/变更/基线/Relation示例
+  adoption_status: BLOCKED_RUNTIME
+  current_support: 只有原型requirement分类；只读参考校验不等于需求操作闭环
+  not_delivered: 历史契约/示例/治理存在，尚未证明完整CRUD API
+  blockers_or_dependencies:
+  - D1正式需求/任务权威及派生范围映射
+  - 可信写入依赖D2
+  next_action: M2，先复用/API对照，不能自动批准
+  current_or_inspected_entry: src/maef/knowledge.py
+  historical_sources:
+  - asset_id: H2-A01:141
+    path: historical/originals/core-p2.5/maef_core_p2_5/docs/domain-contracts-v1_1.md
+  - asset_id: H2-A01:070
+    path: historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/requirements/revisions/REQ-003/r2.yaml
+  - asset_id: H2-A01:066
+    path: historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/requirements/changes/CR-001.yaml
+  - asset_id: H2-A01:063
+    path: historical/originals/core-p2.5/maef_core_p2_5/contracts/examples/demo-project/requirements/baselines/BL-demo-v1.1.yaml
+  historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
+    turn)
+  current_verification: source inspection and existing records; no new runtime acceptance
+  architecture_approval: UNCHANGED
+- capability_id: H2-C03
+  name: Ed25519审批与操作员工具
+  adoption_status: BLOCKED_RUNTIME
+  current_support: 当前approve是文本actor/evidence，不是认证身份
+  not_delivered: 历史Ed25519/外部TrustStore未接入
+  blockers_or_dependencies:
+  - D2授权主体/信任根管理
+  - H-01通用完成旁路治理
+  next_action: M2离线验签与限定操作员工具
+  current_or_inspected_entry: src/maef/knowledge.py
+  historical_sources:
+  - asset_id: H2-A01:128
+    path: historical/originals/core-p2.5/maef_core_p2_5/maef/governance.py
+  - asset_id: H2-A01:132
+    path: historical/originals/core-p2.5/maef_core_p2_5/scripts/operator_sign.py
+  - asset_id: H2-A01:137
+    path: historical/originals/core-p2.5/maef_core_p2_5/tests/test_p2.py
+  historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
+    turn)
+  current_verification: source inspection and existing records; no new runtime acceptance
+  architecture_approval: UNCHANGED
+- capability_id: H2-C04
+  name: SQLite执行/attempt/CAS/租约/fencing
+  adoption_status: PARTIAL_PROTOTYPE_OR_MANUAL
+  current_support: 原型SQLite revision/lease/fencing可运行；不是历史attempt模型
+  not_delivered: 历史Store/并发恢复未接线
+  blockers_or_dependencies:
+  - 正式接线前D3
+  - H-01/C-01/C-02既有缺陷，未声称修复
+  next_action: M3a先临时库/假Runner验证
+  current_or_inspected_entry: src/maef/storage.py
+  historical_sources:
+  - asset_id: H2-A01:122
+    path: historical/originals/core-p2.5/maef_core_p2_5/maef/store.py
+  - asset_id: H2-A01:134
+    path: historical/originals/core-p2.5/maef_core_p2_5/tests/test_core.py
+  historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
+    turn)
+  current_verification: quality/reports/pr3-merge-2026-11-29/main-merge-ci.json
+  architecture_approval: UNCHANGED
+- capability_id: H2-C05
+  name: 事务Event/Outbox与unknown对账
+  adoption_status: PARTIAL_PROTOTYPE_OR_MANUAL
+  current_support: 原型事务Event/PENDING Outbox
+  not_delivered: 无历史执行intent/投递/unknown对账
+  blockers_or_dependencies:
+  - C04运行语义和外部效果查询
+  next_action: M3a事务内intent/通知分型与对账
+  current_or_inspected_entry: src/maef/storage.py
+  historical_sources:
+  - asset_id: H2-A01:122
+    path: historical/originals/core-p2.5/maef_core_p2_5/maef/store.py
+  - asset_id: H2-A01:033
+    path: historical/originals/core-p2.5/maef_core_p2_5/contracts/runtime/reference_store.py
+  - asset_id: H2-A01:036
+    path: historical/originals/core-p2.5/maef_core_p2_5/contracts/tests/test_runtime.py
+  historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
+    turn)
+  current_verification: quality/reports/pr3-merge-2026-11-29/main-merge-ci.json
+  architecture_approval: UNCHANGED
+- capability_id: H2-C06
+  name: Coordinator计划与有界批调度
+  adoption_status: BLOCKED_RUNTIME
+  current_support: 没有运行时Coordinator
+  not_delivered: 历史sync/plan/schedule/dispatch有源
+  blockers_or_dependencies:
+  - C03/04/05/07
+  - 容量竞争及queued过期证据
+  next_action: M3a有界FakeRunner调度与崩溃夹具
+  current_or_inspected_entry: historical/originals/core-p2.5/maef_core_p2_5/maef/coordinator.py
+  historical_sources:
+  - asset_id: H2-A01:088
+    path: historical/originals/core-p2.5/maef_core_p2_5/maef/coordinator.py
+  - asset_id: H2-A01:134
+    path: historical/originals/core-p2.5/maef_core_p2_5/tests/test_core.py
+  historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
+    turn)
+  current_verification: source inspection and existing records; no new runtime acceptance
+  architecture_approval: UNCHANGED
+- capability_id: H2-C07
+  name: CodexCLI/FakeRunner结果契约
+  adoption_status: BLOCKED_RUNTIME
+  current_support: doctor仅可执行文件检测，不是Runner
+  not_delivered: 历史Fake/Codex CLI Runner未接入
+  blockers_or_dependencies:
+  - C08和结果/权限边界
+  - 真实模型执行授权与sandbox证据
+  next_action: M3a先Fake，M3b受控假命令；真实模型后置
+  current_or_inspected_entry: src/maef/cli.py
+  historical_sources:
+  - asset_id: H2-A01:084
+    path: historical/originals/core-p2.5/maef_core_p2_5/maef/runners.py
+  - asset_id: H2-A01:134
+    path: historical/originals/core-p2.5/maef_core_p2_5/tests/test_core.py
+  historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
+    turn)
+  current_verification: source inspection and existing records; no new runtime acceptance
+  architecture_approval: UNCHANGED
+- capability_id: H2-C08
+  name: 多种Worktree管理/范围检查
+  adoption_status: NOT_INTEGRATED
+  current_support: Git路径审计已在C16，未有历史Worktree生命周期运行模块
+  not_delivered: Task/Attempt隔离、创建清理/恢复未接入
+  blockers_or_dependencies:
+  - 完整流程需Task/Attempt映射
+  next_action: M3b；可先做独立临时Git夹具
+  current_or_inspected_entry: src/maef/scope_audit.py
+  historical_sources:
+  - asset_id: H2-A01:084
+    path: historical/originals/core-p2.5/maef_core_p2_5/maef/runners.py
+  - asset_id: H2-A05:013
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/engine.py
+  - asset_id: H2-A06:015
+    path: historical/originals/framework-v3.3/multi-agent-framework-v3.3/scripts/engine.py
+  historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
+    turn)
+  current_verification: source inspection and existing records; no new runtime acceptance
+  architecture_approval: UNCHANGED
+- capability_id: H2-C09
+  name: QualityGate/集成提交/独立接受收据
+  adoption_status: BLOCKED_RUNTIME
+  current_support: finish只验证非空文件
+  not_delivered: 历史QualityGate/独立接受收据未接入
+  blockers_or_dependencies:
+  - C03/04/07/08
+  - 精确提交/完整树/独立验收身份及H-01
+  next_action: M3b与多步骤证据一起交付
+  current_or_inspected_entry: src/maef/tasks.py
+  historical_sources:
+  - asset_id: H2-A01:121
+    path: historical/originals/core-p2.5/maef_core_p2_5/maef/quality.py
+  - asset_id: H2-A01:137
+    path: historical/originals/core-p2.5/maef_core_p2_5/tests/test_p2.py
+  historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
+    turn)
+  current_verification: source inspection and existing records; no new runtime acceptance
+  architecture_approval: UNCHANGED
+- capability_id: H2-C10
+  name: SessionBridge会话/心跳/消息/游标
+  adoption_status: BLOCKED_RUNTIME
+  current_support: session archive为知识归档，不是SessionBridge
+  not_delivered: 历史心跳/消息/ack/游标未接入
+  blockers_or_dependencies:
+  - C04/05桥接表与D3
+  - actor自述不等于认证身份
+  next_action: M4；文件交接先纳M1
+  current_or_inspected_entry: src/maef/knowledge.py
+  historical_sources:
+  - asset_id: H2-A01:126
+    path: historical/originals/core-p2.5/maef_core_p2_5/maef/session_bridge.py
+  - asset_id: H2-A01:135
+    path: historical/originals/core-p2.5/maef_core_p2_5/tests/test_bridge.py
+  historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
+    turn)
+  current_verification: source inspection and existing records; no new runtime acceptance
+  architecture_approval: UNCHANGED
+- capability_id: H2-C11
+  name: 最小MCP stdio协作接口
+  adoption_status: BLOCKED_RUNTIME
+  current_support: 无当前MCP协作服务
+  not_delivered: 历史stdio接口存在但真实宿主未验
+  blockers_or_dependencies:
+  - C10与项目/会话权限
+  - 真实宿主注册证据
+  next_action: M4与Bridge恢复组合，不造消息服务
+  current_or_inspected_entry: historical/originals/core-p2.5/maef_core_p2_5/maef/session_bridge.py
+  historical_sources:
+  - asset_id: H2-A01:125
+    path: historical/originals/core-p2.5/maef_core_p2_5/maef/mcp_server.py
+  - asset_id: H2-A01:135
+    path: historical/originals/core-p2.5/maef_core_p2_5/tests/test_bridge.py
+  historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
+    turn)
+  current_verification: source inspection and existing records; no new runtime acceptance
+  architecture_approval: UNCHANGED
+- capability_id: H2-C12
+  name: 状态导出/上下文/交接
+  adoption_status: PARTIAL_PROTOTYPE_OR_MANUAL
+  current_support: context.build、四入口及文件交接已可用
+  not_delivered: 历史Bridge状态导出未接入
+  blockers_or_dependencies:
+  - 完整动态导出依赖C10；文件子集无此依赖
+  next_action: M1文件恢复，M4动态导出
+  current_or_inspected_entry: src/maef/context.py
+  historical_sources:
+  - asset_id: H2-A01:126
+    path: historical/originals/core-p2.5/maef_core_p2_5/maef/session_bridge.py
+  - asset_id: H2-A04:023
+    path: historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/references/persistence.md
+  - asset_id: H2-A04:018
+    path: historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/assets/templates/WORKLOG.md
+  historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
+    turn)
+  current_verification: quality/reports/pr3-merge-2026-11-29/main-merge-ci.json
+  architecture_approval: UNCHANGED
+- capability_id: H2-C13
+  name: Editable安装兼容补丁
+  adoption_status: NOT_INTEGRATED
+  current_support: 当前现代pip安装/可选依赖/wheel已验收，非旧P2.5 shim
+  not_delivered: 旧pip兼容shim未移入当前包
+  blockers_or_dependencies: []
+  next_action: KEEP当前构建策略；有明确旧pip需求才验证/适配
+  current_or_inspected_entry: pyproject.toml
+  historical_sources:
+  - asset_id: H2-A01:082
+    path: historical/originals/core-p2.5/maef_core_p2_5/setup.py
+  - asset_id: H2-A01:138
+    path: historical/originals/core-p2.5/maef_core_p2_5/INSTALL_TROUBLESHOOTING.md
+  - asset_id: H2-A01:079
+    path: historical/originals/core-p2.5/maef_core_p2_5/pyproject.toml
+  historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
+    turn)
+  current_verification: source inspection and existing records; no new runtime acceptance
+  architecture_approval: UNCHANGED
+- capability_id: H2-C14
+  name: 多项目部署/managed哈希锁/安全升级
+  adoption_status: PARTIAL_PROTOTYPE_OR_MANUAL
+  current_support: init/integrate/scaffold为候选配置，非历史managed升级
+  not_delivered: managed哈希锁/漂移/安全升级未运行接入
+  blockers_or_dependencies: []
+  next_action: 推荐M1，与Native资料合成一个可运行部署批次
+  current_or_inspected_entry: src/maef/projects.py
+  historical_sources:
+  - asset_id: H2-A05:011
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/multi_agent.py
+  - asset_id: H2-A05:029
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/tests/test_framework.py
+  - asset_id: H2-A05:039
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/templates/project.json
+  - asset_id: H2-A05:041
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/framework.json
+  historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
+    turn)
+  current_verification: source inspection and existing records; no new runtime acceptance
+  architecture_approval: UNCHANGED
+- capability_id: H2-C15
+  name: GitHub当前SHA/非作者/权限人审验证
+  adoption_status: BLOCKED_RUNTIME
+  current_support: 人工通过GitHub API核对PR，不是运行接入历史人审验证器
+  not_delivered: 当前SHA/非作者/权限Gate未接入
+  blockers_or_dependencies:
+  - 真实审核身份/权限政策与受信执行源
+  - 自动Gate/保护变更未授权
+  next_action: 可做只读适配研究；部署仍后置D2和授权
+  current_or_inspected_entry: historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/github_gate.py
+  historical_sources:
+  - asset_id: H2-A05:007
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/github_gate.py
+  - asset_id: H2-A05:040
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/templates/multi-agent-quality.yml
+  historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
+    turn)
+  current_verification: source inspection and existing records; no new runtime acceptance
+  architecture_approval: UNCHANGED
+- capability_id: H2-C16
+  name: 受保护基线Task-ID范围门禁
+  adoption_status: INTEGRATED_SCOPED
+  current_support: 显式scope-audit固定SHA、base任务、merge-base范围已验收
+  not_delivered: 不证明base可信、人审、测试或业务验收
+  blockers_or_dependencies: []
+  next_action: 保持当前子能力；域任务映射等D1，不扩大PASS
+  current_or_inspected_entry: src/maef/scope_audit.py
+  historical_sources:
+  - asset_id: H2-A03:018
+    path: historical/originals/policy-starter/codex-policy-starter-zh/scripts/policy_gate.py
+  - asset_id: H2-A03:017
+    path: historical/originals/policy-starter/codex-policy-starter-zh/policy_tests/test_policy_gate.py
+  - asset_id: H2-A03:009
+    path: historical/originals/policy-starter/codex-policy-starter-zh/.github/workflows/quality-gate.yml
+  - asset_id: H2-A03:020
+    path: historical/originals/policy-starter/codex-policy-starter-zh/tasks/approved/TASK-001.json
+  historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
+    turn)
+  current_verification: quality/reports/pr3-merge-2026-11-29/main-merge-ci.json
+  architecture_approval: UNCHANGED
+- capability_id: H2-C17
+  name: 指标采集/标签同步/成熟窗口聚合
+  adoption_status: NOT_INTEGRATED
+  current_support: 无历史metrics运行模块
+  not_delivered: 历史采集/聚合存在，口径未统一
+  blockers_or_dependencies:
+  - 可先定义来源/分母/窗口，不需批准所有ADR
+  next_action: M5，等待真实可追溯执行事件
+  current_or_inspected_entry: historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/metrics_ingest.py
+  historical_sources:
+  - asset_id: H2-A05:008
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/metrics_ingest.py
+  - asset_id: H2-A05:009
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/github_sync.py
+  - asset_id: H2-A05:013
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/engine.py
+  - asset_id: H2-A04:028
+    path: historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/scripts/metrics-summary.sh
+  historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
+    turn)
+  current_verification: source inspection and existing records; no new runtime acceptance
+  architecture_approval: UNCHANGED
+- capability_id: H2-C18
+  name: 原生Skill模式/角色/持久化工作流
+  adoption_status: PARTIAL_PROTOTYPE_OR_MANUAL
+  current_support: AGENTS有原生协作原则；未安装/激活Skill角色模板
+  not_delivered: 历史Skill原件已恢复，宿主实际加载未验证
+  blockers_or_dependencies: []
+  next_action: M1受控项目级模板；不全局安装、不冒称已加载
+  current_or_inspected_entry: AGENTS.md
+  historical_sources:
+  - asset_id: H2-A04:002
+    path: historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/SKILL.md
+  - asset_id: H2-A04:021
+    path: historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/references/complexity.md
+  - asset_id: H2-A04:022
+    path: historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/references/delegation.md
+  - asset_id: H2-A04:011
+    path: historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/skill/maef/assets/project-template/.codex/config.toml
+  historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
+    turn)
+  current_verification: source inspection and existing records; no new runtime acceptance
+  architecture_approval: UNCHANGED
+- capability_id: H2-C19
+  name: 角色扩展/三种workflow配置
+  adoption_status: PARTIAL_PROTOTYPE_OR_MANUAL
+  current_support: 当前只有部分角色/工作流文档
+  not_delivered: 历史多角色及三workflow配置未激活
+  blockers_or_dependencies: []
+  next_action: M1按最小profile选择；不默认全角色/固定模型
+  current_or_inspected_entry: historical/originals/framework-v3.2/multi-agent-framework-v3/agents
+  historical_sources:
+  - asset_id: H2-A05:022
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/agents/platform_driver.toml
+  - asset_id: H2-A05:021
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/agents/build.toml
+  - asset_id: H2-A05:019
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/agents/integration.toml
+  - asset_id: H2-A05:015
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/workflows/embedded.json
+  - asset_id: H2-A05:016
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/workflows/standard.json
+  - asset_id: H2-A05:017
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/workflows/bugfix.json
+  historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
+    turn)
+  current_verification: source inspection and existing records; no new runtime acceptance
+  architecture_approval: UNCHANGED
+- capability_id: H2-C20
+  name: JSON阶段引擎/修订/文件锁/审计
+  adoption_status: NOT_INTEGRATED
+  current_support: 当前任务使用SQLite，无历史JSON阶段引擎接线
+  not_delivered: POSIX flock引擎存在，状态语义不同
+  blockers_or_dependencies: []
+  next_action: 保留独立参考；不强并为SQLite或重复实现
+  current_or_inspected_entry: historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/engine.py
+  historical_sources:
+  - asset_id: H2-A05:013
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/engine.py
+  - asset_id: H2-A05:030
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/tests/test_engine.py
+  historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
+    turn)
+  current_verification: source inspection and existing records; no new runtime acceptance
+  architecture_approval: UNCHANGED
+- capability_id: H2-C21
+  name: 高影响假设/最小变更/API证据控制
+  adoption_status: PARTIAL_PROTOTYPE_OR_MANUAL
+  current_support: 原型非空证据与文档规则，不是高影响假设/API强验收
+  not_delivered: 历史文本控制未作为可执行Gate接入
+  blockers_or_dependencies:
+  - 项目化验收与真实API/需求来源
+  next_action: M3b/M5复用规则但绑定真实证据
+  current_or_inspected_entry: src/maef/tasks.py
+  historical_sources:
+  - asset_id: H2-A06:015
+    path: historical/originals/framework-v3.3/multi-agent-framework-v3.3/scripts/engine.py
+  - asset_id: H2-A06:020
+    path: historical/originals/framework-v3.3/multi-agent-framework-v3.3/templates/requirements.md
+  - asset_id: H2-A06:022
+    path: historical/originals/framework-v3.3/multi-agent-framework-v3.3/templates/minimal-change.md
+  - asset_id: H2-A06:023
+    path: historical/originals/framework-v3.3/multi-agent-framework-v3.3/templates/api-evidence.md
+  - asset_id: H2-A06:005
+    path: historical/originals/framework-v3.3/multi-agent-framework-v3.3/tests/test_engine.py
+  historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
+    turn)
+  current_verification: source inspection and existing records; no new runtime acceptance
+  architecture_approval: UNCHANGED
+- capability_id: H2-C22
+  name: 两次失败RCA/变更回归记录
+  adoption_status: NOT_INTEGRATED
+  current_support: 无attempt失败/RCA记录器
+  not_delivered: 历史两次失败/RCA/回归记录存在
+  blockers_or_dependencies:
+  - 真实失败事件与回归命令对应
+  next_action: M5；先保留证据不可覆盖策略
+  current_or_inspected_entry: historical/originals/framework-v3.3/multi-agent-framework-v3.3
+  historical_sources:
+  - asset_id: H2-A06:015
+    path: historical/originals/framework-v3.3/multi-agent-framework-v3.3/scripts/engine.py
+  - asset_id: H2-A06:025
+    path: historical/originals/framework-v3.3/multi-agent-framework-v3.3/templates/rca.md
+  - asset_id: H2-A06:005
+    path: historical/originals/framework-v3.3/multi-agent-framework-v3.3/tests/test_engine.py
+  historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
+    turn)
+  current_verification: source inspection and existing records; no new runtime acceptance
+  architecture_approval: UNCHANGED
+- capability_id: H2-C23
+  name: 风险/影响映射配置与执行边界
+  adoption_status: NOT_INTEGRATED
+  current_support: 无自动影响映射
+  not_delivered: 历史risk.paths/impact_map消费边界需核对
+  blockers_or_dependencies:
+  - 配置实际消费和审批边界
+  next_action: M5，不能以配置存在推断自动执行
+  current_or_inspected_entry: historical/originals/framework-v3.3/multi-agent-framework-v3.3
+  historical_sources:
+  - asset_id: H2-A06:002
+    path: historical/originals/framework-v3.3/multi-agent-framework-v3.3/gates/policy.toml
+  - asset_id: H2-A06:015
+    path: historical/originals/framework-v3.3/multi-agent-framework-v3.3/scripts/engine.py
+  - asset_id: H2-A06:021
+    path: historical/originals/framework-v3.3/multi-agent-framework-v3.3/templates/approval.md
+  historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
+    turn)
+  current_verification: source inspection and existing records; no new runtime acceptance
+  architecture_approval: UNCHANGED
+- capability_id: H2-C24
+  name: 构建/测试命令和真实输出采集
+  adoption_status: PARTIAL_PROTOTYPE_OR_MANUAL
+  current_support: 当前CI/质量目录保留真实命令和输出；非通用执行器
+  not_delivered: 历史多步运行证据接线未迁入
+  blockers_or_dependencies:
+  - 受控执行环境和多步证据不覆盖
+  next_action: M3b与质量门禁合并交付
+  current_or_inspected_entry: quality/reports/contract-validation
+  historical_sources:
+  - asset_id: H2-A05:010
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/ci_project.py
+  - asset_id: H2-A05:013
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/engine.py
+  - asset_id: H2-A06:015
+    path: historical/originals/framework-v3.3/multi-agent-framework-v3.3/scripts/engine.py
+  historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
+    turn)
+  current_verification: quality/reports/pr3-merge-2026-11-29/main-merge-ci.json
+  architecture_approval: UNCHANGED
+- capability_id: H2-C25
+  name: CI/CODEOWNERS/PR模板/策略分层
+  adoption_status: PARTIAL_PROTOTYPE_OR_MANUAL
+  current_support: 基础/完整安装和文档CI真实运行；无required checks配置
+  not_delivered: 历史CODEOWNERS/Gate模板未部署
+  blockers_or_dependencies:
+  - 保护规则和自动Gate需独立授权
+  next_action: 保持现有CI，不以模板或人工合并代替受保护Gate
+  current_or_inspected_entry: .github/workflows/ci.yml
+  historical_sources:
+  - asset_id: H2-A03:007
+    path: historical/originals/policy-starter/codex-policy-starter-zh/.github/CODEOWNERS
+  - asset_id: H2-A03:008
+    path: historical/originals/policy-starter/codex-policy-starter-zh/.github/pull_request_template.md
+  - asset_id: H2-A03:013
+    path: historical/originals/policy-starter/codex-policy-starter-zh/docs/POLICY.md
+  - asset_id: H2-A05:040
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/templates/multi-agent-quality.yml
+  - asset_id: H2-A06:018
+    path: historical/originals/framework-v3.3/multi-agent-framework-v3.3/.github/workflows/framework-ci.yml
+  historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
+    turn)
+  current_verification: quality/reports/pr3-merge-2026-11-29/main-merge-ci.json
+  architecture_approval: UNCHANGED
+- capability_id: H2-C26
+  name: 架构/运维/验证报告/模板体系
+  adoption_status: PARTIAL_PROTOTYPE_OR_MANUAL
+  current_support: 原件文档/来源/恢复入口已可读，状态/交接在Git维护
+  not_delivered: 不代表所有架构已批准或自动知识管理已完成
+  blockers_or_dependencies: []
+  next_action: 持续保留勘误与来源；不重复迁入原件
+  current_or_inspected_entry: historical/README.md
+  historical_sources:
+  - asset_id: H2-A01:140
+    path: historical/originals/core-p2.5/maef_core_p2_5/docs/ARCHITECTURE_P1.md
+  - asset_id: H2-A01:145
+    path: historical/originals/core-p2.5/maef_core_p2_5/docs/ARCHITECTURE_P2.md
+  - asset_id: H2-A01:146
+    path: historical/originals/core-p2.5/maef_core_p2_5/docs/ARCHITECTURE_P2_5.md
+  - asset_id: H2-A01:081
+    path: historical/originals/core-p2.5/maef_core_p2_5/VALIDATION_REPORT.md
+  - asset_id: H2-A01:077
+    path: historical/originals/core-p2.5/maef_core_p2_5/VALIDATION_REPORT_P2_5.md
+  - asset_id: H2-A05:003
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/docs/V31_CHANGELOG.md
+  - asset_id: H2-A05:004
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/docs/V32_GUIDE.md
+  - asset_id: H2-A06:012
+    path: historical/originals/framework-v3.3/multi-agent-framework-v3.3/README.md
+  historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
+    turn)
+  current_verification: source inspection and existing records; no new runtime acceptance
+  architecture_approval: UNCHANGED
+- capability_id: H2-C27
+  name: 历史数据格式/fixture/日志与迁移元信息
+  adoption_status: BLOCKED_RUNTIME
+  current_support: 只有历史格式/fixture，无真实旧业务库迁移验收
+  not_delivered: 旧数据无损映射未完成
+  blockers_or_dependencies:
+  - 真实样本及一致备份/恢复证据
+  - D3和具体迁移授权
+  next_action: 先只读格式对照；禁止原地打开未知DB
+  current_or_inspected_entry: historical/manifest.json
+  historical_sources:
+  - asset_id: H2-A01:032
+    path: historical/originals/core-p2.5/maef_core_p2_5/contracts/runtime/schema.sql
+  - asset_id: H2-A01:165
+    path: historical/originals/core-p2.5/maef_core_p2_5/examples/v1_1_demo_reference/.multiagent/project.yaml
+  - asset_id: H2-A05:033
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/templates/state.json
+  - asset_id: H2-A05:034
+    path: historical/originals/framework-v3.2/multi-agent-framework-v3/templates/task.md
+  - asset_id: H2-A06:024
+    path: historical/originals/framework-v3.3/multi-agent-framework-v3.3/templates/task.json
+  historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
+    turn)
+  current_verification: source inspection and existing records; no new runtime acceptance
+  architecture_approval: UNCHANGED
+- capability_id: H2-C28
+  name: 知识正文capture/propose/approve/publish
+  adoption_status: PARTIAL_PROTOTYPE_OR_MANUAL
+  current_support: capture/propose/approve/publish和基础reconcile可用
+  not_delivered: C-03/C-04正文一致性缺口；六包未找到等价正文对账器
+  blockers_or_dependencies:
+  - 残余缺口需保留检索依据，不推断所有历史都没有
+  next_action: 保持已实现部分，专项对账后补缺，不重造Bridge
+  current_or_inspected_entry: src/maef/knowledge.py
+  historical_sources: []
+  historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
+    turn)
+  current_verification: quality/reports/pr3-merge-2026-11-29/main-merge-ci.json
+  architecture_approval: UNCHANGED
+- capability_id: H2-C29
+  name: UIM专属薄适配及验收
+  adoption_status: BLOCKED_RUNTIME
+  current_support: projects.integrate仅候选，不是UIM兼容验收
+  not_delivered: 无已验证UIM专属薄适配
+  blockers_or_dependencies:
+  - UIM真实材料/权限及独立升级授权
+  next_action: 不改UIM；跨namespace映射后独立验收
+  current_or_inspected_entry: src/maef/projects.py
+  historical_sources: []
+  historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
+    turn)
+  current_verification: source inspection and existing records; no new runtime acceptance
+  architecture_approval: UNCHANGED
+- capability_id: H2-C30
+  name: 生产发布来源/远程持久守护/自动业务批准
+  adoption_status: BLOCKED_RUNTIME
+  current_support: 没有生产批准/发行守护/自动业务批准
+  not_delivered: 六包未取得可信生产发行或真实运维证明
+  blockers_or_dependencies:
+  - 可信发行来源/运维架构/生产批准
+  next_action: 保留未证明状态，不能因版本号或CI通过发布
+  current_or_inspected_entry: historical/NOTICE.md
+  historical_sources: []
+  historical_baseline_evidence: quality/reports/hist-002-batch1/final-results.json (prior tests, not rerun this
+    turn)
+  current_verification: source inspection and existing records; no new runtime acceptance
+  architecture_approval: UNCHANGED

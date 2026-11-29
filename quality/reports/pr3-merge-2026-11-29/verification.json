@@ -1,0 +1,53 @@
+{
+  "status": "PASS",
+  "matrix_rows": 30,
+  "counts": {
+    "INTEGRATED_SCOPED": 2,
+    "PARTIAL_PROTOTYPE_OR_MANUAL": 11,
+    "NOT_INTEGRATED": 6,
+    "BLOCKED_RUNTIME": 11
+  },
+  "source_paths_exist": true,
+  "ci_jobs_success": 7,
+  "formal_tags_unchanged": true,
+  "feature_branch_preserved": true,
+  "commands": [
+    {
+      "command": [
+        "/private/tmp/maef-contracts-py311/bin/python",
+        "tools/history/verify.py"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"status\": \"PASS_ORIGINALS_AND_BOUNDARIES\",\n  \"source_members\": 389,\n  \"physical_files\": 248,\n  \"bridge_aliases\": 141,\n  \"batch1_core_baseline_checked\": false,\n  \"default_runtime\": \"src/maef 0.1.0\",\n  \"historical_runtime_activated\": false,\n  \"license_status\": \"NO_EXPLICIT_HISTORICAL_LICENSE_FOUND_NOT_RELICENSED\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--exit-code",
+        "c11b7acc1f279449a9834063404bd0ef9b73424c",
+        "--",
+        "src",
+        "tests",
+        "pyproject.toml",
+        ".github",
+        "historical"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "notes": "No local full suite rerun in this documentation-only turn; merged main CI supplies actual suite/wheel evidence; other historical families not rerun."
+}
