@@ -14,3 +14,5 @@
 本Skill随MAEF wheel交付到安装环境的share/maef/skills/maef-native-development；不会自动写全局Codex配置或覆盖已安装的用户Skill。若曾把Skill复制到其他位置，需要按新版本差异显式更新那份副本，不能把包内更新称为外部副本已加载。
 
 - 原生进度关联：`maef progress init/record/check/recover`显式启用项目自有账本，保留变更/任务/测试/实现提交与修订检查点。check/recover只读，不启动SQLite、不执行测试命令或自动接管任务；它的描述性阶段不替代现有正式Task状态。
+
+已有project-sidecar引用正常变化时，使用`maef project reference-review --path ROOT --reference PATH --evidence REVIEW`只读复核计划；显式`--apply --plan-file PLAN`只更新已登记项目引用摘要，恢复使用`reference-review-recover`。首次部署无锁仍重新deploy plan，不伪造已部署。复核证据摘要不认证审批，未列变化或旧部署未完成先阻断；旧handover双写风险未关闭，独立试用可用单独规划的项目报告交接。不得编辑锁来消除漂移。

@@ -30,6 +30,11 @@ def make_parser():
         v = ps.add_parser(cmd); v.add_argument('--path', required=True)
         v.add_argument('--profile', choices=['single-agent','codex-collaboration','project-sidecar'], default='single-agent' if cmd == 'deploy' else None)
         v.add_argument('--apply', action='store_true'); v.add_argument('--plan-file')
+    v = ps.add_parser('reference-review'); v.add_argument('--path', required=True)
+    v.add_argument('--reference', action='append', default=[]); v.add_argument('--evidence')
+    v.add_argument('--apply', action='store_true'); v.add_argument('--plan-file')
+    v = ps.add_parser('reference-review-recover'); v.add_argument('--path', required=True)
+    v.add_argument('--operation', required=True); v.add_argument('--action', required=True, choices=['resume','rollback'])
     v = ps.add_parser('deployment-audit'); v.add_argument('--path', required=True)
     v = ps.add_parser('recover'); v.add_argument('--path', required=True)
     v.add_argument('--operation', required=True); v.add_argument('--action', required=True, choices=['resume','rollback'])
@@ -120,6 +125,16 @@ def execute(a):
                 return deployment.apply(a.path, a.plan_file)
             if a.plan_file: raise MAEFError('--plan-file is valid only with --apply')
             return deployment.plan(a.path, a.profile)
+        if a.cmd == 'reference-review':
+            from . import reference_review
+            if a.apply:
+                if not a.plan_file or a.reference or a.evidence: raise MAEFError('--apply requires only --plan-file')
+                return reference_review.apply(a.path, a.plan_file)
+            if a.plan_file or not a.reference or not a.evidence: raise MAEFError('plan requires --reference and --evidence')
+            return reference_review.plan(a.path, a.reference, a.evidence)
+        if a.cmd == 'reference-review-recover':
+            from .reference_review import recover
+            return recover(a.path, a.operation, a.action)
         if a.cmd == 'deployment-audit':
             from .deployment import audit
             return audit(a.path)
@@ -194,7 +209,7 @@ def main():
         return 2
     except OSError as e:
         if 'args' in locals() and (args.area == 'progress' or (args.area == 'project' and args.cmd in (
-                'deploy', 'upgrade', 'deployment-audit', 'recover', 'deployment-clean', 'handover'))):
+                'deploy', 'upgrade', 'deployment-audit', 'recover', 'deployment-clean', 'handover', 'reference-review', 'reference-review-recover'))):
             print(f'MAEF 错误: {e}', file=sys.stderr)
             return 2
         raise
