@@ -146,3 +146,32 @@ def test_malformed_journal_cli_no_traceback(project,tmp_path,payload):
     result=subprocess.run([sys.executable,'-m','maef.cli','project','reference-review-recover','--path',str(project),'--operation',operation,'--action','resume'],env=env,text=True,capture_output=True)
     assert result.returncode==2
     assert 'Traceback' not in result.stderr
+
+
+def test_empty_evidence_deleted_after_apply_is_rejected(project,tmp_path):
+    (project/'review.txt').write_bytes(b'')
+    (project/'AGENTS.md').write_text('new')
+    filename=save(tmp_path,r.plan(str(project),['AGENTS.md'],'review.txt'))
+    operation=r.apply(str(project),filename)['operation']
+    (project/'review.txt').unlink()
+    before=(project/d.LOCK).read_bytes()
+    for action in ('resume','rollback'):
+        with pytest.raises(MAEFError): r.recover(str(project),operation,action)
+    with pytest.raises(MAEFError): r.apply(str(project),filename)
+    assert (project/d.LOCK).read_bytes()==before
+
+
+def test_staged_lock_interruption_reconciles(project,tmp_path,monkeypatch):
+    (project/'AGENTS.md').write_text('new')
+    filename=save(tmp_path,r.plan(str(project),['AGENTS.md'],'review.txt'))
+    replace=os.replace
+    def fail(source,target):
+        if Path(source).name=='lock.tmp': raise OSError('injected before replace')
+        return replace(source,target)
+    with monkeypatch.context() as patch:
+        patch.setattr(os,'replace',fail)
+        with pytest.raises(OSError): r.apply(str(project),filename)
+    journals=list((project/'.maef/deployments').glob('*/journal.json'))
+    journal=next(json.loads(x.read_text()) for x in journals if json.loads(x.read_text()).get('kind')=='reference-review')
+    assert r.recover(str(project),journal['operation'],'resume')['status']=='complete'
+    assert d.audit(str(project))['status']=='CLEAN'

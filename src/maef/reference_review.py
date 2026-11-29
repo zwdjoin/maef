@@ -86,15 +86,20 @@ def _finish(root,j,jpath,action):
     p=j['plan'];raw=d._read(root,d.LOCK)
     for side in ('before','after'):
         if d._sha(j[side].encode())!=j[side+'_sha256']: raise MAEFError('日志摘要不匹配')
-    if _head(root)!=p['head'] or d._sha(d._read(root,p['evidence']) or b'')!=p['evidence_sha256'] or d._external_references(root,'project-sidecar')!=p['observed']: raise MAEFError('恢复前置状态变化')
+    evidence=d._read(root,p['evidence'])
+    if evidence is None or _head(root)!=p['head'] or d._sha(evidence)!=p['evidence_sha256'] or d._external_references(root,'project-sidecar')!=p['observed']: raise MAEFError('恢复前置状态变化')
     if any(x['status']!='CLEAN' for x in d.audit(str(root))['managed']): raise MAEFError('受管文件漂移')
     if raw not in (j['before'].encode(),j['after'].encode()): raise MAEFError('锁被外部修改；拒绝覆盖')
     target='after' if action=='resume' else 'before'
+    target_path=d._check_tree(root,d.LOCK);tmp=jpath.parent/'lock.tmp'
+    if tmp.is_symlink() or (tmp.exists() and (not tmp.is_file() or tmp.read_bytes() not in (j['before'].encode(),j['after'].encode()))):
+        raise MAEFError('未知锁暂存结果；先对账')
     if raw!=j[target].encode():
-        target_path=d._check_tree(root,d.LOCK);tmp=jpath.parent/'lock.tmp'
-        if tmp.exists() or tmp.is_symlink(): raise MAEFError('未知锁暂存结果；先对账')
-        with tmp.open('xb') as f:
-            f.write(j[target].encode());f.flush();os.fsync(f.fileno())
+        if tmp.exists() and tmp.read_bytes()!=j[target].encode(): raise MAEFError('暂存结果与恢复方向不匹配')
+        if not tmp.exists():
+            with tmp.open('xb') as f:
+                f.write(j[target].encode());f.flush();os.fsync(f.fileno())
+            d._fsync_dir(tmp.parent)
         os.replace(tmp,target_path);d._fsync_dir(target_path.parent)
     j['state']='complete' if action=='resume' else 'rolled_back';_persist(jpath,j)
     return dict(status=j['state'],operation=j['operation'],writes=[d.LOCK])
@@ -153,6 +158,9 @@ recover = _boundary(recover)
 
 def _persist(path, value):
     temporary=path.with_suffix('.tmp')
-    if temporary.exists() or temporary.is_symlink():
-        raise MAEFError('未知journal暂存结果；先对账')
+    if temporary.is_symlink(): raise MAEFError('链接journal暂存路径')
+    if temporary.exists():
+        if not temporary.is_file() or temporary.read_bytes()!=d._json(value): raise MAEFError('未知journal暂存结果；先对账')
+        os.replace(temporary,path);d._fsync_dir(path.parent)
+        return
     d._persist(path,value)
