@@ -3,7 +3,8 @@ on:
   push:
   pull_request:
 jobs:
-  test:
+  base:
+    name: base (${{ matrix.python-version }})
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -11,12 +12,49 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # verifier regression reads the preserved batch-1 baseline commit
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - run: python -m pip install -e .
-      - run: python -m unittest discover -s tests -v
-      - run: maef --version
-      - run: python scripts/verify_environment.py
-      - run: python tools/history/verify.py
+      - name: Base install without contracts dependencies
+        run: |
+          python -m venv /tmp/maef-base
+          /tmp/maef-base/bin/python -m pip install -e .
+          /tmp/maef-base/bin/python tests/fixtures/contract_validation/verify_distribution.py --mode base --fixture tests/fixtures/contract_validation/demo-project
+      - name: Existing 46 regression tests (base install)
+        run: |
+          /tmp/maef-base/bin/python -m unittest discover -s tests -p test_maef.py -v
+          /tmp/maef-base/bin/python -m unittest discover -s tests -p test_scope_audit.py -v
+          /tmp/maef-base/bin/python -m unittest discover -s tests -p test_history_verifier.py -v
+      - run: /tmp/maef-base/bin/python scripts/verify_environment.py
+      - run: /tmp/maef-base/bin/python tools/history/verify.py
+  contracts:
+    name: contracts (${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Full install and all maintained tests (missing extras must fail)
+        run: |
+          python -m venv /tmp/maef-full
+          /tmp/maef-full/bin/python -m pip install -e '.[contracts]' pytest
+          /tmp/maef-full/bin/python -m unittest discover -s tests -v
+          /tmp/maef-full/bin/python tools/history/verify.py
+      - name: Unchanged historical reference 26 regression tests in temporary copy
+        run: /tmp/maef-full/bin/python tests/fixtures/contract_validation/verify_reference.py --source historical/originals/core-p2.5/maef_core_p2_5/contracts --output /tmp/maef-reference-results
+      - name: Wheel resources and functionality outside checkout
+        shell: bash
+        run: |
+          /tmp/maef-full/bin/python -m pip wheel --no-deps . --wheel-dir /tmp/maef-wheels
+          python -m venv /tmp/maef-wheel
+          wheels=(/tmp/maef-wheels/*.whl)
+          /tmp/maef-wheel/bin/python -m pip install "${wheels[0]}[contracts]"
+          cd /tmp
+          PYTHONPATH='' /tmp/maef-wheel/bin/python "$GITHUB_WORKSPACE/tests/fixtures/contract_validation/verify_distribution.py" --mode wheel --fixture "$GITHUB_WORKSPACE/tests/fixtures/contract_validation/demo-project"

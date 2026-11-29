@@ -1,0 +1,14 @@
+schema_version: '1.1'
+project_id: demo-project
+runner_id: demo-codex
+adapter_name: codex
+adapter_version: 1.1.0
+runtime_version: unverified
+supported_capabilities:
+- structured_result
+- sandboxed_workspace
+probe:
+  method: illustrative_fixture
+  status: illustrative_unverified
+  probe_ref: DEMO-ONLY
+  observed_at: '2026-10-20T08:00:00Z'

@@ -1,0 +1,36 @@
+schema_version: '1.1'
+project_id: demo-project
+id: REQ-003
+revision: 2
+governance_status: approved
+content:
+  title: 失败任务恢复
+  kind: functional
+  statement: 支持从已持久化检查点恢复可恢复的失败任务，避免重复提交已成功结果。
+  rationale: 确保恢复的可验证性和幂等提交。
+  origin:
+    kind: human_request
+    ref: DISCUSSION-DEMO-001
+    summary: 演示用需求来源，非真实审批
+  owner_module: scheduler
+  affected_modules:
+  - storage
+  - logging
+  parent_id: null
+  priority: high
+  acceptance_criteria:
+  - id: AC-01
+    criterion: 任务可从有效检查点恢复
+    verification: test
+  - id: AC-02
+    criterion: 恢复时不会重复提交结果
+    verification: test
+  assumptions: []
+  open_questions: []
+  in_scope:
+  - 本地任务恢复
+  out_of_scope:
+  - 跨节点自动迁移
+content_digest: sha256:8292ffbeaaaf58f7178873d5e0eb9691a8ddda220903f36ddb62226538e79e00
+approval_decision_id: DEC-012
+created_at: '2026-10-20T08:00:00Z'

@@ -1,0 +1,14 @@
+schema_version: '1.1'
+project_id: demo-project
+requirements:
+  require_human_semantic_approval: true
+  immutable_approved_revisions: true
+delivery:
+  require_sealed_baseline: true
+  require_test_evidence: true
+execution:
+  max_parallel_agents: 3
+  protected_paths:
+  - requirements/**
+  - .multiagent/policy.yaml
+  - .multiagent/framework.lock.yaml

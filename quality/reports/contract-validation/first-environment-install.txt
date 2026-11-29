@@ -1,0 +1,5 @@
+WARNING: The directory '/Users/zwd/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+ERROR: File "setup.py" or "setup.cfg" not found. Directory cannot be installed in editable mode: /Users/zwd/work/project/maef
+(A "pyproject.toml" file was found, but editable mode currently requires a setuptools-based build.)
+WARNING: You are using pip version 21.2.4; however, version 26.0.1 is available.
+You should consider upgrading via the '/private/tmp/maef-contracts-full/bin/python -m pip install --upgrade pip' command.

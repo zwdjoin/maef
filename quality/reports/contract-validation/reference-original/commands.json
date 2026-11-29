@@ -1,0 +1,16 @@
+[
+  {
+    "mode": "original",
+    "command": [
+      "/private/tmp/maef-contracts-py311/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "-p",
+      "no:cacheprovider"
+    ],
+    "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef reference original xu0ikvtd/contracts",
+    "exit_code": 0,
+    "output": "original.txt"
+  }
+]

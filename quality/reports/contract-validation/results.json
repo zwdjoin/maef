@@ -1,0 +1,48 @@
+{
+  "status": "ALL_REQUIRED_LOCAL_CHECKS_PASSED",
+  "main_base": "493d79b198a837c0d9ca03deae54437c8367d87b",
+  "branch": "feature/reference-contract-validation",
+  "existing_base_tests": 46,
+  "new_maintained_tests": 35,
+  "full_maintained_tests": 81,
+  "historical_reference_tests": 26,
+  "schemas": 22,
+  "fixture_approval": "FICTIONAL_FIXTURE_ONLY",
+  "wheel": {
+    "file": "maef_core-0.1.0-py3-none-any.whl",
+    "sha256": "ce03fb55d1082a12e6cfee50eb75d60e04188c6a22ec79b5c463bd258805bc02",
+    "resources": 22,
+    "outside_source": true,
+    "origin": "/private/tmp/maef-contracts-final-wheel-env/lib/python3.11/site-packages/maef/__init__.py"
+  },
+  "initial_failures": [
+    "default python3 was 3.9/old pip; corrected to project Python3.11 independent env",
+    "legacy interpreter resolved its own maef; corrected to independent maintained installation",
+    "first new test used schema-invalid epoch0; changed to structurally valid mismatched epoch2"
+  ],
+  "initial_parity_comparison": {
+    "original_tests": "26 passed",
+    "maintained_shim": "25 passed, 1 failed: original test expects semantic fencing after structurally invalid epoch=0",
+    "interpretation": "Required structural-failure skip differs intentionally; not claimed as maintained parity pass, historical tests unchanged",
+    "evidence": "initial-parity-comparison/maintained-parity.txt"
+  },
+  "protected_paths_unchanged": true,
+  "ci": {
+    "validated_head": "fa4fed07dafe1a10b2b7298891cb59116eb12b89",
+    "checks": 14,
+    "conclusion": "SUCCESS",
+    "evidence": "ci-validated-fa4fed0.json"
+  },
+  "limits": [
+    "read-only reference sub-capability only; not runtime loader or compatibility negotiation",
+    "no external approval identity/signature, Git attestation, DB, UIM or production approval",
+    "POSIX no-follow descriptors; budgets are not OS CPU/memory isolation; hostile concurrent rename is not an atomic snapshot"
+  ],
+  "initial_cloud_failure": {
+    "head": "a0cdfff3da8b18c7ff2ddc9d82ce12fbd680af99",
+    "run": 46182135798,
+    "reason": "Python3.13 Path.iterdir also uses os.scandir; global test patch blocked installed schema reads, producing SCHEMA_RESOURCE_INVALID before intended project IO fault",
+    "resolution": "limit fault injection to integer directory fds; same IO_ERROR/incomplete/no-content assertions retained",
+    "evidence": "first-ci-failure.txt"
+  }
+}

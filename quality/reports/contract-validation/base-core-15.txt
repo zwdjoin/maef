@@ -1,0 +1,20 @@
+test_bounded_context (test_maef.FeedbackTests.test_bounded_context) ... ok
+test_feedback_capture (test_maef.FeedbackTests.test_feedback_capture) ... ok
+test_approval_publish_and_no_overwrite (test_maef.KnowledgeTests.test_approval_publish_and_no_overwrite) ... ok
+test_capture_with_newline_is_stable (test_maef.KnowledgeTests.test_capture_with_newline_is_stable) ... ok
+test_changed_evidence_invalidates_approval (test_maef.KnowledgeTests.test_changed_evidence_invalidates_approval) ... ok
+test_path_escape_rejected (test_maef.KnowledgeTests.test_path_escape_rejected) ... ok
+test_source_dedupe (test_maef.KnowledgeTests.test_source_dedupe) ... ok
+test_symlink_escape_rejected (test_maef.KnowledgeTests.test_symlink_escape_rejected) ... ok
+test_init_non_destructive (test_maef.ProjectTests.test_init_non_destructive) ... ok
+test_project_integrate_previews_and_refuses_overwrite (test_maef.ProjectTests.test_project_integrate_previews_and_refuses_overwrite) ... ok
+test_readonly_audit (test_maef.ProjectTests.test_readonly_audit) ... ok
+test_scaffold_only_adds_missing_directories (test_maef.ProjectTests.test_scaffold_only_adds_missing_directories) ... ok
+test_fencing_and_recovery (test_maef.TaskTests.test_fencing_and_recovery) ... ok
+test_revision_conflict (test_maef.TaskTests.test_revision_conflict) ... ok
+test_task_lifecycle_and_evidence (test_maef.TaskTests.test_task_lifecycle_and_evidence) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 1.732s
+
+OK

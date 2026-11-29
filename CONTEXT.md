@@ -16,3 +16,7 @@
 2026-11-29 最新：第一批 PR #1 已合并到 main a2a28264b411df91730658dfc13cca222a476b0a；第二批仅受维护只读 scope-audit，详见 docs/restoration/BATCH2.md。归档原件没有激活为运行包；显式适配能力只涉及 H2-C16，不改变正式批准、数据库及 UIM 边界。
 
 2026-11-29最新有效：PR #2按获批c9cfa9d已合并，合并点1e173872ccd4bc71027a477dcca2e33d8dd03ea7；main CI成功。下一建议为H2-C01只读领域契约校验，仍为候选，见docs/restoration/NEXT_CAPABILITY_RECOMMENDATION.md；原有阶段交接保留作历史，不能将候选视作实施批准。
+
+2026-11-29 H2-C01最新：只读参考校验CV-01～CV-04获限定实施授权，独立分支完成适配/本地81项与原26项验证、22资源wheel验收，独立PR待审；详见docs/contracts/CONTRACT_VALIDATION.md。其他ADR、Schema语义、数据库、生产和UIM批准不变。
+
+H2-C01正式评审入口：https://github.com/zwdjoin/maef/pull/3 ，OPEN不自动合并；修正测试后的fa4fed0全部14项CI成功，完整证据在quality/reports/contract-validation/，最新head以PR为准。

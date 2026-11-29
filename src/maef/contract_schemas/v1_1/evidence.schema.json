@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maef.local/schemas/v1.1/evidence.schema.json",
+  "title": "Verification evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^EVI-[0-9]{3,6}$"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "automated_test",
+        "manual_acceptance",
+        "review",
+        "build",
+        "experiment"
+      ]
+    },
+    "subject": {
+      "$ref": "common.schema.json#/$defs/objectRef"
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "fail",
+        "inconclusive"
+      ]
+    },
+    "artifact_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "artifact_sha256": {
+      "$ref": "common.schema.json#/$defs/digest"
+    },
+    "git_commit": {
+      "$ref": "common.schema.json#/$defs/gitCommit"
+    },
+    "produced_by": {
+      "$ref": "common.schema.json#/$defs/actor"
+    },
+    "produced_at": {
+      "$ref": "common.schema.json#/$defs/utcTime"
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "kind",
+    "subject",
+    "verdict",
+    "artifact_ref",
+    "artifact_sha256",
+    "git_commit",
+    "produced_by",
+    "produced_at"
+  ]
+}

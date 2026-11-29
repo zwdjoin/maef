@@ -1,0 +1,2 @@
+PASS: TOML, generated JSON fields, candidate lock, session capture, SQLite integrity, feedback import
+LIMIT: no formal JSON Schema validator exists in Core v0.1.0; no UIM or real Runner validation

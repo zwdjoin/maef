@@ -1,0 +1,17 @@
+FAIL: test_io_and_incomplete_scan_never_pass (test_contract_validation.ContractValidationTests.test_io_and_incomplete_scan_never_pass)
+2026-11-28T19:37:48.0379315Z ----------------------------------------------------------------------
+2026-11-28T19:37:48.0379914Z Traceback (most recent call last):
+2026-11-28T19:37:48.0387055Z   File "/home/runner/work/maef/maef/tests/test_contract_validation.py", line 199, in test_io_and_incomplete_scan_never_pass
+2026-11-28T19:37:48.0388080Z     self.assert_code(r,'IO_ERROR','ERROR')
+2026-11-28T19:37:48.0388549Z     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+2026-11-28T19:37:48.0389271Z   File "/home/runner/work/maef/maef/tests/test_contract_validation.py", line 46, in assert_code
+2026-11-28T19:37:48.0390062Z     self.assertIn(code,[d['code'] for d in result['diagnostics']],result)
+2026-11-28T19:37:48.0390661Z     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-28T19:37:48.0398869Z AssertionError: 'IO_ERROR' not found in ['SCHEMA_RESOURCE_INVALID'] : {'report_version': 1, 'status': 'ERROR', 'exit_code': 2, 'schema_version': '1.1', 'project': '/tmp/maef contract test r8ywymtx/project with spaces', 'notice': 'Offline structural/digest/local-reference validation only; no identity, signature, Git attestation, runner trust or business approval.', 'patterns': {'.multiagent/project.yaml': 'project', '.multiagent/framework.lock.yaml': 'framework-lock', '.multiagent/policy.yaml': 'policy', 'requirements/modules.yaml': 'module-registry', 'requirements/revisions/*/r*.yaml': 'requirement', 'requirements/changes/*.yaml': 'change-request', 'requirements/decisions/*.yaml': 'decision', 'requirements/baselines/*.yaml': 'baseline', 'releases/*.yaml': 'release', 'work-items/tasks/*.yaml': 'task-definition', 'work-items/bugs/*.yaml': 'bug', 'relations/*.yaml': 'relation', 'evidence/EVI-*.yaml': 'evidence', '.multiagent/agent-contract.example.yaml': 'agent-contract', '.multiagent/agent-result.example.yaml': 'agent-result', '.multiagent/runtime-execution.example.yaml': 'task-execution', '.multiagent/runtime-attempt.example.yaml': 'agent-attempt', '.multiagent/runner-capability.example.yaml': 'runner-capability', '.multiagent/event.example.yaml': 'event', '.multiagent/command.example.yaml': 'command', '.multiagent/outbox.example.yaml': 'outbox'}, 'source_asset': 'H2-A01:004', 'budgets': {'document_bytes': 1048576, 'total_bytes': 16777216, 'documents': 1000, 'directory_entries': 10000, 'yaml_depth': 64, 'yaml_events': 20000, 'yaml_aliases': 0, 'diagnostics': 200}, 'usage': {'documents': 0, 'total_bytes': 0, 'directory_entries': 0}, 'sources': [], 'diagnostics': [{'code': 'SCHEMA_RESOURCE_INVALID', 'path': '', 'location': None, 'message': 'SCHEMA_RESOURCE_INVALID'}], 'scan_complete': False, 'checks': {'structural': 'NOT_RUN', 'semantic': 'NOT_RUN'}, 'skipped_checks': ['REMAINING_CHECKS: validation incomplete']}
+2026-11-28T19:37:48.0406395Z 
+2026-11-28T19:37:48.0406707Z ----------------------------------------------------------------------
+2026-11-28T19:37:48.0407241Z Ran 81 tests in 10.824s
+2026-11-28T19:37:48.0407538Z 
+2026-11-28T19:37:48.0407773Z FAILED (failures=1)
+2026-11-28T19:37:48.0638070Z ##[error]Process completed with exit code 1.
+2026-11-28T19:37:48.0769736Z 

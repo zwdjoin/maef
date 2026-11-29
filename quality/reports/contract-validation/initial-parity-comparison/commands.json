@@ -1,0 +1,30 @@
+[
+  {
+    "mode": "original",
+    "command": [
+      "/private/tmp/maef-contracts-py311/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "-p",
+      "no:cacheprovider"
+    ],
+    "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef reference original xrg3m5wx/contracts",
+    "exit_code": 0,
+    "output": "original.txt"
+  },
+  {
+    "mode": "maintained-parity",
+    "command": [
+      "/private/tmp/maef-contracts-py311/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "-p",
+      "no:cacheprovider"
+    ],
+    "cwd": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef reference maintained-parity x0lzv_oq/contracts",
+    "exit_code": 1,
+    "output": "maintained-parity.txt"
+  }
+]
