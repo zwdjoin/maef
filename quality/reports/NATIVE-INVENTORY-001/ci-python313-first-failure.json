@@ -1,0 +1,18 @@
+{
+  "head": "3a662874dd44690a967f7f2f35928ab3091e8cfb",
+  "test_merge": "a332901fe5349ca602ef469d221fa357b37d616b",
+  "run_id": 46243147320,
+  "job_id": 141284256041,
+  "environment": "Ubuntu 26.04 / CPython 3.13.18",
+  "failed_test": "test_self_referential_symlink_is_invalid_path",
+  "expected": [
+    "INVALID_INPUT",
+    400
+  ],
+  "actual": [
+    "STORAGE_ERROR",
+    500
+  ],
+  "other_matrix": "base 3.11/3.12, contracts 3.11/3.12/3.13 and docs succeeded",
+  "raw_excerpt": "ci-python313-first-failure.log"
+}

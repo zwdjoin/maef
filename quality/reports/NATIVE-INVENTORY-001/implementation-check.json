@@ -1,0 +1,29 @@
+{
+  "commit": "81d406fa81af15338e5472aa1c5f502c367964ff",
+  "command": [
+    "/private/tmp/maef-contracts-py311/bin/python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "examples/native_inventory/tests",
+    "-v"
+  ],
+  "environment": {
+    "PYTHONPATH": "examples/native_inventory",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "exit_code": 0,
+  "stdout": "integrated.stdout",
+  "stderr": "integrated.stderr",
+  "tested_files": {
+    "examples/native_inventory/tests/test_inventory.py": "6039dfde7211d4a7b4a49603f3cf0225b3d6a8e47994730561c03a7b20f20c4e",
+    "examples/native_inventory/inventory/store.py": "c2206e2e09dd0e3f06f70b41312907f377a59b4f67f7d4c86693bc073a186071",
+    "examples/native_inventory/inventory/server.py": "f25fad5e5e1561ce79ac004b88078072121c0fd93df1c95c105171405e4b6b72",
+    "examples/native_inventory/inventory/__init__.py": "6a5d0ce005a3aa8bd039f6163130dd320b120e00c57a26dc4c862887dfd01e40",
+    "examples/native_inventory/inventory/shared.py": "d7f49b375ee6afb7f4b1db0eb106f2a4fbd5a852a005edebf4e48df150111de1",
+    "examples/native_inventory/inventory/cli.py": "47e2b4434e7b029dcbeeed7c7828040582ee08c5bea8ec947724cd4e79544623",
+    "examples/native_inventory/inventory/__main__.py": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d"
+  },
+  "note": "Only Skill documentation and evidence were dirty; exact implementation tree is the named committed inventory and CI."
+}

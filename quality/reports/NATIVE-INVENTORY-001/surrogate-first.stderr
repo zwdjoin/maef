@@ -1,0 +1,50 @@
+test_real_cli_restart_and_error_json (test_inventory.CLITests.test_real_cli_restart_and_error_json) ... ok
+test_adjust_errors_and_duplicate_sku (test_inventory.HTTPTests.test_adjust_errors_and_duplicate_sku) ... ok
+test_full_http_lifecycle_and_persistence (test_inventory.HTTPTests.test_full_http_lifecycle_and_persistence) ... ok
+test_http_surrogate_name_is_rejected_and_server_survives (test_inventory.HTTPTests.test_http_surrogate_name_is_rejected_and_server_survives) ... ok
+test_invalid_http_inputs (test_inventory.HTTPTests.test_invalid_http_inputs) ... ok
+test_no_public_binding (test_inventory.HTTPTests.test_no_public_binding) ... ok
+test_concurrent_instances_no_lost_updates (test_inventory.StoreTests.test_concurrent_instances_no_lost_updates) ... ok
+test_concurrent_processes_no_lost_updates (test_inventory.StoreTests.test_concurrent_processes_no_lost_updates) ... ok
+test_corrupt_file_never_rebuilt (test_inventory.StoreTests.test_corrupt_file_never_rebuilt) ... ok
+test_corrupt_surrogate_name_is_storage_error (test_inventory.StoreTests.test_corrupt_surrogate_name_is_storage_error) ... FAIL
+test_create_sort_persist_and_isolate (test_inventory.StoreTests.test_create_sort_persist_and_isolate) ... ok
+test_surrogate_name_rejected_without_mutation (test_inventory.StoreTests.test_surrogate_name_rejected_without_mutation) ... ERROR
+test_validation_and_failed_updates_preserve_data (test_inventory.StoreTests.test_validation_and_failed_updates_preserve_data) ... ok
+
+======================================================================
+ERROR: test_surrogate_name_rejected_without_mutation (test_inventory.StoreTests.test_surrogate_name_rejected_without_mutation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/maef-native-inventory-20261129/examples/native_inventory/tests/test_inventory.py", line 69, in test_surrogate_name_rejected_without_mutation
+    self.error('INVALID_INPUT',400,lambda:self.store.create_item('SKU',chr(0xD800),1))
+  File "/private/tmp/maef-native-inventory-20261129/examples/native_inventory/tests/test_inventory.py", line 28, in error
+    call()
+  File "/private/tmp/maef-native-inventory-20261129/examples/native_inventory/tests/test_inventory.py", line 69, in <lambda>
+    self.error('INVALID_INPUT',400,lambda:self.store.create_item('SKU',chr(0xD800),1))
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/maef-native-inventory-20261129/examples/native_inventory/inventory/store.py", line 128, in create_item
+    self._save(items)
+  File "/private/tmp/maef-native-inventory-20261129/examples/native_inventory/inventory/store.py", line 102, in _save
+    json.dump({"version": 1, "items": items}, out, ensure_ascii=False, sort_keys=True)
+  File "/opt/homebrew/Cellar/python@3.11/3.11.17/Frameworks/Python.framework/Versions/3.11/lib/python3.11/json/__init__.py", line 180, in dump
+    fp.write(chunk)
+  File "/opt/homebrew/Cellar/python@3.11/3.11.17/Frameworks/Python.framework/Versions/3.11/lib/python3.11/tempfile.py", line 500, in func_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'utf-8' codec can't encode character '\ud800' in position 1: surrogates not allowed
+
+======================================================================
+FAIL: test_corrupt_surrogate_name_is_storage_error (test_inventory.StoreTests.test_corrupt_surrogate_name_is_storage_error)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/maef-native-inventory-20261129/examples/native_inventory/tests/test_inventory.py", line 76, in test_corrupt_surrogate_name_is_storage_error
+    self.error('STORAGE_ERROR',500,self.store.list_items)
+  File "/private/tmp/maef-native-inventory-20261129/examples/native_inventory/tests/test_inventory.py", line 27, in error
+    with self.assertRaises(InventoryError) as caught:
+AssertionError: InventoryError not raised
+
+----------------------------------------------------------------------
+Ran 13 tests in 3.299s
+
+FAILED (failures=1, errors=1)
