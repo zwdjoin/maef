@@ -59,7 +59,15 @@ def _unique_object(pairs):
 class InventoryStore:
     def __init__(self, path):
         try:
-            self.path = Path(path).resolve()
+            candidate = Path(path)
+            try:
+                # Strict resolution rejects symlink loops consistently, including
+                # Python 3.13 where non-strict resolve may leave a loop unresolved.
+                self.path = candidate.resolve(strict=True)
+            except FileNotFoundError:
+                # A missing target is a valid new inventory; keep the existing
+                # non-strict normalization behavior for that case only.
+                self.path = candidate.resolve(strict=False)
         except (TypeError, ValueError, OSError, RuntimeError) as exc:
             raise _invalid("data path must be a valid local file path") from exc
 
