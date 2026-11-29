@@ -1,0 +1,65 @@
+{
+  "status": "LOCAL_TESTS_PASS_CI_PENDING",
+  "branch": "feature/m1-deployment-handover",
+  "pull_request": "https://github.com/zwdjoin/maef/pull/4",
+  "review_finding": "A path still listed in framework.lock.json was treated as create when its target file was missing.",
+  "resolution": "Plan emits MISSING_MANAGED and apply rejects before journal creation or writes. This also covers a formerly managed path removed from the current upstream resource set.",
+  "commands": [
+    {
+      "command": "PYTHONPATH=\"$PWD/src\" .venv/bin/python -m pytest -q tests/test_deployment.py",
+      "exit_code": 0,
+      "result": "33 passed"
+    },
+    {
+      "command": "PYTHONPATH=\"$PWD/src\" /tmp/maef-contracts-py311/bin/python -m pytest -q tests",
+      "exit_code": 0,
+      "result": "114 passed, 20 subtests passed"
+    },
+    {
+      "command": "python3 tools/history/verify.py",
+      "exit_code": 0,
+      "result": "PASS_ORIGINALS_AND_BOUNDARIES; 389 source members, 248 physical files, 141 aliases"
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0,
+      "result": "PASS"
+    }
+  ],
+  "regressions": [
+    "delete an installed managed template: plan reports MISSING_MANAGED and apply refuses",
+    "refusal leaves missing file missing and preserves framework lock, other templates, and user records",
+    "first installation still creates absent initial targets",
+    "a newly added unmanaged resource still receives create",
+    "existing upgrade, interruption recovery, rollback, and conflict tests pass"
+  ],
+  "cloud_ci": "PENDING_AFTER_PUSH",
+  "stacked_branch_validation": {
+    "branch": "feature/existing-project-deployment-mode",
+    "base_pr4_commit": "85d965a5a516837d400508540a22ba1d4f04bd5f",
+    "commands": [
+      {
+        "command": "PYTHONPATH=\"$PWD/src\" /tmp/maef-contracts-py311/bin/python -m pytest -q tests/test_deployment.py",
+        "exit_code": 0,
+        "result": "39 passed, including project-sidecar coverage and MISSING_MANAGED regressions"
+      },
+      {
+        "command": "PYTHONPATH=\"$PWD/src\" /tmp/maef-contracts-py311/bin/python -m pytest -q tests",
+        "exit_code": 0,
+        "result": "120 passed, 20 subtests passed"
+      },
+      {
+        "command": "python3 tools/history/verify.py",
+        "exit_code": 0,
+        "result": "PASS_ORIGINALS_AND_BOUNDARIES; 389 source members, 248 physical files, 141 aliases"
+      },
+      {
+        "command": "git diff --check",
+        "exit_code": 0,
+        "result": "PASS"
+      }
+    ],
+    "cloud_ci": "PENDING_AFTER_PUSH"
+  },
+  "unmerged": true
+}

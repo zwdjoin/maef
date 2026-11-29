@@ -8,6 +8,12 @@
 
 MAEF 本轮通用边车能力实现提交为 `0c6206859494bc5b40f8ff45bade01a3e518fcd5`；PR #5（https://github.com/zwdjoin/maef/pull/5）base 为 `feature/m1-deployment-handover`。实现提交及状态跟进提交 `971faf8c5f019de4d1f3d84b0e56d589b3314700` 的 Python 3.11/3.12/3.13 base/contracts 与文档检查全部通过，详见 `quality/reports/project-sidecar/verification.json`。PR 未合并。scheduler/lease/fencing/runner 未接入或未验证；宿主加载未验证。后续只在 MAEF 代码有变更时更新本分支，不把文档测试或消费者试用表述为运行能力验收。
 
+## PR #4 受管文件缺失 fail-closed 修复（2026-11-29，当前工作）
+
+审查发现锁仍登记的受管目标文件被删除后，旧 plan 会把它当作新路径 `create`。已在 `feature/m1-deployment-handover` 修复：只要缺失路径仍列于锁清单即输出 `MISSING_MANAGED`；apply 在建 journal/写入之前拒绝。已从新资源集合移除但锁仍登记且目标缺失的路径同样拒绝。仅锁外的缺失新资源允许 `create`。
+
+新增回归覆盖：删除管理模板后拒绝 plan/apply 且锁、其他模板、用户记录不变；允许升级添加未管理的新资源。PR #4 原有升级、resume/rollback、逐写入故障测试保持通过。本地本轮结果见 `quality/reports/m1-deployment/review-fix.json`；云端CI与PR最新head待推送后复核。PR #4/#5 均不自动合并。
+
 ## M1 部署/交接能力实施（2026-11-29，当前有效）
 
 用户已限定授权 POST_PR3_CAPABILITY_PLAN.md 的 M1/DEP-01～DEP-04。本分支 `feature/m1-deployment-handover` 基于当前 `origin/main` `f9edf1b673cece8fa4597f6b183f992f669420ce`；实施仅写维护源码/模板、CLI、测试、CI及文档，所有部署目标均为临时项目。D1～D3仍待评审。

@@ -133,6 +133,58 @@ def test_upgrade_does_not_recreate_deleted_user_record(tmp_path):
     assert not (root / ".maef/STATUS.md").exists()
 
 
+def test_missing_managed_template_is_reported_and_apply_preserves_all_other_state(tmp_path):
+    root = _project(tmp_path)
+    _apply(root, tmp_path)
+    missing = root / ".maef/templates/TASK.md"
+    missing.unlink()
+    lock_path = root / deployment.LOCK
+    lock_before = lock_path.read_bytes()
+    other_templates_before = {
+        rel: (root / rel).read_bytes()
+        for rel in deployment.PROFILE_FILES["single-agent"]
+        if rel != missing.relative_to(root).as_posix()
+    }
+    user_records = {".maef/STATUS.md": b"in progress\n", ".maef/WORKLOG.md": b"project-owned log\n"}
+    for rel, content in user_records.items():
+        (root / rel).write_bytes(content)
+    user_before = {rel: (root / rel).read_bytes() for rel in user_records}
+
+    plan = deployment.plan(str(root))
+    entry = next(e for e in plan["entries"] if e["path"] == missing.relative_to(root).as_posix())
+    assert entry["action"] == "MISSING_MANAGED"
+    plan_file = tmp_path / "missing-managed-plan.json"
+    plan_file.write_text(json.dumps(plan), encoding="utf-8")
+    with pytest.raises(MAEFError, match="受管文件缺失"):
+        deployment.apply(str(root), str(plan_file))
+
+    assert not missing.exists()
+    assert lock_path.read_bytes() == lock_before
+    assert {rel: (root / rel).read_bytes() for rel in user_records} == user_before
+    assert {
+        rel: (root / rel).read_bytes()
+        for rel in other_templates_before
+    } == other_templates_before
+
+
+def test_new_unmanaged_resource_is_created_on_upgrade(tmp_path, monkeypatch):
+    root = _project(tmp_path)
+    _apply(root, tmp_path)
+    target = ".maef/templates/NEW-COLLABORATION.md"
+    resource = b"explicitly added framework resource\n"
+    original = deployment._resources
+    monkeypatch.setattr(deployment, "_resources", lambda profile: {**original(profile), target: resource})
+
+    plan = deployment.plan(str(root))
+    entry = next(e for e in plan["entries"] if e["path"] == target)
+    assert entry["action"] == "create"
+    plan_file = tmp_path / "new-resource-plan.json"
+    plan_file.write_text(json.dumps(plan), encoding="utf-8")
+    result = deployment.apply(str(root), str(plan_file))
+    assert result["status"] == "APPLIED"
+    assert (root / target).read_bytes() == resource
+
+
 def test_drift_and_symlink_are_fail_closed(tmp_path):
     root = _project(tmp_path)
     _apply(root, tmp_path)

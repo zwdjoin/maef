@@ -248,6 +248,8 @@ def plan(path: str, profile: str | None = None) -> dict:
             old_managed = _sha(_read(root, LOCK)) if _read(root, LOCK) is not None else None
         if rel in seed_payloads and rel in seed_paths:
             action = "keep_user" if old is not None else "missing_user_file"
+        elif old is None and old_managed is not None:
+            action = "MISSING_MANAGED"
         elif old is None:
             action = "create"
         elif old_managed is None:
@@ -262,7 +264,8 @@ def plan(path: str, profile: str | None = None) -> dict:
                         "after_sha256": _sha(blob), "bytes": len(blob)})
     for rel in sorted(set(lock["managed"]) - set(payloads)):
         old = _read(root, rel)
-        entries.append({"path": rel, "action": "keep_removed_upstream", "before_sha256": _sha(old) if old else None,
+        entries.append({"path": rel, "action": "MISSING_MANAGED" if old is None else "keep_removed_upstream",
+                        "before_sha256": _sha(old) if old else None,
                         "after_sha256": None, "bytes": len(old) if old else 0})
     if profile == "project-sidecar" and existing_lock is None:
         for rel in PROJECT_SIDECAR_GUARD_PATHS:
@@ -314,6 +317,9 @@ def apply(path: str, plan_file: str) -> dict:
     bad = [e["path"] for e in fresh["entries"] if e["action"] == "conflict"]
     if bad:
         raise MAEFError("检测到文件冲突，停止部署: " + ", ".join(bad))
+    missing_managed = [e["path"] for e in fresh["entries"] if e["action"] == "MISSING_MANAGED"]
+    if missing_managed:
+        raise MAEFError("锁清单中的受管文件缺失；拒绝重建并停止: " + ", ".join(missing_managed))
     payloads = _payload_map(fresh["profile"], fresh.get("external_references"))
     fd = _lock(root)
     try:

@@ -8,6 +8,12 @@
 
 验收报告需分开：A MAEF M1部署/恢复；B 消费项目资料部署及文件交接；C scheduler/lease/runner 未实现或未验证；D 消费项目自身验收依据其真实gate输出，不因资料接入改变。两个仓库均不得发布或自动合并，仓库保护、数据库和项目既有规则均不变。消费项目专属结果不复制到MAEF管理文档。
 
+## PR #4 受管文件删除保护修复交接（2026-11-29）
+
+审查修复已在 `feature/m1-deployment-handover` 工作树实施：`src/maef/deployment.py` 的 plan 对锁内但磁盘缺失路径返回 `MISSING_MANAGED`；apply 在写入前拒绝，避免无声重建或锁摘要更新。旧资源路径被上游移除而本地也缺失时同样拒绝。锁外新资源仍可 `create`。测试新增删除已管理模板后的无写入保护和合法新增资源；既有恢复/回滚用例运行通过。详细证据见 `quality/reports/m1-deployment/review-fix.json` 与 `tests/test_deployment.py`。
+
+PR #4 是主修复分支；PR #5 以 `feature/m1-deployment-handover` 为 base。修复提交推送后，将 PR #5 的功能分支通过普通 merge 同步主修复分支，禁止 force push。最终核对两个 PR 最新 head/CI；两者保持 OPEN，不合并。
+
 ## M1 部署/交接能力交付（2026-11-29，当前有效）
 
 先读取 `docs/contracts/PROJECT_DEPLOYMENT.md`、`docs/restoration/M1-source-map.json`、`docs/restoration/CAPABILITY_STATUS_AFTER_PR3.yaml` 的 `m1_update`、`quality/reports/m1-deployment/verification.json`。用户已授权仅实施计划中 M1 的DEP-01～04，D1～D3未批准。本分支从最新 origin/main `f9edf1b673cece8fa4597f6b183f992f669420ce` 建立。PR #4：https://github.com/zwdjoin/maef/pull/4；功能提交 `82f60645b85ce31486b76a285aff41908d8ccd70`，状态提交 `c522fd624820df0a2f4a49df4cb889132e126ae7`。PR head c522fd6 的Python 3.11/3.12/3.13基础与contracts矩阵以及文档检查均通过，详见验证JSON；后续提交须再次核验最新head检查。
