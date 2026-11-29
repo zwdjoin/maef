@@ -38,6 +38,15 @@ def make_parser():
     mode = v.add_mutually_exclusive_group(required=True); mode.add_argument('--create', action='store_true'); mode.add_argument('--recover', action='store_true')
     v.add_argument('--progress'); v.add_argument('--evidence'); v.add_argument('--next')
 
+    progress = sub.add_parser('progress'); gs = progress.add_subparsers(dest='cmd', required=True)
+    for cmd in ('init', 'record', 'check', 'recover'):
+        v = gs.add_parser(cmd); v.add_argument('--project', required=True)
+        if cmd == 'init': v.add_argument('--project-id', required=True)
+        if cmd == 'record':
+            v.add_argument('--input', required=True)
+            v.add_argument('--expected-revision', type=int, required=True)
+            v.add_argument('--note', required=True)
+
     contract = sub.add_parser('contract'); cs = contract.add_subparsers(dest='cmd', required=True)
     v = cs.add_parser('validate'); v.add_argument('--path'); v.add_argument('--schema-version')
 
@@ -87,6 +96,12 @@ def make_parser():
 
 
 def execute(a):
+    if a.area == 'progress':
+        from . import progress
+        if a.cmd == 'init': return progress.initialize(a.project, a.project_id)
+        if a.cmd == 'record': return progress.record(a.project, a.input, a.expected_revision, a.note)
+        if a.cmd == 'check': return progress.check(a.project)
+        return progress.recover(a.project)
     if a.area == 'contract':
         from .contract_validation import validate_project
         return validate_project(a.path, a.schema_version)
@@ -178,12 +193,12 @@ def main():
         print(f'MAEF 错误: {e}', file=sys.stderr)
         return 2
     except OSError as e:
-        if 'args' in locals() and args.area == 'project' and args.cmd in (
-                'deploy', 'upgrade', 'deployment-audit', 'recover', 'deployment-clean', 'handover'):
+        if 'args' in locals() and (args.area == 'progress' or (args.area == 'project' and args.cmd in (
+                'deploy', 'upgrade', 'deployment-audit', 'recover', 'deployment-clean', 'handover'))):
             print(f'MAEF 错误: {e}', file=sys.stderr)
             return 2
         raise
-    if args.area == 'contract': return result['exit_code']
+    if args.area in ('contract', 'progress'): return result['exit_code']
     if args.area == 'project' and args.cmd == 'scope-audit': return result['exit_code']
     return 0
 

@@ -21,8 +21,10 @@ changes/tasks/tests不可删除旧ID；修改任务和变更时保存新修订�
 
 ## 恢复与主Agent约定
 
-check核对最新快照结构、引用、提交和证据。recover额外读取当前HEAD/工作区，不写入；输出最新revision、任务阶段与测试摘要、checkpoint下一步和blockers。对每个已有implementation_commit的task，用git diff --name-only实现SHA→当前HEAD及工作区变动与allowed_paths做交集；范围内文件已改变则列stale_tasks，并令revalidation_required=true。元数据单独提交而代码范围未变不自动作废有效证据；无checkpoint必须标明不能恢复，不假造下一步。任何缺失/篡改证据或stale均不应报告可直接继续；ready_to_resume仅表示记录/工作区一致，不构成执行授权。
+check核对最新快照结构、引用、提交和证据。recover额外读取当前HEAD/工作区，不写入；输出最新revision、任务阶段与测试摘要、checkpoint下一步和blockers。对每个已有implementation_commit的task，用git diff --name-only实现SHA→当前HEAD及工作区变动与allowed_paths做交集；范围内文件已改变则列stale_tasks，并令revalidation_required=true。元数据单独提交而代码范围未变不自动作废有效证据；无checkpoint必须标明不能恢复，不假造下一步。recover的所有错误响应（含结构或读取错误2）都须显式ready_to_resume=false、revalidation_required=true；除.maef/progress.json自身外的代码范围变化才计入stale。任何缺失/篡改证据或stale均不应报告可直接继续；ready_to_resume仅表示记录/工作区一致，不构成执行授权。
 
 主Agent在接收需求变化、分工/接口变化、测试结束、实现提交、阻塞、交接和结束时更新记录。只在发生有意义进展时记录；先收集子Agent准确提交/命令/退出码/证据，再写账本，不能从“完成”自述推导PASS。更新需expected-revision，冲突后重读，不盲目覆盖。未提交实现不能写已验证DONE；先保存差异并保持IN_PROGRESS/BLOCKED，稳定实现提交后再关联测试。记录提交可后于实现提交，不要求证据自包含自身SHA。
 
 沿用现有TASK/STATUS/WORKLOG/HANDOVER：填写变更/任务/测试/实现SHA与progress revision引用，不维护第二套自动状态机。账本是原生协调记录；若项目已有数据库正式状态权威，继续遵循它，不能以本记录冒充已领取或验收。已有project-sidecar引用变化仍按原规则报告，不能手改部署锁消除漂移。
+
+边界：Unix本地合作文件锁，不宣称Windows、网络文件系统或断电事务保证。输入和历史有明确上限；超限应先保留归档再受控处理。检查不是可信安全审批或签名证明，也不会自动迁移现有项目账本。

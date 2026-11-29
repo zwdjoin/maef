@@ -35,3 +35,10 @@
 - 改动src/maef、相关docs/contracts、pyproject或维护Skill时，复核其说明和边界，补必要回归，然后显式刷新skills/maef-native-development/sync.json并说明本次复核内容。默认CI只检查，不自动刷新。
 - 运行python scripts/verify_skill_sync.py；交付wheel时增加--wheel检查，保证包中完整Skill与源码一致。摘要同步不替代语义评审或审批。
 - canonical Skill仅维护skills/下的一份，安装包随框架包含同版资料；不自动覆盖全局/消费项目Skill副本，不把文件交付当宿主已加载。
+
+## 主Agent的原生协作进度约定
+
+- 多Agent或跨会话任务复用现有任务与交接，明确变更ID→任务ID→测试ID→实现SHA→证据与下一步；选用进度账本时使用maef progress记录并注明revision。
+- 主Agent单点维护协调记录，在需求/分工变化、测试结束、提交、阻塞及交接时更新；子Agent提供实际证据，不争写状态文件。
+- 失败测试保留，复跑新ID；未提交或旧SHA结果不算当前完成。新会话先核对Git并运行只读recover，过期证据/代码变化先复核。
+- 本账本不替代数据库正式状态，不认证授权或验收，不建立新的scheduler/runner；具体字段和边界见docs/contracts/PROJECT_PROGRESS.md。

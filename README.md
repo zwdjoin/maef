@@ -1,5 +1,7 @@
 # MAEF — Multi-Agent Engineering Framework
 
+原生协作可用`maef progress init/record/check/recover`保存需求变更、任务、测试、实现提交和可恢复检查点。它是项目自有的轻量记录，不建立SQLite或后台调度；见[进度关联约定](docs/contracts/PROJECT_PROGRESS.md)。
+
 ## 原生Codex协作与随版Skill
 
 MAEF保留现有CLI、部署/恢复、范围检查、参考契约、知识/任务状态和历史资产，同时提供维护技能`skills/maef-native-development/SKILL.md`，支持开发前建立规则、原生多Agent协作及经验反馈。Skill随安装包交付；代码与Skill的同步策略及使用边界见[同步维护约定](docs/contracts/SKILL_SYNC.md)。不会自动安装全局Codex技能或改变现有项目配置。
