@@ -1,0 +1,43 @@
+{
+  "scope": "Skill structure, local reference resolution, unchanged historical originals and bounded independent scenario evaluation; no product runtime changes.",
+  "base_commit": "dde6f90ebea96c46f235351f52b4826cbdbdcaf5",
+  "checks": [
+    {
+      "command": [
+        "/private/tmp/maef-contracts-py311/bin/python",
+        "/Users/zwd/.codex/skills/.system/skill-creator/scripts/quick_validate.py",
+        "/private/tmp/maef-native-skill-20261129/skills/maef-native-development"
+      ],
+      "exit_code": 0,
+      "stdout": "Skill is valid!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "global_install": "NOT_PERFORMED",
+  "host_discovery_and_loading": "NOT_VERIFIED",
+  "large_system_native_execution": "NOT_RUN",
+  "note": "Initial file creation shell ended with stray invalid command (exit126) after writes; no product action was performed. Final structural and integrity checks above succeeded.",
+  "reviewed_skill_files": {
+    "skills/maef-native-development/SKILL.md": "d9129cba61dfa164159d3b9c98e64feb2c029298ef708f529decb2c1ca3bb7e3",
+    "skills/maef-native-development/references/learning.md": "052a7084e78d1d1b6b04f55856be7c8ee0a55879ef03b5081bce831b8e094ea8",
+    "skills/maef-native-development/references/startup.md": "837e249a678fc88c693aeeaca6381b971c1328bc657814ef6b6ef4623a2579a2",
+    "skills/maef-native-development/agents/openai.yaml": "2c1ab4a9f70c0efd3bc15b9e39f482bf8d9219738b3065d4dee86ccec4a99a9f"
+  },
+  "skill_files": {
+    "skills/maef-native-development/SKILL.md": "7bd553c985672d845dcd182ba9a9a14a65db8c108ab3145eed2dca3e18e5933e",
+    "skills/maef-native-development/references/learning.md": "052a7084e78d1d1b6b04f55856be7c8ee0a55879ef03b5081bce831b8e094ea8",
+    "skills/maef-native-development/references/startup.md": "3d7cd1a82bb9f44bee64f31b2f5ec9dad4ff2dfbc0be416ed45c3d474115a471",
+    "skills/maef-native-development/agents/openai.yaml": "2c1ab4a9f70c0efd3bc15b9e39f482bf8d9219738b3065d4dee86ccec4a99a9f"
+  },
+  "independent_scenario_trial": "Performed by /root/native_skill_trial; 3 findings addressed in documents; no product execution."
+}

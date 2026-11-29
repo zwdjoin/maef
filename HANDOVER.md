@@ -1,5 +1,11 @@
 # MAEF 跨会话交接
 
+## 2026-11-29 当前定位：原生多Agent与经验Skill优先
+
+用户明确重申MAEF面向大型系统开发，尽量利用Codex原生多Agent自动协作，主要沉淀实际问题的可复用解决方案，并在开发前通过Skill建立项目规则。方向记录docs/decisions/NATIVE-FIRST-001.md；维护技能草案skills/maef-native-development/SKILL.md。复用历史Native资料，不新增调度/模型循环或数据库。
+
+此前MVP样例仅证明文件协作，不构成原生多Agent大型开发验收。DL-01及DEVLOOP五项ADR仍候选，不作为所有MVP验证的统一前置。下一批优先真实获批小系统的原生分工/测试/评审/集成及经验反馈。当前技能仅仓库内可审查产物，未全局安装或配置宿主，加载NOT_VERIFIED；消费项目规则和审批状态不变。
+
 ## 2026-11-29 文件协作MVP已开始实测
 
 用户要求尽快开始MAEF MVP验证，本轮在validation/maef-mvp-20261129独立worktree执行，基线6fc5d18。真实CLI的临时合成项目验证通过：边车保护、测试失败及修复、范围PASS/越界BLOCK、跨进程交接恢复、缺失受管文件拒绝。入口scripts/validate_mvp.py，报告quality/reports/MVP-VALIDATION-001/README.md。维护层全量120 passed、20 subtests passed，历史完整性通过；首次依赖环境失败原始输出保留。
