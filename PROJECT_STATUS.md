@@ -1,5 +1,13 @@
 # MAEF 项目状态
 
+## 2026-11-29 已合main：Skill与框架同步维护
+
+PR8经独立审查、128项及28 subtests、本地真实wheel安装及源码外原能力验证后，按用户明确授权合入main：a01ee5b8abc3b80311335d31edd17b4b67e51bfd。合并树与审核head35dc0d7一致，合并后Python/Docs CI成功、默认同步检查PASS。原src/maef、历史资产、22Schema和7部署资源保留。
+
+Skill随安装包交付到环境share/maef/skills；AGENTS/README/SKILL_SYNC契约及CI要求今后框架/契约/Skill变化同步复核、显式记录。默认CI不自动刷新，摘要不替代语义评审。外部复制的Skill副本需显式更新，不自动覆盖用户配置。本机/Users/zwd/work/project/maef的main引用已快进到合并点，当前功能分支未切换，文件未覆盖。未发布、迁库、安装全局Skill或改UIM。
+
+本次合并核对归档在audit/skill-main-merge-20261129，证据quality/reports/SKILL-MAIN-SYNC-001/merge/verification.json；实际功能已在main，后续按main与新同步规则恢复工作。
+
 ## 2026-11-29 Skill主线整合与同步维护
 
 用户已授权Skill能力合main、以后MAEF更新同步Skill、保持原有能力。本分支从main 57f7e6e整合技能分支78f23fd，新增同步实现457e579：canonical Skill随wheel交付到安装前缀share/maef/skills，默认只读CI检查代码/契约/版本/Skill漂移与wheel完整性，显式复核后才refresh清单。AGENTS和docs/contracts/SKILL_SYNC.md记录后续维护约定；外部已复制的用户Skill须显式更新，不自动覆盖或冒充宿主加载。

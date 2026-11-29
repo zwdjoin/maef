@@ -1,0 +1,57 @@
+{
+  "main_before": "57f7e6ef698f7270213d23fa2ad5e35651da23d4",
+  "reviewed_head": "35dc0d7cf17b4f1204b59325614a49b375f67248",
+  "merge": {
+    "sha": "a01ee5b8abc3b80311335d31edd17b4b67e51bfd",
+    "merged": true,
+    "message": "Pull Request successfully merged"
+  },
+  "pre_merge_ci": {
+    "workflow_runs": [
+      {
+        "id": 46245116416,
+        "name": "MAEF Docs",
+        "status": "completed",
+        "conclusion": "success",
+        "run_number": 64,
+        "jobs_url": "https://api.github.com/repos/zwdjoin/maef/actions/runs/46245116416/jobs",
+        "logs_url": "https://api.github.com/repos/zwdjoin/maef/actions/runs/46245116416/logs",
+        "workflow_id": 433710703
+      },
+      {
+        "id": 46245116448,
+        "name": "MAEF Python CI",
+        "status": "completed",
+        "conclusion": "success",
+        "run_number": 64,
+        "jobs_url": "https://api.github.com/repos/zwdjoin/maef/actions/runs/46245116448/jobs",
+        "logs_url": "https://api.github.com/repos/zwdjoin/maef/actions/runs/46245116448/logs",
+        "workflow_id": 433710702
+      }
+    ]
+  },
+  "post_merge_ci": [
+    {
+      "id": 46245262188,
+      "name": "MAEF Docs",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "a01ee5b8abc3b80311335d31edd17b4b67e51bfd",
+      "event": "push",
+      "html_url": "https://github.com/zwdjoin/maef/actions/runs/46245262188"
+    },
+    {
+      "id": 46245262176,
+      "name": "MAEF Python CI",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "a01ee5b8abc3b80311335d31edd17b4b67e51bfd",
+      "event": "push",
+      "html_url": "https://github.com/zwdjoin/maef/actions/runs/46245262176"
+    }
+  ],
+  "merged_tree_matches_reviewed_head": "ac6e4c1703bec62c7bbd5e0c7551b8df739fd076",
+  "local_main": "/Users/zwd/work/project/maef refs/heads/main fast-forwarded to a01ee5b; active feature/m1-deployment-handover untouched",
+  "preserved": "Existing src/maef, historical originals, 22 schemas and 7 deployment resources; existing CLI/resource smoke and 128+28 maintained tests passed.",
+  "global_skill_installation": "NOT_PERFORMED; package payload verified in a temporary venv; external copied skills require explicit update."
+}
