@@ -1,5 +1,13 @@
 # MAEF 项目上下文
 
+## 2026-11-29 当前：项目引用显式复核
+
+用户授权本次通用实现和隔离试用。新增project reference-review默认只读计划、显式apply、reference-review-recover。实现b95ce19，仅更新已登记owner=project外部引用，计划绑定真实HEAD/锁/精确路径前后摘要/证据。证据不认证审批；首次部署无锁仍重新deploy plan。契约PROJECT_REFERENCE_REVIEW.md补齐旧PROJECT_REFERENCE_REVIEW_GAP.md中的接口缺口，原缺口文档保留历史，不代表新信任根已获批准。
+
+旧DEP-FIX的无journal目录清理和handover双写仍开放；未知操作先对账阻断。引用事务已日志化、按旧/新/外部状态恢复；不自动清理未知结果。UIM专属材料留UIM，旧聊天中的已部署说法不能作本轮事实。UIM实测由独立试用分支记录，MAEF不放行其M0/M1或业务验收。
+
+专项29项已通过，90d566b维护回归173项及38subtests通过；最终准确提交独立复审和wheel检查见quality/reports/reference-review-001/。来源增量M1-source-map.json，能力增量REFERENCE_REVIEW_CAPABILITIES.yaml，任务REFERENCE-REVIEW-001.md。本分支仅评审交付，不合并、发布或迁库。恢复先读Git及报告，再运行progress recover；不要将旧任务DONE继承为本任务完成。
+
 ## 2026-11-29 当前：原生协作进度关联
 
 本轮按用户请求实现需求变更→任务→测试→实现SHA→证据→下一步的项目自有账本，新增maef progress init/record/check/recover；主Agent在分工、测试、提交、阻塞与交接时单点更新。契约docs/contracts/PROJECT_PROGRESS.md；Skill及原TASK/STATUS/WORKLOG/HANDOVER模板同步，不改变原Task/SQLite权威、不新增scheduler。
@@ -44,3 +52,5 @@
 H2-C01正式评审入口：https://github.com/zwdjoin/maef/pull/3 ，OPEN不自动合并；修正测试后的fa4fed0全部14项CI成功，完整证据在quality/reports/contract-validation/，最新head以PR为准。
 
 2026-11-29当前有效：PR #3按精确获批ef36836合并于c11b7acc1f279449a9834063404bd0ef9b73424c，主线7项检查成功。C01/C16仅限定子能力接入；最新台账CAPABILITY_STATUS_AFTER_PR3.yaml和后续计划POST_PR3_CAPABILITY_PLAN.md在docs/restoration/。推荐M1受控部署升级+Native协作/文件交接，仍是计划，不批准新能力实施、ADR、数据库、保护规则或UIM变更。
+
+最终b95ce195d727c62048911727793842c11ea127fd维护回归176项、38 subtests通过，专项29通过；准确SHA独立复审无阻断，真实wheel源码外验证通过。账本新增本轮ID，保留旧任务历史，revision4。

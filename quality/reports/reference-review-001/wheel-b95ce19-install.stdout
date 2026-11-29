@@ -1,0 +1,7 @@
+Processing /private/tmp/maef-reference-wheels-b95ce19/maef_core-0.1.0-py3-none-any.whl
+Installing collected packages: maef-core
+  Attempting uninstall: maef-core
+    Found existing installation: maef-core 0.1.0
+    Uninstalling maef-core-0.1.0:
+      Successfully uninstalled maef-core-0.1.0
+Successfully installed maef-core-0.1.0

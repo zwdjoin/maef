@@ -1,0 +1,11 @@
+usage: maef project reference-review [-h] --path PATH [--reference REFERENCE]
+                                     [--evidence EVIDENCE] [--apply]
+                                     [--plan-file PLAN_FILE]
+
+options:
+  -h, --help            show this help message and exit
+  --path PATH
+  --reference REFERENCE
+  --evidence EVIDENCE
+  --apply
+  --plan-file PLAN_FILE

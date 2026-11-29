@@ -1,0 +1,19 @@
+schema_version: 1
+baseline: e08744d7d82b7ac58d60ac36cff3db7cae13dd60
+task: REFERENCE-REVIEW-001
+status: LOCALLY_VERIFIED_INDEPENDENT_REVIEWED
+capabilities:
+  - id: sidecar_reference_review
+    scope: explicit existing owner=project references only
+    not_delivered: authenticated approval or new trust root
+  - id: metadata_recovery
+    scope: lock metadata journal with old/new/external reconciliation
+    not_delivered: arbitrary project edits or noncooperative filesystem isolation
+preserved:
+  - existing task and database authority
+  - deployment managed write ownership
+  - historical originals
+known_gaps:
+  - deployment directories may exist before first journal
+  - legacy handover append and lock update are not one recoverable operation
+uim_boundary: isolated manual M0 tool validation only; project-specific results remain in UIM
