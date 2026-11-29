@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "installed": "/private/tmp/maef-skill-main-wheel-env/share/maef/skills/maef-native-development",
+  "files": {
+    "sync.json": true,
+    "SKILL.md": true,
+    "references/learning.md": true,
+    "references/startup.md": true,
+    "references/maef-tools.md": true,
+    "agents/openai.yaml": true
+  },
+  "global_codex_configuration_changed": false
+}

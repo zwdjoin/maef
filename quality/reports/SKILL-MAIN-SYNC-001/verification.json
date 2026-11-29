@@ -1,0 +1,13 @@
+{
+  "implementation_commit": "457e579de3a3f7ffe5ce2315d3e6a4b24e88b4e2",
+  "main_base": "57f7e6ef698f7270213d23fa2ad5e35651da23d4",
+  "preserved_paths": [],
+  "maintained_result": "128 passed, 28 subtests passed",
+  "maintained_exit": 0,
+  "wheel_sha256": "5e8f40c1412b07a195d4b367312f3e333bac89dbdf0d45759b53ee02c27d8411",
+  "wheel_build_exit": 0,
+  "wheel_install_exit": 0,
+  "source_outside_smoke_exit": 0,
+  "installed_skill": "installed-skill.json",
+  "scope": "No runtime CLI semantic change, no global skill configuration, no database migration or UIM changes; sync digest is not identity or semantic approval."
+}

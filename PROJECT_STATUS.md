@@ -1,5 +1,11 @@
 # MAEF 项目状态
 
+## 2026-11-29 Skill主线整合与同步维护
+
+用户已授权Skill能力合main、以后MAEF更新同步Skill、保持原有能力。本分支从main 57f7e6e整合技能分支78f23fd，新增同步实现457e579：canonical Skill随wheel交付到安装前缀share/maef/skills，默认只读CI检查代码/契约/版本/Skill漂移与wheel完整性，显式复核后才refresh清单。AGENTS和docs/contracts/SKILL_SYNC.md记录后续维护约定；外部已复制的用户Skill须显式更新，不自动覆盖或冒充宿主加载。
+
+本机128项及28 subtests通过；真实wheel源码外烟测保留22Schema、7部署资源及原CLI/部署恢复交接能力，6份安装Skill文件逐字相同。src/maef和历史原件相对main未改，未削弱原测试。证据quality/reports/SKILL-MAIN-SYNC-001/。独立评审已通过，待最新PR CI后按用户授权合main，不发布或迁库，不改UIM。
+
 ## 2026-11-29 最新补充：跨版本CI驱动修复
 
 首轮CI仅Python3.13的循环链接错误分类失败，失败原件已保存。原作者按strict解析边界修复为6f6b339，测试/契约不放宽，原独立Reviewer再按准确SHA导出复审15项通过、无新增阻断。本机仅3.11；最新Linux/Python矩阵以PR当前head的CI为准。最终本机证据已更新final-verification.json，8eb58ac旧证据另存。Skill增加运行时版本异常语义回归经验。
