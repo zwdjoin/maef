@@ -1,0 +1,49 @@
+{
+  "fixed_sha": "db21bb9dba19f602908c9c6dd04ec6fe302a1a99",
+  "commands": [
+    {
+      "command": [
+        "/private/tmp/maef-uim-fixed-db21/venv/bin/maef",
+        "--version"
+      ],
+      "exit_code": 0,
+      "stdout": "maef 0.1.0\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/private/tmp/maef-uim-fixed-db21/venv/bin/maef",
+        "progress",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "usage: maef progress [-h] {init,record,check,recover} ...\n\npositional arguments:\n  {init,record,check,recover}\n\noptions:\n  -h, --help            show this help message and exit\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/private/tmp/maef-uim-fixed-db21/venv/bin/python",
+        "-c",
+        "import maef; from maef import candidate_evidence; print(maef.__file__)"
+      ],
+      "exit_code": 0,
+      "stdout": "/private/tmp/maef-uim-fixed-db21/venv/lib/python3.11/site-packages/maef/__init__.py\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/private/tmp/maef-uim-fixed-db21/venv/bin/maef",
+        "progress",
+        "recover",
+        "--project",
+        "/private/tmp/maef-uim-fixed-db21/source"
+      ],
+      "exit_code": 2,
+      "stdout": "{\n  \"status\": \"ERROR\",\n  \"exit_code\": 2,\n  \"error\": \"Git read failed: rev-parse --show-toplevel\",\n  \"ready_to_resume\": false,\n  \"revalidation_required\": true,\n  \"notice\": \"Coordination records only; no authenticated approval, test execution, task lease or formal acceptance.\"\n}\n",
+      "stderr": ""
+    }
+  ],
+  "note": "recover on archive without Git/ledger expected fail-closed, not UIM acceptance",
+  "earlier_stale_environment_probe": "/tmp/maef-contracts-py311/bin/python -m maef.cli progress --help: exit 2, old installed CLI lacks progress; fixed wheel venv used instead",
+  "wheel_sha256": "8c29a47995ed1594ac971f0c485bbe5f600eb0e63bc837ecd6f9e7463357acb7"
+}

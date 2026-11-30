@@ -60,12 +60,12 @@
     "src/maef/tasks.py": "61b3db4a16af85359529ccc3bfc52d1996160f5cb261caf6077026d884de5e7e"
   },
   "skill_files": {
-    "skills/maef-native-development/SKILL.md": "c5a3496237f0784458f92704033ff41cc4d7968d6fc0384493dfa5739ec1414f",
+    "skills/maef-native-development/SKILL.md": "390cad17c47d51c021024b2e0f6ecd6cdd787be0f86c4edb93ea660859d8da6e",
     "skills/maef-native-development/agents/openai.yaml": "2c1ab4a9f70c0efd3bc15b9e39f482bf8d9219738b3065d4dee86ccec4a99a9f",
     "skills/maef-native-development/references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
     "skills/maef-native-development/references/maef-tools.md": "860796316d16c61d34260ad19b2210653cf8f075cdd885228a9acab3a78c6a41",
     "skills/maef-native-development/references/progress.md": "bc899bc4ab6bdb65cd5e9e57baad0e11174067e91506891785fd4f601a8c8e34",
     "skills/maef-native-development/references/startup.md": "c8e94e7cb8ee43b3e9624c2fdf581ff0ec5f703d1d23478e018bd05cfdba6b5b"
   },
-  "review_note": "补候选检查资源预算/根目录拒绝，保留项目强制门禁及元数据非认证边界"
+  "review_note": "用户调整为实际项目应用优先；最小上下文/专项验证/单份证据，不扩框架且保留现有能力"
 }
