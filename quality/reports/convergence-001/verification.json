@@ -1,0 +1,36 @@
+{
+  "maef_implementation_sha": "971ae60dcfec44ab1e8d566213fd8b7407c386d2",
+  "uim_implementation_sha": "d0e493b0d28634e7a1dc6e34e9765e9727308286",
+  "commands": [
+    {
+      "command": [
+        "/tmp/maef-contracts-py311/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests"
+      ],
+      "exit_code": 0,
+      "stdout": "................................................................ [ 34%]\n.............................................................. [ 68%]\n........................................................ [ 99%]\n.                                                                    [100%]\n183 passed, 38 subtests passed in 18.09s\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/maef-contracts-py311/bin/python",
+        "scripts/verify_skill_sync.py"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"status\": \"PASS\",\n  \"exit_code\": 0,\n  \"issues\": [],\n  \"framework_version\": \"0.1.0\",\n  \"notice\": \"Digest synchronization only; review notes do not authenticate identity or semantic approval.\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/maef-contracts-py311/bin/python",
+        "tools/history/verify.py"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"status\": \"PASS_ORIGINALS_AND_BOUNDARIES\",\n  \"source_members\": 389,\n  \"physical_files\": 248,\n  \"bridge_aliases\": 141,\n  \"batch1_core_baseline_checked\": false,\n  \"default_runtime\": \"src/maef 0.1.0\",\n  \"historical_runtime_activated\": false,\n  \"license_status\": \"NO_EXPLICIT_HISTORICAL_LICENSE_FOUND_NOT_RELICENSED\"\n}\n",
+      "stderr": ""
+    }
+  ]
+}

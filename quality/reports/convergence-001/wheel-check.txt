@@ -1,0 +1,2 @@
+/tmp/maef-contracts-py311/bin/python -m pip wheel . --no-deps --no-build-isolation -w /private/tmp/convergence-wheels: exit 0
+/tmp/maef-contracts-py311/bin/python scripts/verify_skill_sync.py --wheel /private/tmp/convergence-wheels/maef_core-0.1.0-py3-none-any.whl: exit 0, PASS
