@@ -659,3 +659,2276 @@ capabilities:
     turn)
   current_verification: source inspection and existing records; no new runtime acceptance
   architecture_approval: UNCHANGED
+
+# FULL-AUDIT-20261130 当前统一增量
+full_audit_20261130:
+  status: AUDIT_ONLY_PROPOSED_PLAN
+  baseline: 17ac006953327d2eb90c870450f97f9a276b8d05
+  date: '2026-11-30'
+  scope_note: 旧30类及M1快照原样保留；当前事实以本增量及准确证据为准。VERIFIED只表示描述子范围有证据，不等于生产/业务验收。UNKNOWN不得计作未实现。
+  status_definitions:
+    NOT_IMPLEMENTED: 当前未定位实现且有明确检索范围
+    DESIGN_ONLY: 当前仅有设计/指导
+    HISTORICAL_ONLY: 仅归档历史实现，当前维护运行未接入
+    PARTIAL: 当前只有部分原型/人工或子范围
+    IMPLEMENTED_UNVERIFIED: 当前实现存在但未充分验证
+    VERIFIED: 描述的限定子范围有有效验证证据
+    PENDING_MERGE: 当前实现仍在未合并分支
+    BLOCKED: 存在阻止该范围使用的明确问题
+    NATIVE_PROVIDED: 由宿主外部运行时提供，不算MAEF自研
+    DEPRECATED: 有正式废弃决定
+    UNKNOWN: 来源/实现/验证无法确认
+  counts:
+    VERIFIED: 17
+    PARTIAL: 33
+    NATIVE_PROVIDED: 8
+    DESIGN_ONLY: 8
+    NOT_IMPLEMENTED: 2
+    HISTORICAL_ONLY: 16
+    UNKNOWN: 3
+  summary: docs/research/FULL-AUDIT-20261130.md
+  history: docs/research/FULL-AUDIT-20261130-history.md
+  native_boundary: docs/research/FULL-AUDIT-20261130-architecture.md
+  roadmap: docs/roadmap/RELEASE_PLAN.md
+  capabilities:
+  - id: FA-A-01
+    name: 独立框架及多项目复用
+    category: A
+    status: VERIFIED
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 独立Python包；项目路径显式传入，部署资源可用于多个项目
+    current: 独立Python包；项目路径显式传入，部署资源可用于多个项目
+    historical: 见独立历史审计；不能由当前缺失推断历史不存在；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006
+    implementation: src/maef/projects.py:24
+    tests: tests/test_maef.py
+    evidence:
+    - quality/reports/full-audit-20261130/maintained.stdout
+    - quality/reports/reference-review-001/README.md
+    defects:
+    - 未证明生产验收
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 不整体迁移；先复核历史等价能力
+    recommendation: 保留并按边界使用
+  - id: FA-A-02
+    name: 项目初始化
+    category: A
+    status: VERIFIED
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 初始化目录与模板；非已批准产品基线
+    current: 初始化目录与模板；非已批准产品基线
+    historical: 见独立历史审计；不能由当前缺失推断历史不存在；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006
+    implementation: src/maef/projects.py:24
+    tests: tests/test_maef.py
+    evidence:
+    - quality/reports/full-audit-20261130/maintained.stdout
+    - quality/reports/reference-review-001/README.md
+    defects:
+    - 未证明生产验收
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 不整体迁移；先复核历史等价能力
+    recommendation: 保留并按边界使用
+  - id: FA-A-03
+    name: 项目模板管理
+    category: A
+    status: VERIFIED
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 包内模板及内容摘要
+    current: 包内模板及内容摘要
+    historical:
+      audit_id: H08
+      status: IMPLEMENTED_UNVERIFIED
+      files: &id001
+      - historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/multi_agent.py:84
+      scope: &id002
+      - 维护版M1已接入，不重复迁入历史managed锁命名空间
+      disposition: 复用现有实现
+    version: main 17ac006
+    implementation: src/maef/deployment.py:119
+    tests: tests/test_deployment.py
+    evidence:
+    - quality/reports/full-audit-20261130/maintained.stdout
+    - quality/reports/reference-review-001/README.md
+    defects:
+    - 未证明生产验收
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 复用现有实现（候选处置，未批准迁移/废弃）；['维护版M1已接入，不重复迁入历史managed锁命名空间']
+    recommendation: 保留并按边界使用
+  - id: FA-A-04
+    name: 已有项目非侵入式部署
+    category: A
+    status: VERIFIED
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 计划先行，显式apply，保留已有文件
+    current: 计划先行，显式apply，保留已有文件
+    historical:
+      audit_id: H08
+      status: IMPLEMENTED_UNVERIFIED
+      files: *id001
+      scope: *id002
+      disposition: 复用现有实现
+    version: main 17ac006
+    implementation: src/maef/deployment.py:214
+    tests: tests/test_deployment.py
+    evidence:
+    - quality/reports/full-audit-20261130/maintained.stdout
+    - quality/reports/reference-review-001/README.md
+    defects:
+    - 未证明生产验收
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 复用现有实现（候选处置，未批准迁移/废弃）；['维护版M1已接入，不重复迁入历史managed锁命名空间']
+    recommendation: 保留并按边界使用
+  - id: FA-A-05
+    name: 项目边车模式
+    category: A
+    status: VERIFIED
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 四份独立模板和锁，项目文件仅外部引用
+    current: 四份独立模板和锁，项目文件仅外部引用
+    historical:
+      audit_id: H08
+      status: IMPLEMENTED_UNVERIFIED
+      files: *id001
+      scope: *id002
+      disposition: 复用现有实现
+    version: main 17ac006
+    implementation: src/maef/deployment.py:132
+    tests: tests/test_deployment.py
+    evidence:
+    - quality/reports/full-audit-20261130/maintained.stdout
+    - quality/reports/reference-review-001/README.md
+    defects:
+    - 未证明生产验收
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 复用现有实现（候选处置，未批准迁移/废弃）；['维护版M1已接入，不重复迁入历史managed锁命名空间']
+    recommendation: 保留并按边界使用
+  - id: FA-A-06
+    name: 框架版本锁定
+    category: A
+    status: PARTIAL
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 锁含版本和资源摘要；不等同可安装Git commit依赖锁
+    current: 锁含版本和资源摘要；不等同可安装Git commit依赖锁
+    historical: 见独立历史审计；不能由当前缺失推断历史不存在；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006
+    implementation: src/maef/deployment.py:192
+    tests: tests/test_deployment.py
+    evidence:
+    - 当前源码/契约检查
+    defects:
+    - 未证明生产验收
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 不整体迁移；先复核历史等价能力
+    recommendation: 保持候选，按真实需求分批补齐
+  - id: FA-A-07
+    name: 配置漂移检测
+    category: A
+    status: VERIFIED
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: audit区分受管漂移与项目引用变化
+    current: audit区分受管漂移与项目引用变化
+    historical:
+      audit_id: H08
+      status: IMPLEMENTED_UNVERIFIED
+      files: *id001
+      scope: *id002
+      disposition: 复用现有实现
+    version: main 17ac006
+    implementation: src/maef/deployment.py:399
+    tests: tests/test_deployment.py
+    evidence:
+    - quality/reports/full-audit-20261130/maintained.stdout
+    - quality/reports/reference-review-001/README.md
+    defects:
+    - 未证明生产验收
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 复用现有实现（候选处置，未批准迁移/废弃）；['维护版M1已接入，不重复迁入历史managed锁命名空间']
+    recommendation: 保留并按边界使用
+  - id: FA-A-08
+    name: 部署冲突保护
+    category: A
+    status: VERIFIED
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 同名、链接、缺失受管、计划后变化拒绝
+    current: 同名、链接、缺失受管、计划后变化拒绝
+    historical:
+      audit_id: H08
+      status: IMPLEMENTED_UNVERIFIED
+      files: *id001
+      scope: *id002
+      disposition: 复用现有实现
+    version: main 17ac006
+    implementation: src/maef/deployment.py:306
+    tests: tests/test_deployment.py
+    evidence:
+    - quality/reports/full-audit-20261130/maintained.stdout
+    - quality/reports/reference-review-001/README.md
+    defects:
+    - 未证明生产验收
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 复用现有实现（候选处置，未批准迁移/废弃）；['维护版M1已接入，不重复迁入历史managed锁命名空间']
+    recommendation: 保留并按边界使用
+  - id: FA-A-09
+    name: 框架升级及回滚
+    category: A
+    status: VERIFIED
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 新计划应用资源变更；日志恢复/回滚；本地合作锁范围
+    current: 新计划应用资源变更；日志恢复/回滚；本地合作锁范围
+    historical:
+      audit_id: H08
+      status: IMPLEMENTED_UNVERIFIED
+      files: *id001
+      scope: *id002
+      disposition: 复用现有实现
+    version: main 17ac006
+    implementation: src/maef/deployment.py:471
+    tests: tests/test_deployment.py
+    evidence:
+    - quality/reports/full-audit-20261130/maintained.stdout
+    - quality/reports/reference-review-001/README.md
+    defects:
+    - 未证明生产验收
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 复用现有实现（候选处置，未批准迁移/废弃）；['维护版M1已接入，不重复迁入历史managed锁命名空间']
+    recommendation: 保留并按边界使用
+  - id: FA-A-10
+    name: 项目自有文件保护
+    category: A
+    status: VERIFIED
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 引用复核只改锁和操作元数据，专项核对bytes/mode/mtime
+    current: 引用复核只改锁和操作元数据，专项核对bytes/mode/mtime
+    historical: 见独立历史审计；不能由当前缺失推断历史不存在；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006
+    implementation: src/maef/reference_review.py:37
+    tests: tests/test_reference_review.py
+    evidence:
+    - quality/reports/full-audit-20261130/maintained.stdout
+    - quality/reports/reference-review-001/README.md
+    defects:
+    - 未证明生产验收
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 不整体迁移；先复核历史等价能力
+    recommendation: 保留并按边界使用
+  - id: FA-A-11
+    name: 项目交接
+    category: A
+    status: PARTIAL
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 显式append和只读recover；追加与引用摘要双写中断缺口未修
+    current: 显式append和只读recover；追加与引用摘要双写中断缺口未修
+    historical: 见独立历史审计；不能由当前缺失推断历史不存在；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006
+    implementation: src/maef/deployment.py:572
+    tests: tests/test_deployment.py
+    evidence:
+    - 当前源码/契约检查
+    defects:
+    - 未证明生产验收
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 不整体迁移；先复核历史等价能力
+    recommendation: 保持候选，按真实需求分批补齐
+  - id: FA-A-12
+    name: 项目审计
+    category: A
+    status: VERIFIED
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 读取Git与工程信息，部署audit为独立入口
+    current: 读取Git与工程信息，部署audit为独立入口
+    historical: 见独立历史审计；不能由当前缺失推断历史不存在；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006
+    implementation: src/maef/projects.py:8
+    tests: tests/test_maef.py
+    evidence:
+    - quality/reports/full-audit-20261130/maintained.stdout
+    - quality/reports/reference-review-001/README.md
+    defects:
+    - 未证明生产验收
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 不整体迁移；先复核历史等价能力
+    recommendation: 保留并按边界使用
+  - id: FA-A-13
+    name: 候选集成管理
+    category: A
+    status: PARTIAL
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 显式候选锁/脚手架无覆盖集成，不认证批准
+    current: 显式候选锁/脚手架无覆盖集成，不认证批准
+    historical: 见独立历史审计；不能由当前缺失推断历史不存在；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006
+    implementation: src/maef/projects.py:45
+    tests: tests/test_maef.py
+    evidence:
+    - 当前源码/契约检查
+    defects:
+    - 未证明生产验收
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 不整体迁移；先复核历史等价能力
+    recommendation: 保持候选，按真实需求分批补齐
+  - id: FA-B-01
+    name: 主Agent与子Agent角色分工
+    category: B
+    status: NATIVE_PROVIDED
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: 主Agent与子Agent角色分工
+    current: 宿主原生委派和主Agent按Skill分工；MAEF无spawn实现，不固定自动建立全部角色。真实库存案例是一次实例验证。
+    historical:
+      audit_id: H13
+      status: IMPLEMENTED_UNVERIFIED
+      files: &id003
+      - historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/README.md:1
+      scope: &id004
+      - canonical Skill及原生实例已交付，但宿主自动发现与大型无人值守未证明
+      disposition: 直接保留
+    version: main 17ac006；maef-core 0.1.0
+    implementation: skills/maef-native-development/SKILL.md:14；.agents/roles/coordinator.md:1
+    tests: examples/native_inventory；quality/reports/NATIVE-INVENTORY-001/REVIEW.md
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 角色文档不等权限隔离、生命周期服务或所有宿主支持
+    dependencies: 当前宿主实际工具/权限和项目规则；Python只对MAEF工具相关，不是原生Agent角色前置。
+    native: 是，限当前宿主委派能力
+    maef_needed: MAEF仅维护分工/证据/恢复约定；当前无理由重建该原生角色服务。
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 直接保留（候选处置，未批准迁移/废弃）；['canonical Skill及原生实例已交付，但宿主自动发现与大型无人值守未证明']
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-B-02
+    name: 需求分析Agent
+    category: B
+    status: NATIVE_PROVIDED
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: 需求分析Agent
+    current: 宿主原生委派和主Agent按Skill分工；MAEF无spawn实现，不固定自动建立全部角色。真实库存案例是一次实例验证。
+    historical:
+      audit_id: H13
+      status: IMPLEMENTED_UNVERIFIED
+      files: *id003
+      scope: *id004
+      disposition: 直接保留
+    version: main 17ac006；maef-core 0.1.0
+    implementation: skills/maef-native-development/SKILL.md:14；.agents/roles/coordinator.md:1
+    tests: examples/native_inventory；quality/reports/NATIVE-INVENTORY-001/REVIEW.md
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 角色文档不等权限隔离、生命周期服务或所有宿主支持
+    dependencies: 当前宿主实际工具/权限和项目规则；Python只对MAEF工具相关，不是原生Agent角色前置。
+    native: 是，限当前宿主委派能力
+    maef_needed: MAEF仅维护分工/证据/恢复约定；当前无理由重建该原生角色服务。
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 直接保留（候选处置，未批准迁移/废弃）；['canonical Skill及原生实例已交付，但宿主自动发现与大型无人值守未证明']
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-B-03
+    name: 架构及详细设计Agent
+    category: B
+    status: NATIVE_PROVIDED
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: 架构及详细设计Agent
+    current: 宿主原生委派和主Agent按Skill分工；MAEF无spawn实现，不固定自动建立全部角色。真实库存案例是一次实例验证。
+    historical:
+      audit_id: H13
+      status: IMPLEMENTED_UNVERIFIED
+      files: *id003
+      scope: *id004
+      disposition: 直接保留
+    version: main 17ac006；maef-core 0.1.0
+    implementation: skills/maef-native-development/SKILL.md:14；.agents/roles/coordinator.md:1
+    tests: examples/native_inventory；quality/reports/NATIVE-INVENTORY-001/REVIEW.md
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 角色文档不等权限隔离、生命周期服务或所有宿主支持
+    dependencies: 当前宿主实际工具/权限和项目规则；Python只对MAEF工具相关，不是原生Agent角色前置。
+    native: 是，限当前宿主委派能力
+    maef_needed: MAEF仅维护分工/证据/恢复约定；当前无理由重建该原生角色服务。
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 直接保留（候选处置，未批准迁移/废弃）；['canonical Skill及原生实例已交付，但宿主自动发现与大型无人值守未证明']
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-B-04
+    name: 开发Agent
+    category: B
+    status: NATIVE_PROVIDED
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: 开发Agent
+    current: 宿主原生委派和主Agent按Skill分工；MAEF无spawn实现，不固定自动建立全部角色。真实库存案例是一次实例验证。
+    historical:
+      audit_id: H13
+      status: IMPLEMENTED_UNVERIFIED
+      files: *id003
+      scope: *id004
+      disposition: 直接保留
+    version: main 17ac006；maef-core 0.1.0
+    implementation: skills/maef-native-development/SKILL.md:14；.agents/roles/coordinator.md:1
+    tests: examples/native_inventory；quality/reports/NATIVE-INVENTORY-001/REVIEW.md
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 角色文档不等权限隔离、生命周期服务或所有宿主支持
+    dependencies: 当前宿主实际工具/权限和项目规则；Python只对MAEF工具相关，不是原生Agent角色前置。
+    native: 是，限当前宿主委派能力
+    maef_needed: MAEF仅维护分工/证据/恢复约定；当前无理由重建该原生角色服务。
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 直接保留（候选处置，未批准迁移/废弃）；['canonical Skill及原生实例已交付，但宿主自动发现与大型无人值守未证明']
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-B-05
+    name: 测试Agent
+    category: B
+    status: NATIVE_PROVIDED
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: 测试Agent
+    current: 宿主原生委派和主Agent按Skill分工；MAEF无spawn实现，不固定自动建立全部角色。真实库存案例是一次实例验证。
+    historical:
+      audit_id: H13
+      status: IMPLEMENTED_UNVERIFIED
+      files: *id003
+      scope: *id004
+      disposition: 直接保留
+    version: main 17ac006；maef-core 0.1.0
+    implementation: skills/maef-native-development/SKILL.md:14；.agents/roles/coordinator.md:1
+    tests: examples/native_inventory；quality/reports/NATIVE-INVENTORY-001/REVIEW.md
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 角色文档不等权限隔离、生命周期服务或所有宿主支持
+    dependencies: 当前宿主实际工具/权限和项目规则；Python只对MAEF工具相关，不是原生Agent角色前置。
+    native: 是，限当前宿主委派能力
+    maef_needed: MAEF仅维护分工/证据/恢复约定；当前无理由重建该原生角色服务。
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 直接保留（候选处置，未批准迁移/废弃）；['canonical Skill及原生实例已交付，但宿主自动发现与大型无人值守未证明']
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-B-06
+    name: 独立评审Agent
+    category: B
+    status: NATIVE_PROVIDED
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: 独立评审Agent
+    current: 宿主原生委派和主Agent按Skill分工；MAEF无spawn实现，不固定自动建立全部角色。真实库存案例是一次实例验证。
+    historical:
+      audit_id: H13
+      status: IMPLEMENTED_UNVERIFIED
+      files: *id003
+      scope: *id004
+      disposition: 直接保留
+    version: main 17ac006；maef-core 0.1.0
+    implementation: skills/maef-native-development/SKILL.md:14；.agents/roles/coordinator.md:1
+    tests: examples/native_inventory；quality/reports/NATIVE-INVENTORY-001/REVIEW.md
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 角色文档不等权限隔离、生命周期服务或所有宿主支持
+    dependencies: 当前宿主实际工具/权限和项目规则；Python只对MAEF工具相关，不是原生Agent角色前置。
+    native: 是，限当前宿主委派能力
+    maef_needed: MAEF仅维护分工/证据/恢复约定；当前无理由重建该原生角色服务。
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 直接保留（候选处置，未批准迁移/废弃）；['canonical Skill及原生实例已交付，但宿主自动发现与大型无人值守未证明']
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-B-07
+    name: Agent并行执行
+    category: B
+    status: NATIVE_PROVIDED
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: Agent并行执行
+    current: 宿主原生委派和主Agent按Skill分工；MAEF无spawn实现，不固定自动建立全部角色。真实库存案例是一次实例验证。
+    historical:
+      audit_id: H13
+      status: IMPLEMENTED_UNVERIFIED
+      files: *id003
+      scope: *id004
+      disposition: 直接保留
+    version: main 17ac006；maef-core 0.1.0
+    implementation: skills/maef-native-development/SKILL.md:14；.agents/roles/coordinator.md:1
+    tests: examples/native_inventory；quality/reports/NATIVE-INVENTORY-001/REVIEW.md
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 角色文档不等权限隔离、生命周期服务或所有宿主支持
+    dependencies: 当前宿主实际工具/权限和项目规则；Python只对MAEF工具相关，不是原生Agent角色前置。
+    native: 是，限当前宿主委派能力
+    maef_needed: MAEF仅维护分工/证据/恢复约定；当前无理由重建该原生角色服务。
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 直接保留（候选处置，未批准迁移/废弃）；['canonical Skill及原生实例已交付，但宿主自动发现与大型无人值守未证明']
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-B-08
+    name: Codex原生多Agent集成
+    category: B
+    status: NATIVE_PROVIDED
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: Codex原生多Agent集成
+    current: 宿主原生委派和主Agent按Skill分工；MAEF无spawn实现，不固定自动建立全部角色。真实库存案例是一次实例验证。
+    historical:
+      audit_id: H13
+      status: IMPLEMENTED_UNVERIFIED
+      files: *id003
+      scope: *id004
+      disposition: 直接保留
+    version: main 17ac006；maef-core 0.1.0
+    implementation: skills/maef-native-development/SKILL.md:14；.agents/roles/coordinator.md:1
+    tests: examples/native_inventory；quality/reports/NATIVE-INVENTORY-001/REVIEW.md
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 角色文档不等权限隔离、生命周期服务或所有宿主支持
+    dependencies: 当前宿主实际工具/权限和项目规则；Python只对MAEF工具相关，不是原生Agent角色前置。
+    native: 是，限当前宿主委派能力
+    maef_needed: MAEF仅维护分工/证据/恢复约定；当前无理由重建该原生角色服务。
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 直接保留（候选处置，未批准迁移/废弃）；['canonical Skill及原生实例已交付，但宿主自动发现与大型无人值守未证明']
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-B-09
+    name: Agent输入输出契约
+    category: B
+    status: PARTIAL
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: Agent输入输出契约
+    current: 参考Schema和行为约定存在；未接Agent运行时强制执行
+    historical: UNKNOWN：历史审计独立核对；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006；maef-core 0.1.0
+    implementation: src/maef/contract_schemas/v1_1/agent-contract.schema.json；skills/maef-native-development/SKILL.md:14
+    tests: tests/test_contract_validation.py
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 结构校验不能认证调用者或执行结果
+    dependencies: 当前宿主实际工具/权限和项目规则；Python只对MAEF工具相关，不是原生Agent角色前置。
+    native: 否
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 不得整体迁移；按历史审计逐项复用
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-B-10
+    name: Agent生命周期管理
+    category: B
+    status: DESIGN_ONLY
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: Agent生命周期管理
+    current: 文档分工存在，无当前运行Agent生命周期控制器
+    historical: UNKNOWN：历史审计独立核对；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006；maef-core 0.1.0
+    implementation: .agents/roles/coordinator.md:1
+    tests: 未定位当前对应运行测试
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 未据此证明完整业务验收
+    dependencies: 当前宿主实际工具/权限和项目规则；Python只对MAEF工具相关，不是原生Agent角色前置。
+    native: 否
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 不得整体迁移；按历史审计逐项复用
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-B-11
+    name: Codex原生Skill集成
+    category: B
+    status: PARTIAL
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: Codex原生Skill集成
+    current: canonical Skill随wheel交付并检测漂移；不自动安装/加载消费项目副本
+    historical:
+      audit_id: H13
+      status: IMPLEMENTED_UNVERIFIED
+      files: *id003
+      scope: *id004
+      disposition: 直接保留
+    version: main 17ac006；maef-core 0.1.0
+    implementation: skills/maef-native-development/SKILL.md:1；pyproject.toml:26；scripts/verify_skill_sync.py
+    tests: tests/test_skill_sync.py
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: UIM模型调用超时，宿主实际遵循未验证
+    dependencies: 当前宿主实际工具/权限和项目规则；Python只对MAEF工具相关，不是原生Agent角色前置。
+    native: 宿主提供Skill加载；框架提供内容/包装
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 直接保留（候选处置，未批准迁移/废弃）；['canonical Skill及原生实例已交付，但宿主自动发现与大型无人值守未证明']
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-B-12
+    name: 多模型支持
+    category: B
+    status: NOT_IMPLEMENTED
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: 多模型支持
+    current: 当前核心无模型API/路由执行器；复杂度workflow不是模型路由
+    historical: UNKNOWN：历史审计独立核对；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006；maef-core 0.1.0
+    implementation: src/maef/cli.py:15（完整命令面）；.agents/workflows/simple-standard-strict.md
+    tests: 无
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 不能以宿主可选模型推断MAEF已路由
+    dependencies: 当前宿主实际工具/权限和项目规则；Python只对MAEF工具相关，不是原生Agent角色前置。
+    native: UNKNOWN：取决宿主，非MAEF实现
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 不得整体迁移；按历史审计逐项复用
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-B-13
+    name: 基于任务复杂度的模型路由
+    category: B
+    status: NOT_IMPLEMENTED
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: 基于任务复杂度的模型路由
+    current: 当前核心无模型API/路由执行器；复杂度workflow不是模型路由
+    historical: UNKNOWN：历史审计独立核对；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006；maef-core 0.1.0
+    implementation: src/maef/cli.py:15（完整命令面）；.agents/workflows/simple-standard-strict.md
+    tests: 无
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 不能以宿主可选模型推断MAEF已路由
+    dependencies: 当前宿主实际工具/权限和项目规则；Python只对MAEF工具相关，不是原生Agent角色前置。
+    native: UNKNOWN：取决宿主，非MAEF实现
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 不得整体迁移；按历史审计逐项复用
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-C-01
+    name: 统一任务模型
+    category: C
+    status: PARTIAL
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: 统一任务模型
+    current: SQLite六字段任务与受控转换/revision事务已实现；不等参考v1.1 TaskDefinition/Execution统一领域模型
+    historical:
+      audit_id: H01
+      status: IMPLEMENTED_UNVERIFIED
+      files: &id013
+      - historical/originals/core-p2.5/maef_core_p2_5/maef/p2_schema.py:6
+      scope: &id014
+      - 参考校验已适配；运行域/DB语义不同，不能整体替换
+      disposition: 复用现有实现
+    version: main 17ac006；maef-core 0.1.0
+    implementation: src/maef/tasks.py:8-55；src/maef/storage.py:9-65
+    tests: tests/test_maef.py
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 完成检查非空证据，不解析证据结果/签名；存在独立progress协调状态
+    dependencies: Python>=3.11；涉及Store时须.maef/project.json与SQLite
+    native: 否
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 复用现有实现（候选处置，未批准迁移/废弃）；['参考校验已适配；运行域/DB语义不同，不能整体替换']
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-C-02
+    name: 持久化任务状态机
+    category: C
+    status: PARTIAL
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: 持久化任务状态机
+    current: SQLite六字段任务与受控转换/revision事务已实现；不等参考v1.1 TaskDefinition/Execution统一领域模型
+    historical: UNKNOWN：历史审计独立核对；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006；maef-core 0.1.0
+    implementation: src/maef/tasks.py:8-55；src/maef/storage.py:9-65
+    tests: tests/test_maef.py
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 完成检查非空证据，不解析证据结果/签名；存在独立progress协调状态；源码确认tasks.transition:40-54可RUNNING→VERIFYING而不校验token；专用verify校验token，recover:116仅LEASED/RUNNING，过期VERIFYING未恢复。不能声称完整fencing链。
+    dependencies: Python>=3.11；涉及Store时须.maef/project.json与SQLite
+    native: 否
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 不得整体迁移；按历史审计逐项复用
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-C-03
+    name: 任务拆解与依赖DAG
+    category: C
+    status: PARTIAL
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: 任务拆解与依赖DAG
+    current: progress检查依赖存在/无环/DONE前置；SQLite任务没有DAG调度或自动拆解
+    historical: UNKNOWN：历史审计独立核对；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006；maef-core 0.1.0
+    implementation: src/maef/progress.py:139-226；src/maef/tasks.py:20
+    tests: tests/test_progress.py
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 账本DAG不驱动任务执行
+    dependencies: Python>=3.11；涉及Store时须.maef/project.json与SQLite
+    native: 否
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 不得整体迁移；按历史审计逐项复用
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-C-04
+    name: Coordinator
+    category: C
+    status: HISTORICAL_ONLY
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: Coordinator
+    current: 当前可安装核心无这些运行控制器；Coordinator仅角色约定。参考attempt/execution Schema不能视为执行实现
+    historical:
+      audit_id: H02
+      status: IMPLEMENTED_UNVERIFIED
+      files: &id005
+      - historical/originals/core-p2.5/maef_core_p2_5/maef/coordinator.py:28
+      scope: &id006
+      - 当前基础task不是历史Coordinator；原生调度收益先验证
+      disposition: 暂缓实现
+    version: main 17ac006；maef-core 0.1.0
+    implementation: historical/originals/core-p2.5/maef_core_p2_5/maef/coordinator.py:28；当前维护运行未接入
+    tests: 当前无运行闭环测试
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 历史Fake/Codex Runner等应独立审计；限额自动续跑及Token预算完整历史来源UNKNOWN
+    dependencies: Python>=3.11；涉及Store时须.maef/project.json与SQLite
+    native: 原生仅提供部分Agent/Git能力，不能代替持久恢复
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 暂缓实现（候选处置，未批准迁移/废弃）；['当前基础task不是历史Coordinator；原生调度收益先验证']
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-C-05
+    name: Scheduler
+    category: C
+    status: HISTORICAL_ONLY
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: Scheduler
+    current: 当前可安装核心无这些运行控制器；Coordinator仅角色约定。参考attempt/execution Schema不能视为执行实现
+    historical:
+      audit_id: H02
+      status: IMPLEMENTED_UNVERIFIED
+      files: *id005
+      scope: *id006
+      disposition: 暂缓实现
+    version: main 17ac006；maef-core 0.1.0
+    implementation: historical/originals/core-p2.5/maef_core_p2_5/maef/coordinator.py:97；当前维护运行未接入
+    tests: 当前无运行闭环测试
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 历史Fake/Codex Runner等应独立审计；限额自动续跑及Token预算完整历史来源UNKNOWN
+    dependencies: Python>=3.11；涉及Store时须.maef/project.json与SQLite
+    native: 原生仅提供部分Agent/Git能力，不能代替持久恢复
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 暂缓实现（候选处置，未批准迁移/废弃）；['当前基础task不是历史Coordinator；原生调度收益先验证']
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-C-06
+    name: Codex CLI Runner
+    category: C
+    status: HISTORICAL_ONLY
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: Codex CLI Runner
+    current: 当前可安装核心无这些运行控制器；Coordinator仅角色约定。参考attempt/execution Schema不能视为执行实现
+    historical:
+      audit_id: H04
+      status: IMPLEMENTED_UNVERIFIED
+      files: &id007
+      - historical/originals/core-p2.5/maef_core_p2_5/maef/runners.py:18
+      scope: &id008
+      - 历史适配器不等于真实Codex安全执行器
+      disposition: 暂缓实现
+    version: main 17ac006；maef-core 0.1.0
+    implementation: historical/originals/core-p2.5/maef_core_p2_5/maef/runners.py:95；当前CLI无Runner入口
+    tests: 当前无运行闭环测试
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 历史Fake/Codex Runner等应独立审计；限额自动续跑及Token预算完整历史来源UNKNOWN
+    dependencies: Python>=3.11；涉及Store时须.maef/project.json与SQLite
+    native: 原生仅提供部分Agent/Git能力，不能代替持久恢复
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 暂缓实现（候选处置，未批准迁移/废弃）；['历史适配器不等于真实Codex安全执行器']
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-C-07
+    name: Execution / Attempt
+    category: C
+    status: HISTORICAL_ONLY
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: Execution / Attempt
+    current: 当前可安装核心无这些运行控制器；Coordinator仅角色约定。参考attempt/execution Schema不能视为执行实现
+    historical:
+      audit_id: H03
+      status: IMPLEMENTED_UNVERIFIED
+      files: &id009
+      - historical/originals/core-p2.5/maef_core_p2_5/maef/store.py:79
+      scope: &id010
+      - 两个Store、状态/Outbox语义不等价，未知外部结果不能重放
+      disposition: 修复后迁移
+    version: main 17ac006；maef-core 0.1.0
+    implementation: historical/originals/core-p2.5/maef_core_p2_5/maef/store.py:190；当前storage表语义不等价
+    tests: 当前无运行闭环测试
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 历史Fake/Codex Runner等应独立审计；限额自动续跑及Token预算完整历史来源UNKNOWN
+    dependencies: Python>=3.11；涉及Store时须.maef/project.json与SQLite
+    native: 原生仅提供部分Agent/Git能力，不能代替持久恢复
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 修复后迁移（候选处置，未批准迁移/废弃）；['两个Store、状态/Outbox语义不等价，未知外部结果不能重放']
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-C-08
+    name: Git Worktree自动隔离
+    category: C
+    status: HISTORICAL_ONLY
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: Git Worktree自动隔离
+    current: 当前可安装核心无这些运行控制器；Coordinator仅角色约定。参考attempt/execution Schema不能视为执行实现
+    historical:
+      audit_id: H09
+      status: IMPLEMENTED_UNVERIFIED
+      files:
+      - historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/engine.py:107
+      scope:
+      - 原生Worktree/委派与历史JSON执行状态不能机械合并；持久状态缺口另评估
+      disposition: 由Codex原生能力替代
+    version: main 17ac006；maef-core 0.1.0
+    implementation: historical/originals/core-p2.5/maef_core_p2_5/maef/runners.py:41；宿主/Git原生worktree另有可用能力，非MAEF自动执行隔离
+    tests: 当前无运行闭环测试
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 历史Fake/Codex Runner等应独立审计；限额自动续跑及Token预算完整历史来源UNKNOWN
+    dependencies: Python>=3.11；涉及Store时须.maef/project.json与SQLite
+    native: 原生仅提供部分Agent/Git能力，不能代替持久恢复
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 由Codex原生能力替代（候选处置，未批准迁移/废弃）；['原生Worktree/委派与历史JSON执行状态不能机械合并；持久状态缺口另评估']
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-C-09
+    name: 执行超时与重试
+    category: C
+    status: HISTORICAL_ONLY
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: 执行超时与重试
+    current: 当前可安装核心无这些运行控制器；Coordinator仅角色约定。参考attempt/execution Schema不能视为执行实现
+    historical:
+      audit_id: H04
+      status: IMPLEMENTED_UNVERIFIED
+      files: *id007
+      scope: *id008
+      disposition: 暂缓实现
+    version: main 17ac006；maef-core 0.1.0
+    implementation: historical/originals/core-p2.5/maef_core_p2_5/maef/runners.py:115；historical/originals/core-p2.5/maef_core_p2_5/maef/coordinator.py:116；不承诺真实重试安全
+    tests: 当前无运行闭环测试
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 历史Fake/Codex Runner等应独立审计；限额自动续跑及Token预算完整历史来源UNKNOWN
+    dependencies: Python>=3.11；涉及Store时须.maef/project.json与SQLite
+    native: 原生仅提供部分Agent/Git能力，不能代替持久恢复
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 暂缓实现（候选处置，未批准迁移/废弃）；['历史适配器不等于真实Codex安全执行器']
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-C-10
+    name: Codex限额中断后自动继续
+    category: C
+    status: UNKNOWN
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: Codex限额中断后自动继续
+    current: 当前可安装核心无这些运行控制器；Coordinator仅角色约定。参考attempt/execution Schema不能视为执行实现
+    historical: UNKNOWN：未定位等价完整实现；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006；maef-core 0.1.0
+    implementation: .agents/roles/coordinator.md:1；src/maef/cli.py:15-100；docs/research/DEVLOOP-001-研发闭环审计与设计.md
+    tests: 当前无运行闭环测试
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 历史Fake/Codex Runner等应独立审计；限额自动续跑及Token预算完整历史来源UNKNOWN
+    dependencies: Python>=3.11；涉及Store时须.maef/project.json与SQLite
+    native: 原生仅提供部分Agent/Git能力，不能代替持久恢复
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 不得整体迁移；按历史审计逐项复用
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-C-11
+    name: 持续自主研发循环
+    category: C
+    status: UNKNOWN
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: 持续自主研发循环
+    current: 当前可安装核心无这些运行控制器；Coordinator仅角色约定。参考attempt/execution Schema不能视为执行实现
+    historical: UNKNOWN：未定位等价完整实现；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006；maef-core 0.1.0
+    implementation: .agents/roles/coordinator.md:1；src/maef/cli.py:15-100；docs/research/DEVLOOP-001-研发闭环审计与设计.md
+    tests: 当前无运行闭环测试
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 历史Fake/Codex Runner等应独立审计；限额自动续跑及Token预算完整历史来源UNKNOWN
+    dependencies: Python>=3.11；涉及Store时须.maef/project.json与SQLite
+    native: 原生仅提供部分Agent/Git能力，不能代替持久恢复
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 不得整体迁移；按历史审计逐项复用
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-C-12
+    name: 资源预算及Token管理
+    category: C
+    status: UNKNOWN
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: 资源预算及Token管理
+    current: 当前可安装核心无这些运行控制器；Coordinator仅角色约定。参考attempt/execution Schema不能视为执行实现
+    historical: UNKNOWN：未定位等价完整实现；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006；maef-core 0.1.0
+    implementation: .agents/roles/coordinator.md:1；src/maef/cli.py:15-100；docs/research/DEVLOOP-001-研发闭环审计与设计.md
+    tests: 当前无运行闭环测试
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 历史Fake/Codex Runner等应独立审计；限额自动续跑及Token预算完整历史来源UNKNOWN
+    dependencies: Python>=3.11；涉及Store时须.maef/project.json与SQLite
+    native: 原生仅提供部分Agent/Git能力，不能代替持久恢复
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 不得整体迁移；按历史审计逐项复用
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-C-13
+    name: Event / Outbox
+    category: C
+    status: PARTIAL
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: Event / Outbox
+    current: 同事务写event与PENDING outbox；events可查询；无消费者、ack/重试投递
+    historical:
+      audit_id: H03
+      status: IMPLEMENTED_UNVERIFIED
+      files: *id009
+      scope: *id010
+      disposition: 修复后迁移
+    version: main 17ac006；maef-core 0.1.0
+    implementation: src/maef/storage.py:27-35,61-65；src/maef/cli.py:99
+    tests: tests/test_maef.py
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: outbox表存在不代表可靠投递
+    dependencies: Python>=3.11；涉及Store时须.maef/project.json与SQLite
+    native: 否
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 修复后迁移（候选处置，未批准迁移/废弃）；['两个Store、状态/Outbox语义不等价，未知外部结果不能重放']
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-C-14
+    name: Lease / Fencing
+    category: C
+    status: PARTIAL
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: Lease / Fencing
+    current: 事务领取递增token，start/verify/finish校验token与到期；recover过期转BLOCKED
+    historical:
+      audit_id: H03
+      status: IMPLEMENTED_UNVERIFIED
+      files: *id009
+      scope: *id010
+      disposition: 修复后迁移
+    version: main 17ac006；maef-core 0.1.0
+    implementation: src/maef/tasks.py:57-129
+    tests: tests/test_maef.py
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 未绑定真实runner输出/进程写集，无续租心跳闭环；源码确认tasks.transition:40-54可RUNNING→VERIFYING而不校验token；专用verify校验token，recover:116仅LEASED/RUNNING，过期VERIFYING未恢复。不能声称完整fencing链。
+    dependencies: Python>=3.11；涉及Store时须.maef/project.json与SQLite
+    native: 否
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 修复后迁移（候选处置，未批准迁移/废弃）；['两个Store、状态/Outbox语义不等价，未知外部结果不能重放']
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-C-15
+    name: 幂等与重复执行保护
+    category: C
+    status: PARTIAL
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: 幂等与重复执行保护
+    current: 不同层有revision、历史测试ID、引用重复apply对账、部署resume/rollback及只读checkpoint；不是统一执行事务
+    historical:
+      audit_id: H03
+      status: IMPLEMENTED_UNVERIFIED
+      files: *id009
+      scope: *id010
+      disposition: 修复后迁移
+    version: main 17ac006；maef-core 0.1.0
+    implementation: src/maef/tasks.py:116；src/maef/progress.py:278-357；src/maef/reference_review.py:56-146；src/maef/deployment.py:471
+    tests: tests/test_progress.py；tests/test_reference_review.py；tests/test_deployment.py
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 旧无journal目录和handover双写仍开放；未知外部操作不能盲重放
+    dependencies: Python>=3.11；涉及Store时须.maef/project.json与SQLite
+    native: 否
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 修复后迁移（候选处置，未批准迁移/废弃）；['两个Store、状态/Outbox语义不等价，未知外部结果不能重放']
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-C-16
+    name: 异常中断恢复
+    category: C
+    status: PARTIAL
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: 异常中断恢复
+    current: 不同层有revision、历史测试ID、引用重复apply对账、部署resume/rollback及只读checkpoint；不是统一执行事务
+    historical:
+      audit_id: H03
+      status: IMPLEMENTED_UNVERIFIED
+      files: *id009
+      scope: *id010
+      disposition: 修复后迁移
+    version: main 17ac006；maef-core 0.1.0
+    implementation: src/maef/tasks.py:116；src/maef/progress.py:278-357；src/maef/reference_review.py:56-146；src/maef/deployment.py:471
+    tests: tests/test_progress.py；tests/test_reference_review.py；tests/test_deployment.py
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 旧无journal目录和handover双写仍开放；未知外部操作不能盲重放
+    dependencies: Python>=3.11；涉及Store时须.maef/project.json与SQLite
+    native: 否
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 修复后迁移（候选处置，未批准迁移/废弃）；['两个Store、状态/Outbox语义不等价，未知外部结果不能重放']
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-C-17
+    name: Checkpoint
+    category: C
+    status: PARTIAL
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: Checkpoint
+    current: 不同层有revision、历史测试ID、引用重复apply对账、部署resume/rollback及只读checkpoint；不是统一执行事务
+    historical: UNKNOWN：历史审计独立核对；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006；maef-core 0.1.0
+    implementation: src/maef/tasks.py:116；src/maef/progress.py:278-357；src/maef/reference_review.py:56-146；src/maef/deployment.py:471
+    tests: tests/test_progress.py；tests/test_reference_review.py；tests/test_deployment.py
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 旧无journal目录和handover双写仍开放；未知外部操作不能盲重放
+    dependencies: Python>=3.11；涉及Store时须.maef/project.json与SQLite
+    native: 否
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 不得整体迁移；按历史审计逐项复用
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-C-18
+    name: 跨会话任务恢复
+    category: C
+    status: PARTIAL
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: 跨会话任务恢复
+    current: 不同层有revision、历史测试ID、引用重复apply对账、部署resume/rollback及只读checkpoint；不是统一执行事务
+    historical: UNKNOWN：历史审计独立核对；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006；maef-core 0.1.0
+    implementation: src/maef/tasks.py:116；src/maef/progress.py:278-357；src/maef/reference_review.py:56-146；src/maef/deployment.py:471
+    tests: tests/test_progress.py；tests/test_reference_review.py；tests/test_deployment.py
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 旧无journal目录和handover双写仍开放；未知外部操作不能盲重放
+    dependencies: Python>=3.11；涉及Store时须.maef/project.json与SQLite
+    native: 否
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 不得整体迁移；按历史审计逐项复用
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-C-19
+    name: 安全停止条件
+    category: C
+    status: PARTIAL
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: 安全停止条件
+    current: 证据变更/过期/冲突拒绝，以及Skill升级人工决策；无自治循环统一预算停止器
+    historical: UNKNOWN：历史审计独立核对；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006；maef-core 0.1.0
+    implementation: src/maef/progress.py:318；src/maef/reference_review.py:37,86；skills/maef-native-development/SKILL.md
+    tests: tests/test_reference_review.py；tests/test_progress.py
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 未据此证明完整业务验收；源码确认tasks.transition:40-54可RUNNING→VERIFYING而不校验token；专用verify校验token，recover:116仅LEASED/RUNNING，过期VERIFYING未恢复。不能声称完整fencing链。
+    dependencies: Python>=3.11；涉及Store时须.maef/project.json与SQLite
+    native: 否
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 不得整体迁移；按历史审计逐项复用
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-D-01
+    name: 知识生命周期
+    category: D
+    status: PARTIAL
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: 知识生命周期
+    current: capture去重→propose→approve→publish、正文hash及reconcile；actor/evidence为本地文字
+    historical: UNKNOWN：历史审计独立核对；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006；maef-core 0.1.0
+    implementation: src/maef/knowledge.py:10-114
+    tests: tests/test_maef.py
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 审批没有可信身份认证；文件/DB跨资源中断非统一事务
+    dependencies: Git文件来源与访问权限；仅knowledge/feedback等Store入口依赖项目配置及SQLite。
+    native: 否
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 不得整体迁移；按历史审计逐项复用
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-D-02
+    name: 知识候选及评审机制
+    category: D
+    status: PARTIAL
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: 知识候选及评审机制
+    current: capture去重→propose→approve→publish、正文hash及reconcile；actor/evidence为本地文字
+    historical: UNKNOWN：历史审计独立核对；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006；maef-core 0.1.0
+    implementation: src/maef/knowledge.py:10-114
+    tests: tests/test_maef.py
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 审批没有可信身份认证；文件/DB跨资源中断非统一事务
+    dependencies: Git文件来源与访问权限；仅knowledge/feedback等Store入口依赖项目配置及SQLite。
+    native: 否
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 不得整体迁移；按历史审计逐项复用
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-D-03
+    name: 有界上下文管理
+    category: D
+    status: PARTIAL
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: 有界上下文管理
+    current: 读取四入口、可选任务与需求路径，字符预算2000..100000；不是token检索或语义知识库
+    historical: UNKNOWN：历史审计独立核对；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006；maef-core 0.1.0
+    implementation: src/maef/context.py:8-43；src/maef/knowledge.py:10
+    tests: tests/test_maef.py
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: context任务查询会初始化Store；字符预算不保证模型Token上限
+    dependencies: Git文件来源与访问权限；仅knowledge/feedback等Store入口依赖项目配置及SQLite。
+    native: 否
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 不得整体迁移；按历史审计逐项复用
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-D-04
+    name: 项目知识管理
+    category: D
+    status: PARTIAL
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: 项目知识管理
+    current: 读取四入口、可选任务与需求路径，字符预算2000..100000；不是token检索或语义知识库
+    historical: UNKNOWN：历史审计独立核对；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006；maef-core 0.1.0
+    implementation: src/maef/context.py:8-43；src/maef/knowledge.py:10
+    tests: tests/test_maef.py
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: context任务查询会初始化Store；字符预算不保证模型Token上限
+    dependencies: Git文件来源与访问权限；仅knowledge/feedback等Store入口依赖项目配置及SQLite。
+    native: 否
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 不得整体迁移；按历史审计逐项复用
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-D-05
+    name: 需求管理
+    category: D
+    status: PARTIAL
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: 需求管理
+    current: 知识分类、文档ADR与引用Schema、progress变更到任务关联；未实现统一正式需求/设计/变更运行生命周期
+    historical: UNKNOWN：历史审计独立核对；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006；maef-core 0.1.0
+    implementation: src/maef/knowledge.py:8；src/maef/progress.py:139；src/maef/contract_schemas/v1_1
+    tests: tests/test_progress.py；tests/test_contract_validation.py
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: AUTHORIZED仅协调元数据，Schema不构成批准
+    dependencies: Git文件来源与访问权限；仅knowledge/feedback等Store入口依赖项目配置及SQLite。
+    native: 否
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 不得整体迁移；按历史审计逐项复用
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-D-06
+    name: 设计决策管理
+    category: D
+    status: PARTIAL
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: 设计决策管理
+    current: 知识分类、文档ADR与引用Schema、progress变更到任务关联；未实现统一正式需求/设计/变更运行生命周期
+    historical: UNKNOWN：历史审计独立核对；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006；maef-core 0.1.0
+    implementation: src/maef/knowledge.py:8；src/maef/progress.py:139；src/maef/contract_schemas/v1_1
+    tests: tests/test_progress.py；tests/test_contract_validation.py
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: AUTHORIZED仅协调元数据，Schema不构成批准
+    dependencies: Git文件来源与访问权限；仅knowledge/feedback等Store入口依赖项目配置及SQLite。
+    native: 否
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 不得整体迁移；按历史审计逐项复用
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-D-07
+    name: 变更管理
+    category: D
+    status: PARTIAL
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: 变更管理
+    current: 知识分类、文档ADR与引用Schema、progress变更到任务关联；未实现统一正式需求/设计/变更运行生命周期
+    historical: UNKNOWN：历史审计独立核对；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006；maef-core 0.1.0
+    implementation: src/maef/knowledge.py:8；src/maef/progress.py:139；src/maef/contract_schemas/v1_1
+    tests: tests/test_progress.py；tests/test_contract_validation.py
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: AUTHORIZED仅协调元数据，Schema不构成批准
+    dependencies: Git文件来源与访问权限；仅knowledge/feedback等Store入口依赖项目配置及SQLite。
+    native: 否
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 不得整体迁移；按历史审计逐项复用
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-D-08
+    name: 反馈管理
+    category: D
+    status: PARTIAL
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: 反馈管理
+    current: capture项目反馈、import到框架TRIAGE_REQUIRED，不自动批准
+    historical: UNKNOWN：历史审计独立核对；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006；maef-core 0.1.0
+    implementation: src/maef/feedback.py:8-35
+    tests: tests/test_maef.py
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: evidence非空文本，不认证内容真实性
+    dependencies: Git文件来源与访问权限；仅knowledge/feedback等Store入口依赖项目配置及SQLite。
+    native: 否
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 不得整体迁移；按历史审计逐项复用
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-D-09
+    name: 自动工作日志
+    category: D
+    status: PARTIAL
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: 自动工作日志
+    current: 框架显式操作写事件/journal/历史；原生Agent全过程日志仍主Agent主动记录
+    historical: UNKNOWN：历史审计独立核对；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006；maef-core 0.1.0
+    implementation: src/maef/storage.py:61；src/maef/deployment.py:334；src/maef/progress.py:278
+    tests: tests/test_maef.py；tests/test_progress.py
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 没有捕获所有Codex操作的后台采集器
+    dependencies: Git文件来源与访问权限；仅knowledge/feedback等Store入口依赖项目配置及SQLite。
+    native: 否
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 不得整体迁移；按历史审计逐项复用
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-D-10
+    name: 历史资产管理
+    category: D
+    status: PARTIAL
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: 历史资产管理
+    current: 历史来源/完整性管理及能力台账，未激活为当前runtime
+    historical: UNKNOWN：历史审计独立核对；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006；maef-core 0.1.0
+    implementation: tools/history/verify.py；historical/manifest.json；docs/research/HIST-002-能力对照矩阵.yaml
+    tests: tests/test_history_verifier.py
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 旧能力状态台账含过期PR状态，需本轮增量澄清
+    dependencies: Git文件来源与访问权限；仅knowledge/feedback等Store入口依赖项目配置及SQLite。
+    native: 否
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 不得整体迁移；按历史审计逐项复用
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-D-11
+    name: ChatGPT与Codex上下文同步
+    category: D
+    status: HISTORICAL_ONLY
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: ChatGPT与Codex上下文同步
+    current: 当前session archive需显式输入，再走knowledge捕获；不是后台聊天同步或MCP服务
+    historical:
+      audit_id: H07
+      status: IMPLEMENTED_UNVERIFIED
+      files: &id011
+      - historical/originals/core-p2.5/maef_core_p2_5/maef/session_bridge.py:79
+      scope: &id012
+      - 本地消息/游标不等于跨机ChatGPT同步；原生工具优先
+      disposition: 暂缓实现
+    version: main 17ac006；maef-core 0.1.0
+    implementation: src/maef/cli.py:86-89；docs/research/DEVLOOP-001-研发闭环审计与设计.md
+    tests: tests/test_maef.py
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 宿主连接器不等MAEF接口；不得抓取普通聊天后台
+    dependencies: Git文件来源与访问权限；仅knowledge/feedback等Store入口依赖项目配置及SQLite。
+    native: 宿主可能提供连接器，实际能力需核实
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 暂缓实现（候选处置，未批准迁移/废弃）；['本地消息/游标不等于跨机ChatGPT同步；原生工具优先']
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-D-12
+    name: Session Bridge
+    category: D
+    status: HISTORICAL_ONLY
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: Session Bridge
+    current: 当前session archive需显式输入，再走knowledge捕获；不是后台聊天同步或MCP服务
+    historical:
+      audit_id: H07
+      status: IMPLEMENTED_UNVERIFIED
+      files: *id011
+      scope: *id012
+      disposition: 暂缓实现
+    version: main 17ac006；maef-core 0.1.0
+    implementation: src/maef/cli.py:86-89；docs/research/DEVLOOP-001-研发闭环审计与设计.md
+    tests: tests/test_maef.py
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 宿主连接器不等MAEF接口；不得抓取普通聊天后台
+    dependencies: Git文件来源与访问权限；仅knowledge/feedback等Store入口依赖项目配置及SQLite。
+    native: 宿主可能提供连接器，实际能力需核实
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 暂缓实现（候选处置，未批准迁移/废弃）；['本地消息/游标不等于跨机ChatGPT同步；原生工具优先']
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-D-13
+    name: MCP接口
+    category: D
+    status: HISTORICAL_ONLY
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: MCP接口
+    current: 当前session archive需显式输入，再走knowledge捕获；不是后台聊天同步或MCP服务
+    historical:
+      audit_id: H07
+      status: IMPLEMENTED_UNVERIFIED
+      files: *id011
+      scope: *id012
+      disposition: 暂缓实现
+    version: main 17ac006；maef-core 0.1.0
+    implementation: src/maef/cli.py:86-89；docs/research/DEVLOOP-001-研发闭环审计与设计.md
+    tests: tests/test_maef.py
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 宿主连接器不等MAEF接口；不得抓取普通聊天后台
+    dependencies: Git文件来源与访问权限；仅knowledge/feedback等Store入口依赖项目配置及SQLite。
+    native: 宿主可能提供连接器，实际能力需核实
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 暂缓实现（候选处置，未批准迁移/废弃）；['本地消息/游标不等于跨机ChatGPT同步；原生工具优先']
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-D-14
+    name: 跨Agent知识共享
+    category: D
+    status: PARTIAL
+    source:
+    - 本轮用户全量审计要求
+    - AGENTS.md
+    description: 跨Agent知识共享
+    current: 共享项目文件/主Agent汇总与上下文包；无自动发布订阅或分布式一致性协议
+    historical: UNKNOWN：历史审计独立核对；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006；maef-core 0.1.0
+    implementation: skills/maef-native-development/SKILL.md:14；src/maef/context.py:10；src/maef/progress.py:278
+    tests: tests/test_progress.py
+    evidence: 源码静态核查；本子任务未运行测试。历史验证见quality/reports/PROGRESS-001、reference-review-001、NATIVE-INVENTORY-001，不能当本轮新测试。
+    defects: 原生消息由宿主提供，不等MAEF可靠投递
+    dependencies: Git文件来源与访问权限；仅knowledge/feedback等Store入口依赖项目配置及SQLite。
+    native: 部分原生消息；文件持久化由项目/MAEF提供
+    maef_needed: 仅补经验证的持久化/可靠性缺口，候选未批准
+    duplicate: 与历史角色/状态模型有用途重合，不能机械叠加
+    migration: 不得整体迁移；按历史审计逐项复用
+    recommendation: 保持现有入口与权限边界，先补证据和缺口分析
+  - id: FA-E-01
+    name: 需求理解与验收标准
+    category: E
+    status: DESIGN_ONLY
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 规则指导Agent明确来源/标准，语义理解由Agent承担
+    current: 规则指导Agent明确来源/标准，语义理解由Agent承担
+    historical: 见独立历史审计；不能由当前缺失推断历史不存在；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006
+    implementation: skills/maef-native-development/SKILL.md:8
+    tests: 无自动验收引擎
+    evidence:
+    - 当前源码/契约检查
+    defects:
+    - 未证明生产验收
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 不整体迁移；先复核历史等价能力
+    recommendation: 保持候选，按真实需求分批补齐
+  - id: FA-E-02
+    name: 需求偏离检测
+    category: E
+    status: PARTIAL
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 路径范围检测，不自动判断语义需求偏离
+    current: 路径范围检测，不自动判断语义需求偏离
+    historical: 见独立历史审计；不能由当前缺失推断历史不存在；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006
+    implementation: src/maef/scope_audit.py:84
+    tests: tests/test_scope_audit.py
+    evidence:
+    - 当前源码/契约检查
+    defects:
+    - 未证明生产验收
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 不整体迁移；先复核历史等价能力
+    recommendation: 保持候选，按真实需求分批补齐
+  - id: FA-E-03
+    name: 防止过度设计
+    category: E
+    status: DESIGN_ONLY
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 先原生后补充的规则约束，不是自动检测器
+    current: 先原生后补充的规则约束，不是自动检测器
+    historical: 见独立历史审计；不能由当前缺失推断历史不存在；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006
+    implementation: skills/maef-native-development/SKILL.md:29
+    tests: 无专门指标测试
+    evidence:
+    - 当前源码/契约检查
+    defects:
+    - 未证明生产验收
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 不整体迁移；先复核历史等价能力
+    recommendation: 保持候选，按真实需求分批补齐
+  - id: FA-E-04
+    name: 需求与测试双向追踪
+    category: E
+    status: PARTIAL
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 变更任务测试引用校验；未解析全部代码/需求双向覆盖
+    current: 变更任务测试引用校验；未解析全部代码/需求双向覆盖
+    historical: 见独立历史审计；不能由当前缺失推断历史不存在；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006
+    implementation: src/maef/progress.py:139
+    tests: tests/test_progress.py
+    evidence:
+    - 当前源码/契约检查
+    defects:
+    - 未证明生产验收
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 不整体迁移；先复核历史等价能力
+    recommendation: 保持候选，按真实需求分批补齐
+  - id: FA-E-05
+    name: 范围审计
+    category: E
+    status: VERIFIED
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: Git差异与任务允许路径核对，不认证任务批准
+    current: Git差异与任务允许路径核对，不认证任务批准
+    historical:
+      audit_id: H14
+      status: IMPLEMENTED_UNVERIFIED
+      files:
+      - historical/originals/policy-starter/codex-policy-starter-zh/scripts/policy_gate.py:1
+      scope:
+      - 维护版只读范围适配已接入，保护base与签名身份仍须区分
+      disposition: 复用现有实现
+    version: main 17ac006
+    implementation: src/maef/scope_audit.py:84
+    tests: tests/test_scope_audit.py
+    evidence:
+    - quality/reports/full-audit-20261130/maintained.stdout
+    - quality/reports/reference-review-001/README.md
+    defects:
+    - 未证明生产验收
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 复用现有实现（候选处置，未批准迁移/废弃）；['维护版只读范围适配已接入，保护base与签名身份仍须区分']
+    recommendation: 保留并按边界使用
+  - id: FA-E-06
+    name: 契约校验
+    category: E
+    status: VERIFIED
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 22参考Schema及部分跨引用语义，非业务验收
+    current: 22参考Schema及部分跨引用语义，非业务验收
+    historical:
+      audit_id: H01
+      status: IMPLEMENTED_UNVERIFIED
+      files: *id013
+      scope: *id014
+      disposition: 复用现有实现
+    version: main 17ac006
+    implementation: src/maef/contract_validation.py:315
+    tests: tests/test_contract_validation.py
+    evidence:
+    - quality/reports/full-audit-20261130/maintained.stdout
+    - quality/reports/reference-review-001/README.md
+    defects:
+    - 未证明生产验收
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 复用现有实现（候选处置，未批准迁移/废弃）；['参考校验已适配；运行域/DB语义不同，不能整体替换']
+    recommendation: 保留并按边界使用
+  - id: FA-E-07
+    name: 自动化测试
+    category: E
+    status: VERIFIED
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 维护套件及CI矩阵；通过不等完整业务验收
+    current: 维护套件及CI矩阵；通过不等完整业务验收
+    historical: 见独立历史审计；不能由当前缺失推断历史不存在；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006
+    implementation: tests/
+    tests: tests/test_*.py
+    evidence:
+    - quality/reports/full-audit-20261130/maintained.stdout
+    - quality/reports/reference-review-001/README.md
+    defects:
+    - 未证明生产验收
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 不整体迁移；先复核历史等价能力
+    recommendation: 保留并按边界使用
+  - id: FA-E-08
+    name: 独立Quality Gate
+    category: E
+    status: HISTORICAL_ONLY
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 当前没有接入可信独立验收收据闭环
+    current: 当前没有接入可信独立验收收据闭环
+    historical:
+      audit_id: H06
+      status: IMPLEMENTED_UNVERIFIED
+      files:
+      - historical/originals/core-p2.5/maef_core_p2_5/maef/quality.py:34
+      scope:
+      - 范围PASS/参考Schema检查不是接受收据或可信验收
+      disposition: 修复后迁移
+    version: main 17ac006
+    implementation: historical/originals/core-p2.5/
+    tests: 历史独立测试另审
+    evidence:
+    - 当前源码/契约检查
+    defects:
+    - 未证明生产验收
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 修复后迁移（候选处置，未批准迁移/废弃）；['范围PASS/参考Schema检查不是接受收据或可信验收']
+    recommendation: 保持候选，按真实需求分批补齐
+  - id: FA-E-09
+    name: CI质量门禁
+    category: E
+    status: PARTIAL
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: Python多版本回归；服务端required checks保护未证明
+    current: Python多版本回归；服务端required checks保护未证明
+    historical: 见独立历史审计；不能由当前缺失推断历史不存在；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006
+    implementation: .github/workflows/ci.yml
+    tests: GitHub Actions
+    evidence:
+    - 当前源码/契约检查
+    defects:
+    - 未证明生产验收
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 不整体迁移；先复核历史等价能力
+    recommendation: 保持候选，按真实需求分批补齐
+  - id: FA-E-10
+    name: 签名审批与可信授权
+    category: E
+    status: HISTORICAL_ONLY
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 历史TrustStore等存在，当前actor/evidence不认证身份
+    current: 历史TrustStore等存在，当前actor/evidence不认证身份
+    historical:
+      audit_id: H05
+      status: IMPLEMENTED_UNVERIFIED
+      files:
+      - historical/originals/core-p2.5/maef_core_p2_5/maef/governance.py:35
+      scope:
+      - H-01完成旁路及本地可写DB信任边界；禁止自行启用信任根
+      disposition: 修复后迁移
+    version: main 17ac006
+    implementation: docs/decisions/ADR-DEVLOOP-001.md
+    tests: 当前签名信任链无验收
+    evidence:
+    - 当前源码/契约检查
+    defects:
+    - 未证明生产验收
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 修复后迁移（候选处置，未批准迁移/废弃）；['H-01完成旁路及本地可写DB信任边界；禁止自行启用信任根']
+    recommendation: 保持候选，按真实需求分批补齐
+  - id: FA-E-11
+    name: 三级治理
+    category: E
+    status: DESIGN_ONLY
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 强制/建议/人工决策约定不等系统强制权限
+    current: 强制/建议/人工决策约定不等系统强制权限
+    historical: 见独立历史审计；不能由当前缺失推断历史不存在；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006
+    implementation: .agents/
+    tests: 规则文档
+    evidence:
+    - 当前源码/契约检查
+    defects:
+    - 未证明生产验收
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 不整体迁移；先复核历史等价能力
+    recommendation: 保持候选，按真实需求分批补齐
+  - id: FA-E-12
+    name: PR自动评审
+    category: E
+    status: DESIGN_ONLY
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 评审提供方候选，当前需原生Agent人工协调
+    current: 评审提供方候选，当前需原生Agent人工协调
+    historical:
+      audit_id: H10
+      status: IMPLEMENTED_UNVERIFIED
+      files: &id015
+      - historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/github_gate.py:9
+      scope: &id016
+      - 真实身份/当前SHA/服务端保护须另验；ADR仍提案
+      disposition: 修复后迁移
+    version: main 17ac006
+    implementation: docs/research/DEVLOOP-001-研发闭环审计与设计.md
+    tests: 无当前自动评审闭环验收
+    evidence:
+    - 当前源码/契约检查
+    defects:
+    - 未证明生产验收
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 修复后迁移（候选处置，未批准迁移/废弃）；['真实身份/当前SHA/服务端保护须另验；ADR仍提案']
+    recommendation: 保持候选，按真实需求分批补齐
+  - id: FA-E-13
+    name: PR合并治理
+    category: E
+    status: DESIGN_ONLY
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 当前SHA/可信主体/保护策略门禁仍候选
+    current: 当前SHA/可信主体/保护策略门禁仍候选
+    historical:
+      audit_id: H10
+      status: IMPLEMENTED_UNVERIFIED
+      files: *id015
+      scope: *id016
+      disposition: 修复后迁移
+    version: main 17ac006
+    implementation: docs/decisions/ADR-DEVLOOP-001.md
+    tests: 无自动合并验收
+    evidence:
+    - 当前源码/契约检查
+    defects:
+    - 未证明生产验收
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 修复后迁移（候选处置，未批准迁移/废弃）；['真实身份/当前SHA/服务端保护须另验；ADR仍提案']
+    recommendation: 保持候选，按真实需求分批补齐
+  - id: FA-E-14
+    name: 测试失败自动修复
+    category: E
+    status: PARTIAL
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 原生Agent可修复复验，无持久自动调度服务
+    current: 原生Agent可修复复验，无持久自动调度服务
+    historical: 见独立历史审计；不能由当前缺失推断历史不存在；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006
+    implementation: skills/maef-native-development/SKILL.md:20
+    tests: 真实原生库存样例证据
+    evidence:
+    - 当前源码/契约检查
+    defects:
+    - 未证明生产验收
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 不整体迁移；先复核历史等价能力
+    recommendation: 保持候选，按真实需求分批补齐
+  - id: FA-E-15
+    name: 回归检测
+    category: E
+    status: VERIFIED
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 现有回归测试发现行为变化，未保证所有领域覆盖
+    current: 现有回归测试发现行为变化，未保证所有领域覆盖
+    historical: 见独立历史审计；不能由当前缺失推断历史不存在；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006
+    implementation: .github/workflows/ci.yml
+    tests: tests/
+    evidence:
+    - quality/reports/full-audit-20261130/maintained.stdout
+    - quality/reports/reference-review-001/README.md
+    defects:
+    - 未证明生产验收
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 不整体迁移；先复核历史等价能力
+    recommendation: 保留并按边界使用
+  - id: FA-E-16
+    name: 交付验收
+    category: E
+    status: PARTIAL
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: DONE需同SHA PASS记录；记录一致性不证明执行真实性
+    current: DONE需同SHA PASS记录；记录一致性不证明执行真实性
+    historical: 见独立历史审计；不能由当前缺失推断历史不存在；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006
+    implementation: src/maef/progress.py:139
+    tests: tests/test_progress.py
+    evidence:
+    - 当前源码/契约检查
+    defects:
+    - 未证明生产验收
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 不整体迁移；先复核历史等价能力
+    recommendation: 保持候选，按真实需求分批补齐
+  - id: FA-E-17
+    name: 质量基线管理
+    category: E
+    status: PARTIAL
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 保存基线报告，不存在统一自动质量基线比较系统
+    current: 保存基线报告，不存在统一自动质量基线比较系统
+    historical: 见独立历史审计；不能由当前缺失推断历史不存在；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006
+    implementation: quality/reports/
+    tests: 历史原件检查及现有测试
+    evidence:
+    - 当前源码/契约检查
+    defects:
+    - 未证明生产验收
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 不整体迁移；先复核历史等价能力
+    recommendation: 保持候选，按真实需求分批补齐
+  - id: FA-F-01
+    name: 需求偏离率
+    category: F
+    status: HISTORICAL_ONLY
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 经验规则与反馈可手工维护；未发现统一口径、采集器及可重算指标流水线
+    current: 当前src/maef未接入该指标算法；历史算法存在，不得当作未实现而重复研发
+    historical:
+      audit_id: H11
+      status: IMPLEMENTED_UNVERIFIED
+      files: &id017
+      - historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/engine.py:169
+      scope: &id018
+      - 手工/标签采集及cohort聚合不等于自动真实Token成本
+      disposition: 复用现有实现
+    version: main 17ac006
+    implementation: historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/engine.py:169；当前维护运行未接入
+    tests: 历史tests/test_engine.py未定位metrics专门断言；本轮仅静态复核算法，未运行历史指标测试
+    evidence:
+    - historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/engine.py:169–207
+    - historical/originals/framework-v3.2/multi-agent-framework-v3/README.md:72
+    - historical/originals/framework-v3.2/multi-agent-framework-v3/gates/policy.json:6
+    defects:
+    - 历史输入human/ci classification为记录字段，不认证数据主体；null不能当0%；缺少当前统一采集/真实项目基线验证
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 复用现有实现（候选处置，未批准迁移/废弃）；['手工/标签采集及cohort聚合不等于自动真实Token成本']
+    recommendation: 优先复用并审计历史算法和采集来源，再决定适配，不新写等价指标计算
+  - id: FA-F-02
+    name: 返工率
+    category: F
+    status: HISTORICAL_ONLY
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 经验规则与反馈可手工维护；未发现统一口径、采集器及可重算指标流水线
+    current: 当前src/maef未接入该指标算法；历史算法存在，不得当作未实现而重复研发
+    historical:
+      audit_id: H11
+      status: IMPLEMENTED_UNVERIFIED
+      files: *id017
+      scope: *id018
+      disposition: 复用现有实现
+    version: main 17ac006
+    implementation: historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/engine.py:169；当前维护运行未接入
+    tests: 历史tests/test_engine.py未定位metrics专门断言；本轮仅静态复核算法，未运行历史指标测试
+    evidence:
+    - historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/engine.py:169–207
+    - historical/originals/framework-v3.2/multi-agent-framework-v3/README.md:72
+    - historical/originals/framework-v3.2/multi-agent-framework-v3/gates/policy.json:6
+    defects:
+    - 历史输入human/ci classification为记录字段，不认证数据主体；null不能当0%；缺少当前统一采集/真实项目基线验证
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 复用现有实现（候选处置，未批准迁移/废弃）；['手工/标签采集及cohort聚合不等于自动真实Token成本']
+    recommendation: 优先复用并审计历史算法和采集来源，再决定适配，不新写等价指标计算
+  - id: FA-F-03
+    name: 回归问题率
+    category: F
+    status: HISTORICAL_ONLY
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 经验规则与反馈可手工维护；未发现统一口径、采集器及可重算指标流水线
+    current: 当前src/maef未接入该指标算法；历史算法存在，不得当作未实现而重复研发
+    historical:
+      audit_id: H11
+      status: IMPLEMENTED_UNVERIFIED
+      files: *id017
+      scope: *id018
+      disposition: 复用现有实现
+    version: main 17ac006
+    implementation: historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/engine.py:169；当前维护运行未接入
+    tests: 历史tests/test_engine.py未定位metrics专门断言；本轮仅静态复核算法，未运行历史指标测试
+    evidence:
+    - historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/engine.py:169–207
+    - historical/originals/framework-v3.2/multi-agent-framework-v3/README.md:72
+    - historical/originals/framework-v3.2/multi-agent-framework-v3/gates/policy.json:6
+    defects:
+    - 历史输入human/ci classification为记录字段，不认证数据主体；null不能当0%；缺少当前统一采集/真实项目基线验证
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 复用现有实现（候选处置，未批准迁移/废弃）；['手工/标签采集及cohort聚合不等于自动真实Token成本']
+    recommendation: 优先复用并审计历史算法和采集来源，再决定适配，不新写等价指标计算
+  - id: FA-F-04
+    name: 完整交付时间
+    category: F
+    status: HISTORICAL_ONLY
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 经验规则与反馈可手工维护；未发现统一口径、采集器及可重算指标流水线
+    current: 当前src/maef未接入该指标算法；历史算法存在，不得当作未实现而重复研发
+    historical:
+      audit_id: H11
+      status: IMPLEMENTED_UNVERIFIED
+      files: *id017
+      scope: *id018
+      disposition: 复用现有实现
+    version: main 17ac006
+    implementation: historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/engine.py:169；当前维护运行未接入
+    tests: 历史tests/test_engine.py未定位metrics专门断言；本轮仅静态复核算法，未运行历史指标测试
+    evidence:
+    - historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/engine.py:169–207
+    - historical/originals/framework-v3.2/multi-agent-framework-v3/README.md:72
+    - historical/originals/framework-v3.2/multi-agent-framework-v3/gates/policy.json:6
+    defects:
+    - 历史输入human/ci classification为记录字段，不认证数据主体；null不能当0%；缺少当前统一采集/真实项目基线验证
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 复用现有实现（候选处置，未批准迁移/废弃）；['手工/标签采集及cohort聚合不等于自动真实Token成本']
+    recommendation: 优先复用并审计历史算法和采集来源，再决定适配，不新写等价指标计算
+  - id: FA-F-05
+    name: Token与执行成本
+    category: F
+    status: DESIGN_ONLY
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 经验规则与反馈可手工维护；未发现统一口径、采集器及可重算指标流水线
+    current: 经验规则与反馈可手工维护；未发现统一口径、采集器及可重算指标流水线
+    historical: 见独立历史审计；不能由当前缺失推断历史不存在；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006
+    implementation: docs/roadmap/RELEASE_PLAN.md
+    tests: 未定位当前指标采集/计算测试
+    evidence:
+    - 当前源码/契约检查
+    defects:
+    - 不能以测试数量或event表存在宣称该指标已实现
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 不整体迁移；先复核历史等价能力
+    recommendation: 保持候选，按真实需求分批补齐
+  - id: FA-F-06
+    name: 自动指标采集
+    category: F
+    status: HISTORICAL_ONLY
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 经验规则与反馈可手工维护；未发现统一口径、采集器及可重算指标流水线
+    current: 当前运行包未接入历史采集脚本；不能断言历史没有自动指标采集
+    historical: 历史metrics_ingest.py及github_sync.py存在来源链接观测写入和GitHub标签分类；未接入当前主线；详见 docs/research/FULL-AUDIT-20261130-history.md
+      / history-capabilities.json。
+    version: main 17ac006
+    implementation: historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/metrics_ingest.py:6；scripts/github_sync.py:8
+    tests: 本轮静态检查，无当前自动采集验收
+    evidence:
+    - historical/originals/framework-v3.2/multi-agent-framework-v3/docs/V32_GUIDE.md:35
+    - historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/metrics_ingest.py:6
+    - historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/github_sync.py:8
+    defects:
+    - 不能以测试数量或event表存在宣称该指标已实现
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 不整体迁移；先复核历史等价能力
+    recommendation: 审计来源权限、去重和分类可信边界后候选适配
+  - id: FA-F-07
+    name: 历史基线比较
+    category: F
+    status: DESIGN_ONLY
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 经验规则与反馈可手工维护；未发现统一口径、采集器及可重算指标流水线
+    current: 经验规则与反馈可手工维护；未发现统一口径、采集器及可重算指标流水线
+    historical: 见独立历史审计；不能由当前缺失推断历史不存在；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006
+    implementation: docs/roadmap/RELEASE_PLAN.md
+    tests: 未定位当前指标采集/计算测试
+    evidence:
+    - 当前源码/契约检查
+    defects:
+    - 不能以测试数量或event表存在宣称该指标已实现
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 不整体迁移；先复核历史等价能力
+    recommendation: 保持候选，按真实需求分批补齐
+  - id: FA-F-08
+    name: 质量持续改进
+    category: F
+    status: PARTIAL
+    source:
+    - 2026-11-30用户全量盘点
+    - docs/roadmap/RELEASE_PLAN.md
+    description: 经验规则与反馈可手工维护；未发现统一口径、采集器及可重算指标流水线
+    current: 经验规则与反馈可手工维护；未发现统一口径、采集器及可重算指标流水线
+    historical: 见独立历史审计；不能由当前缺失推断历史不存在；详见 docs/research/FULL-AUDIT-20261130-history.md / history-capabilities.json。
+    version: main 17ac006
+    implementation: docs/roadmap/RELEASE_PLAN.md
+    tests: 未定位当前指标采集/计算测试
+    evidence:
+    - 当前源码/契约检查
+    defects:
+    - 不能以测试数量或event表存在宣称该指标已实现
+    dependencies:
+    - Git
+    - Python>=3.11
+    native: Git/原生Agent部分支持；本项状态按MAEF实现判定
+    maef_needed: 按原生缺口补充确定性工具
+    duplicate: 未发现应新增第二实现的依据
+    migration: 不整体迁移；先复核历史等价能力
+    recommendation: 保持候选，按真实需求分批补齐
+  - id: FA-X-01
+    name: 项目引用显式复核
+    category: X
+    status: VERIFIED
+    source:
+    - 现main适配/PR及契约
+    - 本轮全量审计扩展项
+    description: 仅更新已登记owner=project外部引用，计划绑定HEAD/锁/精确路径/证据，恢复先对账；不认证批准。
+    current: 仅更新已登记owner=project外部引用，计划绑定HEAD/锁/精确路径/证据，恢复先对账；不认证批准。
+    historical:
+      audit_id: H15
+      status: DESIGN_ONLY
+      files:
+      - docs/contracts/PROJECT_REFERENCE_REVIEW_GAP.md:1
+      scope:
+      - main17ac006含PR10，旧GAP开放表述为历史；旧DEP-FIX仍开放
+      disposition: 直接保留
+    version: main17ac006，包版本0.1.0
+    implementation: src/maef/reference_review.py:37
+    tests: tests/test_reference_review.py
+    evidence:
+    - quality/reports/full-audit-20261130/maintained.stdout
+    - quality/reports/reference-review-001/README.md
+    - quality/reports/SKILL-MAIN-SYNC-001/README.md
+    defects: 旧部署DEP-FIX/宿主加载边界不因本项通过关闭
+    dependencies: Python>=3.11、Git、本地合作文件锁（涉及部署时）
+    native: 宿主不替代这些项目持久化与包一致性校验
+    maef_needed: 复用当前工具，按实际缺陷维护
+    duplicate: 旧功能用途重合，当前维护适配为优先入口
+    migration: 直接保留（候选处置，未批准迁移/废弃）；['main17ac006含PR10，旧GAP开放表述为历史；旧DEP-FIX仍开放']
+    recommendation: 直接保留，按契约及版本绑定证据使用
+  - id: FA-X-02
+    name: 框架与Skill随版同步检查
+    category: X
+    status: VERIFIED
+    source:
+    - 现main适配/PR及契约
+    - 本轮全量审计扩展项
+    description: 源码/契约/Skill摘要及wheel内容校验；显式refresh不替代语义评审，不自动更新消费项目副本。
+    current: 源码/契约/Skill摘要及wheel内容校验；显式refresh不替代语义评审，不自动更新消费项目副本。
+    historical: 见M1/引用复核/Skill增量；不重复迁移旧命名空间
+    version: main17ac006，包版本0.1.0
+    implementation: scripts/verify_skill_sync.py:52
+    tests: tests/test_skill_sync.py
+    evidence:
+    - quality/reports/full-audit-20261130/maintained.stdout
+    - quality/reports/reference-review-001/README.md
+    - quality/reports/SKILL-MAIN-SYNC-001/README.md
+    defects: 旧部署DEP-FIX/宿主加载边界不因本项通过关闭
+    dependencies: Python>=3.11、Git、本地合作文件锁（涉及部署时）
+    native: 宿主不替代这些项目持久化与包一致性校验
+    maef_needed: 复用当前工具，按实际缺陷维护
+    duplicate: 旧功能用途重合，当前维护适配为优先入口
+    migration: 保留原件，不整体迁入历史实现
+    recommendation: 直接保留，按契约及版本绑定证据使用
+  - id: FA-X-03
+    name: 安装包资源与源码外验证
+    category: X
+    status: VERIFIED
+    source:
+    - 现main适配/PR及契约
+    - 本轮全量审计扩展项
+    description: 参考Schema、部署模板、旧CLI和Skill分发验证；不代表全局安装、宿主加载或发布批准。
+    current: 参考Schema、部署模板、旧CLI和Skill分发验证；不代表全局安装、宿主加载或发布批准。
+    historical: 见M1/引用复核/Skill增量；不重复迁移旧命名空间
+    version: main17ac006，包版本0.1.0
+    implementation: tests/fixtures/contract_validation/verify_distribution.py:1
+    tests: tests/test_contract_validation.py
+    evidence:
+    - quality/reports/full-audit-20261130/maintained.stdout
+    - quality/reports/reference-review-001/README.md
+    - quality/reports/SKILL-MAIN-SYNC-001/README.md
+    defects: 旧部署DEP-FIX/宿主加载边界不因本项通过关闭
+    dependencies: Python>=3.11、Git、本地合作文件锁（涉及部署时）
+    native: 宿主不替代这些项目持久化与包一致性校验
+    maef_needed: 复用当前工具，按实际缺陷维护
+    duplicate: 旧功能用途重合，当前维护适配为优先入口
+    migration: 保留原件，不整体迁入历史实现
+    recommendation: 直接保留，按契约及版本绑定证据使用
