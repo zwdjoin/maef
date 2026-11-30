@@ -2,6 +2,7 @@
   "schema_version": 1,
   "framework_version": "0.1.0",
   "runtime_files": {
+    "docs/contracts/CANDIDATE_EVIDENCE.md": "48d6d4bbaf71400014c5b60a3af69cd1e8bd16dad911b202558996d837abe7c7",
     "docs/contracts/CONTRACTS.md": "6a1f169b8833cf850b0342e5c7a2ac5b84c2debdd0f3446646c0a022cb430480",
     "docs/contracts/CONTRACT_VALIDATION.md": "4657b8aad4e07a4a9d4f2ced7f936baa930e835c3f965ea59bc9506d8178b029",
     "docs/contracts/PROJECT_DEPLOYMENT.md": "c2e56220169c90e675cfe8e8b6335380b537f9b8146785a1cc3b23abe47e9673",
@@ -14,6 +15,7 @@
     "scripts/verify_skill_sync.py": "7a69aac7f3dad62bb0ffaed71cf052185eb2434d4e2abdf198b6ba15e4f89cff",
     "src/maef/__init__.py": "1bec6fb068c03938b90c940bd166911e5c46679a16be3fedba00271a775be44b",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
+    "src/maef/candidate_evidence.py": "8530f92b79a9f1073aaf1c31ff851f87c1d9c8014f6f80da14ae78921538aba5",
     "src/maef/cli.py": "c359edd5b0334ac61b7746afc1b060899a5c6f89a76327914c7d765a2d70842c",
     "src/maef/common.py": "142d6ea97019718ad2d941e718a4bf415bf464f4997ea01e874b13e51bd4b461",
     "src/maef/context.py": "c3a5a49f7478e60cc02ceeac67c36433390a054695670b92b1f6dfe9c3477408",
@@ -61,9 +63,9 @@
     "skills/maef-native-development/SKILL.md": "c5a3496237f0784458f92704033ff41cc4d7968d6fc0384493dfa5739ec1414f",
     "skills/maef-native-development/agents/openai.yaml": "2c1ab4a9f70c0efd3bc15b9e39f482bf8d9219738b3065d4dee86ccec4a99a9f",
     "skills/maef-native-development/references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
-    "skills/maef-native-development/references/maef-tools.md": "fe78e37405e29042008b261e2f7ce3b3dbcf6d122771eff718ecae8f8ea27501",
+    "skills/maef-native-development/references/maef-tools.md": "35ddbe0bc7be5e6c9b9c40896ebf1e55f44a8fe135ab81b962398d01af410ed0",
     "skills/maef-native-development/references/progress.md": "bc899bc4ab6bdb65cd5e9e57baad0e11174067e91506891785fd4f601a8c8e34",
     "skills/maef-native-development/references/startup.md": "c8e94e7cb8ee43b3e9624c2fdf581ff0ec5f703d1d23478e018bd05cfdba6b5b"
   },
-  "review_note": "独立评审补拒绝以框架锁和操作元数据作自身证据，明确证据信任边界；原工具保持"
+  "review_note": "候选证据检查通用化；项目门禁与业务执行权不转移"
 }
