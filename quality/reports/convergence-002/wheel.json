@@ -1,0 +1,12 @@
+{
+  "command": [
+    "/tmp/maef-contracts-py311/bin/python",
+    "-I",
+    "-c",
+    "import sys; sys.path.insert(0,'/private/tmp/convergence2-wheels/maef_core-0.1.0-py3-none-any.whl'); from maef import candidate_evidence as c; assert '.whl/' in c.__file__; assert c.MAX_GATES == 256; print(c.__file__)"
+  ],
+  "cwd": "/private/tmp",
+  "exit_code": 0,
+  "stdout": "/private/tmp/convergence2-wheels/maef_core-0.1.0-py3-none-any.whl/maef/candidate_evidence.py\n",
+  "stderr": ""
+}

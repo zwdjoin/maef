@@ -1,0 +1,13 @@
+WARNING: The directory '/Users/zwd/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+Processing ./.
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: maef-core
+  Building wheel for maef-core (pyproject.toml): started
+  Building wheel for maef-core (pyproject.toml): finished with status 'done'
+  Created wheel for maef-core: filename=maef_core-0.1.0-py3-none-any.whl size=90770 sha256=3e014a98a22dd864e89a0de4e04ad655f5b410e6cc101acb7971f400af33f7e5
+  Stored in directory: /private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/pip-ephem-wheel-cache-0hq2nrx0/wheels/7b/1e/b6/597377b5b0b6af8c1a72ea0e862a0ce33de914444389c17a0b
+Successfully built maef-core
+
+[notice] A new release of pip is available: 26.2.1 -> 26.3
+[notice] To update, run: /private/tmp/maef-contracts-py311/bin/python -m pip install --upgrade pip

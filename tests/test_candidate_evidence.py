@@ -56,3 +56,32 @@ class GateChecks(unittest.TestCase):
         self.assertEqual((self.root/'proof').read_bytes(),before)
         (self.root/'proof').unlink()
         self.assertEqual(self.evaluate()['decision'],'BLOCKED')
+
+    def test_budget_rejects_without_acceptance(self):
+        from unittest.mock import patch
+        with patch.object(gates, 'MAX_ARTIFACT_BYTES', 1):
+            self.assertEqual(self.evaluate()['decision'], 'BLOCKED')
+        with patch.object(gates, 'MAX_ARTIFACTS', 0):
+            self.assertEqual(self.evaluate()['decision'], 'BLOCKED')
+        with patch.object(gates, 'MAX_GATES', 0):
+            self.assertEqual(self.evaluate()['decision'], 'BLOCKED')
+
+    def test_root_and_parent_links(self):
+        link=self.root/'linked'; link.symlink_to(self.root, target_is_directory=True)
+        self.assertEqual(gates.evaluate(self.policy,self.evidence,link,self.commit)['decision'],'BLOCKED')
+        self.evidence['gates']['sources']['artifacts'][0]['path']='linked/proof'
+        self.assertEqual(self.evaluate()['decision'],'BLOCKED')
+
+    def test_self_report_does_not_authenticate(self):
+        self.evidence.update(actor='human',approved=True)
+        answer=self.evaluate()
+        self.assertEqual(answer['decision'],'READY_FOR_INDEPENDENT_REVIEW')
+        self.assertFalse(answer['formal_acceptance'])
+        self.assertIn('no authentication', answer['limitation'])
+
+    def test_readonly_modes_mtime_and_restart(self):
+        proof=self.root/'proof'
+        before=(proof.read_bytes(),proof.stat().st_mode,proof.stat().st_mtime_ns)
+        first=self.evaluate()
+        self.assertEqual(first,gates.evaluate(self.policy,self.evidence,str(self.root),self.commit))
+        self.assertEqual(before,(proof.read_bytes(),proof.stat().st_mode,proof.stat().st_mtime_ns))
