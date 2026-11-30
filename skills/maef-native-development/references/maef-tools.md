@@ -16,3 +16,5 @@
 - 原生进度关联：`maef progress init/record/check/recover`显式启用项目自有账本，保留变更/任务/测试/实现提交与修订检查点。check/recover只读，不启动SQLite、不执行测试命令或自动接管任务；它的描述性阶段不替代现有正式Task状态。
 
 已有project-sidecar引用正常变化时，使用`maef project reference-review --path ROOT --reference PATH --evidence REVIEW`只读复核计划；显式`--apply --plan-file PLAN`只更新已登记项目引用摘要，恢复使用`reference-review-recover`。首次部署无锁仍重新deploy plan，不伪造已部署。复核证据摘要不认证审批，未列变化或旧部署未完成先阻断；旧handover双写风险未关闭，独立试用可用单独规划的项目报告交接。不得编辑锁来消除漂移。
+
+候选证据完整性可复用maef.candidate_evidence.evaluate纯函数；项目提供门禁清单与当前commit。READY_FOR_INDEPENDENT_REVIEW不是批准/ACCEPTED。产品契约和业务执行权留项目；开发任务证据不授予设备业务租约。不要复制候选检查器或新建第二任务库；正式门禁变化先提案。详见CANDIDATE_EVIDENCE契约。

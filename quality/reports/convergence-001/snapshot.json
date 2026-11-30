@@ -1,0 +1,72 @@
+[
+  {
+    "command": [
+      "git",
+      "status",
+      "--short",
+      "--branch"
+    ],
+    "exit_code": 0,
+    "stdout": "## feature/engineering-convergence...origin/main [ahead 2]\n M docs/research/CONVERGENCE-001.md\n?? quality/reports/convergence-001/\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "log",
+      "-4",
+      "--oneline"
+    ],
+    "exit_code": 0,
+    "stdout": "971ae60 同步候选证据能力与维护Skill摘要\n3471796 收敛项目候选证据完整性检查并明确工程职责边界\nd664544 Merge pull request #11 from zwdjoin/audit/full-capability-20261130\nd315788 对账87项MAEF能力与历史资产并细化候选研发路线\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "worktree",
+      "list"
+    ],
+    "exit_code": 0,
+    "stdout": "/private/tmp/maef-existing-project-deployment     971ae60 [feature/engineering-convergence]\n/private/tmp/maef-full-audit-20261130             d315788 [audit/full-capability-20261130]\n/private/tmp/maef-mvp-validation-20261129         dde6f90 [validation/maef-mvp-20261129]\n/private/tmp/maef-native-inventory-20261129       d1a655f [validation/native-inventory-20261129]\n/private/tmp/maef-native-skill-20261129           5be6c3e [design/native-codex-skill-20261129]\n/private/tmp/maef-pr7-merge-20261129              31a7454 [audit/pr7-merge-20261129]\n/private/tmp/maef-progress-traceability-20261129  a0033ef [feature/progress-traceability-20261129]\n/private/tmp/maef-reference-review-20261129       88d6818 [feature/project-reference-review-20261129]\n/private/tmp/maef-sidecar-fixed                   0c62068 (detached HEAD)\n/private/tmp/maef-skill-main-merge-20261129       a67ac01 [audit/skill-main-merge-20261129]\n/private/tmp/maef-skill-main-sync-20261129        35dc0d7 [integrate/skill-main-sync-20261129]\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "gh",
+      "pr",
+      "list",
+      "--state",
+      "open",
+      "--json",
+      "number,title,headRefOid,baseRefName"
+    ],
+    "exit_code": 0,
+    "stdout": "[]\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "gh",
+      "run",
+      "list",
+      "--branch",
+      "main",
+      "--limit",
+      "2"
+    ],
+    "exit_code": 0,
+    "stdout": "completed\tsuccess\tMerge pull request #11 from zwdjoin/audit/full-capability-20261130\tMAEF Docs\tmain\tpush\t46327443100\t8s\t2026-11-30T00:11:53Z\ncompleted\tsuccess\tMerge pull request #11 from zwdjoin/audit/full-capability-20261130\tMAEF Python CI\tmain\tpush\t46327443104\t53s\t2026-11-30T00:11:53Z\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

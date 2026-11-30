@@ -1,5 +1,9 @@
 # MAEF 项目状态
 
+## 2026-11-30 工程职责收敛
+
+本轮只提取通用候选证据校验与项目薄适配；产品契约/门禁及批准权留UIM，未更改正式任务或M0/M1状态。MAEF入口docs/research/CONVERGENCE-001.md；UIM入口engineering/reports/convergence-001/README.md。三层开工/验收条件是待批提案，strict继续失败关闭。准确SHA、测试和独评以专属报告为准；不复用旧聊天部署/通过结论。
+
 ## 2026-11-30 当前：全量能力审计与候选路线
 
 审计基线main17ac006953327d2eb90c870450f97f9a276b8d05，独立分支audit/full-capability-20261130。本轮只审计/证据/文档/候选规划，不批准ADR、不改功能代码、不迁历史、不升级UIM、不合并或发布。主Agent组织源码/历史/架构依赖/测试及独立一致性核查。
