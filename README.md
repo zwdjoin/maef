@@ -155,3 +155,7 @@ maef project handover --path '/tmp/maef demo project' --recover
 ## 全量能力审计入口（2026-11-30）
 
 当前能力与候选路线见[全量审计](docs/research/FULL-AUDIT-20261130.md)；统一矩阵沿用docs/restoration/CAPABILITY_STATUS_AFTER_PR3.yaml的full_audit_20261130增量。它是基线取证和待评审规划，不是新能力或ADR批准。
+
+## 当前试用入口（2026-12-01）
+
+当前采用实际项目应用优先策略。UIM可固定使用db21bb9（maef-core 0.1.0），无需等待框架全能力；最小流程及已知限制见[UIM MVP使用](docs/workflows/UIM_MVP_USAGE.md)。历史计划保留，不自动继续扩展。
