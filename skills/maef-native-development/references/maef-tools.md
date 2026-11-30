@@ -18,3 +18,5 @@
 已有project-sidecar引用正常变化时，使用`maef project reference-review --path ROOT --reference PATH --evidence REVIEW`只读复核计划；显式`--apply --plan-file PLAN`只更新已登记项目引用摘要，恢复使用`reference-review-recover`。首次部署无锁仍重新deploy plan，不伪造已部署。复核证据摘要不认证审批，未列变化或旧部署未完成先阻断；旧handover双写风险未关闭，独立试用可用单独规划的项目报告交接。不得编辑锁来消除漂移。
 
 候选证据完整性可复用maef.candidate_evidence.evaluate纯函数；项目提供门禁清单与当前commit。READY_FOR_INDEPENDENT_REVIEW不是批准/ACCEPTED。产品契约和业务执行权留项目；开发任务证据不授予设备业务租约。不要复制候选检查器或新建第二任务库；正式门禁变化先提案。详见CANDIDATE_EVIDENCE契约。
+
+候选证据检查设门禁/条目/文件预算，超限与根级链接必须BLOCKED；不能拆分或删减项目必需门禁绕预算。无状态重算不等恢复正式任务，approved/actor/reviewer均不认证身份。
