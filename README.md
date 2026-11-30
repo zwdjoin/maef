@@ -151,3 +151,7 @@ maef project handover --path '/tmp/maef demo project' --recover
 升级只改锁清单中的模板；初始化后 `AGENTS.md`、状态、工作日志和交接记录归项目维护，不会被升级重置。恢复按每个路径的旧/新/外部状态决定继续或回滚；检测到外部改动即停止。该机制不是多文件原子事务，恢复资料默认保留，清理需显式 `maef project deployment-clean`。完整契约和限制见 [项目部署契约](docs/contracts/PROJECT_DEPLOYMENT.md)，历史来源和摘要见 [M1 来源映射](docs/restoration/M1-source-map.json)。
 
 已有项目可显式选择 `--profile project-sidecar`。它只管理 `.maef` 下独立资料，不写根 `AGENTS.md` 或 `.codex/config.toml`；这些及显式项目入口仅按 project-owned 引用记摘要。既有 `.maef` 同名冲突仍停止，不自动采纳。此 profile 不修改宿主入口，也不证明协作资料被宿主加载。
+
+## 全量能力审计入口（2026-11-30）
+
+当前能力与候选路线见[全量审计](docs/research/FULL-AUDIT-20261130.md)；统一矩阵沿用docs/restoration/CAPABILITY_STATUS_AFTER_PR3.yaml的full_audit_20261130增量。它是基线取证和待评审规划，不是新能力或ADR批准。

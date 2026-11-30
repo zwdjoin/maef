@@ -1,0 +1,26 @@
+{
+  "status": "PASS_DOCUMENT_SCOPE_AND_COVERAGE",
+  "baseline": "17ac006953327d2eb90c870450f97f9a276b8d05",
+  "capabilities": 87,
+  "coverage": {
+    "A": 13,
+    "B": 13,
+    "C": 19,
+    "D": 14,
+    "E": 17,
+    "F": 8,
+    "X": 3
+  },
+  "states": {
+    "VERIFIED": 17,
+    "PARTIAL": 33,
+    "NATIVE_PROVIDED": 8,
+    "DESIGN_ONLY": 8,
+    "NOT_IMPLEMENTED": 2,
+    "HISTORICAL_ONLY": 16,
+    "UNKNOWN": 3
+  },
+  "old_matrix_preserved": true,
+  "runtime_tests_historical_skill_and_ci_unchanged": true,
+  "notice": "文档结构和范围检查，不是业务验收或ADR批准。"
+}

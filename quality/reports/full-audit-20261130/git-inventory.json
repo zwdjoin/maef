@@ -1,0 +1,78 @@
+[
+  {
+    "command": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "exit_code": 0,
+    "stdout": "17ac006953327d2eb90c870450f97f9a276b8d05\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "status",
+      "--short",
+      "--branch"
+    ],
+    "exit_code": 0,
+    "stdout": "## audit/full-capability-20261130...origin/main\n M docs/roadmap/RELEASE_PLAN.md\n M \"management/tasks/DEVLOOP-001-\\345\\256\\236\\346\\226\\275\\344\\270\\216\\351\\252\\214\\346\\224\\266\\350\\256\\241\\345\\210\\222.md\"\n?? docs/research/FULL-AUDIT-20261130-architecture.md\n?? docs/research/FULL-AUDIT-20261130-current.md\n?? docs/research/FULL-AUDIT-20261130-evidence.md\n?? docs/research/FULL-AUDIT-20261130-history.md\n?? quality/reports/full-audit-20261130/\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "show-ref",
+      "--tags"
+    ],
+    "exit_code": 0,
+    "stdout": "1d6d13535984d349ff35570cffe80c09e451d5f4 refs/tags/v0.1.0\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "worktree",
+      "list",
+      "--porcelain"
+    ],
+    "exit_code": 0,
+    "stdout": "worktree /private/tmp/maef-existing-project-deployment\nHEAD 6fc5d1810f4142b6af5d198e53854976cb07b6d7\nbranch refs/heads/review/autonomous-development-loop\n\nworktree /private/tmp/maef-full-audit-20261130\nHEAD 17ac006953327d2eb90c870450f97f9a276b8d05\nbranch refs/heads/audit/full-capability-20261130\n\nworktree /private/tmp/maef-mvp-validation-20261129\nHEAD dde6f90ebea96c46f235351f52b4826cbdbdcaf5\nbranch refs/heads/validation/maef-mvp-20261129\n\nworktree /private/tmp/maef-native-inventory-20261129\nHEAD d1a655f3daf5bde2fda1f401704bdb96f467b91a\nbranch refs/heads/validation/native-inventory-20261129\n\nworktree /private/tmp/maef-native-skill-20261129\nHEAD 5be6c3e1e9dc3982ff670fa90dc340965db6c7ae\nbranch refs/heads/design/native-codex-skill-20261129\n\nworktree /private/tmp/maef-pr7-merge-20261129\nHEAD 31a7454ccd82bf180f8620adfe599d13bdf5412a\nbranch refs/heads/audit/pr7-merge-20261129\n\nworktree /private/tmp/maef-progress-traceability-20261129\nHEAD a0033ef8a30175a828cf356344e7f09a83bf781d\nbranch refs/heads/feature/progress-traceability-20261129\n\nworktree /private/tmp/maef-reference-review-20261129\nHEAD 88d68181b90b1161779b61211ff67b77116555cb\nbranch refs/heads/feature/project-reference-review-20261129\n\nworktree /private/tmp/maef-sidecar-fixed\nHEAD 0c6206859494bc5b40f8ff45bade01a3e518fcd5\ndetached\n\nworktree /private/tmp/maef-skill-main-merge-20261129\nHEAD a67ac013e5d1eac8a8abc8ed07ca1228ce9d1103\nbranch refs/heads/audit/skill-main-merge-20261129\n\nworktree /private/tmp/maef-skill-main-sync-20261129\nHEAD 35dc0d7cf17b4f1204b59325614a49b375f67248\nbranch refs/heads/integrate/skill-main-sync-20261129\n\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "branch",
+      "-a"
+    ],
+    "exit_code": 0,
+    "stdout": "* audit/full-capability-20261130\n+ audit/pr7-merge-20261129\n+ audit/skill-main-merge-20261129\n+ design/native-codex-skill-20261129\n  feature/existing-project-deployment-mode\n  feature/m1-deployment-handover\n+ feature/progress-traceability-20261129\n+ feature/project-reference-review-20261129\n+ integrate/skill-main-sync-20261129\n+ review/autonomous-development-loop\n+ validation/maef-mvp-20261129\n+ validation/native-inventory-20261129\n  remotes/origin/audit/pr7-merge-20261129\n  remotes/origin/audit/skill-main-merge-20261129\n  remotes/origin/design/native-codex-skill-20261129\n  remotes/origin/feature/existing-project-deployment-mode\n  remotes/origin/feature/m1-deployment-handover\n  remotes/origin/feature/progress-traceability-20261129\n  remotes/origin/feature/project-reference-review-20261129\n  remotes/origin/integrate/skill-main-sync-20261129\n  remotes/origin/main\n  remotes/origin/review/autonomous-development-loop\n  remotes/origin/validation/maef-mvp-20261129\n  remotes/origin/validation/native-inventory-20261129\n  remotes/source/HEAD -> source/feature/m1-deployment-handover\n  remotes/source/feature/m1-deployment-handover\n  remotes/source/feature/project-scope-audit\n  remotes/source/feature/reference-contract-validation\n  remotes/source/integration/hist-002-batch1\n  remotes/source/main\n  remotes/source/review/hist-001-reuse-migration\n  remotes/source/review/hist-002-asset-recovery\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "log",
+      "-20",
+      "--format=%H %s"
+    ],
+    "exit_code": 0,
+    "stdout": "17ac006953327d2eb90c870450f97f9a276b8d05 Merge pull request #10 from zwdjoin/feature/project-reference-review-20261129\n88d68181b90b1161779b61211ff67b77116555cb 归档引用复核验收、独立评审和恢复进度\nb95ce195d727c62048911727793842c11ea127fd 拒绝以复核操作可写元数据充当证据\n90d566bbd7b1c6763f21b80251533e9620ccf429 修复缺失空证据校验并恢复可对账锁暂存中断\nef526c72d4f0a813ed3ae9619fadf6a71daaba0e 将引用锁暂存限制于操作元数据写集\n92e59d244604aa587daef07fe10e4be114cf7281 实现项目引用显式复核与可对账元数据恢复\ne08744d7d82b7ac58d60ac36cff3db7cae13dd60 Merge pull request #9 from zwdjoin/feature/progress-traceability-20261129\na0033ef8a30175a828cf356344e7f09a83bf781d 记录PR9云端验证和原生协作完成检查点\n5727b66c24cbac02eeb8847b595915f12c5031d2 归档原生协作进度账本、独立评审及真实验收证据\n6cb4144dbec6d1731aa9ae7c920e53c8cf7c4e41 实现需求任务测试提交关联账本和主Agent恢复检查点\n9f154d515377b9b7ff14250c2b5aba7b447bd7c9 定义原生协作进度账本关联与恢复契约\na01ee5b8abc3b80311335d31edd17b4b67e51bfd 合入原生协作Skill与框架同版更新机制 (#8)\n35dc0d7cf17b4f1204b59325614a49b375f67248 保存Skill主线整合的兼容回归和独立审查证据\n457e579de3a3f7ffe5ce2315d3e6a4b24e88b4e2 将原生协作Skill作为随版能力并加入源码及安装包同步检查\n6ef95a7ec0029832d6fdf2dee5fd5d6d66de30d4 Merge remote-tracking branch 'origin/design/native-codex-skill-20261129' into integrate/skill-main-sync-20261129\n78f23fd94b793b00e81b7192d6c7c8d153b5cdaa 合入真实原生多Agent库存验证与Skill经验反馈 (#7)\nd1a655f3daf5bde2fda1f401704bdb96f467b91a 归档被通用日志忽略规则排除的CI原始失败片段\n27ed57a87740abba9b4de3f254b1bcfff2ea81fa 保留远端3.13失败与独立复审并更新Skill跨版本经验\n6f6b339f9a89d2ae98332cd3b9e91cb5d180e4d9 稳定Python3.13路径解析错误边界并保留新文件初始化\n3a662874dd44690a967f7f2f35928ab3091e8cfb 归档原生协作开发修复评审证据并据实改进Skill\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "log",
+      "--all",
+      "--format=%H %s",
+      "--",
+      "docs/research/HIST-001-证据复核与验收边界.md"
+    ],
+    "exit_code": 0,
+    "stdout": "49e8eb100e8fa82f0abec1ea207b02807f77e824 恢复第一批历史实现并建立隔离验证与能力接入记录\n3a7662abf17d6060a03a0462a18547914040c31c 复核 HIST-001 证据并完善 ADR 意见与 P0-01 可执行契约\n",
+    "stderr": ""
+  }
+]

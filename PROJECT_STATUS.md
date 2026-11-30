@@ -1,5 +1,15 @@
 # MAEF 项目状态
 
+## 2026-11-30 当前：全量能力审计与候选路线
+
+审计基线main17ac006953327d2eb90c870450f97f9a276b8d05，独立分支audit/full-capability-20261130。本轮只审计/证据/文档/候选规划，不批准ADR、不改功能代码、不迁历史、不升级UIM、不合并或发布。主Agent组织源码/历史/架构依赖/测试及独立一致性核查。
+
+统一矩阵复用docs/restoration/CAPABILITY_STATUS_AFTER_PR3.yaml的full_audit_20261130增量，87项覆盖A–F及新增维护工具；原30类/旧M1快照保留，不把旧待合并状态当当前事实。总入口docs/research/FULL-AUDIT-20261130.md；详细源码/历史/架构/证据报告同前缀；原始输出quality/reports/full-audit-20261130/。
+
+main本轮维护176项及38subtests通过，history/Skill同步通过；这不是任务执行链/业务/生产验收。P1/P2独立发行及真实旧库UNKNOWN；历史Coordinator/Gate/Bridge及指标算法未全部接入。任务token转换、过期VERIFYING、知识一致性、旧DEP-FIX仍须按具体证据处理。UIM #2/#3查询仍OPEN，#3基于#2分支；本轮不延续旧合并工作或变更UIM。
+
+候选路线更新原RELEASE_PLAN.md，首批任务更新原DEVLOOP-001实施与验收计划，全部PROPOSED。建议下一项FA-T01（DEP-FIX首次journal与未知目录对账），需单项实施授权。接手先检查Git及总报告/矩阵/REVIEW.md，不把已有progress账本旧任务DONE或旧下一步作为本审计的新批准；本轮交接只以此文档及准确Git为准。
+
 ## 2026-11-29 当前：项目引用显式复核
 
 用户授权本次通用实现和隔离试用。新增project reference-review默认只读计划、显式apply、reference-review-recover。实现b95ce19，仅更新已登记owner=project外部引用，计划绑定真实HEAD/锁/精确路径前后摘要/证据。证据不认证审批；首次部署无锁仍重新deploy plan。契约PROJECT_REFERENCE_REVIEW.md补齐旧PROJECT_REFERENCE_REVIEW_GAP.md中的接口缺口，原缺口文档保留历史，不代表新信任根已获批准。

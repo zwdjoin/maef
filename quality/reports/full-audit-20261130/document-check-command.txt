@@ -1,0 +1,21 @@
+import json,collections,subprocess,hashlib
+from pathlib import Path
+import yaml
+root=Path('/private/tmp/maef-full-audit-20261130');m=root/'docs/restoration/CAPABILITY_STATUS_AFTER_PR3.yaml'
+d=yaml.safe_load(m.read_text());a=d['full_audit_20261130'];rows=a['capabilities']
+expected={'A':13,'B':13,'C':19,'D':14,'E':17,'F':8,'X':3}
+counts=dict(collections.Counter(r['category'] for r in rows));assert counts==expected,(counts,expected)
+assert len(set(r['id'] for r in rows))==87
+required={'id','name','source','description','status','current','historical','version','implementation','tests','evidence','defects','dependencies','native','maef_needed','duplicate','migration','recommendation'}
+assert all(required<=set(r) and all(r[k] not in (None,'',[]) for k in required) for r in rows)
+assert all(r['status'] in a['status_definitions'] for r in rows)
+base=subprocess.check_output(['git','show','17ac006:docs/restoration/CAPABILITY_STATUS_AFTER_PR3.yaml'],cwd=root)
+assert m.read_bytes().startswith(base), '旧矩阵字节前缀改变'
+for dirname in ['src','tests','historical','skills','.github']:
+ p=subprocess.run(['git','diff','--exit-code','17ac006','--',dirname],cwd=root,capture_output=True);assert p.returncode==0,dirname
+for filename in ['current.json','evidence.json','history-capabilities.json','git-inventory.json','native-sources.json','history.json','skill-sync.json','uim-pr-2.json','uim-pr-3.json','maef-pr-snapshot.json']:
+ json.loads((root/'quality/reports/full-audit-20261130'/filename).read_text())
+for filename in ['FULL-AUDIT-20261130.md','FULL-AUDIT-20261130-current.md','FULL-AUDIT-20261130-history.md','FULL-AUDIT-20261130-evidence.md','FULL-AUDIT-20261130-architecture.md']:
+ assert (root/'docs/research'/filename).is_file(),filename
+assert 'PROPOSED' in (root/'docs/roadmap/RELEASE_PLAN.md').read_text()
+print(json.dumps({'status':'PASS_DOCUMENT_SCOPE_AND_COVERAGE','baseline':a['baseline'],'capabilities':len(rows),'coverage':counts,'states':dict(collections.Counter(r['status'] for r in rows)),'old_matrix_preserved':True,'runtime_tests_historical_skill_and_ci_unchanged':True,'notice':'文档结构和范围检查，不是业务验收或ADR批准。'},ensure_ascii=False,indent=2))

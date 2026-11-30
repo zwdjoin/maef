@@ -1,0 +1,452 @@
+[
+  {
+    "id": "H01",
+    "name": "P1/P2领域与契约",
+    "source": [
+      "HIST-002",
+      "HIST-001",
+      "当前main17ac006"
+    ],
+    "history_files": [
+      "historical/originals/core-p2.5/maef_core_p2_5/maef/p2_schema.py:6"
+    ],
+    "current_files": [
+      "src/maef/contract_validation.py:57"
+    ],
+    "history_status": "IMPLEMENTED_UNVERIFIED",
+    "current_status": "PARTIAL",
+    "disposition": "复用现有实现",
+    "defects": [
+      "参考校验已适配；运行域/DB语义不同，不能整体替换"
+    ],
+    "dependencies": [
+      "语义/信任/恢复边界复核",
+      "独立评审与绑定提交证据"
+    ],
+    "evidence": [
+      "historical/manifest.json",
+      "docs/research/HIST-001-证据复核与验收边界.md:12",
+      "historical/provenance/members.json"
+    ]
+  },
+  {
+    "id": "H02",
+    "name": "Coordinator及调度",
+    "source": [
+      "HIST-002",
+      "HIST-001",
+      "当前main17ac006"
+    ],
+    "history_files": [
+      "historical/originals/core-p2.5/maef_core_p2_5/maef/coordinator.py:28"
+    ],
+    "current_files": [
+      "src/maef/tasks.py:20"
+    ],
+    "history_status": "IMPLEMENTED_UNVERIFIED",
+    "current_status": "HISTORICAL_ONLY",
+    "disposition": "暂缓实现",
+    "defects": [
+      "当前基础task不是历史Coordinator；原生调度收益先验证"
+    ],
+    "dependencies": [
+      "语义/信任/恢复边界复核",
+      "独立评审与绑定提交证据"
+    ],
+    "evidence": [
+      "historical/manifest.json",
+      "docs/research/HIST-001-证据复核与验收边界.md:12",
+      "historical/provenance/members.json"
+    ]
+  },
+  {
+    "id": "H03",
+    "name": "Attempt/Event/Outbox/租约",
+    "source": [
+      "HIST-002",
+      "HIST-001",
+      "当前main17ac006"
+    ],
+    "history_files": [
+      "historical/originals/core-p2.5/maef_core_p2_5/maef/store.py:79"
+    ],
+    "current_files": [
+      "src/maef/storage.py:37"
+    ],
+    "history_status": "IMPLEMENTED_UNVERIFIED",
+    "current_status": "PARTIAL",
+    "disposition": "修复后迁移",
+    "defects": [
+      "两个Store、状态/Outbox语义不等价，未知外部结果不能重放"
+    ],
+    "dependencies": [
+      "语义/信任/恢复边界复核",
+      "独立评审与绑定提交证据"
+    ],
+    "evidence": [
+      "historical/manifest.json",
+      "docs/research/HIST-001-证据复核与验收边界.md:12",
+      "historical/provenance/members.json"
+    ]
+  },
+  {
+    "id": "H04",
+    "name": "Runner",
+    "source": [
+      "HIST-002",
+      "HIST-001",
+      "当前main17ac006"
+    ],
+    "history_files": [
+      "historical/originals/core-p2.5/maef_core_p2_5/maef/runners.py:18"
+    ],
+    "current_files": [
+      "src/maef/cli.py:15"
+    ],
+    "history_status": "IMPLEMENTED_UNVERIFIED",
+    "current_status": "HISTORICAL_ONLY",
+    "disposition": "暂缓实现",
+    "defects": [
+      "历史适配器不等于真实Codex安全执行器"
+    ],
+    "dependencies": [
+      "语义/信任/恢复边界复核",
+      "独立评审与绑定提交证据"
+    ],
+    "evidence": [
+      "historical/manifest.json",
+      "docs/research/HIST-001-证据复核与验收边界.md:12",
+      "historical/provenance/members.json"
+    ]
+  },
+  {
+    "id": "H05",
+    "name": "签名审批",
+    "source": [
+      "HIST-002",
+      "HIST-001",
+      "当前main17ac006"
+    ],
+    "history_files": [
+      "historical/originals/core-p2.5/maef_core_p2_5/maef/governance.py:35"
+    ],
+    "current_files": [
+      "src/maef/knowledge.py:10"
+    ],
+    "history_status": "IMPLEMENTED_UNVERIFIED",
+    "current_status": "HISTORICAL_ONLY",
+    "disposition": "修复后迁移",
+    "defects": [
+      "H-01完成旁路及本地可写DB信任边界；禁止自行启用信任根"
+    ],
+    "dependencies": [
+      "语义/信任/恢复边界复核",
+      "独立评审与绑定提交证据"
+    ],
+    "evidence": [
+      "historical/manifest.json",
+      "docs/research/HIST-001-证据复核与验收边界.md:12",
+      "historical/provenance/members.json"
+    ]
+  },
+  {
+    "id": "H06",
+    "name": "独立QualityGate",
+    "source": [
+      "HIST-002",
+      "HIST-001",
+      "当前main17ac006"
+    ],
+    "history_files": [
+      "historical/originals/core-p2.5/maef_core_p2_5/maef/quality.py:34"
+    ],
+    "current_files": [
+      "src/maef/scope_audit.py:84"
+    ],
+    "history_status": "IMPLEMENTED_UNVERIFIED",
+    "current_status": "HISTORICAL_ONLY",
+    "disposition": "修复后迁移",
+    "defects": [
+      "范围PASS/参考Schema检查不是接受收据或可信验收"
+    ],
+    "dependencies": [
+      "语义/信任/恢复边界复核",
+      "独立评审与绑定提交证据"
+    ],
+    "evidence": [
+      "historical/manifest.json",
+      "docs/research/HIST-001-证据复核与验收边界.md:12",
+      "historical/provenance/members.json"
+    ]
+  },
+  {
+    "id": "H07",
+    "name": "SessionBridge与MCP",
+    "source": [
+      "HIST-002",
+      "HIST-001",
+      "当前main17ac006"
+    ],
+    "history_files": [
+      "historical/originals/core-p2.5/maef_core_p2_5/maef/session_bridge.py:79"
+    ],
+    "current_files": [
+      "src/maef/context.py:10"
+    ],
+    "history_status": "IMPLEMENTED_UNVERIFIED",
+    "current_status": "HISTORICAL_ONLY",
+    "disposition": "暂缓实现",
+    "defects": [
+      "本地消息/游标不等于跨机ChatGPT同步；原生工具优先"
+    ],
+    "dependencies": [
+      "语义/信任/恢复边界复核",
+      "独立评审与绑定提交证据"
+    ],
+    "evidence": [
+      "historical/manifest.json",
+      "docs/research/HIST-001-证据复核与验收边界.md:12",
+      "historical/provenance/members.json"
+    ]
+  },
+  {
+    "id": "H08",
+    "name": "v3.2部署升级",
+    "source": [
+      "HIST-002",
+      "HIST-001",
+      "当前main17ac006"
+    ],
+    "history_files": [
+      "historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/multi_agent.py:84"
+    ],
+    "current_files": [
+      "src/maef/deployment.py:306"
+    ],
+    "history_status": "IMPLEMENTED_UNVERIFIED",
+    "current_status": "PARTIAL",
+    "disposition": "复用现有实现",
+    "defects": [
+      "维护版M1已接入，不重复迁入历史managed锁命名空间"
+    ],
+    "dependencies": [
+      "语义/信任/恢复边界复核",
+      "独立评审与绑定提交证据"
+    ],
+    "evidence": [
+      "historical/manifest.json",
+      "docs/research/HIST-001-证据复核与验收边界.md:12",
+      "historical/provenance/members.json"
+    ]
+  },
+  {
+    "id": "H09",
+    "name": "v3.2工作树及阶段引擎",
+    "source": [
+      "HIST-002",
+      "HIST-001",
+      "当前main17ac006"
+    ],
+    "history_files": [
+      "historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/engine.py:107"
+    ],
+    "current_files": [
+      "skills/maef-native-development/SKILL.md:16"
+    ],
+    "history_status": "IMPLEMENTED_UNVERIFIED",
+    "current_status": "PARTIAL",
+    "disposition": "由Codex原生能力替代",
+    "defects": [
+      "原生Worktree/委派与历史JSON执行状态不能机械合并；持久状态缺口另评估"
+    ],
+    "dependencies": [
+      "语义/信任/恢复边界复核",
+      "独立评审与绑定提交证据"
+    ],
+    "evidence": [
+      "historical/manifest.json",
+      "docs/research/HIST-001-证据复核与验收边界.md:12",
+      "historical/provenance/members.json"
+    ]
+  },
+  {
+    "id": "H10",
+    "name": "GitHub评审门禁",
+    "source": [
+      "HIST-002",
+      "HIST-001",
+      "当前main17ac006"
+    ],
+    "history_files": [
+      "historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/github_gate.py:9"
+    ],
+    "current_files": [
+      "docs/decisions/ADR-DEVLOOP-001.md:3"
+    ],
+    "history_status": "IMPLEMENTED_UNVERIFIED",
+    "current_status": "DESIGN_ONLY",
+    "disposition": "修复后迁移",
+    "defects": [
+      "真实身份/当前SHA/服务端保护须另验；ADR仍提案"
+    ],
+    "dependencies": [
+      "语义/信任/恢复边界复核",
+      "独立评审与绑定提交证据"
+    ],
+    "evidence": [
+      "historical/manifest.json",
+      "docs/research/HIST-001-证据复核与验收边界.md:12",
+      "historical/provenance/members.json"
+    ]
+  },
+  {
+    "id": "H11",
+    "name": "质量指标",
+    "source": [
+      "HIST-002",
+      "HIST-001",
+      "当前main17ac006"
+    ],
+    "history_files": [
+      "historical/originals/framework-v3.2/multi-agent-framework-v3/scripts/engine.py:169"
+    ],
+    "current_files": [
+      "docs/roadmap/RELEASE_PLAN.md:29"
+    ],
+    "history_status": "IMPLEMENTED_UNVERIFIED",
+    "current_status": "HISTORICAL_ONLY",
+    "disposition": "复用现有实现",
+    "defects": [
+      "手工/标签采集及cohort聚合不等于自动真实Token成本"
+    ],
+    "dependencies": [
+      "语义/信任/恢复边界复核",
+      "独立评审与绑定提交证据"
+    ],
+    "evidence": [
+      "historical/manifest.json",
+      "docs/research/HIST-001-证据复核与验收边界.md:12",
+      "historical/provenance/members.json"
+    ]
+  },
+  {
+    "id": "H12",
+    "name": "v3.3六类控制",
+    "source": [
+      "HIST-002",
+      "HIST-001",
+      "当前main17ac006"
+    ],
+    "history_files": [
+      "historical/originals/framework-v3.3/multi-agent-framework-v3.3/scripts/engine.py:66"
+    ],
+    "current_files": [
+      "skills/maef-native-development/references/learning.md:1"
+    ],
+    "history_status": "IMPLEMENTED_UNVERIFIED",
+    "current_status": "PARTIAL",
+    "disposition": "复用现有实现",
+    "defects": [
+      "风险配置存在不等于自动影响映射；文本证据不认证API真实性"
+    ],
+    "dependencies": [
+      "语义/信任/恢复边界复核",
+      "独立评审与绑定提交证据"
+    ],
+    "evidence": [
+      "historical/manifest.json",
+      "docs/research/HIST-001-证据复核与验收边界.md:12",
+      "historical/provenance/members.json"
+    ]
+  },
+  {
+    "id": "H13",
+    "name": "Native v2.1角色Skill",
+    "source": [
+      "HIST-002",
+      "HIST-001",
+      "当前main17ac006"
+    ],
+    "history_files": [
+      "historical/originals/native-skill-v2.1/maef-codex-native-zh-v2.1/README.md:1"
+    ],
+    "current_files": [
+      "skills/maef-native-development/SKILL.md:16"
+    ],
+    "history_status": "IMPLEMENTED_UNVERIFIED",
+    "current_status": "PARTIAL",
+    "disposition": "直接保留",
+    "defects": [
+      "canonical Skill及原生实例已交付，但宿主自动发现与大型无人值守未证明"
+    ],
+    "dependencies": [
+      "语义/信任/恢复边界复核",
+      "独立评审与绑定提交证据"
+    ],
+    "evidence": [
+      "historical/manifest.json",
+      "docs/research/HIST-001-证据复核与验收边界.md:12",
+      "historical/provenance/members.json"
+    ]
+  },
+  {
+    "id": "H14",
+    "name": "policy starter范围审计",
+    "source": [
+      "HIST-002",
+      "HIST-001",
+      "当前main17ac006"
+    ],
+    "history_files": [
+      "historical/originals/policy-starter/codex-policy-starter-zh/scripts/policy_gate.py:1"
+    ],
+    "current_files": [
+      "src/maef/scope_audit.py:84"
+    ],
+    "history_status": "IMPLEMENTED_UNVERIFIED",
+    "current_status": "PARTIAL",
+    "disposition": "复用现有实现",
+    "defects": [
+      "维护版只读范围适配已接入，保护base与签名身份仍须区分"
+    ],
+    "dependencies": [
+      "语义/信任/恢复边界复核",
+      "独立评审与绑定提交证据"
+    ],
+    "evidence": [
+      "historical/manifest.json",
+      "docs/research/HIST-001-证据复核与验收边界.md:12",
+      "historical/provenance/members.json"
+    ]
+  },
+  {
+    "id": "H15",
+    "name": "M1引用显式复核",
+    "source": [
+      "HIST-002",
+      "HIST-001",
+      "当前main17ac006"
+    ],
+    "history_files": [
+      "docs/contracts/PROJECT_REFERENCE_REVIEW_GAP.md:1"
+    ],
+    "current_files": [
+      "src/maef/reference_review.py:37"
+    ],
+    "history_status": "DESIGN_ONLY",
+    "current_status": "VERIFIED",
+    "disposition": "直接保留",
+    "defects": [
+      "main17ac006含PR10，旧GAP开放表述为历史；旧DEP-FIX仍开放"
+    ],
+    "dependencies": [
+      "语义/信任/恢复边界复核",
+      "独立评审与绑定提交证据"
+    ],
+    "evidence": [
+      "historical/manifest.json",
+      "docs/research/HIST-001-证据复核与验收边界.md:12",
+      "quality/reports/reference-review-001/README.md"
+    ]
+  }
+]

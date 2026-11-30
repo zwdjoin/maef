@@ -1,0 +1,21 @@
+{
+  "checked_date": "2026-11-30",
+  "sources": [
+    {
+      "requested": "https://developers.openai.com/codex/multi-agent",
+      "resolved": "https://learn.chatgpt.com/docs/agent-configuration/subagents",
+      "claim": "宿主提供子Agent管理；本轮实际使用独立审计Agent。"
+    },
+    {
+      "requested": "https://developers.openai.com/codex/app/worktrees",
+      "resolved": "https://learn.chatgpt.com/docs/environments/git-worktrees",
+      "claim": "宿主可创建Git worktree，当前任务由Git创建独立分支；不证明执行权或安全隔离。"
+    },
+    {
+      "requested": "https://developers.openai.com/codex/skills",
+      "resolved": "https://learn.chatgpt.com/docs/build-skills",
+      "claim": "Skill包含SKILL.md和可选支持资源，元数据与正文按需加载；不能证明UIM实际调用。"
+    }
+  ],
+  "boundary": "官网说明只提供外部能力边界，具体宿主权限与版本须实测；不将模型路由、额度自动继续或签名治理推断为原生已验收。"
+}
