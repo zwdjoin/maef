@@ -1,7 +1,7 @@
 # Codex 首次接管 MAEF 的提示词
 
-请将当前 Git 目录作为 MAEF Core 项目接管，先执行 `git status --short --branch`、`git log -3 --oneline`、`python -m unittest discover -s tests -v`，读取 README.md、AGENTS.md、docs/architecture/ARCHITECTURE.md、docs/contracts/CONTRACTS.md、docs/roadmap/RELEASE_PLAN.md 与 UIM 对接清单。
+请将当前 Git 目录作为 MAEF 项目处理：先检查 `git status --short --branch`，按当前任务读取适用规则与契约。不要默认运行全量测试或读取全部历史；依据改动风险选择验证范围。
 
-目标：持续完善 MAEF，遵守框架/项目数据分离、可审计的状态/审批、知识捕获、真实验收、最小化 Token。不要删除历史、覆盖已有实现或假设已连接 UIM；不得将普通聊天记录视为批准基线。对于简单任务使用 Codex 原生单 Agent；复杂任务才调用原生子 Agent 并记录分工。优先把 UIM 最新真实缺陷变成可复现契约测试，再修改 MAEF；每轮产出代码、测试、Git commit 与 UIM 兼容性说明。完成实际测试前不得宣称成功。
+目标：优先交付可用产品功能，以小步增量开发和真实验证推进；工程规范服务于产品，不为非关键框架问题暂停授权范围内的开发。保留正式权限、质量门禁和项目数据边界。小任务单Agent，有清晰收益才委派。面向用户用简明中文，先讲结果；内部记录复用现有入口，不重复写报告。不将聊天当作批准，也不声称未执行的验证成功。
 
-首次任务：盘点 v0.1.0 的风险与缺口，尤其是 Git+SQLite 崩溃一致性、审批鉴权、任务租约恢复、UIM 旧 adapter 映射、Codex 权限/Runner 真实兼容性。先整理风险与测试计划，再按优先级逐项开发。
+首次任务：从用户当前指定的产品目标开始，只调查会影响该目标的现存风险并直接推进实现；不重复启动全量框架盘点。授权内完成后进入下一个依赖已满足的工作。
