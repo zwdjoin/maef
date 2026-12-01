@@ -334,7 +334,8 @@ class ProgressTests(unittest.TestCase):
         self.write('src/merged.py', 'done = True\n')
         self.make_commit('completed feature', 'src/merged.py')
         self.git('switch', 'main')
-        self.git('merge', '--no-ff', '-m', 'merge feature', 'feature/merged')
+        self.git('-c', 'user.name=Progress fixture', '-c', 'user.email=fixture@example.invalid',
+                 '-c', 'commit.gpgsign=false', 'merge', '--no-ff', '-m', 'merge feature', 'feature/merged')
         recovered = progress.recover(str(self.root))
         branch = next(item for item in recovered['mainline_integration']['branches'] if item['name'] == 'feature/merged')
         self.assertEqual(branch['integration_state'], 'IN_KNOWN_MAINLINE_REF')
