@@ -16,7 +16,7 @@
     "src/maef/__init__.py": "1bec6fb068c03938b90c940bd166911e5c46679a16be3fedba00271a775be44b",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
-    "src/maef/cli.py": "0e5ef33eaacd90e9b3175c2d01e244785bcaaf4e80fd455dcc714a3c8ae1e6c7",
+    "src/maef/cli.py": "60ef615a24998a22238372105e6ac15a74bd81077cf37b16d53dc8e8c0d5ed2f",
     "src/maef/common.py": "142d6ea97019718ad2d941e718a4bf415bf464f4997ea01e874b13e51bd4b461",
     "src/maef/context.py": "c3a5a49f7478e60cc02ceeac67c36433390a054695670b92b1f6dfe9c3477408",
     "src/maef/contract_schemas/v1_1/agent-attempt.schema.json": "7708ba02e51f3ff1820a5a2fa67030f0b13d18ccb9ba0cf9bd20e8e30cf1aa17",
@@ -53,19 +53,19 @@
     "src/maef/feedback.py": "00803ff98418773bd618aad21c90c00de5a33c059f4d8c6678c9d28d342e9e57",
     "src/maef/knowledge.py": "efa5a911b8db19b6dc5e558e23e0370558e864795cea3ea403c0c0ab963d965c",
     "src/maef/progress.py": "214ad14abc370aadc3b2d6e5c3da34cf1fd795bc571c66975511f8253a8e2ff4",
-    "src/maef/projects.py": "b0369d86a49863fe4d4e6b79b87cfd07f70d2bfc1e7d77e0340705861d7b0bb8",
+    "src/maef/projects.py": "260f2da9e57b15818cb9730e96eecb25d96bf54f1bebbf189cb95d40c83f60f4",
     "src/maef/reference_review.py": "4138f48a2197125db0390e93acde7abd318ccea714b8286d46e67cb96d8b5288",
     "src/maef/scope_audit.py": "e29add0f069d4d952a21c6e5ae55a75c3f9520b32da51fc1f2401cf9b322b275",
     "src/maef/storage.py": "7c02fbab50b3ad632803fc0835ca8bfa68dd328a56ba0ab5d8bab4c0389d27e6",
     "src/maef/tasks.py": "61b3db4a16af85359529ccc3bfc52d1996160f5cb261caf6077026d884de5e7e"
   },
   "skill_files": {
-    "skills/maef-native-development/SKILL.md": "c43e119030221b9588587207ff79e8cbe09cb1f60c8d8f902438ab0eaec8ad46",
+    "skills/maef-native-development/SKILL.md": "55dfcc5eecaa9c8fd3b58f97482e8ce6b0d708922289b3d5face200a2bccc57c",
     "skills/maef-native-development/agents/openai.yaml": "2c1ab4a9f70c0efd3bc15b9e39f482bf8d9219738b3065d4dee86ccec4a99a9f",
     "skills/maef-native-development/references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
-    "skills/maef-native-development/references/maef-tools.md": "860796316d16c61d34260ad19b2210653cf8f075cdd885228a9acab3a78c6a41",
+    "skills/maef-native-development/references/maef-tools.md": "a80dc15ab67b8218ed8d9f3572fbc49d03398d699f7973e15d4ba4b54974b768",
     "skills/maef-native-development/references/progress.md": "8beb17b7e47eb1b8077d16c5a8b75ba84d3b9bde7641661c1c6ee5473d896c64",
     "skills/maef-native-development/references/startup.md": "a10530d7502b4af5f500c49254d0db28a26f959cc9c4ad1dd9c49044cb8a5fc8"
   },
-  "review_note": "独立评审问题已修复：旧集成候选锁被保全并给出明确迁移诊断，静态通用适配记录文档已澄清；兼容测试通过。"
+  "review_note": "精简新项目接入说明，补充Skill安装/发现/加载状态边界及按需调用规则；将init默认标签改为standard，明确标签不改变运行行为。"
 }
