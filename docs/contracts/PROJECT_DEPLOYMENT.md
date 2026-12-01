@@ -1,6 +1,6 @@
 # MAEF 项目资料部署与恢复契约（M1）
 
-状态：已实现，等待独立 PR 审查；不构成 D1–D3、生产使用或 UIM 批准。实现入口 `src/maef/deployment.py`，CLI 位于 `src/maef/cli.py`。
+实现入口 `src/maef/deployment.py`，CLI 位于 `src/maef/cli.py`。
 
 ## 命令及边界
 
@@ -14,11 +14,11 @@
 - `maef project handover --path PROJECT --create --progress TEXT --evidence TEXT --next TEXT`：将版本、资源摘要、进度、验证和下一步追加到 `.maef/HANDOVER.md`。
 - `maef project handover --path PROJECT --recover`：只读恢复交接文本，不改任务状态。
 
-所有命令要求项目目录已存在，不初始化 MAEF 数据库、不运行项目命令/hooks/模型，也不读写 UIM。部署不运行 Codex 来证明配置已加载。`single-agent` 是确定可用的文字协作回退；`codex-collaboration` 仅表示写入了一个项目配置和一个 MAEF coordinator role 模板，锁状态为 `CONFIGURED_NOT_HOST_VERIFIED`。
+所有命令要求项目目录已存在，不初始化 MAEF 数据库、不运行项目命令/hooks/模型，也不访问消费项目目录之外的仓库。部署不运行 Codex 来证明配置已加载。`single-agent` 是确定可用的文字协作回退；`codex-collaboration` 仅表示写入了一个项目配置和一个 MAEF coordinator role 模板，锁状态为 `CONFIGURED_NOT_HOST_VERIFIED`。
 
 ### 现有项目边车模式
 
-`project-sidecar` 是显式的现有项目接入 profile，不改变 `single-agent` 或 `codex-collaboration` 的冲突规则。部署只允许创建/升级 `.maef/templates/{STATUS,WORKLOG,TASK,HANDOVER}.md` 和 `.maef/framework.lock.json`；首次部署不会创建 `.maef/{STATUS,WORKLOG,HANDOVER}.md`。这些同名记录是 guard 路径：若已存在则停止；apply 后若新出现也会因计划前置状态变化而停止。根 `AGENTS.md`、`.codex/config.toml`、项目 README/CONTEXT/STATUS/HANDOVER、显式列出的 `engineering/*` 元数据及 `.maef` 活动记录只作为 `external_references` 记录 owner=`project`、存在状态及 SHA-256；这些路径绝不进入部署写集、升级写集或恢复/回滚写集。摘要只是本地观察，不认证文件来源或信任其内容。计划绑定引用摘要；plan 后变化使 apply 失效，已部署引用后续变化也会阻止新计划，不会在升级时隐式采纳。`deployment-audit` 报告引用改变，但不会修复或覆盖。
+`project-sidecar` 是显式的现有项目接入 profile，不改变 `single-agent` 或 `codex-collaboration` 的冲突规则。部署只允许创建/升级 `.maef/templates/{STATUS,WORKLOG,TASK,HANDOVER}.md` 和 `.maef/framework.lock.json`；首次部署不会创建 `.maef/{STATUS,WORKLOG,HANDOVER}.md`。这些同名记录是 guard 路径：若已存在则停止；apply 后若新出现也会因计划前置状态变化而停止。根 `AGENTS.md`、`.codex/config.toml`、项目 README/CONTEXT/STATUS/HANDOVER 及 `.maef` 活动记录只作为 `external_references` 记录 owner=`project`、存在状态及 SHA-256；这些路径绝不进入部署写集、升级写集或恢复/回滚写集。较早版本创建的锁若含有项目工程目录引用，仍按旧清单继续审计；新锁只记录通用项目入口，不要求特定工程目录。摘要只是本地观察，不认证文件来源或信任其内容。计划绑定引用摘要；plan 后变化使 apply 失效，已部署引用后续变化也会阻止新计划，不会在升级时隐式采纳。`deployment-audit` 报告引用改变，但不会修复或覆盖。
 
 边车模式不创建或管理根 Agent 入口或宿主配置，锁中的 `host_status` 为 `NOT_CONFIGURED`。模板或交接资料是否被真实宿主发现/加载没有得到证明。首次部署后，`maef project handover --create ...` 可显式创建/追加项目自有 `.maef/HANDOVER.md`；其摘要只在该显式操作成功后更新到锁中，随后审计可核对该文件。rollback 仍只按本次操作拥有的受管写集执行。任何部署时同名 `.maef` 活动记录、已有不同 profile 的 MAEF 锁、符号链接或前置状态漂移仍按冲突停止；不会自动采纳既有 `.maef` 文件，也不会靠编辑锁或伪造 `user_seeded` 绕过。项目其余未枚举文件保持未知且不扫描、不触碰。
 

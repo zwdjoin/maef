@@ -17,15 +17,15 @@ class Base(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.root = Path(self.tmp.name) / 'uim'
+        self.root = Path(self.tmp.name) / 'sample-product'
         self.root.mkdir()
         subprocess.run(['git','-C',str(self.root),'init','-q'],check=True)
         subprocess.run(['git','-C',str(self.root),'config','user.name','MAEF Test'],check=True)
         subprocess.run(['git','-C',str(self.root),'config','user.email','maef@example.invalid'],check=True)
-        (self.root/'README.md').write_text('# UIM\n',encoding='utf-8')
+        (self.root/'README.md').write_text('# Sample Product\n',encoding='utf-8')
         subprocess.run(['git','-C',str(self.root),'add','.'],check=True)
         subprocess.run(['git','-C',str(self.root),'commit','-qm','baseline'],check=True)
-        projects.initialize(str(self.root),'uim')
+        projects.initialize(str(self.root),'sample-product')
         self.store = Store(self.root)
         self.addCleanup(self.store.close)
 
@@ -33,7 +33,7 @@ class Base(unittest.TestCase):
 class ProjectTests(Base):
     def test_init_non_destructive(self):
         before = (self.root/'README.md').read_text()
-        projects.initialize(str(self.root),'uim')
+        projects.initialize(str(self.root),'sample-product')
         self.assertEqual((self.root/'README.md').read_text(),before)
         with self.assertRaises(MAEFError): projects.initialize(str(self.root),'different')
 
@@ -43,13 +43,70 @@ class ProjectTests(Base):
         self.assertFalse((self.root/'docs/vision').exists())
         projects.scaffold(str(self.root),True)
         self.assertTrue((self.root/'docs/vision/.gitkeep').is_file())
-        self.assertEqual((self.root/'README.md').read_text(),'# UIM\n')
+        self.assertEqual((self.root/'README.md').read_text(),'# Sample Product\n')
         self.assertEqual(projects.scaffold(str(self.root),True)['created'],[])
 
     def test_readonly_audit(self):
         report=projects.audit(str(self.root))
         self.assertEqual(report['files']['.maef/project.json'],True)
         self.assertTrue(report['dirty'])
+
+
+    def test_legacy_candidate_lock_is_preserved_and_blocks_replacement(self):
+        old = self.root/'.maef/framework.lock.json'
+        old.write_text(json.dumps({'framework':'maef-core','version':'0.1.0','approved':False}))
+        repo = Path(self.tmp.name)/'legacy-framework'
+        repo.mkdir()
+        subprocess.run(['git','-C',str(repo),'init','-q'],check=True)
+        subprocess.run(['git','-C',str(repo),'config','user.name','MAEF Test'],check=True)
+        subprocess.run(['git','-C',str(repo),'config','user.email','maef@example.invalid'],check=True)
+        (repo/'README.md').write_text('MAEF')
+        subprocess.run(['git','-C',str(repo),'add','.'],check=True)
+        subprocess.run(['git','-C',str(repo),'commit','-qm','baseline'],check=True)
+        with self.assertRaises(MAEFError):
+            projects.integrate(str(self.root), str(repo), True)
+        self.assertEqual(json.loads(old.read_text())['framework'], 'maef-core')
+        self.assertFalse((self.root/'.maef/integration.json').exists())
+
+    def test_core_and_default_templates_are_consumer_neutral(self):
+        repo = Path(__file__).resolve().parents[1]
+        candidates = list((repo/'src/maef').glob('*.py')) + list((repo/'templates').glob('*.md'))
+        candidates += [repo/name for name in ('README.md','AGENTS.md','CONTEXT.md','PROJECT_STATUS.md','HANDOVER.md')]
+        candidates += [repo/'docs/architecture/ARCHITECTURE.md', repo/'docs/vision/VISION.md']
+        for path in candidates:
+            text = path.read_text(encoding='utf-8')
+            self.assertNotIn('UIM', text, str(path))
+            self.assertNotIn('SPEC-001', text, str(path))
+            self.assertNotIn('171 个候选任务', text, str(path))
+
+    def test_two_projects_integrate_independently_with_generic_proposals(self):
+        repo = Path(self.tmp.name)/'framework'
+        repo.mkdir()
+        subprocess.run(['git','-C',str(repo),'init','-q'],check=True)
+        subprocess.run(['git','-C',str(repo),'config','user.name','MAEF Test'],check=True)
+        subprocess.run(['git','-C',str(repo),'config','user.email','maef@example.invalid'],check=True)
+        (repo/'README.md').write_text('MAEF')
+        subprocess.run(['git','-C',str(repo),'add','.'],check=True)
+        subprocess.run(['git','-C',str(repo),'commit','-qm','baseline'],check=True)
+        outputs = []
+        for name in ('orbit-suite', 'ledger_tool'):
+            root = Path(self.tmp.name)/name
+            root.mkdir()
+            subprocess.run(['git','-C',str(root),'init','-q'],check=True)
+            subprocess.run(['git','-C',str(root),'config','user.name','MAEF Test'],check=True)
+            subprocess.run(['git','-C',str(root),'config','user.email','maef@example.invalid'],check=True)
+            (root/'README.md').write_text(f'# {name}\n')
+            subprocess.run(['git','-C',str(root),'add','.'],check=True)
+            subprocess.run(['git','-C',str(root),'commit','-qm','baseline'],check=True)
+            projects.initialize(str(root), name)
+            result = projects.integrate(str(root), str(repo), True)
+            proposal = Path(result['created'][2])
+            text = proposal.read_text()
+            self.assertIn(name, text)
+            self.assertNotIn('UIM', text)
+            outputs.append(proposal)
+        self.assertNotEqual(outputs[0], outputs[1])
+        self.assertTrue(outputs[0].is_file() and outputs[1].is_file())
 
     def test_project_integrate_previews_and_refuses_overwrite(self):
         repo = Path(self.tmp.name)/'maef'
@@ -65,6 +122,13 @@ class ProjectTests(Base):
         self.assertFalse((self.root/'.maef/framework.lock.json').exists())
         result=projects.integrate(str(self.root),str(repo),True)
         self.assertEqual(len(result['created']),3)
+        proposal = self.root/'.maef/compatibility/SAMPLE-PRODUCT_MAEF_INTEGRATION_PROPOSAL.md'
+        self.assertTrue(proposal.is_file())
+        self.assertIn('# MAEF 集成提案：sample-product', proposal.read_text())
+        self.assertNotIn('UIM', proposal.read_text())
+        adapter = json.loads((self.root/'.maef/adapter.json').read_text())
+        self.assertEqual(adapter['project'], 'sample-product')
+        self.assertTrue((self.root/'.maef/integration.json').is_file())
         with self.assertRaises(MAEFError): projects.integrate(str(self.root),str(repo),True)
         self.assertFalse((self.root/'engineering/framework.lock.yaml').exists())
 
@@ -150,7 +214,7 @@ class TaskTests(Base):
 
 class FeedbackTests(Base):
     def test_feedback_capture(self):
-        result=feedback.capture(str(self.root),'quality','发现跨会话信息丢失','UIM-LOG-001')
+        result=feedback.capture(str(self.root),'quality','发现跨会话信息丢失','LOG-001')
         self.assertTrue((self.root/result['path']).is_file())
 
     def test_bounded_context(self):

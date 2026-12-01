@@ -1,24 +1,20 @@
-# 工程管理与知识入口
+# MAEF 工程管理与知识入口
 
-本页建立 Git 文档协作约定，不宣称自动化管理器已实现。
+本页说明 MAEF 自身的 Git 文档协作入口，不是自动化管理器已实现的证明。消费项目需求、任务、授权和验收由各项目仓库自行管理。
 
 | 管理领域 | 入口及记录规则 |
 |---|---|
-| 远景 | docs/vision/VISION.md：目标、边界与成功依据 |
-| 需求 | docs/requirements/README.md：REQ ID、来源、状态、验收与追溯 |
-| 架构 | docs/architecture/ARCHITECTURE.md；变更先提案 |
-| 研究 | docs/research/README.md；结论必须有来源和限制 |
-| 技术验证 | docs/verification/；原始命令与结果在 quality/reports/ |
-| ADR | docs/decisions/README.md；候选与批准状态分离 |
-| 知识归档 | knowledge/inbox/、knowledge/sessions/；讨论先入 inbox，显式输入，不后台抓取 |
-| Agent 角色 | .agents/roles/ 与 .agents/policies/；范围和验收显式声明 |
-| 开发任务 | management/tasks/TAKEOVER_AND_BACKLOG.md；有边界、依赖、交付物和验收 |
-| 测试与质量 | tests/、scripts/verify_environment.py、.github/workflows/、quality/reports/ |
-| 版本发布 | management/releases/README.md；正式 tag 不移动，记录 commit 与兼容性 |
-| UIM 实践反馈 | docs/roadmap/UIM_ACTION_MATRIX.md、management/feedback/（有真实导入时创建） |
+| 远景与边界 | `docs/vision/VISION.md`、`docs/architecture/ARCHITECTURE.md` |
+| MAEF 需求 | `docs/requirements/README.md`；记录来源、状态、验收与追溯 |
+| 研究与验证 | `docs/research/README.md`、`docs/verification/`；原始结果按现有报告位置保存 |
+| 架构决策 | `docs/decisions/README.md`；区分候选与批准状态 |
+| 知识归档 | `knowledge/inbox/`、`knowledge/sessions/`；显式输入，不后台抓取 |
+| Agent 协作 | `.agents/roles/`、`.agents/policies/`；范围与验收明确声明 |
+| MAEF 开发任务 | `management/tasks/`；仅放当前获授权的 MAEF 任务 |
+| 测试与质量 | `tests/`、`scripts/verify_environment.py`、`.github/workflows/`、`quality/reports/` |
+| MAEF 版本发布 | `management/releases/README.md`；记录源码提交与兼容性 |
+| 消费项目案例 | `examples/consumers/`；可选历史材料，不进入框架默认流程 |
 
-跨会话操作：开始读取根目录四文件并核实 Git → ChatGPT 形成来源明确的需求/设计候选 → 人类或已授权流程批准 → Codex 实施与验证 → 更新状态和交接 → 中文提交 → 明确推送结果。
+跨会话研发先核对仓库状态、分支、Worktree、未推送提交和最新交接，再按需读取规则与任务。需求和设计结论须记录来源；正式批准应有明确主体及适用范围，不能以任务规划代替审批。
 
-正式批准应记录批准主体、来源、内容摘要和适用范围；当前文本约定不提供密码学认证。需要讨论的架构选择交给 ChatGPT 评审，不能以任务规划替代审批。
-
-第一批历史恢复入口：historical/README.md、docs/restoration/BATCH1.md、batch1-capabilities.yaml；原件完整性与隔离结果在quality/reports/hist-002-batch1/，不把原件恢复当运行接入。
+历史实现恢复资料位于 `historical/` 与 `docs/restoration/`，默认不作为运行入口；只有当前问题需要时再读取。

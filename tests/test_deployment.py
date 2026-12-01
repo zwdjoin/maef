@@ -429,6 +429,27 @@ def test_project_sidecar_plan_apply_audit_upgrade_preserve_external_and_user_fil
     assert (root / ".maef/templates/STATUS.md").read_bytes() == b"updated sidecar template\n"
 
 
+
+def test_project_sidecar_legacy_reference_set_remains_supported(tmp_path):
+    root = _project(tmp_path, "legacy-sidecar")
+    legacy_paths = deployment.LEGACY_PROJECT_OWNED_REFERENCE_PATHS_V1
+    for rel in legacy_paths:
+        if rel.startswith("engineering/"):
+            target = root / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text("project-owned legacy contract\n")
+    _apply(root, tmp_path, "project-sidecar")
+    lock_path = root / deployment.LOCK
+    lock = json.loads(lock_path.read_text())
+    lock["external_references"] = deployment._external_references(root, "project-sidecar", legacy_paths)
+    lock_path.write_text(json.dumps(lock, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n")
+    assert deployment._current_lock(root)["profile"] == "project-sidecar"
+    assert deployment.audit(str(root))["status"] == "CLEAN"
+    next_plan = deployment.plan(str(root), "project-sidecar")
+    assert set(next_plan["external_references"]) == set(legacy_paths)
+    assert "engineering/framework.lock.yaml" not in deployment.PROJECT_OWNED_REFERENCE_PATHS
+
+
 def test_project_sidecar_stale_refs_and_same_name_conflicts_fail_closed(tmp_path):
     root = _project(tmp_path)
     agents = root / "AGENTS.md"; agents.write_text("original project rules\n")

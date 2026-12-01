@@ -21,11 +21,11 @@ def main():
         projects.initialize(str(root), 'smoke', 'strict')
         projects.integrate(str(root), str(repo), True)
         cfg = json.loads((root / '.maef/project.json').read_text())
-        lock = json.loads((root / '.maef/framework.lock.json').read_text())
+        integration = json.loads((root / '.maef/integration.json').read_text())
         adapter = json.loads((root / '.maef/adapter.json').read_text())
         assert cfg['schema_version'] == adapter['schema_version'] == 1
-        assert lock['approved'] is False and lock['status'] == 'CANDIDATE_UNVERIFIED'
-        assert lock['commit'] == subprocess.check_output(['git', '-C', str(repo), 'rev-parse', 'HEAD'], text=True).strip()
+        assert integration['approved'] is False and integration['status'] == 'CANDIDATE_UNVERIFIED'
+        assert integration['commit'] == subprocess.check_output(['git', '-C', str(repo), 'rev-parse', 'HEAD'], text=True).strip()
         store = Store(root)
         try:
             item = knowledge.capture(store, root, 'Synthetic session smoke evidence', category='session', source='codex', source_ref='isolated-smoke')
@@ -41,8 +41,8 @@ def main():
         item = feedback.capture(str(root), 'compatibility', 'Synthetic smoke feedback', 'isolated-smoke')
         feedback.import_feedback(str(root), str(target), item['id'])
         assert (target / f"management/feedback/{item['id']}.json").is_file()
-    print('PASS: TOML, generated JSON fields, candidate lock, session capture, SQLite integrity, feedback import')
-    print('LIMIT: no formal JSON Schema validator exists in Core v0.1.0; no UIM or real Runner validation')
+    print('PASS: TOML, generic project integration record, session capture, SQLite integrity, feedback import')
+    print('LIMIT: no formal JSON Schema validator exists in Core v0.1.0; no consumer-project or real Runner validation')
 
 
 if __name__ == '__main__':

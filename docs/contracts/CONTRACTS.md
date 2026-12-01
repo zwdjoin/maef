@@ -17,7 +17,7 @@
 - 过期任务 `recover` 会作废旧令牌并进入 BLOCKED，由授权执行者决定是否重试。
 - 完成时需非空的项目证据文件；并不能代替独立验收。
 
-**状态分离：** UIM `engineering/tasks/` 仅为候选静态定义，不被自动导入 SQLite 或改变状态。
+**状态分离：** 消费项目的静态任务定义不被自动导入 SQLite 或改变正式状态。
 
 ## Event + Outbox
 
@@ -25,8 +25,8 @@
 
 ## Adapter
 
-`.maef/framework.lock.json`：`framework/version/commit/status/approved/capabilities`。
-`.maef/adapter.json`：映射 UIM 旧文件与 MAEF 状态文件。当前全为候选，`approved=false`，不得宣称兼容性已验证。
+`.maef/integration.json`：候选框架版本与源码提交记录；该文件与部署器的 `.maef/framework.lock.json` 分离。
+`.maef/adapter.json`：由项目配置生成的候选能力映射。当前均未被项目接受或验收，不得宣称兼容性已验证。
 
 ## Session Handover
 

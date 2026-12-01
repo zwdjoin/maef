@@ -63,15 +63,17 @@ PROJECT_OWNED_REFERENCE_PATHS = (
     "CONTEXT.md",
     "PROJECT_STATUS.md",
     "HANDOVER.md",
-    "engineering/project.yaml",
-    "engineering/baseline.lock.yaml",
-    "engineering/source_manifest.yaml",
-    "engineering/framework.lock.yaml",
-    "engineering/maef_adapter.yaml",
     ".maef/STATUS.md",
     ".maef/WORKLOG.md",
     ".maef/HANDOVER.md",
 )
+LEGACY_PROJECT_OWNED_REFERENCE_PATHS_V1 = PROJECT_OWNED_REFERENCE_PATHS + (
+    "engineering/project.yaml",
+    "engineering/baseline.lock.yaml",
+    "engineering/source_manifest.yaml",
+    "engineering/framework.lock.yaml",
+    "engineering/maef_adapter.yaml",)
+
 LOCK = ".maef/framework.lock.json"
 STATE = ".maef/deployments"
 
@@ -134,7 +136,7 @@ def _validate_external_references(profile: str, refs) -> bool:
         return False
     if profile != "project-sidecar":
         return not refs
-    if set(refs) != set(PROJECT_OWNED_REFERENCE_PATHS):
+    if set(refs) not in (set(PROJECT_OWNED_REFERENCE_PATHS), set(LEGACY_PROJECT_OWNED_REFERENCE_PATHS_V1)):
         return False
     for ref in refs.values():
         if not isinstance(ref, dict) or ref.get("owner") != "project":
@@ -151,11 +153,11 @@ def _validate_external_references(profile: str, refs) -> bool:
     return True
 
 
-def _external_references(root: Path, profile: str) -> dict:
+def _external_references(root: Path, profile: str, paths=None) -> dict:
     if profile != "project-sidecar":
         return {}
     observed = {}
-    for rel in PROJECT_OWNED_REFERENCE_PATHS:
+    for rel in (paths or PROJECT_OWNED_REFERENCE_PATHS):
         data = _read(root, rel)
         observed[rel] = {
             "owner": "project",
@@ -221,7 +223,11 @@ def plan(path: str, profile: str | None = None) -> dict:
     if existing_lock is not None and lock.get("profile") != profile and (
             lock.get("profile") == "project-sidecar" or profile == "project-sidecar"):
         raise MAEFError("已有部署锁属于其他 profile；禁止隐式采纳或转换")
-    external_refs = _external_references(root, profile)
+    reference_paths = PROJECT_OWNED_REFERENCE_PATHS
+    if (profile == "project-sidecar" and lock.get("profile") == "project-sidecar"
+            and set(lock.get("external_references", {})) == set(LEGACY_PROJECT_OWNED_REFERENCE_PATHS_V1)):
+        reference_paths = LEGACY_PROJECT_OWNED_REFERENCE_PATHS_V1
+    external_refs = _external_references(root, profile, reference_paths)
     if (profile == "project-sidecar" and existing_lock is not None
             and lock.get("profile") == "project-sidecar"
             and lock.get("external_references") != external_refs):
