@@ -21,7 +21,7 @@ def audit(path: str) -> dict:
     }
 
 
-def initialize(path: str, name: str, mode: str = 'strict') -> dict:
+def initialize(path: str, name: str, mode: str = 'standard') -> dict:
     root = project_root(path)
     if mode not in ('simple','standard','strict'):
         raise MAEFError('模式必须为 simple / standard / strict')

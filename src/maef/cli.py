@@ -22,7 +22,8 @@ def make_parser():
     v.add_argument('--task-id', action='append', default=[])
     v = ps.add_parser('audit'); v.add_argument('--path', required=True)
     v = ps.add_parser('init'); v.add_argument('--path', required=True); v.add_argument('--name', required=True)
-    v.add_argument('--mode', default='strict', choices=['simple','standard','strict'])
+    v.add_argument('--mode', default='standard', choices=['simple','standard','strict'],
+                   help='记录项目协作强度标签；当前仅保存元数据，不切换工具或质量门禁（默认：standard）')
     v = ps.add_parser('scaffold'); v.add_argument('--path', required=True); v.add_argument('--apply', action='store_true')
     v = ps.add_parser('integrate'); v.add_argument('--path', required=True)
     v.add_argument('--framework-repo', required=True); v.add_argument('--apply', action='store_true')

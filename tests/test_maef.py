@@ -11,6 +11,7 @@ from unittest.mock import patch
 from maef.common import MAEFError, under
 from maef.storage import Store
 from maef import projects, knowledge, tasks, feedback, context
+from maef.cli import make_parser
 
 
 class Base(unittest.TestCase):
@@ -31,6 +32,31 @@ class Base(unittest.TestCase):
 
 
 class ProjectTests(Base):
+    def test_project_init_cli_defaults_to_standard_label(self):
+        parsed = make_parser().parse_args(['project', 'init', '--path', '.', '--name', 'sample'])
+        self.assertEqual(parsed.mode, 'standard')
+
+    def test_init_default_is_standard_metadata_only(self):
+        root = Path(self.tmp.name) / 'metadata-only'
+        root.mkdir()
+        subprocess.run(['git','-C',str(root),'init','-q'],check=True)
+        result = projects.initialize(str(root), 'metadata-only')
+        self.assertEqual(result['mode'], 'standard')
+        config = json.loads((root/'.maef/project.json').read_text())
+        self.assertEqual(config['mode'], 'standard')
+        self.assertFalse((root/'.maef/state.db').exists())
+
+    def test_init_mode_labels_do_not_change_project_record_layout(self):
+        layouts = []
+        for mode in ('simple', 'standard', 'strict'):
+            root = Path(self.tmp.name) / f'mode-{mode}'
+            root.mkdir()
+            subprocess.run(['git','-C',str(root),'init','-q'],check=True)
+            projects.initialize(str(root), f'mode-{mode}', mode)
+            layouts.append(sorted(str(p.relative_to(root)) for p in (root/'.maef').rglob('*')))
+        self.assertEqual(layouts[0], layouts[1])
+        self.assertEqual(layouts[1], layouts[2])
+
     def test_init_non_destructive(self):
         before = (self.root/'README.md').read_text()
         projects.initialize(str(self.root),'sample-product')
