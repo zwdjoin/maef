@@ -8,20 +8,27 @@ MAEF 的目标是帮助交付可运行、可测试、可验证的产品功能。
 
 ### 首次启用 MAEF
 
-1. 获取本仓库或 MAEF 发布包。
-2. 将 `skills/maef-native-development/` 目录安装或复制到 Codex 能发现的 Skill 目录。对支持该目录布局的 Codex CLI，个人范围可运行：
+从 MAEF 仓库生成只包含 Skill 的插件包。打包会检查唯一 Skill 来源及同步记录；输出版本包含 MAEF 版本、Git 提交和 `sync.json` 摘要：
 
-   ```bash
-   mkdir -p ~/.agents/skills
-   cp -R /path/to/maef/skills/maef-native-development ~/.agents/skills/
-   ```
+```bash
+python scripts/package_skill_plugin.py --output-dir /tmp/maef-plugin-build
+```
 
-   项目范围可复制到项目的 `.agents/skills/`。保持 `SKILL.md` 及其 `references/`、`agents/` 子目录结构。
-3. 开始新的 Codex 会话，确认宿主已发现并加载 Skill。文件存在只代表 Skill 文件已安装；宿主发现与当前会话实际加载需要分别确认。
+在 Codex CLI 中，在当前用户配置安装一次：
 
-Codex 的 Skill 发现方式可能随宿主版本和产品形态变化。本仓库附带 Skill，不会自动将其安装到用户配置，也不能仅凭文件存在证明当前会话已加载。若 Codex 提供 Skill 列表或管理界面，可在那里检查；否则按目标版本文档确认发现目录，并在新会话中显式调用 `$maef-native-development` 或询问 Agent 是否可用。MAEF CLI 不是启用 Skill 的前置条件。
+```bash
+codex plugin marketplace add /tmp/maef-plugin-build
+codex plugin add maef@maef
+codex plugin list --json
+```
 
-**Skill 已在个人范围启用后，后续项目不必重复安装。** 在新项目目录打开 Codex，直接描述目标即可。
+CLI 插件安装只影响当前 Codex 配置目录，在同一配置下可跨项目复用。开始新会话后，检查插件已安装，再显式调用 `$maef-native-development`。已有个人 Skill 副本时，先比较其 `sync.json` 和文件差异；不要同时启用重复版本，也不要直接覆盖有改动的副本。
+
+也可在 ChatGPT Work 的 **Plugins → Skills → Add → Upload from computer** 上传生成的 `maef-skill.zip`，再按需分享给工作区。若需要完整的原生 Plugin，可将 `maef-plugin.zip` 通过 Plugin Creator 保存为个人或工作区私有插件；这会修改账号/工作区配置，需要用户自己发起并确认。该包尚未公开发布。
+
+如果只需要 Codex CLI 的个人 Skill，也可直接复制唯一目录到 `~/.agents/skills/maef-native-development/`；项目级目录是 `<项目>/.agents/skills/`。新会话中还需分别核实宿主发现和实际加载；文件存在不等同于 Skill 已生效。
+
+在项目目录打开 Codex 后直接描述研发目标即可。Skill 已在个人或工作区启用后，不需要为每个项目复制 MAEF，也不需要先安装 Python CLI。
 
 ### 新项目
 
@@ -52,6 +59,45 @@ maef progress recover --project /path/to/project
 ```
 
 恢复会检查当前仓库、分支、Worktree、本地提交、远程跟踪信息和交接线索；缓存远程信息不等于实时远程状态。需要查询 GitHub PR 时，且当前有权限和网络连接，再显式加 `--remote`。没有 CLI 时，Agent 仍可通过 Git 与项目交接记录恢复工作。
+
+## 宿主支持与同步边界
+
+安装位置和同步范围因产品而异，不能把一台设备上的本地文件当成所有宿主都能使用：
+
+| 环境 | 可用方式 | 多项目与跨设备 |
+| --- | --- | --- |
+| Codex CLI | 用户级 `~/.agents/skills/`，或用生成的 Plugin 经本地 marketplace 安装 | 同一 CLI 配置可跨项目；本地文件不会自动同步到其他设备 |
+| Codex Desktop | 使用支持的 Plugin Directory；本地 marketplace 也可按宿主说明配置 | 账号/工作区 Plugin 是否可用，取决于账户和宿主；本地 marketplace 文件本身不会同步 |
+| ChatGPT Work | Skills 页面上传 Skill，或安装可用的私有/工作区 Plugin | 账号/工作区安装可用于多个对话；共享及可用性由套餐和管理员设置决定 |
+| Codex Cloud | 仓库内 Skill 可用于 Cloud 任务；也可在支持的任务表面使用已安装 Plugin | Codex Cloud 不会同步本地个人 Skill；本次执行环境也未发现 MAEF。跨项目需使用可用的账号/工作区 Plugin，或配置可复用 Cloud 环境 |
+
+ChatGPT 与 Codex 共用 Plugin Directory，但具体安装、启用和同步仍取决于产品表面、账号套餐及工作区权限。公开 Plugin 发布、工作区分享和 Cloud 环境发布均不由本包自动完成。
+
+宿主能力以官方说明为准：[Codex Skills](https://developers.openai.com/codex/skills)、[Codex Plugins](https://developers.openai.com/plugins/build/plugins)、[ChatGPT Skills](https://help.openai.com/en/articles/20001066-skills-in-chatgpt)、[Codex Cloud 环境](https://learn.chatgpt.com/docs/environments/cloud-environments)。这些说明不代表当前账号已经安装或启用 MAEF。
+
+### 版本核对与更新
+
+源码版本不能只看 `0.1.0`。在 MAEF 仓库中检查同步摘要和完整提交：
+
+```bash
+python scripts/verify_skill_sync.py
+git rev-parse HEAD
+sha256sum skills/maef-native-development/sync.json
+```
+
+生成目录中的 `provenance.json`、Plugin 的完整版本字符串和 Skill 包内的 `MAEF_VERSION.json` 记录这三项信息。更新前先用 `codex plugin list --json` 找到现有缓存路径，再比较旧、新 Skill 的 `sync.json` 与文件差异。发现用户修改时先保留并人工合并；确认无本地改动后再卸载旧 Plugin、生成新目录并安装。生成器不覆盖已有输出目录。
+
+Codex CLI Plugin 更新示例：
+
+```bash
+codex plugin remove maef@maef
+codex plugin marketplace remove maef
+python scripts/package_skill_plugin.py --output-dir /tmp/maef-plugin-build-next
+codex plugin marketplace add /tmp/maef-plugin-build-next
+codex plugin add maef@maef
+```
+
+更新后开启新会话并确认 Skill 可调用。`codex plugin list` 只证明插件已安装/启用；真实加载仍需在新会话中调用验证。ChatGPT Work 的上传副本和工作区 Plugin 通过相应界面更新，不会因 Python wheel 更新而自动同步。
 
 ## 可选能力
 
