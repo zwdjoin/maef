@@ -26,7 +26,7 @@
 ## Adapter
 
 `.maef/integration.json`：候选框架版本与源码提交记录；该文件与部署器的 `.maef/framework.lock.json` 分离。
-`.maef/adapter.json`：由项目配置生成的候选能力映射。当前均未被项目接受或验收，不得宣称兼容性已验证。
+`.maef/adapter.json`：包含项目标识和通用候选字段的适配记录；不会自动读取项目工程结构或推断接口。需由消费项目维护者审查适用性；未经接受和验证，不得宣称兼容。
 
 ## Session Handover
 

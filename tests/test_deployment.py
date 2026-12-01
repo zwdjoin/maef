@@ -430,6 +430,21 @@ def test_project_sidecar_plan_apply_audit_upgrade_preserve_external_and_user_fil
 
 
 
+def test_legacy_integration_lock_conflict_is_explained_and_preserved(tmp_path):
+    root = _project(tmp_path, "old-integration")
+    target = root / deployment.LOCK
+    target.parent.mkdir(parents=True)
+    original = {
+        "framework": "maef-core", "version": "0.1.0", "commit": "a" * 40,
+        "status": "CANDIDATE_UNVERIFIED", "approved": False,
+        "capabilities": ["knowledge-capture"],
+    }
+    target.write_text(json.dumps(original), encoding="utf-8")
+    with pytest.raises(MAEFError, match="旧版集成候选记录"):
+        deployment._current_lock(root)
+    assert json.loads(target.read_text(encoding="utf-8")) == original
+
+
 def test_project_sidecar_legacy_reference_set_remains_supported(tmp_path):
     root = _project(tmp_path, "legacy-sidecar")
     legacy_paths = deployment.LEGACY_PROJECT_OWNED_REFERENCE_PATHS_V1

@@ -3,9 +3,9 @@
   "framework_version": "0.1.0",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
-    "docs/contracts/CONTRACTS.md": "1490b86381d078d09badc46252289802d873a80ce15d32693b4ce093264659c0",
+    "docs/contracts/CONTRACTS.md": "de771ea151fafd191dfd747e58ec1111f362bf632c4c0e1ac9930e4e4868a905",
     "docs/contracts/CONTRACT_VALIDATION.md": "4657b8aad4e07a4a9d4f2ced7f936baa930e835c3f965ea59bc9506d8178b029",
-    "docs/contracts/PROJECT_DEPLOYMENT.md": "0aa9a6f29403c2f46131df8caaf1d8bcb60710b65b7deba5d695a6bfc4a5d7fd",
+    "docs/contracts/PROJECT_DEPLOYMENT.md": "21f5beb823a866853f7debb940e768662c0d7f9f0efc468de706792d7bd72002",
     "docs/contracts/PROJECT_PROGRESS.md": "26f798160369242f13e25ec81cd6a87887aa4787fc8c89b0c5828763a6f0eeb5",
     "docs/contracts/PROJECT_REFERENCE_REVIEW.md": "64797282780bff30f31448f0ec82c6459333abb137aa81692f0e2446d0801f96",
     "docs/contracts/PROJECT_REFERENCE_REVIEW_GAP.md": "900ce15b1b9552a84bde0d475f0af083963f55da316d7f169515913207490a42",
@@ -42,7 +42,7 @@
     "src/maef/contract_schemas/v1_1/task-definition.schema.json": "ddee3f68d8dd8cfba11ec6a9dac716e50aeeb1d3e0c6b08b3069bd0d248e195e",
     "src/maef/contract_schemas/v1_1/task-execution.schema.json": "ada60d40141cbfcff5c493fe8c23e0a8edb65be6b4e701c81ac4f67958e5cd22",
     "src/maef/contract_validation.py": "4208db5c1425ffe94c5fd160be481c041e95899f2d5c172a69371cdb1fb5c25e",
-    "src/maef/deployment.py": "8f5c7e6aad53f6af1f568152f98f240c49182171acc07bb902ae96bc5dd495f3",
+    "src/maef/deployment.py": "de3ebad9d05a4c2b2cc836f884dcb83ee069a6b7e3f91594688f15fa53b0809a",
     "src/maef/deployment_templates/AGENTS.md": "130f3f74d108a870125021f1496de2d3c6205e89a102e5a62af3d477890e108c",
     "src/maef/deployment_templates/HANDOVER.md": "1862b9c637a74e6322367235147b9d21cdfdedb69e78651db089f3920476fc38",
     "src/maef/deployment_templates/STATUS.md": "37cddf5b826f3ac32dfff954b9ceddb89d59a39ded6b72ae02439bb4f3715960",
@@ -67,5 +67,5 @@
     "skills/maef-native-development/references/progress.md": "8beb17b7e47eb1b8077d16c5a8b75ba84d3b9bde7641661c1c6ee5473d896c64",
     "skills/maef-native-development/references/startup.md": "a10530d7502b4af5f500c49254d0db28a26f959cc9c4ad1dd9c49044cb8a5fc8"
   },
-  "review_note": "核心代码、部署兼容逻辑、通用文档与MAEF/消费项目边界已逐项复核；运行时集成记录已与部署锁分离，案例材料隔离且保留。"
+  "review_note": "独立评审问题已修复：旧集成候选锁被保全并给出明确迁移诊断，静态通用适配记录文档已澄清；兼容测试通过。"
 }

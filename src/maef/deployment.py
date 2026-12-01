@@ -197,6 +197,12 @@ def _current_lock(root: Path):
         return {"schema": 1, "profile": None, "managed": {}}
     try:
         obj = json.loads(raw)
+        if (isinstance(obj, dict) and obj.get("framework") == "maef-core"
+                and isinstance(obj.get("commit"), str) and "profile" not in obj):
+            raise MAEFError(
+                "发现旧版集成候选记录占用了部署锁路径 `.maef/framework.lock.json`；"
+                "文件未修改。请先由项目维护者审查并显式迁移该记录，再进行部署"
+            )
         managed = obj.get("managed") if isinstance(obj, dict) else None
         if (not isinstance(obj, dict) or obj.get("schema") != 1 or not isinstance(managed, dict)
                 or any(not isinstance(k, str) or not isinstance(v, str) or len(v) != 64 for k, v in managed.items())
@@ -209,6 +215,8 @@ def _current_lock(root: Path):
         if obj.get("profile") == "project-sidecar" and obj.get("user_seeded", []) != []:
             raise ValueError("project-sidecar cannot claim user-seeded files")
         return obj
+    except MAEFError:
+        raise
     except Exception as e:
         raise MAEFError("框架锁清单无效；停止以避免覆盖") from e
 
