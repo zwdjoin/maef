@@ -41,13 +41,13 @@
     "src/maef/contract_schemas/v1_1/task-execution.schema.json": "ada60d40141cbfcff5c493fe8c23e0a8edb65be6b4e701c81ac4f67958e5cd22",
     "src/maef/contract_validation.py": "4208db5c1425ffe94c5fd160be481c041e95899f2d5c172a69371cdb1fb5c25e",
     "src/maef/deployment.py": "997b9f01f031fa26673c78c54a1395abb6ef5457228a350c3d874a3ad3fd8352",
-    "src/maef/deployment_templates/AGENTS.md": "3c9e68dbdf235cc81686d7363c16aacc9614b872f19ea9ae094a445192951c59",
+    "src/maef/deployment_templates/AGENTS.md": "71ae9fc4b0f127c888f355d3adc1f1e82428d4de317f246e8493254114405965",
     "src/maef/deployment_templates/HANDOVER.md": "a2e2622b56fb268020f723f321e24cbfc562ddd7c016604d0a8cdd156763a4d4",
-    "src/maef/deployment_templates/STATUS.md": "d6fbc64b0b8d9a4dcacfa410772cbc64641f447f81d3fbfe7d47c0ba820ca5c7",
-    "src/maef/deployment_templates/TASK.md": "2487dd47014dd338993a99f3a5fd6f50c936e69e1387883cd97b6664b265bad9",
-    "src/maef/deployment_templates/WORKLOG.md": "efbf7d733f81ee33000d560a2ad9c3885083469f8bc5286cc2e64d5c12bbdcff",
+    "src/maef/deployment_templates/STATUS.md": "f696ec9d44c394059af4b562f2bf6d7f1525c9579bd9110b04cd49d0dfdcdd01",
+    "src/maef/deployment_templates/TASK.md": "fce792cb552777136cfc7a86e1db52b44fabd71fdfc8e2652dfe2c6c9e7da14e",
+    "src/maef/deployment_templates/WORKLOG.md": "f5e5c1e2142292021bd9ffdcd817b24e9962c55c1a3a407f8315743d65bc5f1e",
     "src/maef/deployment_templates/codex-config.toml": "cd8dd887d219b85809da5411029eb5f543e2aebc1b740377a754d7e3e80ce4d3",
-    "src/maef/deployment_templates/maef-coordinator.toml": "84d0f3f90bde89dac9d5dc632c4c4e18c5d820f3ef70ce6d0dbfa18a77c3375f",
+    "src/maef/deployment_templates/maef-coordinator.toml": "b2cc6b616be72d95886d75b032c6ff07ed3361a948021ee87a2c3feaca0e5d18",
     "src/maef/feedback.py": "6cbf2f01801009b6864d66f6c793325cf39578335e168c888ef60fa863441e67",
     "src/maef/knowledge.py": "efa5a911b8db19b6dc5e558e23e0370558e864795cea3ea403c0c0ab963d965c",
     "src/maef/progress.py": "3187db12a73298fec825b151cca09d209de957dd94c20a2b3afc42a0d5d612e1",
@@ -58,12 +58,12 @@
     "src/maef/tasks.py": "61b3db4a16af85359529ccc3bfc52d1996160f5cb261caf6077026d884de5e7e"
   },
   "skill_files": {
-    "skills/maef-native-development/SKILL.md": "c5a3496237f0784458f92704033ff41cc4d7968d6fc0384493dfa5739ec1414f",
+    "skills/maef-native-development/SKILL.md": "860bafed06f9c10eb9f6117789ae41a37f9244d381f1c23532d50e6b746012d2",
     "skills/maef-native-development/agents/openai.yaml": "2c1ab4a9f70c0efd3bc15b9e39f482bf8d9219738b3065d4dee86ccec4a99a9f",
     "skills/maef-native-development/references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
     "skills/maef-native-development/references/maef-tools.md": "fe78e37405e29042008b261e2f7ce3b3dbcf6d122771eff718ecae8f8ea27501",
-    "skills/maef-native-development/references/progress.md": "bc899bc4ab6bdb65cd5e9e57baad0e11174067e91506891785fd4f601a8c8e34",
-    "skills/maef-native-development/references/startup.md": "c8e94e7cb8ee43b3e9624c2fdf581ff0ec5f703d1d23478e018bd05cfdba6b5b"
+    "skills/maef-native-development/references/progress.md": "b81a5982ec0454638127220a96775f63bf3e72c213fe4e3cf33988ed7c31aec4",
+    "skills/maef-native-development/references/startup.md": "60794bf4ba51c4843bf22f770fc07967480c4dbcbaae011a46d9244c4586fa3e"
   },
-  "review_note": "独立评审补拒绝以框架锁和操作元数据作自身证据，明确证据信任边界；原工具保持"
+  "review_note": "采用产品优先、增量交付、按风险验证、简明中文汇报和按需恢复记录；保留消费项目权限及强制质量门禁。更新维护Skill、研发约定及随包协作/状态/日志模板。"
 }
