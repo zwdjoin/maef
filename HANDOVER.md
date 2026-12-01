@@ -7,10 +7,10 @@
 - 目标：清除活跃核心代码和默认入口中的项目专属假设；隔离已有案例资料；保留旧 sidecar 部署锁兼容；验证多个任意名称项目可独立使用同一 MAEF 版本。
 - 授权来源：用户本轮“MAEF 通用框架与具体项目解耦”请求。仅修改 MAEF 仓库，不修改消费项目仓库。
 - 当前状态：核心集成提案按通用项目名生成；新集成记录与部署锁分开；新 sidecar 不要求项目工程目录，旧引用清单仍可读取。消费项目的历史工作流、模板、路线图和任务记录保留在 `examples/consumers/`。旧版集成锁占用部署锁路径时会保全并说明需显式迁移。
-- 验证结果：当前改动完整 pytest 为 205 passed、38 subtests passed；集成/部署针对性用例 59 passed。临时任意命名项目已通过初始化、集成、sidecar 部署和审计，状态 CLEAN；独立 wheel 安装后 CLI、恢复入口和部署也通过。环境冒烟、历史资产边界、Skill 同步及 diff 检查通过。PR 首个提交的 CI 全部通过；新增兼容诊断推送后需等待新 head CI。
-- Git：功能分支提交 `b4a7f196` 已推送，PR [#19](https://github.com/zwdjoin/maef/pull/19) 指向 `main`。独立评审已完成并促成一个兼容性修复；该修复尚待提交、推送和新 head CI。
+- 验证结果：完整 pytest 为 205 passed、38 subtests passed；集成/部署针对性用例 59 passed。临时任意命名项目已通过初始化、集成、sidecar 部署和审计，状态 CLEAN；独立 wheel 安装后 CLI、恢复入口和部署也通过。环境冒烟、历史资产边界、Skill 同步、wheel 内容校验和 diff 检查通过。独立代码审查发现的旧锁兼容提示已修复并通过回归测试。PR #19 最新 head 的 CI 状态须恢复时从 GitHub 核实。
+- Git：功能实现与兼容性修复均已提交并推送到 `feature/generic-framework-boundary`；PR [#19](https://github.com/zwdjoin/maef/pull/19) 指向 `main`。最新提交、CI、PR 评论及合并状态恢复时均需查询 GitHub 当前值。
 - 正式验收：尚未完成；MAEF 本地验证不代表消费项目兼容性或产品验收。
 
 ## 恢复方式
 
-先检查当前分支、工作区及 Worktree，再阅读本交接和 `PROJECT_STATUS.md`。运行针对性测试及完整现有测试；确认默认入口与活跃核心代码没有具体消费项目假设。遵守 MAEF Git 协作规则提交并推送兼容性修复；重新核对 PR 最新 head、评审与 CI。所有条件满足后再按授权合并。
+先检查当前分支、工作区及 Worktree，再阅读本交接和 `PROJECT_STATUS.md`。运行针对性测试及完整现有测试；确认默认入口与活跃核心代码没有具体消费项目假设。先核对分支、工作区和 PR 当前 head；查询最新 CI、未解决评审问题及合并状态。若所有质量门禁通过，按现有授权完成合并；结束前确认是否有未推送的重要成果。
