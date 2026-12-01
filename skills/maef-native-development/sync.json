@@ -43,7 +43,7 @@
     "src/maef/contract_schemas/v1_1/task-execution.schema.json": "ada60d40141cbfcff5c493fe8c23e0a8edb65be6b4e701c81ac4f67958e5cd22",
     "src/maef/contract_validation.py": "4208db5c1425ffe94c5fd160be481c041e95899f2d5c172a69371cdb1fb5c25e",
     "src/maef/deployment.py": "997b9f01f031fa26673c78c54a1395abb6ef5457228a350c3d874a3ad3fd8352",
-    "src/maef/deployment_templates/AGENTS.md": "3c9e68dbdf235cc81686d7363c16aacc9614b872f19ea9ae094a445192951c59",
+    "src/maef/deployment_templates/AGENTS.md": "eceae56cd1b860d5b0ae941e595b12584ca4caff77c3709f01a18761b07f1931",
     "src/maef/deployment_templates/HANDOVER.md": "a2e2622b56fb268020f723f321e24cbfc562ddd7c016604d0a8cdd156763a4d4",
     "src/maef/deployment_templates/STATUS.md": "d6fbc64b0b8d9a4dcacfa410772cbc64641f447f81d3fbfe7d47c0ba820ca5c7",
     "src/maef/deployment_templates/TASK.md": "2487dd47014dd338993a99f3a5fd6f50c936e69e1387883cd97b6664b265bad9",
@@ -60,12 +60,12 @@
     "src/maef/tasks.py": "61b3db4a16af85359529ccc3bfc52d1996160f5cb261caf6077026d884de5e7e"
   },
   "skill_files": {
-    "skills/maef-native-development/SKILL.md": "390cad17c47d51c021024b2e0f6ecd6cdd787be0f86c4edb93ea660859d8da6e",
+    "skills/maef-native-development/SKILL.md": "d436d68fd5d0d853b41dc6677d5540001b9f7adc8b53da65f478f5877936c9b4",
     "skills/maef-native-development/agents/openai.yaml": "2c1ab4a9f70c0efd3bc15b9e39f482bf8d9219738b3065d4dee86ccec4a99a9f",
     "skills/maef-native-development/references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
     "skills/maef-native-development/references/maef-tools.md": "860796316d16c61d34260ad19b2210653cf8f075cdd885228a9acab3a78c6a41",
     "skills/maef-native-development/references/progress.md": "bc899bc4ab6bdb65cd5e9e57baad0e11174067e91506891785fd4f601a8c8e34",
     "skills/maef-native-development/references/startup.md": "c8e94e7cb8ee43b3e9624c2fdf581ff0ec5f703d1d23478e018bd05cfdba6b5b"
   },
-  "review_note": "用户调整为实际项目应用优先；最小上下文/专项验证/单份证据，不扩框架且保留现有能力"
+  "review_note": "轻量更新所有采用MAEF项目的用户沟通约定；技术验证保留、汇报分层不增报告引擎；模板仅新部署使用"
 }
