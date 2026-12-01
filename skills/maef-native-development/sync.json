@@ -6,7 +6,7 @@
     "docs/contracts/CONTRACTS.md": "6a1f169b8833cf850b0342e5c7a2ac5b84c2debdd0f3446646c0a022cb430480",
     "docs/contracts/CONTRACT_VALIDATION.md": "4657b8aad4e07a4a9d4f2ced7f936baa930e835c3f965ea59bc9506d8178b029",
     "docs/contracts/PROJECT_DEPLOYMENT.md": "c2e56220169c90e675cfe8e8b6335380b537f9b8146785a1cc3b23abe47e9673",
-    "docs/contracts/PROJECT_PROGRESS.md": "9be218f46990a5218fef548ebe8096b20606e7ba13efe071713247ff366a11ec",
+    "docs/contracts/PROJECT_PROGRESS.md": "26f798160369242f13e25ec81cd6a87887aa4787fc8c89b0c5828763a6f0eeb5",
     "docs/contracts/PROJECT_REFERENCE_REVIEW.md": "64797282780bff30f31448f0ec82c6459333abb137aa81692f0e2446d0801f96",
     "docs/contracts/PROJECT_REFERENCE_REVIEW_GAP.md": "900ce15b1b9552a84bde0d475f0af083963f55da316d7f169515913207490a42",
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
@@ -16,7 +16,7 @@
     "src/maef/__init__.py": "1bec6fb068c03938b90c940bd166911e5c46679a16be3fedba00271a775be44b",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "f48d75cf6aaa32616776eb4f6bc24e689571ef7aff353bc83e8f9048197ed05c",
-    "src/maef/cli.py": "c359edd5b0334ac61b7746afc1b060899a5c6f89a76327914c7d765a2d70842c",
+    "src/maef/cli.py": "0e5ef33eaacd90e9b3175c2d01e244785bcaaf4e80fd455dcc714a3c8ae1e6c7",
     "src/maef/common.py": "142d6ea97019718ad2d941e718a4bf415bf464f4997ea01e874b13e51bd4b461",
     "src/maef/context.py": "c3a5a49f7478e60cc02ceeac67c36433390a054695670b92b1f6dfe9c3477408",
     "src/maef/contract_schemas/v1_1/agent-attempt.schema.json": "7708ba02e51f3ff1820a5a2fa67030f0b13d18ccb9ba0cf9bd20e8e30cf1aa17",
@@ -44,7 +44,7 @@
     "src/maef/contract_validation.py": "4208db5c1425ffe94c5fd160be481c041e95899f2d5c172a69371cdb1fb5c25e",
     "src/maef/deployment.py": "997b9f01f031fa26673c78c54a1395abb6ef5457228a350c3d874a3ad3fd8352",
     "src/maef/deployment_templates/AGENTS.md": "130f3f74d108a870125021f1496de2d3c6205e89a102e5a62af3d477890e108c",
-    "src/maef/deployment_templates/HANDOVER.md": "1bc9ecd45413508f6ec06fb4bbf758d8d86750ab809b96d407f5e22988527894",
+    "src/maef/deployment_templates/HANDOVER.md": "1862b9c637a74e6322367235147b9d21cdfdedb69e78651db089f3920476fc38",
     "src/maef/deployment_templates/STATUS.md": "37cddf5b826f3ac32dfff954b9ceddb89d59a39ded6b72ae02439bb4f3715960",
     "src/maef/deployment_templates/TASK.md": "fce792cb552777136cfc7a86e1db52b44fabd71fdfc8e2652dfe2c6c9e7da14e",
     "src/maef/deployment_templates/WORKLOG.md": "f5e5c1e2142292021bd9ffdcd817b24e9962c55c1a3a407f8315743d65bc5f1e",
@@ -52,7 +52,7 @@
     "src/maef/deployment_templates/maef-coordinator.toml": "cb4215d7c10b96e772552cef8cbf2941854bba35c511cae4affffa14c00d410d",
     "src/maef/feedback.py": "6cbf2f01801009b6864d66f6c793325cf39578335e168c888ef60fa863441e67",
     "src/maef/knowledge.py": "efa5a911b8db19b6dc5e558e23e0370558e864795cea3ea403c0c0ab963d965c",
-    "src/maef/progress.py": "3187db12a73298fec825b151cca09d209de957dd94c20a2b3afc42a0d5d612e1",
+    "src/maef/progress.py": "214ad14abc370aadc3b2d6e5c3da34cf1fd795bc571c66975511f8253a8e2ff4",
     "src/maef/projects.py": "d1468463c354039103fac5f059bee6af4d52044fec88631bc74da1c549c34f68",
     "src/maef/reference_review.py": "4138f48a2197125db0390e93acde7abd318ccea714b8286d46e67cb96d8b5288",
     "src/maef/scope_audit.py": "e29add0f069d4d952a21c6e5ae55a75c3f9520b32da51fc1f2401cf9b322b275",
@@ -60,12 +60,12 @@
     "src/maef/tasks.py": "61b3db4a16af85359529ccc3bfc52d1996160f5cb261caf6077026d884de5e7e"
   },
   "skill_files": {
-    "skills/maef-native-development/SKILL.md": "c01f8bd2c0c7f119c2ab1b7cebfb5ff61fe9ff4efb4fe095e42f14bbc16c1c65",
+    "skills/maef-native-development/SKILL.md": "5f3703fc71f4de33bde9eb7a2597cf79afdf321d393b8ddfd63e12cab3479cb4",
     "skills/maef-native-development/agents/openai.yaml": "2c1ab4a9f70c0efd3bc15b9e39f482bf8d9219738b3065d4dee86ccec4a99a9f",
     "skills/maef-native-development/references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
     "skills/maef-native-development/references/maef-tools.md": "860796316d16c61d34260ad19b2210653cf8f075cdd885228a9acab3a78c6a41",
-    "skills/maef-native-development/references/progress.md": "a477958ec7b7c7d4be49026096fe545e6bc60786aff873e01e73a677f49bb61c",
-    "skills/maef-native-development/references/startup.md": "292a910f1f865ccde8f620552709d7b2341b72743f83483800adfc212837cd31"
+    "skills/maef-native-development/references/progress.md": "8beb17b7e47eb1b8077d16c5a8b75ba84d3b9bde7641661c1c6ee5473d896c64",
+    "skills/maef-native-development/references/startup.md": "a10530d7502b4af5f500c49254d0db28a26f959cc9c4ad1dd9c49044cb8a5fc8"
   },
-  "review_note": "补充跨会话恢复的分支/worktree/未推送成果核对，区分主线、实际开发、远程同步和正式验收状态；交接定位提交、目录、验证及授权来源，并要求授权范围内及时推送重要成果。"
+  "review_note": "最终交付同步快照：只对已知主线目标的精确PR head确认合入；纳入本地/缓存远端分支、squash等价、交接来源/SHA校验、worktree归属及只读边界；40项针对性回归通过。"
 }

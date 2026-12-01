@@ -163,7 +163,11 @@ class ProgressTests(unittest.TestCase):
     def test_default_checks_do_not_create_files_or_database(self):
         before = self.filesystem()
         self.assertNotEqual(progress.check(str(self.root))['exit_code'], 0)
-        self.assertNotEqual(progress.recover(str(self.root))['exit_code'], 0)
+        recovered = progress.recover(str(self.root))
+        self.assertEqual(recovered['status'], 'RECOVERY_INFO_ONLY', recovered)
+        self.assertEqual(recovered['progress_ledger']['status'], 'NOT_INITIALIZED')
+        self.assertEqual(recovered['current_head'], self.commit)
+        self.assertFalse(recovered['ready_to_resume'])
         self.assertEqual(self.filesystem(), before)
         self.assertFalse((self.root/'.maef').exists())
         self.initialize(); self.record(self.snapshot())
@@ -172,6 +176,184 @@ class ProgressTests(unittest.TestCase):
         self.assertTrue(progress.recover(str(self.root))['ready_to_resume'])
         self.assertEqual(self.filesystem(), before)
         self.assertFalse(list(self.root.rglob('*.sqlite3')))
+
+    def test_feature_branch_on_main_without_ledger_is_discovered(self):
+        self.git('switch', '-c', 'feature/sensor-cli')
+        self.write('src/feature.py', 'sensor = True\n')
+        feature_commit = self.make_commit('implement sensor CLI', 'src/feature.py')
+        self.git('switch', 'main')
+        recovered = progress.recover(str(self.root))
+        self.assertEqual(recovered['current_branch'], 'main')
+        self.assertEqual(recovered['progress_ledger']['status'], 'NOT_INITIALIZED')
+        branch = next(item for item in recovered['mainline_integration']['branches'] if item['name'] == 'feature/sensor-cli')
+        self.assertEqual(branch['commit'], feature_commit)
+        self.assertIn('feature/sensor-cli', recovered['actual_development']['candidate_branches'])
+        self.assertFalse(recovered['ready_to_resume'])
+
+    def test_worktree_ahead_of_remote_is_reported_without_switching(self):
+        bare = Path(self.tmp.name) / 'remote.git'
+        subprocess.run(['git', 'init', '--bare', str(bare)], check=True, capture_output=True)
+        self.git('remote', 'add', 'origin', str(bare))
+        self.git('push', '-u', 'origin', 'main')
+        self.git('switch', '-c', 'feature/worktree')
+        self.git('push', '-u', 'origin', 'feature/worktree')
+        self.git('switch', 'main')
+        linked = Path(self.tmp.name) / 'linked worktree'
+        self.git('worktree', 'add', str(linked), 'feature/worktree')
+        with (linked / 'src/app.py').open('a') as handle:
+            handle.write('linked = True\n')
+        subprocess.run(['git', '-C', str(linked), 'add', 'src/app.py'], check=True, capture_output=True)
+        subprocess.run(['git', '-C', str(linked), '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
+                        '-c', 'commit.gpgsign=false', 'commit', '-m', 'linked worktree implementation'],
+                       check=True, capture_output=True)
+        recovered = progress.recover(str(self.root))
+        self.assertEqual(recovered['current_branch'], 'main')
+        linked_status = next(item for item in recovered['actual_development']['worktrees'] if item['path'] == str(linked))
+        self.assertEqual(linked_status['branch'], 'feature/worktree')
+        branch = next(item for item in recovered['mainline_integration']['branches'] if item['name'] == 'feature/worktree')
+        self.assertEqual(branch['ahead_of_cached_upstream'], 1)
+        self.assertEqual(branch['sync_state'], 'AHEAD_OF_CACHED_UPSTREAM')
+
+    def test_remote_tracking_only_feature_is_discovered(self):
+        bare = Path(self.tmp.name) / 'remote-only.git'
+        subprocess.run(['git', 'init', '--bare', str(bare)], check=True, capture_output=True)
+        self.git('remote', 'add', 'origin', str(bare))
+        self.git('push', '-u', 'origin', 'main')
+        self.git('switch', '-c', 'feature/remote-only')
+        self.write('src/remote.py', 'remote = True\n')
+        self.make_commit('remote-only implementation', 'src/remote.py')
+        self.git('push', '-u', 'origin', 'feature/remote-only')
+        self.git('switch', 'main')
+        self.git('branch', '-D', 'feature/remote-only')
+        recovered = progress.recover(str(self.root))
+        self.assertIn('origin/feature/remote-only', recovered['actual_development']['candidate_branches'])
+
+    def test_stale_same_name_merged_pr_does_not_mark_new_head_merged(self):
+        self.git('switch', '-c', 'feature/reused')
+        self.write('src/first.py', 'first = True\n')
+        old_head = self.make_commit('first feature commit', 'src/first.py')
+        self.write('src/second.py', 'second = True\n')
+        new_head = self.make_commit('later feature commit', 'src/second.py')
+        self.git('switch', 'main')
+        pr = dict(number=12, title='old feature', state='MERGED', url='https://github.com/fixture/project/pull/12',
+                  headRefName='feature/reused', headRefOid=old_head, headRepository=None, baseRefName='main',
+                  mergedAt='2026-12-01T00:00:00Z', updatedAt=None)
+        with patch.object(progress, '_pull_requests', return_value=dict(requested=True, status='AVAILABLE',
+               repository='fixture/project', items=[pr], message='fixture', truncated=False)):
+            recovered = progress.recover(str(self.root), remote=True)
+        branch = next(item for item in recovered['mainline_integration']['branches'] if item['name'] == 'feature/reused')
+        self.assertEqual(branch['commit'], new_head)
+        self.assertEqual(branch['integration_state'], 'RELATED_PR_HEAD_DIFFERS')
+        self.assertIn('feature/reused', recovered['actual_development']['candidate_branches'])
+
+    def test_pr_merged_into_other_target_is_not_mainline_integration(self):
+        self.git('switch', '-c', 'feature/release-only')
+        self.write('src/release.py', 'release = True\n')
+        head = self.make_commit('release-only change', 'src/release.py')
+        self.git('switch', 'main')
+        pr = dict(number=13, title='release target', state='MERGED', url='https://github.com/fixture/project/pull/13',
+                  headRefName='feature/release-only', headRefOid=head, headRepository=None, baseRefName='release',
+                  mergedAt='2026-12-01T00:00:00Z', updatedAt=None)
+        with patch.object(progress, '_pull_requests', return_value=dict(requested=True, status='AVAILABLE',
+               repository='fixture/project', items=[pr], message='fixture', truncated=False)):
+            recovered = progress.recover(str(self.root), remote=True)
+        branch = next(item for item in recovered['mainline_integration']['branches'] if item['name'] == 'feature/release-only')
+        self.assertEqual(branch['integration_state'], 'PR_TARGET_NOT_KNOWN_MAINLINE')
+        self.assertIn('feature/release-only', recovered['actual_development']['candidate_branches'])
+
+    def test_handover_sha_must_belong_to_referenced_branch(self):
+        self.git('switch', '-c', 'feature/stale-reference')
+        self.write('src/stale.py', 'stale = True\n')
+        stale_commit = self.make_commit('unrelated recorded commit', 'src/stale.py')
+        self.git('switch', 'main')
+        self.git('switch', '-c', 'feature/current')
+        self.write('src/new.py', 'new = True\n')
+        self.make_commit('current feature commit', 'src/new.py')
+        self.write('HANDOVER.md', f'# Current\n\nBranch feature/current commit {stale_commit}\n')
+        recovered = progress.recover(str(self.root))
+        conflicts = recovered['handover']['consistency']['conflicts']
+        self.assertIn('HANDOVER_SHA_NOT_ON_REFERENCED_BRANCH', [item['kind'] for item in conflicts])
+
+    def test_pr_query_truncation_keeps_integration_unknown(self):
+        self.git('switch', '-c', 'feature/possibly-merged')
+        self.write('src/change.py', 'changed = True\n')
+        self.make_commit('candidate', 'src/change.py')
+        self.git('switch', 'main')
+        with patch.object(progress, '_pull_requests', return_value=dict(requested=True, status='AVAILABLE',
+               repository='fixture/project', items=[], message='truncated fixture', truncated=True)):
+            recovered = progress.recover(str(self.root), remote=True)
+        branch = next(item for item in recovered['mainline_integration']['branches'] if item['name'] == 'feature/possibly-merged')
+        self.assertEqual(branch['integration_state'], 'REMOTE_PR_HISTORY_TRUNCATED_UNKNOWN')
+
+    def test_newer_handover_source_wins_and_both_sources_are_reported(self):
+        self.write('.maef/HANDOVER.md', '# 2026-11-30 old checkpoint\n\nold\n')
+        self.write('HANDOVER.md', '# 2026-12-01 latest checkpoint\n\nnew\n')
+        recovered = progress.recover(str(self.root))
+        self.assertEqual(recovered['handover']['latest']['path'], 'HANDOVER.md')
+        self.assertEqual(len(recovered['handover']['sources']), 2)
+
+    def test_handover_mismatch_is_unknown_not_absent(self):
+        self.write('HANDOVER.md', '# Handover\n\nBranch: `feature/missing-demo`\nCommit: `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`\n')
+        recovered = progress.recover(str(self.root))
+        consistency = recovered['handover']['consistency']
+        self.assertEqual(consistency['status'], 'DISCREPANCIES_NEED_REVIEW')
+        self.assertTrue(all('Could be' in item['interpretation'] for item in consistency['conflicts']))
+        self.assertIn('feature/missing-demo', [item['value'] for item in consistency['conflicts']])
+
+    def test_remote_unavailable_keeps_local_recovery_and_marks_pr_unknown(self):
+        with patch.object(progress, '_pull_requests', return_value=dict(requested=True, status='UNAVAILABLE',
+               repository='fixture/project', items=[], message='offline')):
+            recovered = progress.recover(str(self.root), remote=True)
+        self.assertEqual(recovered['remote_sync']['query_status'], 'UNAVAILABLE')
+        self.assertTrue(any('unknown' in warning for warning in recovered['warnings']))
+        self.assertEqual(recovered['current_head'], self.commit)
+
+    def test_old_test_evidence_and_open_pr_are_distinguished(self):
+        old = self.commit
+        self.write('src/app.py', 'value = 2\n')
+        self.commit = self.make_commit('new implementation')
+        self.git('switch', '-c', 'feature/sensor-cli')
+        self.initialize()
+        data = self.snapshot()
+        data['tests']['TEST-1']['commit'] = old
+        data['tasks']['TASK-1']['stage'] = 'VERIFYING'
+        data['tasks']['TASK-1']['implementation_commit'] = self.commit
+        self.record(data)
+        pr = dict(number=7, title='sensor demo', state='OPEN', url='https://github.com/fixture/project/pull/7',
+                  headRefName='feature/sensor-cli', headRefOid=self.commit, baseRefName='main', mergedAt=None, updatedAt=None)
+        with patch.object(progress, '_pull_requests', return_value=dict(requested=True, status='AVAILABLE',
+               repository='fixture/project', items=[pr], message='fixture')):
+            recovered = progress.recover(str(self.root), remote=True)
+        self.assertIn('TEST-1', recovered['stale_tests'])
+        feature = next(item for item in recovered['mainline_integration']['branches'] if item['name'] == 'feature/sensor-cli')
+        self.assertEqual(feature['integration_state'], 'OPEN_PULL_REQUEST')
+        self.assertIn('feature/sensor-cli', recovered['actual_development']['candidate_branches'])
+
+    def test_merged_feature_is_not_a_development_candidate(self):
+        self.git('switch', '-c', 'feature/merged')
+        self.write('src/merged.py', 'done = True\n')
+        self.make_commit('completed feature', 'src/merged.py')
+        self.git('switch', 'main')
+        self.git('-c', 'user.name=Progress fixture', '-c', 'user.email=fixture@example.invalid',
+                 '-c', 'commit.gpgsign=false', 'merge', '--no-ff', '-m', 'merge feature', 'feature/merged')
+        recovered = progress.recover(str(self.root))
+        branch = next(item for item in recovered['mainline_integration']['branches'] if item['name'] == 'feature/merged')
+        self.assertEqual(branch['integration_state'], 'IN_KNOWN_MAINLINE_REF')
+        self.assertNotIn('feature/merged', recovered['actual_development']['candidate_branches'])
+        self.assertEqual(recovered['mainline_integration']['commits_since_current_head'][0]['commits_ahead_of_current_head'], 0)
+
+    def test_squash_merged_feature_is_not_a_development_candidate(self):
+        self.git('switch', '-c', 'feature/squashed')
+        self.write('src/squashed.py', 'squashed = True\n')
+        self.make_commit('squashed feature change', 'src/squashed.py')
+        self.git('switch', 'main')
+        self.git('merge', '--squash', 'feature/squashed')
+        self.git('-c', 'user.name=Progress fixture', '-c', 'user.email=fixture@example.invalid',
+                 '-c', 'commit.gpgsign=false', 'commit', '-m', 'squash merge feature')
+        recovered = progress.recover(str(self.root))
+        branch = next(item for item in recovered['mainline_integration']['branches'] if item['name'] == 'feature/squashed')
+        self.assertEqual(branch['integration_state'], 'PATCH_EQUIVALENT_TO_KNOWN_MAINLINE')
+        self.assertNotIn('feature/squashed', recovered['actual_development']['candidate_branches'])
 
     def test_metadata_commit_keeps_evidence_but_changed_code_is_stale(self):
         self.initialize(); self.record(self.snapshot())
