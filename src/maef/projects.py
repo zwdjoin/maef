@@ -1,6 +1,7 @@
 """Read-only audit and non-destructive, explicit framework registration."""
 from __future__ import annotations
 from pathlib import Path
+import re
 from .common import MAEFError, git, now, exclusive_write, dump_json, json_read, project_root, under
 from . import __version__
 
@@ -8,8 +9,7 @@ from . import __version__
 def audit(path: str) -> dict:
     root = project_root(path)
     items = ['AGENTS.md','CONTEXT.md','HANDOVER.md','PROJECT_STATUS.md',
-             'engineering/framework.lock.yaml','engineering/maef_adapter.yaml',
-             '.maef/project.json','.maef/framework.lock.json']
+             '.maef/project.json','.maef/integration.json','.maef/framework.lock.json','.maef/adapter.json']
     return {
         'root': str(root),
         'branch': git(root, 'branch', '--show-current', required=False),
@@ -17,7 +17,7 @@ def audit(path: str) -> dict:
         'dirty': bool(git(root, 'status', '--porcelain', required=False)),
         'remote': git(root, 'remote', 'get-url', 'origin', required=False),
         'files': {item: (root/item).is_file() for item in items},
-        'note': '仅盘点文件存在性和 Git 状态，不代表规范完整、框架兼容或 M0 验收通过'
+        'note': '仅盘点通用项目入口文件和 Git 状态，不代表规范完整、框架兼容或产品验收通过'
     }
 
 
@@ -42,32 +42,54 @@ def initialize(path: str, name: str, mode: str = 'strict') -> dict:
     return {'created': str(cfg), 'mode': mode}
 
 
+def _project_name(root: Path) -> str:
+    config = root / '.maef/project.json'
+    if config.is_file():
+        value = json_read(config).get('name')
+        if isinstance(value, str) and value.strip():
+            return value.strip()
+    return root.name
+
+
+def _project_slug(name: str) -> str:
+    slug = re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')
+    return slug or 'project'
+
+
 def integrate(path: str, framework_repo: str, apply: bool) -> dict:
     root = project_root(path)
     framework = project_root(framework_repo)
     source_sha = git(framework, 'rev-parse', 'HEAD')
-    lock = under(root, '.maef/framework.lock.json')
+    name = _project_name(root)
+    lock = under(root, '.maef/integration.json')
+    legacy_lock = under(root, '.maef/framework.lock.json')
     adapter = under(root, '.maef/adapter.json')
-    proposal = under(root, '.maef/compatibility/UIM_MAEF_INTEGRATION_PROPOSAL.md')
+    proposal = under(root, f'.maef/compatibility/{_project_slug(name).upper()}_MAEF_INTEGRATION_PROPOSAL.md')
     fields = {'framework':'maef-core', 'version':__version__, 'commit':source_sha,
               'status':'CANDIDATE_UNVERIFIED', 'approved':False,
               'capabilities':['knowledge-capture','task-state','fencing','sqlite-outbox','handover']}
-    mapping = {'schema_version':1,'status':'PROPOSED',
-               'static_tasks':'engineering/tasks/', 'framework_task_state':'.maef/runtime/state.sqlite3',
-               'existing_lock':'engineering/framework.lock.yaml',
-               'existing_adapter':'engineering/maef_adapter.yaml',
-               'note':'不修改 UIM 静态任务、规范、验收或已有工程配置'}
-    proposal_text = (f'# MAEF → UIM 集成提案\n\n框架 {__version__} @ `{source_sha}`\n\n'
+    mapping = {'schema_version':1,'status':'PROPOSED','project':name,
+               'static_tasks':None, 'framework_task_state':'.maef/runtime/state.sqlite3',
+               'existing_lock':None, 'existing_adapter':None,
+               'note':'候选映射不修改消费项目需求、任务、规范、验收或已有工程配置'}
+    proposal_text = (f'# MAEF 集成提案：{name}\n\n框架 {__version__} @ `{source_sha}`\n\n'
          '- 状态：PROPOSED / UNVERIFIED / NOT_ACCEPTED。\n'
-         '- UIM SPEC-001 D1–D9 仅总体方向确认，不是完整规范批准。\n'
-         '- M0 审计未通过；不得自动解锁现有 171 个候选任务。\n'
-         '- 本适配阶段不修改 `engineering/framework.lock.yaml`、`engineering/maef_adapter.yaml`。\n'
-         '- 应由 UIM 负责人审查映射、租约/隔离/恢复/CI 兼容性后再同步已有锁文件。\n'
-         '- 仅增加候选项目配置，非正式安装或验收通过声明。\n')
-    result = {'project':str(root),'framework_commit':source_sha,'dry_run':not apply,
+         '- 项目需求、业务规则、任务范围、授权和正式验收均由消费项目自行维护。\n'
+         '- 此提案只记录候选框架版本，不修改项目配置、任务、规范或验收状态。\n'
+         '- 请由项目维护者审查所需能力、接口映射、权限及验证方案后，再决定是否接受。\n')
+    result = {'project':str(root),'project_name':name,'framework_commit':source_sha,'dry_run':not apply,
               'would_create':[str(lock),str(adapter),str(proposal)]}
     if any(p.exists() for p in (lock,adapter,proposal)):
         raise MAEFError('检测到已有 MAEF 集成资产，禁止覆盖；先进行差异审查')
+    if legacy_lock.exists():
+        try:
+            old = json_read(legacy_lock)
+        except Exception as exc:
+            raise MAEFError('检测到旧版或无法识别的 MAEF 锁文件，禁止覆盖') from exc
+        if not (isinstance(old, dict) and old.get('schema') == 1
+                and old.get('profile') in ('single-agent', 'codex-collaboration', 'project-sidecar')
+                and isinstance(old.get('managed'), dict)):
+            raise MAEFError('检测到旧版集成锁，禁止覆盖；请先审查现有集成资产')
     if not apply:
         return result
     if not (root/'.maef/project.json').is_file():

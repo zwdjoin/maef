@@ -1,4 +1,4 @@
-"""Bidirectional, evidence-based UIM -> MAEF framework improvement feed."""
+"""Evidence-based consumer-project feedback for reusable MAEF improvements."""
 from pathlib import Path
 from .common import MAEFError, uid, now, dump_json, exclusive_write, json_read, project_root, under
 

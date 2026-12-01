@@ -1,5 +1,5 @@
 """Read-only candidate evidence integrity, not approval or formal acceptance.
-Adapted from UIM tools/m0/gates.py at ca23a05; no project policy embedded.
+Deterministic candidate evidence checks; no consumer-project policy embedded.
 """
 import hashlib
 import re
