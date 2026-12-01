@@ -8,6 +8,12 @@
 `maef progress record --project ROOT --input SNAPSHOT.json --expected-revision N --note TEXT`显式写完整snapshot；原子替换一个文件，旧history完整保留，新修订追加，需非空note和匹配revision。主Agent单点写，合作进程用.maef目录inode flock避免派生锁文件占数据路径；无框架数据库。拒绝时账本不变。
 `maef progress check --project ROOT`和`recover --project ROOT`只读，不初始化目录/数据库，不执行记录中的测试命令或重放外部操作。JSON含exit_code：有效0、证据/关联不一致1、读取/结构错误2。record无效输入抛MAEFError由CLI映射exit2。
 
+`maef progress recover --project ROOT`是跨会话的统一只读恢复入口。即使没有`.maef/progress.json`，也会返回当前仓库、分支/HEAD、脏文件、本地分支、worktree、已缓存远程跟踪分支及其本地 ahead/behind、最近交接/状态记录和项目验收入口；此时状态为`RECOVERY_INFO_ONLY`，不会把“没有账本”解释为“没有成果”。本地 refs 仅是本机缓存，不是实时远程状态；`FETCH_HEAD`时间是仓库级最近fetch时间，无法确定对应remote，也不能证明远端当前值。无 upstream 的提交以已知remote refs为比较基准，字段会明确标注该边界。所有本地和缓存远程开发分支均参与候选扫描；worktree路径需确认属于同一Git common-dir。
+
+只有显式加`--remote`才尝试通过已安装且已认证的`gh`读取 GitHub PR（只读列表查询）。网络、权限或CLI不可用时，本地恢复照常返回，PR状态标为未知；工具不会主动fetch、切分支、改文件、推送、合并、删除或更改账本。远程分支及其他设备上尚未同步的 worktree/提交无法凭空发现，交接引用找不到时也只提示待核对，不证明成果不存在。
+
+结果分别呈现实际开发、远程同步、已知主线集成、正式验收；主线部分列出已知main refs相对当前HEAD的新增提交标题，便于找到已经集成的成果。集成判定同时识别祖先关系、squash patch等价，以及PR精确head SHA；同名旧PR或PR查询截断不能被当作当前head已合入。交接和状态分别读取根目录与`.maef/`入口，按标题日期和修改时间选最新并同时返回来源；同一行出现分支和提交时核对其是否属于该分支历史。测试证据按测试提交与任务实现提交比对，并结合代码变化标记过期。授权来源和验收文件只作为引用，不认证批准、不推导正式验收。必须在行动前读取原文并按项目规则确认权限。无progress账本时仍可定位Git成果，但`ready_to_resume=false`且不给执行授权。
+
 Python模块src/maef/progress.py函数：initialize(project,project_id)、record(project,input_path,expected_revision,note)、check(project)、recover(project)，返回含exit_code的dict，初始化/写入错误可抛MAEFError。项目须是已有Git根。完整Git提交均40位SHA且对象实际存在。只允许安全的项目内证据普通文件，拒绝越界/链接；不执行项目hooks、记录命令或模型。单文件上限16MiB，最多1024历史修订，超限明确拒绝，不自动删旧记录；解析异常应清晰报错而非traceback。
 
 ## snapshot字段（所有字段必需）

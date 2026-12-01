@@ -51,6 +51,8 @@ def make_parser():
             v.add_argument('--input', required=True)
             v.add_argument('--expected-revision', type=int, required=True)
             v.add_argument('--note', required=True)
+        if cmd == 'recover':
+            v.add_argument('--remote', action='store_true', help='显式查询 GitHub PR 状态；失败时保留本地恢复结果并标记未知')
 
     contract = sub.add_parser('contract'); cs = contract.add_subparsers(dest='cmd', required=True)
     v = cs.add_parser('validate'); v.add_argument('--path'); v.add_argument('--schema-version')
@@ -106,7 +108,7 @@ def execute(a):
         if a.cmd == 'init': return progress.initialize(a.project, a.project_id)
         if a.cmd == 'record': return progress.record(a.project, a.input, a.expected_revision, a.note)
         if a.cmd == 'check': return progress.check(a.project)
-        return progress.recover(a.project)
+        return progress.recover(a.project, remote=getattr(a, 'remote', False))
     if a.area == 'contract':
         from .contract_validation import validate_project
         return validate_project(a.path, a.schema_version)

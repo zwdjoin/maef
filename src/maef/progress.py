@@ -14,6 +14,8 @@ import re
 import stat
 import subprocess
 import tempfile
+from datetime import datetime, timezone
+import shutil
 
 from .common import MAEFError
 
@@ -71,6 +73,14 @@ def _path(root, rel, exists=True):
     return path
 
 
+def _path_exists(root, rel):
+    try:
+        _path(root, rel)
+        return True
+    except (OSError, _Malformed):
+        return False
+
+
 def _git(root, *args):
     env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
     env.update(GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull,
@@ -79,6 +89,16 @@ def _git(root, *args):
                         '-C', str(root), *args], env=env, text=True, capture_output=True, timeout=15)
     _require(p.returncode == 0, 'Git read failed: ' + ' '.join(args[:2]))
     return p.stdout
+
+
+def _git_optional(root, *args):
+    """Read-only Git query where a nonzero result can mean an absent ref."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
+    env.update(GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull,
+               GIT_OPTIONAL_LOCKS='0', GIT_NO_REPLACE_OBJECTS='1', GIT_NO_LAZY_FETCH='1')
+    p = subprocess.run(['git', '-c', 'core.fsmonitor=false', '-c', 'protocol.allow=never', '-c', f'core.hooksPath={os.devnull}',
+                        '-C', str(root), *args], env=env, text=True, capture_output=True, timeout=15)
+    return p.returncode, p.stdout, p.stderr
 
 
 def _root(project):
@@ -315,24 +335,384 @@ def check(project):
         return _error(exc)
 
 
-def recover(project):
-    try:
-        root, ledger, snapshot, issues = _checked(project)
-        head = _git(root, 'rev-parse', 'HEAD').strip()
-        dirty = _git(root, 'status', '--porcelain=v1', '-z', '--untracked-files=all')
-        tokens = dirty.split('\x00')
-        dirty_paths = []
-        i = 0
-        while i < len(tokens):
-            token = tokens[i]
-            i += 1
-            if not token:
+def _status_paths(root):
+    raw = _git(root, 'status', '--porcelain=v1', '-z', '--untracked-files=all')
+    tokens = raw.split('\x00')
+    paths = []
+    index = 0
+    while index < len(tokens):
+        token = tokens[index]
+        index += 1
+        if not token:
+            continue
+        _require(len(token) >= 4, 'Malformed Git status')
+        paths.append(token[3:])
+        if 'R' in token[:2] or 'C' in token[:2]:
+            _require(index < len(tokens) and bool(tokens[index]), 'Malformed Git rename status')
+            paths.append(tokens[index])
+            index += 1
+    return sorted(set(paths))
+
+
+def _worktrees(root):
+    raw = _git(root, 'worktree', 'list', '--porcelain', '-z')
+    expected_common = Path(_git(root, 'rev-parse', '--path-format=absolute', '--git-common-dir').strip()).resolve()
+    result = []
+    entry = {}
+    for item in raw.split('\x00'):
+        if not item:
+            if entry:
+                result.append(entry)
+                entry = {}
+            continue
+        key, _, value = item.partition(' ')
+        if key == 'worktree':
+            entry['path'] = value
+        elif key in ('HEAD', 'branch', 'detached', 'bare', 'locked', 'prunable'):
+            entry[key] = value or True
+    if entry:
+        result.append(entry)
+    for item in result:
+        branch_ref = item.get('branch')
+        item['branch'] = branch_ref.removeprefix('refs/heads/') if isinstance(branch_ref, str) else None
+        path = Path(item.get('path', ''))
+        try:
+            if path.is_symlink() or not path.is_dir():
+                item.update(status='UNAVAILABLE', dirty_paths=[], error='Worktree path is missing or linked')
                 continue
-            _require(len(token) >= 4, 'Malformed Git status')
-            dirty_paths.append(token[3:])
-            if 'R' in token[:2] or 'C' in token[:2]:
-                _require(i < len(tokens) and bool(tokens[i]), 'Malformed Git rename status')
-                dirty_paths.append(tokens[i]); i += 1
+            resolved = path.resolve(strict=True)
+            common = Path(_git(resolved, 'rev-parse', '--path-format=absolute', '--git-common-dir').strip()).resolve()
+            if common != expected_common:
+                item.update(status='UNAVAILABLE', dirty_paths=[], error='Worktree does not belong to this repository')
+                continue
+            item['path'] = str(resolved)
+            item['dirty_paths'] = _status_paths(resolved)
+            item['status'] = 'DIRTY' if item['dirty_paths'] else 'CLEAN'
+        except (OSError, _Malformed, subprocess.SubprocessError) as exc:
+            item.update(status='UNAVAILABLE', dirty_paths=[], error=str(exc))
+    return result
+
+
+def _fetch_info(root):
+    try:
+        path_text = _git(root, 'rev-parse', '--git-path', 'FETCH_HEAD').strip()
+        path = Path(path_text)
+        if not path.is_absolute():
+            path = root / path
+        if path.is_symlink() or not path.is_file():
+            return dict(last_fetch_at=None, age_seconds=None, basis='FETCH_HEAD unavailable')
+        stamp = path.stat().st_mtime
+        age = max(0, int(datetime.now(timezone.utc).timestamp() - stamp))
+        return dict(last_fetch_at=datetime.fromtimestamp(stamp, timezone.utc).isoformat(timespec='seconds'),
+                    age_seconds=age, basis='repository-wide FETCH_HEAD mtime; remote identity is unknown and this does not prove current remote state')
+    except (OSError, _Malformed, subprocess.SubprocessError):
+        return dict(last_fetch_at=None, age_seconds=None, basis='local fetch time unavailable')
+
+
+def _remote_refs(root):
+    output = _git(root, 'for-each-ref', '--format=%(refname:short)%09%(objectname)%09%(committerdate:iso8601-strict)', 'refs/remotes')
+    refs = []
+    for line in output.splitlines():
+        parts = line.split('\t', 2)
+        if len(parts) == 3:
+            refs.append(dict(name=parts[0], commit=parts[1], commit_date=parts[2] or None,
+                             is_symbolic_head=parts[0].endswith('/HEAD')))
+    return refs
+
+
+def _github_repository(root):
+    code, stdout, _ = _git_optional(root, 'remote', 'get-url', 'origin')
+    if code:
+        return None
+    value = stdout.strip()
+    match = re.fullmatch(r'(?:https://github\.com/|git@github\.com:)([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?', value)
+    return f'{match.group(1)}/{match.group(2)}' if match else None
+
+
+def _pull_requests(root, requested):
+    if not requested:
+        return dict(requested=False, status='NOT_REQUESTED', repository=None, items=[], message='Remote PR lookup was not requested')
+    cli = shutil.which('gh')
+    repository = _github_repository(root)
+    if not cli:
+        return dict(requested=True, status='UNAVAILABLE', repository=repository, items=[], message='GitHub CLI is not installed')
+    if not repository:
+        return dict(requested=True, status='UNAVAILABLE', repository=None, items=[], message='origin is not a plain github.com URL')
+    fields = 'number,title,state,url,headRefName,headRefOid,headRepository,baseRefName,mergedAt,updatedAt'
+    try:
+        proc = subprocess.run([cli, 'pr', 'list', '--repo', repository, '--state', 'all', '--limit', '100', '--json', fields],
+                              capture_output=True, text=True, timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        return dict(requested=True, status='UNAVAILABLE', repository=repository, items=[], message='Remote PR query failed or timed out')
+    if proc.returncode:
+        return dict(requested=True, status='UNAVAILABLE', repository=repository, items=[], message='GitHub CLI is unavailable or not authenticated')
+    try:
+        value = json.loads(proc.stdout)
+        _require(isinstance(value, list), 'GitHub PR response is not a list')
+        allowed = ('number', 'title', 'state', 'url', 'headRefName', 'headRefOid', 'headRepository', 'baseRefName', 'mergedAt', 'updatedAt')
+        items = [{key: pr.get(key) for key in allowed} for pr in value if isinstance(pr, dict)]
+        return dict(requested=True, status='AVAILABLE', repository=repository, items=items,
+                    truncated=len(items) >= 100, message='Live PR data returned by GitHub CLI')
+    except (ValueError, TypeError, _Malformed):
+        return dict(requested=True, status='UNAVAILABLE', repository=repository, items=[], message='GitHub returned unreadable PR data')
+
+
+def _mainline_refs(branches, remote_refs):
+    refs = ['main'] if any(item['name'] == 'main' for item in branches) else []
+    refs.extend(sorted(item['name'] for item in remote_refs if item['name'].endswith('/main') and not item['is_symbolic_head']))
+    return refs
+
+
+def _branch_snapshot(root, remote_refs, prs, prs_truncated=False):
+    output = _git(root, 'for-each-ref', '--format=%(refname:short)%09%(objectname)%09%(upstream:short)%09%(upstream:track)', 'refs/heads')
+    raw = []
+    for line in output.splitlines():
+        parts = line.split('\t', 3)
+        if len(parts) == 4:
+            raw.append(dict(name=parts[0], commit=parts[1], upstream=parts[2] or None, upstream_track=parts[3] or None))
+    local_names = {item['name'] for item in raw}
+    raw.extend(dict(name=item['name'], commit=item['commit'], upstream=None, upstream_track=None,
+                    remote_tracking=True, local_branch=item['name'].split('/', 1)[-1] in local_names)
+               for item in remote_refs if not item['is_symbolic_head'])
+    mainline_refs = _mainline_refs(raw, remote_refs)
+    mainline_bases = {ref.rsplit('/', 1)[-1] for ref in mainline_refs}
+    mainline = mainline_refs[0] if mainline_refs else None
+    result = []
+    for item in raw:
+        branch = dict(item)
+        if branch.get('remote_tracking'):
+            branch['sync_state'] = 'CACHED_REMOTE_TRACKING_REF'
+            branch['ahead_of_cached_upstream'] = None
+            branch['behind_cached_upstream'] = None
+        elif branch['upstream']:
+            code, counts, _ = _git_optional(root, 'rev-list', '--left-right', '--count',
+                                              f"{branch['upstream']}...{branch['name']}")
+            if code == 0:
+                left, right = (int(part) for part in counts.split())
+                branch['behind_cached_upstream'] = left
+                branch['ahead_of_cached_upstream'] = right
+                branch['sync_state'] = 'AHEAD_OF_CACHED_UPSTREAM' if right else ('BEHIND_CACHED_UPSTREAM' if left else 'MATCHES_CACHED_UPSTREAM')
+            else:
+                branch.update(behind_cached_upstream=None, ahead_of_cached_upstream=None, sync_state='UPSTREAM_UNAVAILABLE')
+        else:
+            code, count, _ = _git_optional(root, 'rev-list', '--count', branch['name'], '--not', '--remotes')
+            branch['commits_not_in_known_remote_refs'] = int(count.strip()) if code == 0 else None
+            branch['sync_state'] = 'NO_UPSTREAM_STATUS_UNKNOWN'
+        branch['commits_not_in_mainline_ref'] = None
+        branch['integration_state'] = 'MAINLINE' if branch['name'] == 'main' else 'UNKNOWN'
+        if mainline_refs:
+            diffs = []
+            integrated_refs = []
+            for ref in mainline_refs:
+                count_code, count, _ = _git_optional(root, 'rev-list', '--count', branch['name'], '--not', ref)
+                if count_code == 0:
+                    diffs.append((int(count.strip()), ref))
+                ancestor_code, _, _ = _git_optional(root, 'merge-base', '--is-ancestor', branch['name'], ref)
+                if ancestor_code == 0:
+                    integrated_refs.append(ref)
+            if diffs:
+                branch['commits_not_in_mainline_ref'] = min(diffs)[0]
+                branch['mainline_refs_compared'] = [ref for _, ref in diffs]
+            if branch['name'] == 'main':
+                branch['integration_state'] = 'MAINLINE'
+            elif integrated_refs:
+                branch['integration_state'] = 'IN_KNOWN_MAINLINE_REF'
+                branch['integrated_mainline_refs'] = integrated_refs
+            else:
+                equivalent_refs = []
+                for ref in mainline_refs:
+                    cherry_code, cherry, _ = _git_optional(root, 'cherry', ref, branch['name'])
+                    marks = [line.split(' ', 1)[0] for line in cherry.splitlines()] if cherry_code == 0 else []
+                    if marks and all(mark == '-' for mark in marks):
+                        equivalent_refs.append(ref)
+                if equivalent_refs:
+                    branch['integration_state'] = 'PATCH_EQUIVALENT_TO_KNOWN_MAINLINE'
+                    branch['integrated_mainline_refs'] = equivalent_refs
+                else:
+                    branch['integration_state'] = 'NOT_FOUND_IN_KNOWN_MAINLINE_REF'
+        matches = [pr for pr in prs if pr.get('headRefOid') == branch['commit'] or
+                   (not branch.get('remote_tracking') and pr.get('headRefName') == branch['name'])]
+        branch['pull_requests'] = matches
+        exact_matches = [pr for pr in matches if pr.get('headRefOid') == branch['commit']]
+        exact_mainline_matches = [pr for pr in exact_matches if pr.get('baseRefName') in mainline_bases]
+        if any(pr.get('mergedAt') or pr.get('state') == 'MERGED' for pr in exact_mainline_matches):
+            branch['integration_state'] = 'MERGED_PULL_REQUEST'
+        elif any(pr.get('state') == 'OPEN' for pr in exact_mainline_matches):
+            branch['integration_state'] = 'OPEN_PULL_REQUEST'
+        elif exact_matches:
+            if branch['integration_state'] not in ('IN_KNOWN_MAINLINE_REF', 'PATCH_EQUIVALENT_TO_KNOWN_MAINLINE'):
+                branch['integration_state'] = 'PR_TARGET_NOT_KNOWN_MAINLINE'
+        elif matches:
+            branch['integration_state'] = 'RELATED_PR_HEAD_DIFFERS'
+        elif prs_truncated and branch['integration_state'] in ('NOT_FOUND_IN_KNOWN_MAINLINE_REF', 'INTEGRATION_NOT_CONFIRMED'):
+            branch['integration_state'] = 'REMOTE_PR_HISTORY_TRUNCATED_UNKNOWN'
+        elif branch['integration_state'] == 'NOT_FOUND_IN_KNOWN_MAINLINE_REF':
+            branch['integration_state'] = 'INTEGRATION_NOT_CONFIRMED'
+        result.append(branch)
+    return dict(preferred=mainline, compared=mainline_refs), result
+
+
+def _mainline_history(root, head, refs, limit=12):
+    """Show already-integrated commits newer than the checked-out HEAD."""
+    histories = []
+    for ref in refs:
+        count_code, count, _ = _git_optional(root, 'rev-list', '--count', f'{head}..{ref}')
+        log_code, log, _ = _git_optional(root, 'log', '--format=%H%x09%s', f'--max-count={limit}', f'{head}..{ref}')
+        histories.append(dict(reference=ref,
+                              commits_ahead_of_current_head=int(count.strip()) if count_code == 0 else None,
+                              recent_commits_not_in_current_head=[dict(commit=line.split('\t', 1)[0],
+                                                                         title=line.split('\t', 1)[1] if '\t' in line else '')
+                                                                  for line in log.splitlines()] if log_code == 0 else None,
+                              truncated=bool(count_code == 0 and int(count.strip()) > limit)))
+    return histories
+
+
+def _latest_record(root, preferred, fallback):
+    for relative in (preferred, fallback):
+        if not relative:
+            continue
+        try:
+            path = _path(root, relative)
+            size = path.stat().st_size
+            _require(size <= 1024 * 1024, f'{relative} exceeds 1 MiB')
+            content = path.read_text(encoding='utf-8')
+            headings = list(re.finditer(r'(?m)^#{1,3} .+$', content))
+            dated = [match for match in headings if re.search(r'20\d{2}-\d{2}-\d{2}', match.group(0))]
+            selected = (next(match for match in reversed(dated)
+                             if re.search(r'20\d{2}-\d{2}-\d{2}', match.group(0)).group(0) ==
+                             max(re.search(r'20\d{2}-\d{2}-\d{2}', item.group(0)).group(0) for item in dated))
+                        if dated else (headings[0] if headings else None))
+            excerpt = ''
+            title = None
+            if selected:
+                title = selected.group(0).lstrip('# ').strip()
+                end_match = re.search(r'(?m)^#{1,3} ', content[selected.end():])
+                end = selected.end() + end_match.start() if end_match else len(content)
+                excerpt = content[selected.start():end].strip()[:2400]
+            heading_date = re.search(r'20\d{2}-\d{2}-\d{2}', selected.group(0)).group(0) if selected and re.search(r'20\d{2}-\d{2}-\d{2}', selected.group(0)) else None
+            return dict(path=relative, modified_at=datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).isoformat(timespec='seconds'),
+                        section_date=heading_date,
+                        section=title, excerpt=excerpt, selection='newest dated heading' if dated else 'first heading')
+        except (OSError, UnicodeError, _Malformed):
+            continue
+    return None
+
+
+def _progress_state(root):
+    ledger_path = root / '.maef' / 'progress.json'
+    if not ledger_path.exists() and not ledger_path.is_symlink():
+        return None, dict(available=False, status='NOT_INITIALIZED', path='.maef/progress.json')
+    try:
+        ledger = _ledger(root)
+        snapshot = ledger['history'][-1]['snapshot'] if ledger['history'] else dict(changes={}, tasks={}, tests={}, checkpoint=None)
+        issues = _validate(root, snapshot)
+        return (ledger, snapshot, issues), dict(available=True, status='VALID' if not issues else 'INVALID',
+                                                path='.maef/progress.json', revision=ledger['revision'])
+    except (OSError, ValueError, TypeError, KeyError, RecursionError, subprocess.SubprocessError) as exc:
+        return None, dict(available=True, status='UNREADABLE', path='.maef/progress.json', error=str(exc))
+
+
+def _test_evidence(snapshot, stale_tasks=()):
+    evidence = []
+    stale = []
+    for ident, test in snapshot['tests'].items():
+        tasks = [snapshot['tasks'].get(task) for task in test['task_ids']]
+        comparisons = [{'task_id': task_id, 'implementation_commit': task.get('implementation_commit') if task else None,
+                        'matches': bool(task and test['commit'] and task.get('implementation_commit') == test['commit'])}
+                       for task_id, task in zip(test['task_ids'], tasks)]
+        current = bool(comparisons) and all(item['matches'] for item in comparisons) and not any(task in stale_tasks for task in test['task_ids'])
+        if test['result'] != 'NOT_RUN' and not current:
+            stale.append(ident)
+        evidence.append(dict(test_id=ident, task_ids=test['task_ids'], result=test['result'], commit=test['commit'],
+                             artifact=test['artifact'], matches_implementation=current, task_comparisons=comparisons))
+    return evidence, sorted(stale)
+
+
+def _handover_consistency(root, handover, branches, remote_refs, prs):
+    if not handover or not handover.get('excerpt'):
+        return dict(status='NO_HANDOVER', references=[], conflicts=[])
+    text = handover['excerpt']
+    cached_names = {item['name'].split('/', 1)[1] for item in remote_refs if '/' in item['name'] and not item['is_symbolic_head']}
+    pr_names = {item.get('headRefName') for item in prs if item.get('headRefName')}
+    branch_pattern = re.compile(r'(?<![A-Za-z0-9_.-])(?:feature|bugfix|fix|work|integration|audit|review|validation|experiment)/[A-Za-z0-9._/-]+')
+    sha_pattern = re.compile(r'\b[0-9a-f]{40}\b')
+    references = []
+    conflicts = []
+    checked_pairs = set()
+
+    def check_pair(name, sha):
+        if (name, sha) in checked_pairs:
+            return
+        checked_pairs.add((name, sha))
+        matching_refs = [item for item in branches if item['name'] == name or item['name'].endswith('/' + name)]
+        code, _, _ = _git_optional(root, 'cat-file', '-e', f'{sha}^{{commit}}')
+        if code:
+            return
+        if matching_refs:
+            for item in matching_refs:
+                ancestor_code, _, _ = _git_optional(root, 'merge-base', '--is-ancestor', sha, item['commit'])
+                if ancestor_code == 0:
+                    return
+            conflicts.append(dict(kind='HANDOVER_SHA_NOT_ON_REFERENCED_BRANCH', value=dict(branch=name, commit=sha),
+                                  interpretation='Recorded commit is not an ancestor of the known branch tip; check for a stale handover or changed branch.'))
+            return
+        matching_prs = [pr for pr in prs if pr.get('headRefName') == name]
+        if matching_prs and not any(pr.get('headRefOid') == sha for pr in matching_prs):
+            conflicts.append(dict(kind='HANDOVER_SHA_DIFFERS_FROM_KNOWN_PR_HEAD', value=dict(branch=name, commit=sha,
+                                                                                           known_pr_heads=[pr.get('headRefOid') for pr in matching_prs]),
+                                  interpretation='The handover commit differs from known PR heads; check whether the PR advanced or the record is stale.'))
+
+    for line in text.splitlines():
+        names = branch_pattern.findall(line)
+        shas = sha_pattern.findall(line)
+        for name in names:
+            matches = [item for item in branches if item['name'] == name or item['name'].endswith('/' + name)]
+            found = bool(matches) or name in cached_names or name in pr_names
+            reference = dict(kind='branch', value=name, found_in_local_or_cached_remote_or_pr=found)
+            references.append(reference)
+            if not found:
+                conflicts.append(dict(kind='BRANCH_NOT_FOUND_IN_CURRENT_SNAPSHOT', value=name,
+                                      interpretation='Could be on another device or not fetched; not proof that work is absent.'))
+        for sha in shas:
+            code, _, _ = _git_optional(root, 'cat-file', '-e', f'{sha}^{{commit}}')
+            found = code == 0
+            references.append(dict(kind='commit', value=sha, found_in_local_object_database=found))
+            if not found:
+                conflicts.append(dict(kind='COMMIT_NOT_FOUND_LOCALLY', value=sha,
+                                      interpretation='Could be an unfetched or other-device commit; do not infer that work was not done.'))
+        if names and shas:
+            for name in names:
+                for sha in shas:
+                    check_pair(name, sha)
+    for paragraph in re.split(r'\n\s*\n', text):
+        names = branch_pattern.findall(paragraph)
+        shas = sha_pattern.findall(paragraph)
+        if len(set(names)) == 1 and len(set(shas)) == 1:
+            check_pair(names[0], shas[0])
+    status = 'DISCREPANCIES_NEED_REVIEW' if conflicts else ('REFERENCES_MATCH_OR_RESOLVE' if references else 'NO_EXPLICIT_GIT_REFERENCES')
+    return dict(status=status, references=references, conflicts=conflicts)
+
+
+def recover(project, remote=False):
+    try:
+        root = _root(project)
+        progress_state, progress_info = _progress_state(root)
+        if progress_state:
+            ledger, snapshot, issues = progress_state
+        else:
+            ledger = None
+            snapshot = dict(changes={}, tasks={}, tests={}, checkpoint=None)
+            issues = [progress_info['error']] if progress_info.get('status') == 'UNREADABLE' else []
+        head = _git(root, 'rev-parse', 'HEAD').strip()
+        branch_code, current_branch, _ = _git_optional(root, 'branch', '--show-current')
+        current_branch = current_branch.strip() if branch_code == 0 else None
+        dirty_paths = _status_paths(root)
+        worktrees = _worktrees(root)
+        remote_refs = _remote_refs(root)
+        pull_request_data = _pull_requests(root, bool(remote))
+        mainline_info, branches = _branch_snapshot(root, remote_refs, pull_request_data['items'],
+                                                   pull_request_data.get('truncated', False))
+        mainline_history = _mainline_history(root, head, mainline_info['compared'])
         stale = []
         for ident, task in snapshot['tasks'].items():
             commit = task['implementation_commit']
@@ -344,14 +724,73 @@ def recover(project):
                 stale.append(ident); continue
             if any(p and any(fnmatch.fnmatchcase(p, pattern) for pattern in task['allowed_paths']) for p in changed + dirty_paths if p != '.maef/progress.json'):
                 stale.append(ident)
+        test_evidence, stale_tests = _test_evidence(snapshot, stale)
         point = snapshot['checkpoint']
-        blocked = bool(issues or stale or point is None or point['blockers'])
-        return dict(status='NEEDS_REVALIDATION' if blocked else 'RECOVERED', exit_code=1 if blocked else 0,
-                    revision=ledger['revision'], current_head=head, checkpoint=point,
+        blocked = bool(issues or stale or stale_tests or point is None or (point and point['blockers']))
+        no_ledger = ledger is None and progress_info['status'] == 'NOT_INITIALIZED'
+        status = 'RECOVERY_INFO_ONLY' if no_ledger else ('NEEDS_REVALIDATION' if blocked else 'RECOVERED')
+        worktree_paths = {item.get('path') for item in worktrees}
+        development_candidates = [item for item in branches
+                                  if item['name'] != 'main' and (item['integration_state'] not in ('IN_KNOWN_MAINLINE_REF', 'MERGED_PULL_REQUEST',
+                                                                                                  'PATCH_EQUIVALENT_TO_KNOWN_MAINLINE')
+                                                               or any(wt.get('branch') == item['name'] and wt.get('status') == 'DIRTY' for wt in worktrees))]
+        handover_sources = [item for item in (_latest_record(root, '.maef/HANDOVER.md', None),
+                                               _latest_record(root, 'HANDOVER.md', None)) if item]
+        changed_handover = max(handover_sources,
+                               key=lambda item: (item.get('section_date') or '', item.get('modified_at') or ''), default=None)
+        status_sources = [item for item in (_latest_record(root, '.maef/STATUS.md', None),
+                                             _latest_record(root, 'PROJECT_STATUS.md', None)) if item]
+        project_status = max(status_sources,
+                             key=lambda item: (item.get('section_date') or '', item.get('modified_at') or ''), default=None)
+        handover_consistency = _handover_consistency(root, changed_handover, branches, remote_refs,
+                                                     pull_request_data['items'])
+        authorization_refs = [{'change_id': ident, 'status': value['status'], 'source_ref': value['source_ref'],
+                               'authenticated': False} for ident, value in snapshot['changes'].items()]
+        local_fetch = _fetch_info(root)
+        acceptance_refs = [path for path in ('ACCEPTANCE.md', 'docs/acceptance/README.md', 'PROJECT_STATUS.md', '.maef/STATUS.md')
+                           if _path_exists(root, path)]
+        warnings = []
+        if not pull_request_data['requested']:
+            warnings.append('PR state was not queried; local remote-tracking refs are a cached snapshot.')
+        elif pull_request_data['status'] != 'AVAILABLE':
+            warnings.append('Remote PR state is unknown because the requested query was unavailable.')
+        if pull_request_data.get('truncated'):
+            warnings.append('The GitHub PR list reached its limit; branches without an exact matching PR remain integration-unknown.')
+        warnings.append('Branches and worktrees on other devices cannot be discovered from this repository.')
+        warnings.append('Formal acceptance is project-specific and is not inferred from commits, tests, sync, or ledger status.')
+        exit_code = 0 if no_ledger else (2 if progress_info['status'] == 'UNREADABLE' else (1 if blocked else 0))
+        return dict(status=status, exit_code=exit_code,
+                    revision=ledger['revision'] if ledger else None, current_head=head, current_branch=current_branch,
+                    repository_root=str(root), checkpoint=point,
                     task_stages={k: v['stage'] for k, v in snapshot['tasks'].items()},
                     test_results={k: v['result'] for k, v in snapshot['tests'].items()},
-                    stale_tasks=sorted(stale), dirty_paths=sorted(set(dirty_paths)), issues=issues,
-                    revalidation_required=blocked, ready_to_resume=not blocked,
+                    test_evidence=test_evidence, stale_tests=stale_tests,
+                    stale_tasks=sorted(stale), dirty_paths=dirty_paths, issues=issues,
+                    progress_ledger=progress_info,
+                    actual_development=dict(current_branch=current_branch, head=head, dirty_paths=dirty_paths,
+                                            worktrees=worktrees, candidate_branches=[item['name'] for item in development_candidates],
+                                            local_branch_count=sum(not item.get('remote_tracking') for item in branches),
+                                            worktree_paths=sorted(worktree_paths)),
+                    remote_sync=dict(query_status=pull_request_data['status'], live_remote_refs_checked=False,
+                                     pull_requests=pull_request_data['items'],
+                                     pull_request_query=pull_request_data, tracking_refs=remote_refs,
+                                     local_fetch=local_fetch,
+                                     branch_sync=[{key: item.get(key) for key in ('name', 'upstream', 'sync_state',
+                                                                                 'ahead_of_cached_upstream', 'behind_cached_upstream',
+                                                                                 'commits_not_in_known_remote_refs')}
+                                                  for item in branches]),
+                    mainline_integration=dict(references=mainline_info, branches=branches,
+                                              commits_since_current_head=mainline_history,
+                                              reference_freshness='refs are locally cached; see remote_sync.local_fetch'),
+                    handover=dict(latest=changed_handover, sources=handover_sources,
+                                  project_status=project_status, project_status_sources=status_sources,
+                                  consistency=handover_consistency,
+                                  authorization_refs=authorization_refs, formal_acceptance_references=acceptance_refs,
+                                  selection_note='Handover/status are references only; read the linked records before acting.'),
+                    actual_development_progress=development_candidates,
+                    formal_acceptance=dict(status='UNKNOWN_NOT_INFERRED', references=acceptance_refs),
+                    warnings=warnings,
+                    revalidation_required=blocked or no_ledger, ready_to_resume=not blocked and not no_ledger,
                     next_action=point['next_action'] if point else None, notice=NOTICE)
     except (OSError, ValueError, TypeError, KeyError, RecursionError, subprocess.SubprocessError) as exc:
         return _error(exc)
