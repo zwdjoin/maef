@@ -43,9 +43,9 @@
     "src/maef/contract_schemas/v1_1/task-execution.schema.json": "ada60d40141cbfcff5c493fe8c23e0a8edb65be6b4e701c81ac4f67958e5cd22",
     "src/maef/contract_validation.py": "4208db5c1425ffe94c5fd160be481c041e95899f2d5c172a69371cdb1fb5c25e",
     "src/maef/deployment.py": "997b9f01f031fa26673c78c54a1395abb6ef5457228a350c3d874a3ad3fd8352",
-    "src/maef/deployment_templates/AGENTS.md": "c118cfe1e84a33b2b6b6c0e6b5149cd341d98cb885c90318a051948d59eb2198",
-    "src/maef/deployment_templates/HANDOVER.md": "a2e2622b56fb268020f723f321e24cbfc562ddd7c016604d0a8cdd156763a4d4",
-    "src/maef/deployment_templates/STATUS.md": "f696ec9d44c394059af4b562f2bf6d7f1525c9579bd9110b04cd49d0dfdcdd01",
+    "src/maef/deployment_templates/AGENTS.md": "130f3f74d108a870125021f1496de2d3c6205e89a102e5a62af3d477890e108c",
+    "src/maef/deployment_templates/HANDOVER.md": "1bc9ecd45413508f6ec06fb4bbf758d8d86750ab809b96d407f5e22988527894",
+    "src/maef/deployment_templates/STATUS.md": "37cddf5b826f3ac32dfff954b9ceddb89d59a39ded6b72ae02439bb4f3715960",
     "src/maef/deployment_templates/TASK.md": "fce792cb552777136cfc7a86e1db52b44fabd71fdfc8e2652dfe2c6c9e7da14e",
     "src/maef/deployment_templates/WORKLOG.md": "f5e5c1e2142292021bd9ffdcd817b24e9962c55c1a3a407f8315743d65bc5f1e",
     "src/maef/deployment_templates/codex-config.toml": "cd8dd887d219b85809da5411029eb5f543e2aebc1b740377a754d7e3e80ce4d3",
@@ -60,12 +60,12 @@
     "src/maef/tasks.py": "61b3db4a16af85359529ccc3bfc52d1996160f5cb261caf6077026d884de5e7e"
   },
   "skill_files": {
-    "skills/maef-native-development/SKILL.md": "a03eaab9cf87b082de5aa51eec0557b4de684a2be90c17e350d00e78698b19b1",
+    "skills/maef-native-development/SKILL.md": "c01f8bd2c0c7f119c2ab1b7cebfb5ff61fe9ff4efb4fe095e42f14bbc16c1c65",
     "skills/maef-native-development/agents/openai.yaml": "2c1ab4a9f70c0efd3bc15b9e39f482bf8d9219738b3065d4dee86ccec4a99a9f",
     "skills/maef-native-development/references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
     "skills/maef-native-development/references/maef-tools.md": "860796316d16c61d34260ad19b2210653cf8f075cdd885228a9acab3a78c6a41",
-    "skills/maef-native-development/references/progress.md": "e1e2bc6db97974bd249ecd6dc775ae745e16ed41fd00fe924d0c5d6201bdff5d",
-    "skills/maef-native-development/references/startup.md": "e9ebaf4b737b17e69916597537588a3e4243f2e854ae73113f6d5d49d7fe55d1"
+    "skills/maef-native-development/references/progress.md": "a477958ec7b7c7d4be49026096fe545e6bc60786aff873e01e73a677f49bb61c",
+    "skills/maef-native-development/references/startup.md": "292a910f1f865ccde8f620552709d7b2341b72743f83483800adfc212837cd31"
   },
-  "review_note": "新增轻量主干开发与功能批次分支复用、按冲突使用worktree、最新提交检查后按授权合并、重要Git操作前后提醒及Squash安全清理规则；保留现有质量/审批边界，不修改GitHub仓库设置。"
+  "review_note": "补充跨会话恢复的分支/worktree/未推送成果核对，区分主线、实际开发、远程同步和正式验收状态；交接定位提交、目录、验证及授权来源，并要求授权范围内及时推送重要成果。"
 }
