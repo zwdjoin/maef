@@ -228,6 +228,91 @@ class ProgressTests(unittest.TestCase):
         recovered = progress.recover(str(self.root))
         self.assertIn('origin/feature/remote-only', recovered['actual_development']['candidate_branches'])
 
+    def test_narrow_refspec_recovers_remote_heads_and_squash_without_project_writes(self):
+        bare = Path(self.tmp.name) / 'remote.git'
+        self.git('init', '--bare', str(bare))
+        self.git('remote', 'add', '-t', 'main', 'origin', str(bare))
+        self.git('switch', '-c', 'feature/squash-two')
+        self.write('src/a.py', 'a = 1\n')
+        self.make_commit('feature piece A', 'src/a.py')
+        self.write('src/b.py', 'b = 2\n')
+        head = self.make_commit('feature piece B', 'src/b.py')
+        self.git('push', 'origin', 'feature/squash-two')
+        self.git('switch', 'main')
+        self.git('merge', '--squash', 'feature/squash-two')
+        merged = self.make_commit('combined patch', 'src/a.py', 'src/b.py')
+        self.git('push', 'origin', 'main')
+        self.git('switch', '-c', 'feature/unique')
+        self.write('src/unique.py', 'unique = True\n')
+        unique = self.make_commit('combined patch', 'src/unique.py')
+        self.git('push', 'origin', 'feature/unique')
+        self.git('switch', 'main')
+        self.git('branch', '-D', 'feature/squash-two', 'feature/unique')
+        # Clone only main so the development objects are genuinely missing.
+        clone = Path(self.tmp.name) / 'narrow'
+        self.git('clone', '--no-local', '--single-branch', '--branch', 'main', str(bare), str(clone))
+        self.root = clone
+        before = self.filesystem()
+        prs = [
+            dict(number=26, state='MERGED', baseRefName='main', headRefOid=head,
+                 headRefName='feature/squash-two', mergeCommit=dict(oid=merged)),
+            dict(number=28, state='OPEN', baseRefName='main', headRefOid=unique,
+                 headRefName='feature/unique', ci_evidence=dict(status='REPORTED', head_commit=unique)),
+        ]
+        with patch.object(progress, '_pull_requests', return_value=dict(requested=True, status='AVAILABLE', items=prs)):
+            result = progress.recover(str(clone), remote=True)
+        self.assertEqual(result['remote_sync']['ref_query']['status'], 'AVAILABLE', result)
+        self.assertEqual(len(result['remote_sync']['live_refs']), 3)
+        self.assertEqual(len(result['remote_sync']['tracking_refs']), 1)
+        branches = {item['name']: item for item in result['mainline_integration']['branches']}
+        self.assertEqual(branches['origin/feature/squash-two']['integration_state'], 'TREE_EQUIVALENT_TO_KNOWN_MAINLINE')
+        self.assertEqual(branches['origin/feature/unique']['integration_state'], 'OPEN_PULL_REQUEST')
+        self.assertEqual(branches['origin/feature/unique']['commits_not_in_mainline_ref'], 1)
+        self.assertEqual(result['actual_development']['candidate_branches'], ['origin/feature/unique'])
+        self.assertEqual(result['remote_sync']['other_device_results'], 'UNKNOWN')
+        self.assertEqual(self.filesystem(), before)
+
+    def test_unreachable_remote_keeps_cached_evidence_and_marks_live_unknown(self):
+        self.git('remote', 'add', 'origin', str(self.root / 'missing.git'))
+        self.git('update-ref', 'refs/remotes/origin/main', self.commit)
+        result = progress.recover(str(self.root), remote=True)
+        self.assertEqual(result['remote_sync']['ref_query']['status'], 'UNKNOWN')
+        self.assertFalse(result['remote_sync']['live_remote_refs_checked'])
+        self.assertEqual(result['remote_sync']['tracking_refs'][0]['commit'], self.commit)
+        self.assertEqual(result['remote_sync']['other_device_results'], 'UNKNOWN')
+
+    def test_uim_same_day_history_does_not_override_current_summary(self):
+        self.write('HANDOVER.md', """# 当前交接摘要（2026-12-02，更新）
+
+PR #26 已合入。
+
+## 2026-12-02 当前主线检查点
+
+PR #18 已合入。
+
+## 2026-12-02 当前交接：历史试验
+
+PR #18 仍 open；PR #19 已合入。
+""")
+        before = self.filesystem()
+        prs = [dict(number=number, state='MERGED', baseRefName='main') for number in range(18, 27)]
+        with patch.object(progress, '_pull_requests', return_value=dict(requested=True, status='AVAILABLE', items=prs)):
+            result = progress.recover(str(self.root), remote=True)
+        self.assertEqual(result['handover']['latest']['selection'], 'EXPLICIT_CURRENT')
+        self.assertIn('PR #26', result['handover']['latest']['excerpt'])
+        history = result['handover']['consistency']['historical_conflicts']
+        self.assertEqual([(item['number'], item['recorded'], item['observed']) for item in history], [(18, 'OPEN', 'MERGED')])
+        self.assertEqual(self.filesystem(), before)
+
+    def test_ambiguous_same_day_handover_requires_revalidation(self):
+        self.initialize()
+        self.record(self.snapshot())
+        self.write('HANDOVER.md', '# 2026-12-02 first\n\na\n## 2026-12-02 second\n\nb\n')
+        result = progress.recover(str(self.root))
+        self.assertIsNone(result['handover']['latest'])
+        self.assertEqual(result['handover']['consistency']['status'], 'CURRENT_RECORD_UNKNOWN')
+        self.assertFalse(result['ready_to_resume'])
+
     def test_stale_same_name_merged_pr_does_not_mark_new_head_merged(self):
         self.git('switch', '-c', 'feature/reused')
         self.write('src/first.py', 'first = True\n')
@@ -326,7 +411,9 @@ class ProgressTests(unittest.TestCase):
             recovered = progress.recover(str(self.root), remote=True)
         self.assertIn('TEST-1', recovered['stale_tests'])
         feature = next(item for item in recovered['mainline_integration']['branches'] if item['name'] == 'feature/sensor-cli')
-        self.assertEqual(feature['integration_state'], 'OPEN_PULL_REQUEST')
+        self.assertEqual(feature['integration_state'], 'IN_KNOWN_MAINLINE_REF')
+        self.assertEqual(feature['pull_requests'][0]['state'], 'OPEN')
+        # This worktree contains uncommitted test and ledger changes.
         self.assertIn('feature/sensor-cli', recovered['actual_development']['candidate_branches'])
 
     def test_merged_feature_is_not_a_development_candidate(self):

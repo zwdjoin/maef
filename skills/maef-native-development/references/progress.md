@@ -17,7 +17,7 @@
 - `maef progress init --project ROOT --project-id ID`：只在项目选用账本后显式初始化，不覆盖现有记录，不建SQLite。
 - `maef progress record --project ROOT --input SNAPSHOT.json --expected-revision N --note '本次核对与变化'`：保存完整关联快照并保留历史。先读取最新revision；遇冲突重读协调，不盲目覆盖。输入结构按框架PROJECT_PROGRESS契约填写，不用假SHA或伪造审批来通过检查。
 - `maef progress check --project ROOT`：只读核对引用、依赖、提交与证据。
-- `maef progress recover --project ROOT`：统一只读恢复入口。即使无progress账本也列出Git基础信息；扫描当前工作区、本地与缓存远端分支、登记且验证同一Git common-dir的worktree、upstream差异、最近交接/状态、测试证据关联和已知main相对当前HEAD新增的提交标题。显式加`--remote`才请求GitHub PR状态；需要已安装/认证的`gh`及网络。查询失败或列表截断时，不确认当前分支PR状态。合并判断按准确head SHA、祖先关系及squash patch等价；命令不fetch、不切分支、不改文件、不推送、不合并、不删除，也不更改授权或验收状态。
+- `maef progress recover --project ROOT`：统一只读恢复入口。列出当前工作区、同一 Git common-dir 的登记 worktree、本地分支、缓存跟踪引用、账本和验证证据。经授权加 `--remote` 查看各配置远端实际公开给当前访问身份的全部分支，同时查询 GitHub origin 的 PR、目标分支、合并提交和按 head 报告的检查结果。缺失 Git 对象只在临时仓库读取，不更新项目引用、对象库、FETCH_HEAD 或工作区。远端不可访问、对象缺失、PR 截断及其他设备未同步时显式保留未知。使用固定提交比对祖先、整树、patch 或目标主线中的已核实 PR merge SHA，分开记录 Git 历史、PR 与 CI 证据。
 
 只在记录能改善恢复、验收或协作时更新关键进展；不要为每次普通测试或小提交重复写日志。需要证据绑定时按项目要求记录。不要要求证据提交包含自身SHA。
 
@@ -25,7 +25,7 @@
 
 ## 新会话恢复
 
-不能只从 `main` 推断整个项目进度。先读取适用规则和最近有效交接，再运行`maef progress recover --project ROOT`并核对其分支、worktree、upstream/ahead差异、缓存远端跟踪分支及最新账本。需要实时GitHub PR状态时仅在环境允许且有权访问时显式加`--remote`；本地缓存不能冒充实时远程信息，不可访问时标为未知。仅对当前任务相关的证据/代码变化做复核。发现实质不一致时先核对；元数据提交不应误认为产品代码改变。
+不能只从 `main` 推断整个项目进度。先读取适用规则和最近有效交接，再运行`maef progress recover --project ROOT`并核对其分支、worktree、upstream/ahead差异、缓存远端跟踪分支及最新账本。需要实时分支和 GitHub PR/CI 时仅在环境允许且有权访问时显式加 `--remote`；本地缓存不能冒充实时远程信息，不可访问时标为未知。仅对当前任务相关的证据/代码变化做复核。项目可在已有交接/状态文档的当前章节标题下一行加 `<!-- maef:current -->`，或使用位于开头的「当前交接摘要 / 当前状态摘要」。同日多个章节没有明确当前摘要时，要求重新核验。对历史段落中可识别的明确 PR 状态声明与实时 PR 状态对账，标记差异并保留原文。用 Git 和项目权威记录解决冲突。
 
 恢复和交接中明确分列：主线已集成进度、实际开发进度、远程已同步进度、正式验收进度。至少定位实现分支、提交 SHA、worktree 路径、验证命令/结果及证据位置、授权来源，以及推送/PR/合并状态。使用现有 HANDOVER/STATUS/WORKLOG；不要求项目启用新的账本或管理模块。
 
