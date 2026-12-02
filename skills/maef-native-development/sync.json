@@ -52,7 +52,7 @@
     "src/maef/deployment_templates/maef-coordinator.toml": "cb4215d7c10b96e772552cef8cbf2941854bba35c511cae4affffa14c00d410d",
     "src/maef/feedback.py": "00803ff98418773bd618aad21c90c00de5a33c059f4d8c6678c9d28d342e9e57",
     "src/maef/knowledge.py": "efa5a911b8db19b6dc5e558e23e0370558e864795cea3ea403c0c0ab963d965c",
-    "src/maef/progress.py": "afcdecede5c558832a81ccf8e38e5c444d94bd8c58bcf660451f5c10c4eb84a8",
+    "src/maef/progress.py": "465ebce4d074c2382d56e1eed7c832ec7b2d97d306747b3a60c959fe60e302bb",
     "src/maef/projects.py": "260f2da9e57b15818cb9730e96eecb25d96bf54f1bebbf189cb95d40c83f60f4",
     "src/maef/reference_review.py": "4138f48a2197125db0390e93acde7abd318ccea714b8286d46e67cb96d8b5288",
     "src/maef/scope_audit.py": "e29add0f069d4d952a21c6e5ae55a75c3f9520b32da51fc1f2401cf9b322b275",
@@ -64,8 +64,8 @@
     "skills/maef-native-development/agents/openai.yaml": "2c1ab4a9f70c0efd3bc15b9e39f482bf8d9219738b3065d4dee86ccec4a99a9f",
     "skills/maef-native-development/references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
     "skills/maef-native-development/references/maef-tools.md": "ae3466dc5a5a2f82b64277a942a0fa24f483bcfbdbf8b4301450aa68716772ed",
-    "skills/maef-native-development/references/progress.md": "4e1fc2d6c29d1d6ef2ed02b77c881dd3e7713d304c66dcaf91d823f49f839e3d",
+    "skills/maef-native-development/references/progress.md": "1bea04f8308bb7f9d01fb6b8141ee59828bf6b581b4d47fbb7e44a4bd1bedf79",
     "skills/maef-native-development/references/startup.md": "1a6f3b05e86f3bd13532c9a8c9fc0bde63ccf5fd1e35df1969624c574f12d7e6"
   },
-  "review_note": "复核轻量追溯脚本范围、显式路线图映射及项目验收权威边界。"
+  "review_note": "实时引用或对象无法验证时要求重新核验，保留本地历史与协调记录。"
 }

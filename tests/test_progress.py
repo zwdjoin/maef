@@ -273,6 +273,9 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(self.filesystem(), before)
 
     def test_unreachable_remote_keeps_cached_evidence_and_marks_live_unknown(self):
+        self.initialize()
+        self.record(self.snapshot())
+        self.assertTrue(progress.recover(str(self.root))['ready_to_resume'])
         self.git('remote', 'add', 'origin', str(self.root / 'missing.git'))
         self.git('update-ref', 'refs/remotes/origin/main', self.commit)
         result = progress.recover(str(self.root), remote=True)
@@ -280,6 +283,8 @@ class ProgressTests(unittest.TestCase):
         self.assertFalse(result['remote_sync']['live_remote_refs_checked'])
         self.assertEqual(result['remote_sync']['tracking_refs'][0]['commit'], self.commit)
         self.assertEqual(result['remote_sync']['other_device_results'], 'UNKNOWN')
+        self.assertTrue(result['revalidation_required'])
+        self.assertFalse(result['ready_to_resume'])
 
     def test_uim_same_day_history_does_not_override_current_summary(self):
         self.write('HANDOVER.md', """# 当前交接摘要（2026-12-02，更新）

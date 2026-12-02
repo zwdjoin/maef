@@ -1001,7 +1001,11 @@ def recover(project, remote=False):
         ambiguous = bool((handover_sources and not changed_handover) or (status_sources and not project_status))
         if ambiguous and not handover_consistency['conflicts']:
             handover_consistency['status'] = 'CURRENT_RECORD_UNKNOWN'
-        blocked = blocked or ambiguous or bool(handover_consistency['conflicts'])
+        refs_unverified = bool(remote) and (
+            ref_query['status'] != 'AVAILABLE' or
+            any(item['object_status'] != 'AVAILABLE' for item in ref_query['remotes'])
+        )
+        blocked = blocked or ambiguous or refs_unverified or bool(handover_consistency['conflicts'])
         status = 'RECOVERY_INFO_ONLY' if no_ledger else ('NEEDS_REVALIDATION' if blocked else 'RECOVERED')
         authorization_refs = [{'change_id': ident, 'status': value['status'], 'source_ref': value['source_ref'],
                                'authenticated': False} for ident, value in snapshot['changes'].items()]

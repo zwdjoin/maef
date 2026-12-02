@@ -17,7 +17,7 @@
 - `maef progress init --project ROOT --project-id ID`：只在项目选用账本后显式初始化，不覆盖现有记录，不建SQLite。
 - `maef progress record --project ROOT --input SNAPSHOT.json --expected-revision N --note '本次核对与变化'`：保存完整关联快照并保留历史。先读取最新revision；遇冲突重读协调，不盲目覆盖。输入结构按框架PROJECT_PROGRESS契约填写，不用假SHA或伪造审批来通过检查。
 - `maef progress check --project ROOT`：只读核对引用、依赖、提交与证据。
-- `maef progress recover --project ROOT`：统一只读恢复入口。列出当前工作区、同一 Git common-dir 的登记 worktree、本地分支、缓存跟踪引用、账本和验证证据。经授权加 `--remote` 查看各配置远端实际公开给当前访问身份的全部分支，同时查询 GitHub origin 的 PR、目标分支、合并提交和按 head 报告的检查结果。缺失 Git 对象只在临时仓库读取，不更新项目引用、对象库、FETCH_HEAD 或工作区。远端不可访问、对象缺失、PR 截断及其他设备未同步时显式保留未知。使用固定提交比对祖先、整树、patch 或目标主线中的已核实 PR merge SHA，分开记录 Git 历史、PR 与 CI 证据。
+- `maef progress recover --project ROOT`：统一只读恢复入口。列出当前工作区、同一 Git common-dir 的登记 worktree、本地分支、缓存跟踪引用、账本和验证证据。经授权加 `--remote` 查看各配置远端实际公开给当前访问身份的全部分支，同时查询 GitHub origin 的 PR、目标分支、合并提交和按 head 报告的检查结果。缺失 Git 对象只在临时仓库读取，不更新项目引用、对象库、FETCH_HEAD 或工作区。远端不可访问、对象缺失、PR 截断及其他设备未同步时显式保留未知。已请求实时引用但仍缺引用或对象时，要求重新核验。使用固定提交比对祖先、整树、patch 或目标主线中的已核实 PR merge SHA，分开记录 Git 历史、PR 与 CI 证据。
 
 只在记录能改善恢复、验收或协作时更新关键进展；不要为每次普通测试或小提交重复写日志。需要证据绑定时按项目要求记录。不要要求证据提交包含自身SHA。
 
