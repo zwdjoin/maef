@@ -351,6 +351,111 @@ PR #18 仍 open；PR #19 已合入。
         self.assertEqual(branch['integration_state'], 'PR_TARGET_NOT_KNOWN_MAINLINE')
         self.assertIn('feature/release-only', recovered['actual_development']['candidate_branches'])
 
+    def test_historical_archive_is_read_only_and_binds_only_declared_sources(self):
+        actual = self.commit
+        test_log = '100% tests passed, 0 tests failed out of 2\n'
+        report = f'# Archived results\n\nTested commit: `{actual}`\n'
+        self.write('archive/debug-ctest.log', test_log)
+        self.write('archive/result.md', report)
+        self.write('archive/mismatched.json', json.dumps({'tested_commit': actual}))
+        self.write('archive/unresolved.json', json.dumps({'tested_commit': 'a' * 40}))
+        self.write('archive/invalid.json', json.dumps({'tested_commit': 'not a SHA'}))
+        self.write('archive/input.json', json.dumps({'commit': actual}))
+        self.write('archive/metadata.json', json.dumps({
+            'tested_commit': actual, 'task_ids': ['TASK-1'], 'stdout': 'debug-ctest.log',
+            'stderr': 'missing-ctest.log', 'exit_code': 0,
+        }))
+        self.write('archive/SHA256SUMS', ''.join(
+            hashlib.sha256(data.encode()).hexdigest() + '  ' + path + '\n'
+            for data, path in ((test_log, 'debug-ctest.log'), (report, 'result.md'), ('wrong', 'mismatched.json'))
+        ))
+        archive_sha = self.make_commit('archive historical results', 'archive')
+        self.write('archive/debug-ctest.log', 'changed working copy')
+        before = self.filesystem()
+        args = dict(evidence_paths=('archive', 'archive', 'missing'))
+        result = progress.recover(self.root, **args)['historical_evidence']
+        self.assertEqual(result, progress.recover(self.root, **args)['historical_evidence'])
+        self.assertEqual(self.filesystem(), before)
+        entries = {item['path']: item for item in result['entries']}
+        log = entries['archive/debug-ctest.log']
+        self.assertEqual(log['status'], 'LINKED')
+        self.assertEqual(log['task_ids'], ['TASK-1'])
+        self.assertEqual(log['archive_sha'], archive_sha)
+        self.assertEqual(log['tested_commits'][0]['sha'], actual)
+        self.assertEqual(log['recorded_observations'], [{'failed': 0, 'total': 2}])
+        self.assertEqual(entries['archive/result.md']['format'], 'REPORT')
+        self.assertEqual(entries['archive/result.md']['status'], 'LINKED')
+        self.assertEqual(entries['archive/mismatched.json']['status'], 'CONFLICT')
+        self.assertEqual(entries['archive/unresolved.json']['tested_commits'][0]['status'], 'UNKNOWN')
+        self.assertEqual(entries['archive/metadata.json']['digest_status'], 'UNKNOWN')
+        self.assertEqual(entries['archive/input.json']['tested_commits'], [])
+        self.assertEqual({i['kind'] for i in result['issues']},
+                         {'EVIDENCE_PATH_UNAVAILABLE', 'REFERENCED_EVIDENCE_UNAVAILABLE', 'INVALID_TESTED_SHA'})
+        self.assertEqual(result['current_run'], 'NOT_RUN')
+        self.assertEqual(result['formal_acceptance'], 'UNKNOWN_NOT_INFERRED')
+
+    def test_handover_base_is_not_pr_head_and_historical_implementation_is_valid(self):
+        base = self.commit
+        implementation, old_head, current_head, merge = ('a' * 40, 'b' * 40, 'c' * 40, 'd' * 40)
+        self.write('HANDOVER.md', f"""# Current handover
+Branch feature/actual based on main / origin/main `{base}`
+Branch feature/actual implementation_sha: `{implementation}`, implementation_sha: `{old_head}`
+Branch feature/actual PR #22 pr_head_sha: `{old_head}`
+Branch feature/actual merge_sha: `{merge}`
+""")
+        pr = dict(number=22, headRefName='feature/actual', headRefOid=current_head,
+                  mergeCommit={'oid': merge}, state='MERGED', baseRefName='main')
+        other = dict(pr, number=23, headRefOid=old_head)
+        history = {22: dict(status='AVAILABLE', commit_shas=[implementation, old_head, current_head])}
+        with patch.object(progress, '_pull_requests', return_value=dict(requested=True, status='AVAILABLE', items=[pr, other])), \
+             patch.object(progress, '_pr_history', return_value=history):
+            result = progress.recover(self.root, remote=True, pr_numbers=(22,))
+        consistency = result['handover']['consistency']
+        roles = [(item['role'], item['value']) for item in consistency['references'] if item['kind'] == 'commit']
+        self.assertIn(('base_sha', base), roles)
+        self.assertIn(('implementation_sha', implementation), roles)
+        self.assertIn(('implementation_sha', old_head), roles)
+        self.assertIn(('pr_head_sha', old_head), roles)
+        self.assertIn(('merge_sha', merge), roles)
+        head_conflicts = [item['value']['commit'] for item in consistency['conflicts']
+                          if item['kind'] == 'HANDOVER_SHA_DIFFERS_FROM_KNOWN_PR_HEAD']
+        self.assertEqual(head_conflicts, [old_head])
+        self.assertNotIn(implementation, [item['value'] for item in consistency['conflicts']])
+        self.assertNotIn(merge, [item['value'] for item in consistency['conflicts']])
+
+    def test_explicit_pr_cannot_borrow_same_named_local_branch_tip(self):
+        actual, pr_head = self.commit, 'b' * 40
+        self.git('branch', 'feature/reused')
+        self.write('HANDOVER.md', f"# Current handover\nBranch feature/reused baseline commit {actual}\n"
+                   f"Branch feature/reused PR #22 implementation_sha: {actual}\n")
+        pr = dict(number=22, headRefName='feature/reused', headRefOid=pr_head)
+        history = {22: dict(status='AVAILABLE', commit_shas=[pr_head])}
+        with patch.object(progress, '_pull_requests', return_value=dict(requested=True, status='AVAILABLE', items=[pr])), \
+             patch.object(progress, '_pr_history', return_value=history):
+            result = progress.recover(self.root, remote=True, pr_numbers=(22,))
+        consistency = result['handover']['consistency']
+        self.assertEqual([r['role'] for r in consistency['references'] if r['kind'] == 'commit'],
+                         ['base_sha', 'implementation_sha'])
+        self.assertEqual([item['kind'] for item in consistency['conflicts']],
+                         ['HANDOVER_SHA_NOT_ON_REFERENCED_BRANCH'])
+
+    def test_pr_history_requires_same_head_and_preserves_multiple_commits(self):
+        from subprocess import CompletedProcess
+
+        commits = ['1' * 40, '2' * 40, '3' * 40]
+        query = dict(status='AVAILABLE', repository='owner/repo', items=[
+            dict(number=22, headRefOid=commits[-1], mergeCommit={'oid': '4' * 40}, state='MERGED'),
+        ])
+        completed = CompletedProcess([], 0, '\n'.join(commits), '')
+        with patch.object(progress.subprocess, 'run', return_value=completed):
+            result = progress._pr_history(query, [22])[22]
+            self.assertEqual(result['commit_shas'], commits)
+            self.assertEqual(result['merge_sha'], '4' * 40)
+            query['items'][0]['headRefOid'] = '5' * 40
+            changed = progress._pr_history(query, [22])[22]
+            self.assertEqual(changed['status'], 'UNKNOWN')
+            self.assertEqual(changed['commit_shas'], [])
+
     def test_handover_sha_must_belong_to_referenced_branch(self):
         self.git('switch', '-c', 'feature/stale-reference')
         self.write('src/stale.py', 'stale = True\n')

@@ -54,6 +54,9 @@ def make_parser():
             v.add_argument('--note', required=True)
         if cmd == 'recover':
             v.add_argument('--remote', action='store_true', help='显式查询远程分支及 GitHub PR/CI；失败时保留本地恢复结果并标记未知')
+            v.add_argument('--evidence-path', action='append', default=[], help='重复指定仓库内已有证据文件或目录')
+            v.add_argument('--evidence-commit', help='指定归档快照的完整 Git SHA')
+            v.add_argument('--pr', type=int, action='append', default=[], help='与 --remote 一起指定需恢复提交列表的 PR')
 
     contract = sub.add_parser('contract'); cs = contract.add_subparsers(dest='cmd', required=True)
     v = cs.add_parser('validate'); v.add_argument('--path'); v.add_argument('--schema-version')
@@ -109,7 +112,8 @@ def execute(a):
         if a.cmd == 'init': return progress.initialize(a.project, a.project_id)
         if a.cmd == 'record': return progress.record(a.project, a.input, a.expected_revision, a.note)
         if a.cmd == 'check': return progress.check(a.project)
-        return progress.recover(a.project, remote=getattr(a, 'remote', False))
+        return progress.recover(a.project, remote=a.remote, evidence_paths=a.evidence_path, pr_numbers=a.pr,
+                                evidence_commit=a.evidence_commit)
     if a.area == 'contract':
         from .contract_validation import validate_project
         return validate_project(a.path, a.schema_version)
