@@ -22,3 +22,5 @@
 候选证据完整性可复用maef.candidate_evidence.evaluate纯函数；项目提供门禁清单与当前commit。READY_FOR_INDEPENDENT_REVIEW不是批准/ACCEPTED。产品契约和业务执行权留项目；开发任务证据不授予设备业务租约。不要复制候选检查器或新建第二任务库；正式门禁变化先提案。详见CANDIDATE_EVIDENCE契约。
 
 候选证据检查设门禁/条目/文件预算，超限与根级链接必须BLOCKED；不能拆分或删减项目必需门禁绕预算。无状态重算不等恢复正式任务，approved/actor/reviewer均不认证身份。
+
+需要区分上游、项目副本、安装和显式读取来源时，在 MAEF 源码 checkout 运行 `python scripts/verify_skill_sync.py --inspect`，按已知路径提供 `--project-skill`、`--installed-skill` 或 `--explicit-skill`。只有文件与本地 Git blob 匹配时才认定提交来源。现有 `MAEF_VERSION.json` 是包的来源声明，需同清单摘要及可访问的源提交比对。宿主发现与实际加载没有独立宿主证据时保持 `UNKNOWN`。

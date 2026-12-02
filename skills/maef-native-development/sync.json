@@ -12,7 +12,7 @@
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "34ee247cd2ef4515d73ccc4b06d33b84264d3bbacadd7975f51533b1d2e8320e",
     "pyproject.toml": "de0161f42cd63c1f0837ad1160664bde032786628b75fa313f49e37d11fd5b12",
-    "scripts/verify_skill_sync.py": "7a69aac7f3dad62bb0ffaed71cf052185eb2434d4e2abdf198b6ba15e4f89cff",
+    "scripts/verify_skill_sync.py": "ebca657f6e2977b4b11ea859f817f9bacb030cb5e3b83f7a400e269f2250f4ad",
     "src/maef/__init__.py": "1bec6fb068c03938b90c940bd166911e5c46679a16be3fedba00271a775be44b",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
@@ -63,9 +63,9 @@
     "skills/maef-native-development/SKILL.md": "89f2929458525762d90e151db1de9f2b8fd64e4136aff1f1bbebc55b17fcd7d4",
     "skills/maef-native-development/agents/openai.yaml": "2c1ab4a9f70c0efd3bc15b9e39f482bf8d9219738b3065d4dee86ccec4a99a9f",
     "skills/maef-native-development/references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
-    "skills/maef-native-development/references/maef-tools.md": "ddc3471063af1d78fded4ce110a8e18134159cc7d5cd71db3064b0884ecd1e3c",
+    "skills/maef-native-development/references/maef-tools.md": "ae3466dc5a5a2f82b64277a942a0fa24f483bcfbdbf8b4301450aa68716772ed",
     "skills/maef-native-development/references/progress.md": "4e1fc2d6c29d1d6ef2ed02b77c881dd3e7713d304c66dcaf91d823f49f839e3d",
     "skills/maef-native-development/references/startup.md": "32583bb0a34b511ac853c83f34394efb308593b19b0fbdd4e9a784bc7b05573c"
   },
-  "review_note": "复核实时分支和 PR 恢复、整树等价及明确的当前交接选择。"
+  "review_note": "校验 Skill 清单全量文件和包来源，区分文件、Git blob 与宿主加载。"
 }

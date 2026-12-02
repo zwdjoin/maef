@@ -31,6 +31,63 @@ class SkillSyncTests(unittest.TestCase):
             p = self.root / name; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(text)
         guard.refresh(self.root, 'reviewed minimal fixture')
 
+    def test_inspection_distinguishes_identical_bytes_from_host_loading(self):
+        upstream = self.root / guard.SKILL / 'SKILL.md'
+        installed = self.root / 'installed' / 'SKILL.md'
+        installed.parent.mkdir()
+        installed.write_bytes(upstream.read_bytes())
+        explicit = self.root / 'read-SKILL.md'
+        explicit.write_text('different Skill')
+        sources = guard.inspect_sources(self.root, installed_skill=installed, explicit_skill=explicit)['sources']
+        self.assertTrue(sources['installed']['entrypoint_matches_upstream'])
+        self.assertFalse(sources['explicitly_read']['entrypoint_matches_upstream'])
+        self.assertEqual(sources['upstream']['manifest_status'], 'ENTRYPOINT_MATCH')
+        self.assertEqual(sources['project']['status'], 'UNKNOWN')
+        self.assertEqual(sources['host_loaded']['status'], 'UNKNOWN')
+        self.assertIsNone(sources['host_loaded']['sha256'])
+
+    def commit_fixture(self):
+        def git(*args):
+            return subprocess.check_output(['git', '-C', str(self.root), *args], text=True).strip()
+
+        git('init')
+        git('add', '.')
+        git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
+            '-c', 'commit.gpgsign=false', 'commit', '-m', 'skill source')
+        return git('rev-parse', 'HEAD')
+
+    def test_inspection_only_attributes_git_commit_to_matching_blob(self):
+        commit = self.commit_fixture()
+        source = guard.inspect_sources(self.root)['sources']['upstream']
+        self.assertEqual(source['git_commit'], commit)
+        (self.root / guard.SKILL / 'SKILL.md').write_text('uncommitted content')
+        source = guard.inspect_sources(self.root)['sources']['upstream']
+        self.assertIsNone(source['git_commit'])
+        self.assertEqual(source['manifest_status'], 'ENTRYPOINT_MISMATCH')
+
+    def test_packaged_provenance_is_verified_against_source_objects(self):
+        commit = self.commit_fixture()
+        upstream = self.root / guard.SKILL
+        installed = self.root / 'installed'
+        installed.mkdir()
+        for name in ('SKILL.md', 'sync.json', 'references/entry.md'):
+            target = installed / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes((upstream / name).read_bytes())
+        version = installed / 'MAEF_VERSION.json'
+        version.write_text(json.dumps(dict(git_commit=commit, maef_version='0.1.0',
+                                          sync_json_sha256=guard._digest(installed / 'sync.json'))))
+        paths = dict(installed_skill=installed / 'SKILL.md')
+        source = guard.inspect_sources(self.root, **paths)['sources']['installed']
+        self.assertEqual(source['provenance_status'], 'SOURCE_COMMIT_VERIFIED')
+        self.assertEqual(source['source_commit'], commit)
+        (installed / 'references/entry.md').write_text('tampered installed reference')
+        source = guard.inspect_sources(self.root, **paths)['sources']['installed']
+        self.assertTrue(source['entrypoint_matches_upstream'])
+        self.assertFalse(source['manifest_files_match_upstream'])
+        self.assertEqual(source['provenance_status'], 'UNVERIFIED')
+        self.assertNotIn('source_commit', source)
+
     def wheel(self, missing=False, altered=False, extra=False, duplicate=False):
         target = self.root / 'test.whl'
         with zipfile.ZipFile(target, 'w') as archive:
