@@ -60,12 +60,12 @@
     "src/maef/tasks.py": "61b3db4a16af85359529ccc3bfc52d1996160f5cb261caf6077026d884de5e7e"
   },
   "skill_files": {
-    "skills/maef-native-development/SKILL.md": "915a3f42f0d2cf76aa7abbf29d92dbf50f89da15ce752f1b264805ac4f68fce4",
+    "skills/maef-native-development/SKILL.md": "89f2929458525762d90e151db1de9f2b8fd64e4136aff1f1bbebc55b17fcd7d4",
     "skills/maef-native-development/agents/openai.yaml": "2c1ab4a9f70c0efd3bc15b9e39f482bf8d9219738b3065d4dee86ccec4a99a9f",
     "skills/maef-native-development/references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
-    "skills/maef-native-development/references/maef-tools.md": "a80dc15ab67b8218ed8d9f3572fbc49d03398d699f7973e15d4ba4b54974b768",
+    "skills/maef-native-development/references/maef-tools.md": "ddc3471063af1d78fded4ce110a8e18134159cc7d5cd71db3064b0884ecd1e3c",
     "skills/maef-native-development/references/progress.md": "c1112da6aeac59d3736daae195950af36c23ee0d575a6508cf09059a9c43561d",
-    "skills/maef-native-development/references/startup.md": "0aec0e85855f2dfb85e2cfa101deaaa10e132ece6d14f082ae2cd1f38e632b63"
+    "skills/maef-native-development/references/startup.md": "f22b6f26abe22f633ae4cf5d78d645a59e99a481a13dccbaf3710b36421ca935"
   },
-  "review_note": "明确授权范围内常规操作无需逐项请批、测试失败先自主修复、正式凭据失效即暂停；复用项目现有治理。"
+  "review_note": "补充通用项目知识发现与候选推理方法；复用项目自有知识和现有初始化/知识捕获机制，恢复评估仅查现状。"
 }

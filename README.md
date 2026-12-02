@@ -112,7 +112,7 @@ python -m pip install -e /path/to/maef
 maef --help
 ```
 
-`project init` 仅在项目确实要使用 MAEF 项目记录时执行；它会创建 `.maef/` 记录目录和知识子目录。`project integrate` 用于已有项目的兼容性评估及候选提案，不是新项目必经步骤。`project deploy` 按需部署协作资料，默认只生成计划，应用时需要显式 `--apply`。`progress recover` 仅在需要恢复已有工作时调用；它只读，不初始化数据库或修改项目状态。
+`project init` 仅在项目确实要使用 MAEF 项目记录时执行；它会创建 `.maef/` 记录目录和可选知识捕获/会话记录目录，不会扫描、导入或取代项目自己的产品知识。项目入口、需求系统、项目 Skill 和源码仍是产品知识的权威来源。`project integrate` 用于已有项目的兼容性评估及候选提案，不是新项目必经步骤。`project deploy` 按需部署协作资料，默认只生成计划，应用时需要显式 `--apply`。`progress recover` 仅在需要恢复已有工作时调用；它只读，不初始化数据库或修改项目状态。
 
 `project init --mode simple|standard|strict` 当前只把所选名称记录为项目元数据，三种取值不会切换 CLI 功能、数据库、审批或质量门禁。可将 `standard` 作为团队协作描述的默认标签；实际要求仍由消费项目规则及任务风险决定。省略 `--mode` 时默认为 `standard`。
 
