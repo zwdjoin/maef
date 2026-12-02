@@ -5,9 +5,11 @@
 - 当前任务：按用户授权改进MAEF Skill的项目识别/能力选择、授权任务连续推进、轻量状态更新与跨会话恢复；不建设新调度器、数据库或面板。
 - 授权来源：用户附件《MAEF 第一阶段改进：项目自主研发、进度跟踪与跨项目复用》及后续明确“重新执行之前的任务”。允许修改MAEF Skill、通用启动/交接规则和现有部署模板；消费项目只读兼容验证，不修改消费项目仓库。
 - 开发状态：工作分支 `feature/maef-autonomous-project-workflow`，worktree `/workspace/maef-autonomous-project-workflow`，基于 `main` / `origin/main` `3e404f7613907db9b980e35a84310825c25609f6`。另一个MAEF worktree `/workspace/maef` 在本批开始前已有暂存变更，本轮保持原样且未纳入。
-- 进度记录：MAEF `.maef/progress.json` revision 5，任务 `TASK-MAEF-PHASE1` 为 `IN_PROGRESS`；旧需求/任务/测试历史保留。
-- 主线/远程/正式验收：本轮改动尚未合入或推送；正式验收状态未改变。远端PR需在提交后核实。
-- 当前下一步：完成只读兼容核对记录、Skill同步校验和针对性自动化测试；测试实际对应提交后更新本交接与进度账本，再按分支策略交付。
+- 进度记录：MAEF `.maef/progress.json` revision 10；规则改进任务及消费项目只读兼容核对均有任务/证据关联并记录完成，原有历史不变。
+- 验证：代码提交 `ccd649d02f7fe59fbffa3f28f26d9aadb04c14ff` 上的 progress/task/deployment/Skill 回归为 102 passed、18 subtests passed；Skill 同步、diff检查通过。中间一次消费者中立性回归失败已保留原输出，修复后通过。只读兼容核对结果、边界及证据见 `quality/reports/MAEF-PHASE1/`。
+- 兼容结论：Skill可识别项目任务、授权、依赖和正式验收边界；MAEF通用进度/任务原语不等于消费项目要求的完整调度与验收链。被核对项目有阻塞时保持阻塞，不复制任务或更改其状态。
+- 主线/远程/正式验收：本批仍未合入或推送；MAEF正式发布/验收状态未改变。PR/CI尚待提交并推送后核实。
+- 当前下一步：提交本轮交接与状态收尾；按现行 Git 分支策略推送，基于最新提交检查 PR、CI 和必要评审，再按已授权范围集成。
 
 MAEF此前的项目解耦PR #19、恢复PR #18和分支/恢复规则PR #17已合入当前main；不要沿用下方旧的“PR待合并”描述作为当前状态。
 

@@ -1,0 +1,37 @@
+{
+  "implementation_commit": "ccd649d02f7fe59fbffa3f28f26d9aadb04c14ff",
+  "checks": [
+    {
+      "name": "targeted_automated_tests",
+      "command": "PYTHONPATH=src /tmp/maef-verify-venv/bin/python -m pytest -q tests/test_progress.py tests/test_maef.py tests/test_deployment.py tests/test_skill_sync.py",
+      "exit_code": 0,
+      "result": "PASS: 102 passed, 18 subtests passed",
+      "artifact": "targeted-tests.txt"
+    },
+    {
+      "name": "skill_sync",
+      "command": "python scripts/verify_skill_sync.py",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "name": "diff_whitespace",
+      "command": "git diff --check",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "name": "consumer_read_only_compatibility",
+      "command": "PYTHONPATH=src python -m maef progress recover --project /workspace/uim (asserted read-only expected NEEDS_REVALIDATION; before/after Git status clean)",
+      "exit_code": 0,
+      "result": "PASS_READ_ONLY; MAEF recover itself returned exit 1/NEEDS_REVALIDATION; ledger VALID (revision 2), formal acceptance UNKNOWN_NOT_INFERRED, ready_to_resume false; UIM worktree remained clean; remote PR not queried",
+      "artifact": "UIM-check.json"
+    }
+  ],
+  "known_failure_preserved": {
+    "commit": "928af9e0d602a676e9144b2241a1127ca0ca9d57",
+    "result": "One consumer-neutrality regression: concrete consumer name appeared in MAEF default status page",
+    "artifact": "initial-failure.txt",
+    "resolution": "Moved case-specific observation to an isolated validation report; default status and handover remain generic"
+  }
+}
