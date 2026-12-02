@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project_id": "maef",
-  "revision": 6,
+  "revision": 7,
   "history": [
     {
       "revision": 1,
@@ -801,6 +801,219 @@
             "artifact": {
               "path": "quality/reports/reference-review-001/maintained-b95ce19.stdout",
               "sha256": "6c2c68cccc1e214a1ae4efc72188028fe72be62024680c38df1df8684b9aa398"
+            }
+          }
+        },
+        "checkpoint": {
+          "coordinator": "/root",
+          "run_id": "maef-autonomous-project-20261202",
+          "head_commit": "3e404f7613907db9b980e35a84310825c25609f6",
+          "current_task": "TASK-MAEF-PHASE1",
+          "next_action": "记录UIM只读兼容观察；运行Skill同步、progress/task/deployment专项测试；将证据与实现提交绑定",
+          "blockers": []
+        }
+      }
+    },
+    {
+      "revision": 7,
+      "note": "保留准确head 928af9e 的消费者中立回归失败；已定位为MAEF默认状态页写入具体项目名，准备隔离案例报告并复测",
+      "snapshot": {
+        "changes": {
+          "CHG-PROGRESS-001": {
+            "title": "原生协作需求—任务—测试—提交及主Agent更新约定",
+            "source_ref": "2026-11-29 用户当前请求：完善关联记录，让每次原生协作留下可恢复的项目进度",
+            "status": "AUTHORIZED"
+          },
+          "CHG-REFERENCE-001": {
+            "title": "受控项目引用复核及UIM隔离试用",
+            "source_ref": "2026-11-29用户本轮详细授权；不批准生产或自动合并",
+            "status": "AUTHORIZED"
+          },
+          "CHG-MAEF-PHASE1": {
+            "title": "按项目需要初始化协作能力并持续推进已授权任务",
+            "source_ref": "2026-12-02 用户本轮请求：MAEF第一阶段改进方案，授权实施Skill、轻量任务/进度/恢复规则及验证；UIM仅只读兼容核对",
+            "status": "AUTHORIZED"
+          }
+        },
+        "tasks": {
+          "TASK-PROGRESS-001": {
+            "title": "实现并独立验证轻量进度账本及Skill约定",
+            "change_ids": [
+              "CHG-PROGRESS-001"
+            ],
+            "dependencies": [],
+            "allowed_paths": [
+              "src/maef/progress.py",
+              "src/maef/cli.py",
+              "src/maef/deployment_templates/*",
+              "tests/test_progress.py",
+              "skills/maef-native-development/*",
+              "docs/contracts/PROJECT_PROGRESS.md",
+              "AGENTS.md",
+              "README.md"
+            ],
+            "owner": "/root",
+            "run_id": "progress-traceability-20261129",
+            "stage": "DONE",
+            "implementation_commit": "6cb4144dbec6d1731aa9ae7c920e53c8cf7c4e41",
+            "required_tests": [
+              "TEST-PROGRESS-6CB",
+              "TEST-MAINTAINED-6CB"
+            ]
+          },
+          "TASK-REFERENCE-001": {
+            "title": "实现引用复核与对账恢复，独立验证交付",
+            "change_ids": [
+              "CHG-REFERENCE-001"
+            ],
+            "dependencies": [],
+            "allowed_paths": [
+              "src/maef/reference_review.py",
+              "src/maef/cli.py",
+              "tests/test_reference_review.py",
+              "docs/contracts/PROJECT_REFERENCE_REVIEW.md"
+            ],
+            "owner": "/root/reference_delivery",
+            "run_id": "reference-review-20261129",
+            "stage": "DONE",
+            "implementation_commit": "b95ce195d727c62048911727793842c11ea127fd",
+            "required_tests": [
+              "TEST-REFERENCE-B95",
+              "TEST-MAINTAINED-B95"
+            ]
+          },
+          "TASK-MAEF-PHASE1": {
+            "title": "完善MAEF项目接入、任务推进和跨会话恢复规则",
+            "change_ids": [
+              "CHG-MAEF-PHASE1"
+            ],
+            "dependencies": [],
+            "allowed_paths": [
+              "skills/maef-native-development/SKILL.md",
+              "skills/maef-native-development/references/startup.md",
+              "skills/maef-native-development/references/progress.md",
+              "skills/maef-native-development/references/maef-tools.md",
+              "skills/maef-native-development/sync.json",
+              "src/maef/deployment_templates/AGENTS.md",
+              "src/maef/deployment_templates/HANDOVER.md",
+              "src/maef/deployment_templates/STATUS.md",
+              "src/maef/deployment_templates/TASK.md",
+              "AGENTS.md",
+              "PROJECT_STATUS.md",
+              "HANDOVER.md",
+              ".maef/progress.json",
+              "quality/reports/MAEF-PHASE1/*"
+            ],
+            "owner": "/root",
+            "run_id": "maef-autonomous-project-20261202",
+            "stage": "IN_PROGRESS",
+            "implementation_commit": null,
+            "required_tests": []
+          }
+        },
+        "tests": {
+          "TEST-PROGRESS-6CB": {
+            "task_ids": [
+              "TASK-PROGRESS-001"
+            ],
+            "commit": "6cb4144dbec6d1731aa9ae7c920e53c8cf7c4e41",
+            "command": [
+              "/private/tmp/maef-contracts-py311/bin/python",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "tests",
+              "-p",
+              "test_progress.py",
+              "-v"
+            ],
+            "result": "PASS",
+            "exit_code": 0,
+            "artifact": {
+              "path": "quality/reports/PROGRESS-001/progress-6cb4144.stderr",
+              "sha256": "202862f0ea38f1826ec4fcd6da83b35304649445229642eec6215ba959be23d9"
+            }
+          },
+          "TEST-MAINTAINED-6CB": {
+            "task_ids": [
+              "TASK-PROGRESS-001"
+            ],
+            "commit": "6cb4144dbec6d1731aa9ae7c920e53c8cf7c4e41",
+            "command": [
+              "/private/tmp/maef-contracts-py311/bin/python",
+              "-m",
+              "pytest",
+              "-q",
+              "tests"
+            ],
+            "result": "PASS",
+            "exit_code": 0,
+            "artifact": {
+              "path": "quality/reports/PROGRESS-001/maintained-6cb4144.stdout",
+              "sha256": "4da13aa0230b4a890cbdb2fdda0142b1c342ecc895c85080d4600dcafff76775"
+            }
+          },
+          "TEST-REFERENCE-B95": {
+            "task_ids": [
+              "TASK-REFERENCE-001"
+            ],
+            "commit": "b95ce195d727c62048911727793842c11ea127fd",
+            "command": [
+              "python",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/test_reference_review.py"
+            ],
+            "result": "PASS",
+            "exit_code": 0,
+            "artifact": {
+              "path": "quality/reports/reference-review-001/review-metadata-evidence.stdout",
+              "sha256": "44b51cf9168ec987795565760b7b972e5ee1556d10c5bfa91e3339de830ae247"
+            }
+          },
+          "TEST-MAINTAINED-B95": {
+            "task_ids": [
+              "TASK-REFERENCE-001"
+            ],
+            "commit": "b95ce195d727c62048911727793842c11ea127fd",
+            "command": [
+              "python",
+              "-m",
+              "pytest",
+              "-q",
+              "tests"
+            ],
+            "result": "PASS",
+            "exit_code": 0,
+            "artifact": {
+              "path": "quality/reports/reference-review-001/maintained-b95ce19.stdout",
+              "sha256": "6c2c68cccc1e214a1ae4efc72188028fe72be62024680c38df1df8684b9aa398"
+            }
+          },
+          "TEST-MAEF-PHASE1-CONSUMER-NEUTRALITY": {
+            "task_ids": [
+              "TASK-MAEF-PHASE1"
+            ],
+            "commit": "928af9e0d602a676e9144b2241a1127ca0ca9d57",
+            "command": [
+              "env",
+              "PYTHONPATH=src",
+              "/tmp/maef-verify-venv/bin/python",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/test_progress.py",
+              "tests/test_maef.py",
+              "tests/test_deployment.py",
+              "tests/test_skill_sync.py"
+            ],
+            "result": "FAIL",
+            "exit_code": 1,
+            "artifact": {
+              "path": "quality/reports/MAEF-PHASE1/initial-failure.txt",
+              "sha256": "8e658f662c0f489d77a9fa989c78984c72d23536b4eed55343fe15d9a5cc2b55"
             }
           }
         },
