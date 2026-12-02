@@ -135,6 +135,10 @@ maef --help
 
 以上是使用组合建议，不代表 MAEF 会自动配置或强制启用所有能力。MAEF Skill 指导协作；多 Agent 调度由 Codex 宿主提供；CLI、项目规则、测试及仓库设置的状态分别核实。
 
+### 需求追溯复核
+
+可用 `scripts/check_traceability.py` 只读核对项目现有 YAML/JSON 需求、逐任务定义和测试。脚本使用已有 `contracts` 可选依赖中的 PyYAML。历史任务、候选条目及验收冲突需要项目维护者核对。使用方法与真实复验见[恢复和追溯验证](docs/verification/RECOVERY_TRACEABILITY_2026-12-02.md)。
+
 ## 参考
 
 - [原生协作 Skill](skills/maef-native-development/SKILL.md)

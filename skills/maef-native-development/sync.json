@@ -65,7 +65,7 @@
     "skills/maef-native-development/references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
     "skills/maef-native-development/references/maef-tools.md": "ae3466dc5a5a2f82b64277a942a0fa24f483bcfbdbf8b4301450aa68716772ed",
     "skills/maef-native-development/references/progress.md": "4e1fc2d6c29d1d6ef2ed02b77c881dd3e7713d304c66dcaf91d823f49f839e3d",
-    "skills/maef-native-development/references/startup.md": "32583bb0a34b511ac853c83f34394efb308593b19b0fbdd4e9a784bc7b05573c"
+    "skills/maef-native-development/references/startup.md": "1a6f3b05e86f3bd13532c9a8c9fc0bde63ccf5fd1e35df1969624c574f12d7e6"
   },
-  "review_note": "校验 Skill 清单全量文件和包来源，区分文件、Git blob 与宿主加载。"
+  "review_note": "复核轻量追溯脚本范围、显式路线图映射及项目验收权威边界。"
 }
