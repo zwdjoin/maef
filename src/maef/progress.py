@@ -572,25 +572,27 @@ def _pr_history(query, numbers):
         if isinstance(pr, dict):
             result.update(pr_head_sha=pr.get('headRefOid'), merge_sha=(pr.get('mergeCommit') or {}).get('oid'),
                           target=pr.get('baseRefName'), state=pr.get('state'))
-        try:
-            proc = subprocess.run(
-                ['gh', 'api', '--paginate', '--jq', '.[].sha',
-                 f"repos/{query['repository']}/pulls/{number}/commits?per_page=100"],
-                capture_output=True, text=True, timeout=15,
-            )
-            if proc.returncode:
+        for _ in range(2):
+            try:
+                proc = subprocess.run(
+                    ['gh', 'api', '--paginate', '--jq', '.[].sha',
+                     f"repos/{query['repository']}/pulls/{number}/commits?per_page=100"],
+                    capture_output=True, text=True, timeout=15,
+                )
+                if proc.returncode:
+                    continue
+                commits = proc.stdout.splitlines()
+                if not commits or not all(isinstance(sha, str) and SHA.fullmatch(sha) for sha in commits):
+                    continue
+                # GitHub caps this endpoint at 250 commits. A changed head makes
+                # the PR-list and commit-list snapshots incomparable.
+                if result.get('pr_head_sha') != commits[-1]:
+                    break
+                result.update(status='PARTIAL' if len(commits) >= 250 else 'AVAILABLE',
+                              commit_shas=commits)
+                break
+            except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
                 continue
-            commits = proc.stdout.splitlines()
-            if not commits or not all(isinstance(sha, str) and SHA.fullmatch(sha) for sha in commits):
-                continue
-            # GitHub caps this endpoint at 250 commits. A changed head makes
-            # the PR-list and commit-list snapshots incomparable.
-            if result.get('pr_head_sha') != commits[-1]:
-                continue
-            result.update(status='PARTIAL' if len(commits) >= 250 else 'AVAILABLE',
-                          commit_shas=commits)
-        except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
-            continue
     return histories
 
 
@@ -1125,6 +1127,11 @@ def _recover_archive(root, commit, scopes, prs, histories):
                 value = artifact.get('path') if isinstance(artifact, dict) else artifact
                 if not isinstance(value, str):
                     continue
+                if field in ('stdout', 'stderr') and not isinstance(artifact, dict):
+                    if any(char in value for char in '\r\n') or Path(value).suffix.lower() not in (
+                        '.log', '.stdout', '.stderr', '.txt', '.json'
+                    ):
+                        continue
                 target = _archive_path(value, Path(path).parent, tracked)
                 if target is None:
                     issues.append(dict(kind='REFERENCED_EVIDENCE_UNAVAILABLE', path=path, reference=value))

@@ -360,7 +360,7 @@ PR #18 仍 open；PR #19 已合入。
         self.write('archive/mismatched.json', json.dumps({'tested_commit': actual}))
         self.write('archive/unresolved.json', json.dumps({'tested_commit': 'a' * 40}))
         self.write('archive/invalid.json', json.dumps({'tested_commit': 'not a SHA'}))
-        self.write('archive/input.json', json.dumps({'commit': actual}))
+        self.write('archive/input.json', json.dumps({'commit': actual, 'stdout': 'inline output\n', 'stderr': ''}))
         self.write('archive/metadata.json', json.dumps({
             'tested_commit': actual, 'task_ids': ['TASK-1'], 'stdout': 'debug-ctest.log',
             'stderr': 'missing-ctest.log', 'exit_code': 0,
@@ -455,6 +455,11 @@ Branch feature/actual merge_sha: `{merge}`
             changed = progress._pr_history(query, [22])[22]
             self.assertEqual(changed['status'], 'UNKNOWN')
             self.assertEqual(changed['commit_shas'], [])
+        query['items'][0]['headRefOid'] = commits[-1]
+        transient = CompletedProcess([], 1, '', 'temporarily unavailable')
+        with patch.object(progress.subprocess, 'run', side_effect=[transient, completed]) as run:
+            self.assertEqual(progress._pr_history(query, [22])[22]['status'], 'AVAILABLE')
+            self.assertEqual(run.call_count, 2)
 
     def test_handover_sha_must_belong_to_referenced_branch(self):
         self.git('switch', '-c', 'feature/stale-reference')

@@ -52,7 +52,7 @@
     "src/maef/deployment_templates/maef-coordinator.toml": "cb4215d7c10b96e772552cef8cbf2941854bba35c511cae4affffa14c00d410d",
     "src/maef/feedback.py": "00803ff98418773bd618aad21c90c00de5a33c059f4d8c6678c9d28d342e9e57",
     "src/maef/knowledge.py": "efa5a911b8db19b6dc5e558e23e0370558e864795cea3ea403c0c0ab963d965c",
-    "src/maef/progress.py": "489f6e9253cf2dfba385af7ff823a6a5568c8f86d7eea7dc02acf922bbe1bbd4",
+    "src/maef/progress.py": "125240d3fa77935bda2c3ba403643110b3b0f6b63fd2b5118e023fb30df01a0d",
     "src/maef/projects.py": "260f2da9e57b15818cb9730e96eecb25d96bf54f1bebbf189cb95d40c83f60f4",
     "src/maef/reference_review.py": "4138f48a2197125db0390e93acde7abd318ccea714b8286d46e67cb96d8b5288",
     "src/maef/scope_audit.py": "e29add0f069d4d952a21c6e5ae55a75c3f9520b32da51fc1f2401cf9b322b275",
@@ -67,5 +67,5 @@
     "skills/maef-native-development/references/progress.md": "356888ff3f790a8434767827a01c0a83b65c6cb326618bdd621432937c01caf6",
     "skills/maef-native-development/references/startup.md": "1a6f3b05e86f3bd13532c9a8c9fc0bde63ccf5fd1e35df1969624c574f12d7e6"
   },
-  "review_note": "复核只读归档、被测来源、PR 提交列表和交接 SHA 角色；显式 PR 不借用同名分支。"
+  "review_note": "复核历史证据、SHA 角色、PR 查询暂不可用的重试与内联日志边界。"
 }
