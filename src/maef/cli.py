@@ -53,7 +53,7 @@ def make_parser():
             v.add_argument('--expected-revision', type=int, required=True)
             v.add_argument('--note', required=True)
         if cmd == 'recover':
-            v.add_argument('--remote', action='store_true', help='显式查询 GitHub PR 状态；失败时保留本地恢复结果并标记未知')
+            v.add_argument('--remote', action='store_true', help='显式查询远程分支及 GitHub PR/CI；失败时保留本地恢复结果并标记未知')
 
     contract = sub.add_parser('contract'); cs = contract.add_subparsers(dest='cmd', required=True)
     v = cs.add_parser('validate'); v.add_argument('--path'); v.add_argument('--schema-version')

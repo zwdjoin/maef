@@ -12,11 +12,11 @@
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "34ee247cd2ef4515d73ccc4b06d33b84264d3bbacadd7975f51533b1d2e8320e",
     "pyproject.toml": "de0161f42cd63c1f0837ad1160664bde032786628b75fa313f49e37d11fd5b12",
-    "scripts/verify_skill_sync.py": "7a69aac7f3dad62bb0ffaed71cf052185eb2434d4e2abdf198b6ba15e4f89cff",
+    "scripts/verify_skill_sync.py": "ebca657f6e2977b4b11ea859f817f9bacb030cb5e3b83f7a400e269f2250f4ad",
     "src/maef/__init__.py": "1bec6fb068c03938b90c940bd166911e5c46679a16be3fedba00271a775be44b",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
-    "src/maef/cli.py": "60ef615a24998a22238372105e6ac15a74bd81077cf37b16d53dc8e8c0d5ed2f",
+    "src/maef/cli.py": "6e0368bb182cea3dc95fa51672cf41b4a4a81254422a0079e45dd10cb8d9eae9",
     "src/maef/common.py": "142d6ea97019718ad2d941e718a4bf415bf464f4997ea01e874b13e51bd4b461",
     "src/maef/context.py": "c3a5a49f7478e60cc02ceeac67c36433390a054695670b92b1f6dfe9c3477408",
     "src/maef/contract_schemas/v1_1/agent-attempt.schema.json": "7708ba02e51f3ff1820a5a2fa67030f0b13d18ccb9ba0cf9bd20e8e30cf1aa17",
@@ -52,7 +52,7 @@
     "src/maef/deployment_templates/maef-coordinator.toml": "cb4215d7c10b96e772552cef8cbf2941854bba35c511cae4affffa14c00d410d",
     "src/maef/feedback.py": "00803ff98418773bd618aad21c90c00de5a33c059f4d8c6678c9d28d342e9e57",
     "src/maef/knowledge.py": "efa5a911b8db19b6dc5e558e23e0370558e864795cea3ea403c0c0ab963d965c",
-    "src/maef/progress.py": "214ad14abc370aadc3b2d6e5c3da34cf1fd795bc571c66975511f8253a8e2ff4",
+    "src/maef/progress.py": "465ebce4d074c2382d56e1eed7c832ec7b2d97d306747b3a60c959fe60e302bb",
     "src/maef/projects.py": "260f2da9e57b15818cb9730e96eecb25d96bf54f1bebbf189cb95d40c83f60f4",
     "src/maef/reference_review.py": "4138f48a2197125db0390e93acde7abd318ccea714b8286d46e67cb96d8b5288",
     "src/maef/scope_audit.py": "e29add0f069d4d952a21c6e5ae55a75c3f9520b32da51fc1f2401cf9b322b275",
@@ -63,9 +63,9 @@
     "skills/maef-native-development/SKILL.md": "89f2929458525762d90e151db1de9f2b8fd64e4136aff1f1bbebc55b17fcd7d4",
     "skills/maef-native-development/agents/openai.yaml": "2c1ab4a9f70c0efd3bc15b9e39f482bf8d9219738b3065d4dee86ccec4a99a9f",
     "skills/maef-native-development/references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
-    "skills/maef-native-development/references/maef-tools.md": "ddc3471063af1d78fded4ce110a8e18134159cc7d5cd71db3064b0884ecd1e3c",
-    "skills/maef-native-development/references/progress.md": "c1112da6aeac59d3736daae195950af36c23ee0d575a6508cf09059a9c43561d",
-    "skills/maef-native-development/references/startup.md": "f22b6f26abe22f633ae4cf5d78d645a59e99a481a13dccbaf3710b36421ca935"
+    "skills/maef-native-development/references/maef-tools.md": "ae3466dc5a5a2f82b64277a942a0fa24f483bcfbdbf8b4301450aa68716772ed",
+    "skills/maef-native-development/references/progress.md": "1bea04f8308bb7f9d01fb6b8141ee59828bf6b581b4d47fbb7e44a4bd1bedf79",
+    "skills/maef-native-development/references/startup.md": "1a6f3b05e86f3bd13532c9a8c9fc0bde63ccf5fd1e35df1969624c574f12d7e6"
   },
-  "review_note": "补充通用项目知识发现与候选推理方法；复用项目自有知识和现有初始化/知识捕获机制，恢复评估仅查现状。"
+  "review_note": "实时引用或对象无法验证时要求重新核验，保留本地历史与协调记录。"
 }

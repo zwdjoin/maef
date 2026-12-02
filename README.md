@@ -85,6 +85,17 @@ git rev-parse HEAD
 sha256sum skills/maef-native-development/sync.json
 ```
 
+需要区分上游、项目副本、已安装文件和本次显式读取的文件时，复用同步脚本：
+
+```bash
+python scripts/verify_skill_sync.py --inspect \
+  --project-skill /path/to/project/.agents/skills/maef-native-development/SKILL.md \
+  --installed-skill /path/to/installed/SKILL.md \
+  --explicit-skill /path/to/read-SKILL.md
+```
+
+各路径可独立省略。输出报告文件 SHA-256、匹配的 Git 快照和可验证的包来源。宿主发现及本会话加载状态需要宿主提供观察证据，脚本报告 `UNKNOWN`。
+
 生成目录中的 `provenance.json`、Plugin 的完整版本字符串和 Skill 包内的 `MAEF_VERSION.json` 记录这三项信息。更新前先用 `codex plugin list --json` 找到现有缓存路径，再比较旧、新 Skill 的 `sync.json` 与文件差异。发现用户修改时先保留并人工合并；确认无本地改动后再卸载旧 Plugin、生成新目录并安装。生成器不覆盖已有输出目录。
 
 Codex CLI Plugin 更新示例：
@@ -123,6 +134,10 @@ maef --help
 - **严格使用**：仅当项目自身确有要求时，在标准方式上使用任务状态、租约、契约、审批等机制；保留项目已有强制门禁。
 
 以上是使用组合建议，不代表 MAEF 会自动配置或强制启用所有能力。MAEF Skill 指导协作；多 Agent 调度由 Codex 宿主提供；CLI、项目规则、测试及仓库设置的状态分别核实。
+
+### 需求追溯复核
+
+可用 `scripts/check_traceability.py` 只读核对项目现有 YAML/JSON 需求、逐任务定义和测试。脚本使用已有 `contracts` 可选依赖中的 PyYAML。历史任务、候选条目及验收冲突需要项目维护者核对。使用方法与真实复验见[恢复和追溯验证](docs/verification/RECOVERY_TRACEABILITY_2026-12-02.md)。
 
 ## 参考
 
