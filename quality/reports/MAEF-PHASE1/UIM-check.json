@@ -1,0 +1,16 @@
+{
+  "validation": "PASS_READ_ONLY",
+  "recover_status": "NEEDS_REVALIDATION",
+  "recover_exit_code": 1,
+  "ledger_status": "VALID",
+  "ledger_revision": 2,
+  "formal_acceptance": "UNKNOWN_NOT_INFERRED",
+  "ready_to_resume": false,
+  "branch": "work",
+  "head": "dbd0f3a9b45afa790f18b69b93b5a91707c048c9",
+  "dirty_before_after": false,
+  "sample_task_state": "CREATED",
+  "sample_task_definition": "proposed",
+  "sample_task_acceptance": "BLOCKED_PENDING_DEFINITION",
+  "remote_pr_query": "NOT_REQUESTED"
+}

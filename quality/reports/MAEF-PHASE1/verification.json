@@ -1,0 +1,49 @@
+{
+  "implementation_commit": "865e79a51522a69b976938bd199e9157a1c3b56b",
+  "checks": [
+    {
+      "name": "targeted_automated_tests",
+      "command": "PYTHONPATH=src /tmp/maef-verify-venv/bin/python -m pytest -q tests/test_progress.py tests/test_maef.py tests/test_deployment.py tests/test_skill_sync.py",
+      "exit_code": 0,
+      "result": "PASS: 102 passed, 18 subtests passed (run against implementation_commit)",
+      "artifact": "targeted-tests-final.txt"
+    },
+    {
+      "name": "skill_sync",
+      "command": "python scripts/verify_skill_sync.py",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "name": "diff_whitespace",
+      "command": "git diff --check",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "name": "consumer_read_only_compatibility",
+      "command": "PYTHONPATH=src python -m maef progress recover --project /workspace/uim (asserted read-only expected NEEDS_REVALIDATION; before/after Git status clean)",
+      "exit_code": 0,
+      "result": "PASS_READ_ONLY; recover exit 1/NEEDS_REVALIDATION expected; ledger VALID revision 2; formal acceptance UNKNOWN_NOT_INFERRED; ready_to_resume false; project worktree clean before/after; no remote PR lookup",
+      "artifact": "UIM-check-final.json"
+    },
+    {
+      "name": "progress_ledger_check",
+      "command": "PYTHONPATH=src python -m maef progress check --project .",
+      "exit_code": 0,
+      "result": "PASS; revision 11; 3 changes, 4 tasks, 9 tests; no ledger validation issues"
+    },
+    {
+      "name": "progress_recovery",
+      "command": "PYTHONPATH=src python -m maef progress recover --project .",
+      "exit_code": 1,
+      "result": "NEEDS_REVALIDATION; current two batch tasks/tests are current; older TASK-PROGRESS-001 and TASK-REFERENCE-001 plus superseded historical test runs remain stale and retained"
+    }
+  ],
+  "known_failure_preserved": {
+    "commit": "928af9e0d602a676e9144b2241a1127ca0ca9d57",
+    "result": "One consumer-neutrality regression: concrete consumer name appeared in MAEF default status page",
+    "artifact": "initial-failure.txt",
+    "resolution": "Moved case-specific observation to an isolated validation report; default status and handover remain generic"
+  }
+}
