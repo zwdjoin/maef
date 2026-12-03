@@ -60,7 +60,7 @@
     "src/maef/tasks.py": "61b3db4a16af85359529ccc3bfc52d1996160f5cb261caf6077026d884de5e7e"
   },
   "skill_files": {
-    "skills/maef-native-development/SKILL.md": "41c8e327a8a170b8b1041dbd636fad01be0bfab2387e4c44c17c2dcc320b4a78",
+    "skills/maef-native-development/SKILL.md": "c789cddc689e80f60e94b815ec2c5d693b0f74322b61f45e38bd2ea0b780ddec",
     "skills/maef-native-development/agents/openai.yaml": "2c1ab4a9f70c0efd3bc15b9e39f482bf8d9219738b3065d4dee86ccec4a99a9f",
     "skills/maef-native-development/references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
     "skills/maef-native-development/references/maef-tools.md": "ae3466dc5a5a2f82b64277a942a0fa24f483bcfbdbf8b4301450aa68716772ed",
@@ -68,5 +68,5 @@
     "skills/maef-native-development/references/project-bootstrap.md": "1040f2c4ea8598cbdaaea5c0371479913256c9f9cc6cff6bfa3d2f250e04ba8f",
     "skills/maef-native-development/references/startup.md": "0f0a61705f5929a741447ca22850630eef4aa1457484363df41b2129d9389fd5"
   },
-  "review_note": "合并 #29 主线后，将产品初始化、阶段授权与自主演化统一到 project-bootstrap；README、Skill入口及持久启动规则指向该权威来源"
+  "review_note": "区分仓库Auto-merge设置、PR级启用与Agent主动合并；要求记录独立技术评审Head SHA并与账户审批区分，CI等待期间继续无依赖授权工作。"
 }
