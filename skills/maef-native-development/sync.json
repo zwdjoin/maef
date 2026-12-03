@@ -60,12 +60,13 @@
     "src/maef/tasks.py": "61b3db4a16af85359529ccc3bfc52d1996160f5cb261caf6077026d884de5e7e"
   },
   "skill_files": {
-    "skills/maef-native-development/SKILL.md": "89f2929458525762d90e151db1de9f2b8fd64e4136aff1f1bbebc55b17fcd7d4",
+    "skills/maef-native-development/SKILL.md": "41c8e327a8a170b8b1041dbd636fad01be0bfab2387e4c44c17c2dcc320b4a78",
     "skills/maef-native-development/agents/openai.yaml": "2c1ab4a9f70c0efd3bc15b9e39f482bf8d9219738b3065d4dee86ccec4a99a9f",
     "skills/maef-native-development/references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
     "skills/maef-native-development/references/maef-tools.md": "ae3466dc5a5a2f82b64277a942a0fa24f483bcfbdbf8b4301450aa68716772ed",
     "skills/maef-native-development/references/progress.md": "356888ff3f790a8434767827a01c0a83b65c6cb326618bdd621432937c01caf6",
-    "skills/maef-native-development/references/startup.md": "1a6f3b05e86f3bd13532c9a8c9fc0bde63ccf5fd1e35df1969624c574f12d7e6"
+    "skills/maef-native-development/references/project-bootstrap.md": "519c195699c61b1848b3e758026f7be0985f322261e52f19b36b01bdf9df3303",
+    "skills/maef-native-development/references/startup.md": "ef7e32cfa3223e9148ad92feda52cca02e869d7e07f312cdff742c0844375cad"
   },
-  "review_note": "复核历史证据、SHA 角色、PR 查询暂不可用的重试与内联日志边界。"
+  "review_note": "新增愿景驱动的项目启动与自主演化工作流、阶段授权草案，并更新新项目快速入口与Skill触发描述"
 }
