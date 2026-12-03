@@ -551,6 +551,51 @@ def _pull_requests(root, requested):
                 message='Live PR data returned by GitHub CLI')
 
 
+def _pr_history(query, numbers):
+    """Read bounded, explicitly selected PR history without changing Git refs."""
+    histories = {}
+    for number in sorted(set(numbers)):
+        result = dict(status='UNKNOWN', commit_shas=[])
+        histories[number] = result
+        if query['status'] != 'AVAILABLE' or not query.get('repository'):
+            continue
+        pr = next((item for item in query['items'] if item.get('number') == number), None)
+        if pr is None:
+            try:
+                proc = subprocess.run(['gh', 'pr', 'view', str(number), '--repo', query['repository'],
+                                       '--json', 'headRefOid,mergeCommit,baseRefName,state'],
+                                      capture_output=True, text=True, timeout=15)
+                if proc.returncode == 0:
+                    pr = json.loads(proc.stdout)
+            except (OSError, ValueError, subprocess.SubprocessError):
+                pass
+        if isinstance(pr, dict):
+            result.update(pr_head_sha=pr.get('headRefOid'), merge_sha=(pr.get('mergeCommit') or {}).get('oid'),
+                          target=pr.get('baseRefName'), state=pr.get('state'))
+        for _ in range(2):
+            try:
+                proc = subprocess.run(
+                    ['gh', 'api', '--paginate', '--jq', '.[].sha',
+                     f"repos/{query['repository']}/pulls/{number}/commits?per_page=100"],
+                    capture_output=True, text=True, timeout=15,
+                )
+                if proc.returncode:
+                    continue
+                commits = proc.stdout.splitlines()
+                if not commits or not all(isinstance(sha, str) and SHA.fullmatch(sha) for sha in commits):
+                    continue
+                # GitHub caps this endpoint at 250 commits. A changed head makes
+                # the PR-list and commit-list snapshots incomparable.
+                if result.get('pr_head_sha') != commits[-1]:
+                    break
+                result.update(status='PARTIAL' if len(commits) >= 250 else 'AVAILABLE',
+                              commit_shas=commits)
+                break
+            except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+                continue
+    return histories
+
+
 def _mainline_refs(branches, remote_refs):
     refs = ['main'] if any(item['name'] == 'main' for item in branches) else []
     refs.extend(sorted(item['name'] for item in remote_refs if item['name'].endswith('/main') and not item['is_symbolic_head']))
@@ -842,7 +887,28 @@ def _test_evidence(snapshot, stale_tasks=()):
     return evidence, sorted(stale)
 
 
-def _handover_consistency(root, handover, branches, remote_refs, prs, *, objects=None):
+_SHA_ROLES = (
+    ('base_sha', r'base(?:_sha| commit)?|baseline(?:_sha|[_ ]commit)?|基于|基线(?:提交)?|origin/main'),
+    ('implementation_sha', r'implementation(?:_sha| commit)?|实现(?:/状态基线)?提交|实现/状态基线提交|被测提交|tested[_ ]commit'),
+    ('pr_head_sha', r'pr[ _]head(?:_sha)?|head'),
+    ('merge_sha', r'merge(?:_sha| commit)|合并提交'),
+)
+_SHA_ROLE_LABEL = re.compile(
+    r'(?<![A-Za-z_])(?:' + '|'.join(
+        f'(?P<{role}>{labels})' for role, labels in _SHA_ROLES
+    ) + r')[：:\s`=@（(\/]*$', re.I,
+)
+
+
+def _sha_mentions(text):
+    for line in text.splitlines():
+        for match in re.finditer(r'\b[0-9a-f]{40}\b', line):
+            prefix = line[:match.start()]
+            label = _SHA_ROLE_LABEL.search(prefix)
+            yield line, match.group(), label.lastgroup if label else 'UNKNOWN'
+
+
+def _handover_consistency(root, handover, branches, remote_refs, prs, *, objects=None, histories=None):
     if not handover or not handover.get('excerpt'):
         return dict(status='NO_HANDOVER', references=[], conflicts=[])
     objects = objects or root
@@ -853,60 +919,70 @@ def _handover_consistency(root, handover, branches, remote_refs, prs, *, objects
     sha_pattern = re.compile(r'\b[0-9a-f]{40}\b')
     references = []
     conflicts = []
-    checked_pairs = set()
+    histories = histories or {}
+    branch_names = sorted(set(branch_pattern.findall(text)))
+    for name in branch_names:
+        found = any(item['name'] == name or item['name'].endswith('/' + name) for item in branches)
+        found = found or name in cached_names or name in pr_names
+        references.append(dict(kind='branch', value=name, found_in_local_or_cached_remote_or_pr=found))
+        if not found:
+            conflicts.append(dict(kind='BRANCH_NOT_FOUND_IN_CURRENT_SNAPSHOT', value=name,
+                                  interpretation='Could be on another device or not fetched; not proof that work is absent.'))
 
-    def check_pair(name, sha):
-        if (name, sha) in checked_pairs:
-            return
-        checked_pairs.add((name, sha))
-        matching_refs = [item for item in branches if item['name'] == name or item['name'].endswith('/' + name)]
-        code, _, _ = _git_optional(objects, 'cat-file', '-e', f'{sha}^{{commit}}')
-        if code:
-            return
-        if matching_refs:
-            for item in matching_refs:
-                ancestor_code, _, _ = _git_optional(objects, 'merge-base', '--is-ancestor', sha, item['commit'])
-                if ancestor_code == 0:
-                    return
-            conflicts.append(dict(kind='HANDOVER_SHA_NOT_ON_REFERENCED_BRANCH', value=dict(branch=name, commit=sha),
-                                  interpretation='Recorded commit is not an ancestor of the known branch tip; check for a stale handover or changed branch.'))
-            return
-        matching_prs = [pr for pr in prs if pr.get('headRefName') == name]
-        if matching_prs and not any(pr.get('headRefOid') == sha for pr in matching_prs):
-            conflicts.append(dict(kind='HANDOVER_SHA_DIFFERS_FROM_KNOWN_PR_HEAD', value=dict(branch=name, commit=sha,
-                                                                                           known_pr_heads=[pr.get('headRefOid') for pr in matching_prs]),
-                                  interpretation='The handover commit differs from known PR heads; check whether the PR advanced or the record is stale.'))
+    for line, sha, role in dict.fromkeys(_sha_mentions(text)):
+        local = _git_optional(root, 'cat-file', '-e', f'{sha}^{{commit}}')[0] == 0
+        available = local or _git_optional(objects, 'cat-file', '-e', f'{sha}^{{commit}}')[0] == 0
+        in_pr = [number for number, result in histories.items() if sha in result['commit_shas']]
+        pr_roles = [dict(number=pr['number'], role=key) for pr in prs if 'number' in pr
+                    for key, value in (('pr_head_sha', pr.get('headRefOid')),
+                                       ('merge_sha', (pr.get('mergeCommit') or {}).get('oid'))) if value == sha]
+        ref = dict(kind='commit', role=role, value=sha, found_in_local_object_database=local,
+                   found_in_recovery_objects=available, pr_commit_lists=in_pr, pr_roles=pr_roles,
+                   status='RESOLVED' if available or in_pr or pr_roles else 'UNKNOWN')
+        references.append(ref)
+        if not available and not in_pr and not pr_roles:
+            conflicts.append(dict(kind='COMMIT_NOT_FOUND_LOCALLY', value=sha,
+                                  interpretation='Could be an unfetched or other-device commit; do not infer that work was not done.'))
+        names = set(branch_pattern.findall(line))
+        # Preserve the explicit single branch/commit form in a paragraph.
+        if not names and re.match(r'^\s*(?:commit|implementation_sha)\s*[:=]', line, re.I):
+            paragraphs = [p for p in re.split(r'\n\s*\n', text) if line in p.splitlines()]
+            if len(paragraphs) == 1:
+                names = set(branch_pattern.findall(paragraphs[0]))
+        plain_commit = role == 'UNKNOWN' and re.search(r'\bcommit\s*[:=]?\s*`?' + sha, line, re.I)
+        if len(names) != 1 or not (plain_commit or role in ('implementation_sha', 'pr_head_sha', 'merge_sha')):
+            continue
+        name = next(iter(names))
+        number_refs = {int(value) for value in re.findall(r'(?i)PR\s*#(\d+)', line)}
+        matching = [pr for pr in prs if pr.get('headRefName') == name and
+                    (not number_refs or pr.get('number') in number_refs)]
+        if len(matching) > 1 or (number_refs and len(matching) != 1):
+            ref['branch_association'] = 'UNKNOWN'
+            continue
+        heads = {pr.get('headRefOid') for pr in matching if pr.get('headRefOid')}
+        merges = {(pr.get('mergeCommit') or {}).get('oid') for pr in matching if pr.get('mergeCommit')}
+        if role in ('pr_head_sha', 'merge_sha'):
+            expected = heads if role == 'pr_head_sha' else merges
+            if expected and sha not in expected:
+                conflicts.append(dict(kind='HANDOVER_SHA_DIFFERS_FROM_KNOWN_PR_HEAD' if role == 'pr_head_sha'
+                                      else 'HANDOVER_SHA_DIFFERS_FROM_KNOWN_MERGE',
+                                      value=dict(branch=name, commit=sha), expected=sorted(expected)))
+            continue
+        related_prs = {pr['number'] for pr in matching if 'number' in pr}
+        tips = heads if number_refs else heads | {
+            item['commit'] for item in branches if item['name'] == name or item['name'].endswith('/' + name)
+        }
+        ancestry = [_git_optional(objects, 'merge-base', '--is-ancestor', sha, tip)[0]
+                    for tip in sorted(tips)] if available and not number_refs else []
+        if sha in tips or related_prs.intersection(in_pr) or 0 in ancestry:
+            ref['branch_association'] = 'VERIFIED'
+        elif (ancestry and all(code == 1 for code in ancestry)) or (
+            number_refs and any(histories.get(n, {}).get('status') == 'AVAILABLE' for n in related_prs)
+        ):
+            conflicts.append(dict(kind='HANDOVER_SHA_NOT_ON_REFERENCED_BRANCH', value=dict(branch=name, commit=sha)))
+        else:
+            ref['branch_association'] = 'UNKNOWN'
 
-    for line in text.splitlines():
-        names = branch_pattern.findall(line)
-        shas = sha_pattern.findall(line)
-        for name in names:
-            matches = [item for item in branches if item['name'] == name or item['name'].endswith('/' + name)]
-            found = bool(matches) or name in cached_names or name in pr_names
-            reference = dict(kind='branch', value=name, found_in_local_or_cached_remote_or_pr=found)
-            references.append(reference)
-            if not found:
-                conflicts.append(dict(kind='BRANCH_NOT_FOUND_IN_CURRENT_SNAPSHOT', value=name,
-                                      interpretation='Could be on another device or not fetched; not proof that work is absent.'))
-        for sha in shas:
-            code, _, _ = _git_optional(root, 'cat-file', '-e', f'{sha}^{{commit}}')
-            found = code == 0
-            references.append(dict(kind='commit', value=sha, found_in_local_object_database=found))
-            recovery_found = found or (objects != root and
-                                       _git_optional(objects, 'cat-file', '-e', f'{sha}^{{commit}}')[0] == 0)
-            references[-1]['found_in_recovery_objects'] = recovery_found
-            if not recovery_found:
-                conflicts.append(dict(kind='COMMIT_NOT_FOUND_LOCALLY', value=sha,
-                                      interpretation='Could be an unfetched or other-device commit; do not infer that work was not done.'))
-        if names and shas:
-            for name in names:
-                for sha in shas:
-                    check_pair(name, sha)
-    for paragraph in re.split(r'\n\s*\n', text):
-        names = branch_pattern.findall(paragraph)
-        shas = sha_pattern.findall(paragraph)
-        if len(set(names)) == 1 and len(set(shas)) == 1:
-            check_pair(names[0], shas[0])
     integrated = {'IN_KNOWN_MAINLINE_REF', 'TREE_EQUIVALENT_TO_KNOWN_MAINLINE',
                   'PATCH_EQUIVALENT_TO_KNOWN_MAINLINE', 'MERGED_PULL_REQUEST'}
     for line in text.splitlines():
@@ -924,7 +1000,208 @@ def _handover_consistency(root, handover, branches, remote_refs, prs, *, objects
     return dict(status=status, references=references, conflicts=conflicts)
 
 
-def recover(project, remote=False):
+def _archive_blob(root, commit, path):
+    """Read a committed regular blob, including its original byte representation."""
+    code, size, _ = _git_optional(root, 'cat-file', '-s', f'{commit}:{path}')
+    if code or int(size) > 1024 * 1024:
+        return None
+    env = dict(os.environ, GIT_NO_LAZY_FETCH='1', GIT_NO_REPLACE_OBJECTS='1', GIT_OPTIONAL_LOCKS='0')
+    env = {key: value for key, value in env.items() if not key.startswith('GIT_') or
+           key in ('GIT_NO_LAZY_FETCH', 'GIT_NO_REPLACE_OBJECTS', 'GIT_OPTIONAL_LOCKS')}
+    proc = subprocess.run(['git', '-c', 'protocol.allow=never', '-C', str(root), 'cat-file', 'blob',
+                           f'{commit}:{path}'], env=env, capture_output=True, timeout=15)
+    return proc.stdout if proc.returncode == 0 else None
+
+
+def _archive_format(path):
+    name = Path(path).name.lower()
+    if name.endswith('.json'):
+        return 'JSON'
+    if 'ctest' in name or re.search(r'(?:^|[-_])test\.(?:log|stdout|stderr)$', name):
+        return 'TEST_LOG'
+    if name.endswith('.md'):
+        return 'REPORT'
+    return None
+
+
+def _archive_path(name, directory, tracked):
+    try:
+        _relative(name)
+    except _Malformed:
+        return None
+    candidates = {name, (directory / name).as_posix()}.intersection(tracked)
+    return next(iter(candidates)) if len(candidates) == 1 else None
+
+
+def _recover_archive(root, commit, scopes, prs, histories):
+    result = dict(status='NOT_REQUESTED', snapshot_sha=commit, entries=[], issues=[],
+                  current_run='NOT_RUN', formal_acceptance='UNKNOWN_NOT_INFERRED')
+    if not scopes:
+        return result
+    _require(len(scopes) <= 20, 'Select at most 20 evidence paths')
+    paths = sorted({str(_relative(path)) for path in scopes})
+    code, listing, _ = _git_optional(root, 'ls-tree', '-r', '-z', commit, '--',
+                                     *[f':(literal){path}' for path in paths])
+    if code:
+        result.update(status='UNKNOWN', issues=[dict(kind='EVIDENCE_TREE_UNAVAILABLE')])
+        return result
+    tracked = set()
+    for line in listing.split('\0'):
+        header, _, path = line.partition('\t')
+        if header.startswith(('100644 blob ', '100755 blob ')):
+            tracked.add(path)
+    issues = result['issues']
+    for path in paths:
+        if not any(item == path or item.startswith(path + '/') for item in tracked):
+            issues.append(dict(kind='EVIDENCE_PATH_UNAVAILABLE', path=path))
+    manifests = {item for item in tracked if Path(item).name == 'SHA256SUMS'}
+    # Project manifests can sit above a selected archive directory.
+    for path in paths:
+        manifests.update((parent / 'SHA256SUMS').as_posix() for parent in Path(path).parents)
+    selected = sorted(item for item in tracked if _archive_format(item))
+    if len(selected) > 400:
+        issues.append(dict(kind='EVIDENCE_LIST_TRUNCATED', total=len(selected), limit=400))
+    selected = selected[:400]
+    digests = {}
+    mentions = {}
+    contents = {}
+    outcomes = {}
+
+    for manifest in sorted(manifests):
+        raw = _archive_blob(root, commit, manifest)
+        if raw is None:
+            continue
+        for line in raw.decode('utf-8', errors='replace').splitlines():
+            match = re.fullmatch(r'([0-9a-f]{64})[ \t]+\*?(.+)', line)
+            if match:
+                target = _archive_path(match[2], Path(manifest).parent, tracked)
+                if target:
+                    digests.setdefault(target, set()).add((match[1], manifest))
+
+    def bind(path, sha, source, tasks=()):
+        if sha is None:
+            return
+        if not isinstance(sha, str) or not SHA.fullmatch(sha):
+            issues.append(dict(kind='INVALID_TESTED_SHA', path=path, source=source))
+            return
+        mentions.setdefault(path, set()).add((sha, source, tuple(sorted(tasks))))
+
+    for path in selected:
+        raw = _archive_blob(root, commit, path)
+        if raw is None:
+            issues.append(dict(kind='EVIDENCE_BLOB_UNAVAILABLE', path=path))
+            continue
+        contents[path] = raw
+        if _archive_format(path) != 'JSON':
+            text = raw.decode('utf-8', errors='replace')
+            if _archive_format(path) == 'TEST_LOG':
+                outcomes[path] = [
+                    dict(failed=int(failed), total=int(total))
+                    for failed, total in re.findall(r'(\d+) tests failed out of (\d+)', text)
+                ]
+            for sha in re.findall(r'(?i)(?:tested[_ ]commit|被测提交)[：:\t `=]*([0-9a-f]{40})\b', text):
+                bind(path, sha, path)
+            continue
+        try:
+            data = json.loads(raw, object_pairs_hook=_object)
+        except (ValueError, UnicodeError, RecursionError):
+            issues.append(dict(kind='INVALID_EVIDENCE_JSON', path=path))
+            continue
+        records = data if isinstance(data, list) else [data]
+        for record in records:
+            if not isinstance(record, dict):
+                continue
+            command = record.get('command')
+            runner = Path(command[0]).name if isinstance(command, list) and command and isinstance(command[0], str) else None
+            is_test_run = record.get('phase') in ('test', 'ctest') or runner == 'ctest'
+            sha = record.get('tested_commit')
+            if sha is None and is_test_run:
+                sha = record.get('implementation_commit', record.get('commit'))
+            tasks = record.get('task_ids')
+            tasks = tasks if isinstance(tasks, list) and all(isinstance(item, str) for item in tasks) else ()
+            bind(path, sha, path, tasks)
+            if type(record.get('exit_code')) is int:
+                outcomes.setdefault(path, []).append(dict(exit_code=record['exit_code']))
+            for field in ('stdout', 'stderr', 'artifact'):
+                artifact = record.get(field)
+                value = artifact.get('path') if isinstance(artifact, dict) else artifact
+                if not isinstance(value, str):
+                    continue
+                if field in ('stdout', 'stderr') and not isinstance(artifact, dict):
+                    if any(char in value for char in '\r\n') or Path(value).suffix.lower() not in (
+                        '.log', '.stdout', '.stderr', '.txt', '.json'
+                    ):
+                        continue
+                target = _archive_path(value, Path(path).parent, tracked)
+                if target is None:
+                    issues.append(dict(kind='REFERENCED_EVIDENCE_UNAVAILABLE', path=path, reference=value))
+                else:
+                    bind(target, sha, path, tasks)
+                    if isinstance(artifact, dict) and 'sha256' in artifact:
+                        expected = artifact['sha256']
+                        if isinstance(expected, str) and DIGEST.fullmatch(expected):
+                            digests.setdefault(target, set()).add((expected, path))
+                        else:
+                            issues.append(dict(kind='INVALID_EVIDENCE_DIGEST', path=target, source=path))
+
+    # Use the archived ledger, never the potentially newer working ledger.
+    journal = _archive_blob(root, commit, '.maef/progress.json')
+    try:
+        history = json.loads(journal, object_pairs_hook=_object).get('history', []) if journal else []
+        tests = history[-1]['snapshot']['tests'] if history else {}
+        if not isinstance(tests, dict):
+            raise ValueError('Archived tests is not an object')
+    except (ValueError, TypeError, KeyError, AttributeError, RecursionError):
+        tests = {}
+        issues.append(dict(kind='INVALID_ARCHIVED_LEDGER'))
+    for test in tests.values():
+        if not isinstance(test, dict) or not isinstance(test.get('artifact'), dict):
+            continue
+        artifact = test['artifact']
+        path = artifact.get('path')
+        if isinstance(path, str) and path in contents:
+            tasks = test.get('task_ids')
+            tasks = tasks if isinstance(tasks, list) and all(isinstance(item, str) for item in tasks) else ()
+            bind(path, test.get('commit'), '.maef/progress.json', tasks)
+            digest = artifact.get('sha256')
+            if isinstance(digest, str) and DIGEST.fullmatch(digest):
+                digests.setdefault(path, set()).add((digest, '.maef/progress.json'))
+
+    entries = result['entries']
+    for path, raw in contents.items():
+        digest = hashlib.sha256(raw).hexdigest()
+        expected = digests.get(path, set())
+        digest_status = 'MATCH' if expected and {value for value, _ in expected} == {digest} else (
+            'MISMATCH' if expected else 'UNKNOWN')
+        sha_mentions = sorted(mentions.get(path, ()))
+        shas = {sha for sha, _, _ in sha_mentions}
+        links = []
+        for sha in sorted(shas):
+            known_prs = [n for n, data in histories.items() if sha in data['commit_shas']]
+            related = {pr['number'] for pr in prs if 'number' in pr and
+                       sha in (pr.get('headRefOid'), (pr.get('mergeCommit') or {}).get('oid'))}
+            local = _git_optional(root, 'cat-file', '-e', f'{sha}^{{commit}}')[0] == 0
+            links.append(dict(sha=sha, status='RESOLVED' if local or known_prs or related else 'UNKNOWN',
+                              pr_numbers=sorted(set(known_prs) | related), git_object_available=local))
+        code, last, _ = _git_optional(root, 'log', '-1', '--format=%H', commit, '--', f':(literal){path}')
+        archive_sha = last.strip() if code == 0 and SHA.fullmatch(last.strip()) else None
+        archive_prs = {pr['number'] for pr in prs if archive_sha and 'number' in pr and
+                       archive_sha == (pr.get('mergeCommit') or {}).get('oid')}
+        archive_prs.update(number for number, history in histories.items() if archive_sha in history['commit_shas'])
+        entries.append(dict(path=path, format=_archive_format(path), kind='HISTORICAL_ARCHIVE',
+                            recorded_observations=outcomes.get(path, []), archive_sha=archive_sha, archive_pr_numbers=sorted(archive_prs), sha256=digest,
+                            digest_status=digest_status, digest_sources=sorted(source for _, source in expected),
+                            tested_commits=links, tested_commit_sources=sorted({source for _, source, _ in sha_mentions}),
+                            task_ids=sorted({task for _, _, tasks in sha_mentions for task in tasks}),
+                            status=('CONFLICT' if digest_status == 'MISMATCH' or len(shas) > 1 else
+                                    'LINKED' if digest_status == 'MATCH' and len(links) == 1 and
+                                    links[0]['status'] == 'RESOLVED' else 'UNKNOWN')))
+    result['status'] = 'PARTIAL' if entries and (issues or any(e['status'] != 'LINKED' for e in entries)) else (
+        'AVAILABLE' if entries else 'UNKNOWN')
+    return result
+
+
+def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_commit=None):
     try:
         root = _root(project)
         progress_state, progress_info = _progress_state(root)
@@ -941,6 +1218,12 @@ def recover(project, remote=False):
         worktrees = _worktrees(root)
         remote_refs = _remote_refs(root)
         pull_request_data = _pull_requests(root, bool(remote))
+        _require(len(pr_numbers) <= 20 and all(type(n) is int and n > 0 for n in pr_numbers),
+                 'Select at most 20 positive PR numbers')
+        _require(evidence_commit is None or (evidence_paths and isinstance(evidence_commit, str) and
+                 SHA.fullmatch(evidence_commit)), '--evidence-commit requires evidence paths and a full SHA')
+        _require(not pr_numbers or remote, '--pr requires --remote')
+        histories = _pr_history(pull_request_data, pr_numbers)
         with _remote_snapshot(root, bool(remote)) as (objects, live_refs, ref_query):
             checked_remotes = {item['remote'] for item in ref_query['remotes'] if item['status'] == 'AVAILABLE'}
             comparison_refs = live_refs + [
@@ -959,7 +1242,9 @@ def recover(project, remote=False):
             changed_handover = _choose_record(handover_sources)
             project_status = _choose_record(status_sources)
             handover_consistency = _handover_consistency(root, changed_handover, branches, comparison_refs,
-                                                         pull_request_data['items'], objects=objects)
+                                                         pull_request_data['items'], objects=objects, histories=histories)
+            archive = _recover_archive(objects, evidence_commit or live_main or head, evidence_paths,
+                                       pull_request_data['items'], histories)
         stale = []
         for ident, task in snapshot['tasks'].items():
             commit = task['implementation_commit']
@@ -1005,7 +1290,8 @@ def recover(project, remote=False):
             ref_query['status'] != 'AVAILABLE' or
             any(item['object_status'] != 'AVAILABLE' for item in ref_query['remotes'])
         )
-        blocked = blocked or ambiguous or refs_unverified or bool(handover_consistency['conflicts'])
+        requested_pr_unknown = any(value['status'] != 'AVAILABLE' for value in histories.values())
+        blocked = blocked or ambiguous or refs_unverified or requested_pr_unknown or bool(handover_consistency['conflicts'])
         status = 'RECOVERY_INFO_ONLY' if no_ledger else ('NEEDS_REVALIDATION' if blocked else 'RECOVERED')
         authorization_refs = [{'change_id': ident, 'status': value['status'], 'source_ref': value['source_ref'],
                                'authenticated': False} for ident, value in snapshot['changes'].items()]
@@ -1031,7 +1317,7 @@ def recover(project, remote=False):
                     repository_root=str(root), checkpoint=point,
                     task_stages={k: v['stage'] for k, v in snapshot['tasks'].items()},
                     test_results={k: v['result'] for k, v in snapshot['tests'].items()},
-                    test_evidence=test_evidence, stale_tests=stale_tests,
+                    test_evidence=test_evidence, historical_evidence=archive, stale_tests=stale_tests,
                     stale_tasks=sorted(stale), dirty_paths=dirty_paths, issues=issues,
                     progress_ledger=progress_info,
                     actual_development=dict(current_branch=current_branch, head=head, dirty_paths=dirty_paths,
@@ -1042,7 +1328,7 @@ def recover(project, remote=False):
                                      ref_query=ref_query, live_refs=live_refs,
                                      other_device_results='UNKNOWN',
                                      pull_requests=pull_request_data['items'],
-                                     pull_request_query=pull_request_data, tracking_refs=remote_refs,
+                                     pull_request_query=pull_request_data, pr_commit_history=histories, tracking_refs=remote_refs,
                                      local_fetch=local_fetch,
                                      branch_sync=[{key: item.get(key) for key in ('name', 'upstream', 'sync_state',
                                                                                  'ahead_of_cached_upstream', 'behind_cached_upstream',
