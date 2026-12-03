@@ -65,7 +65,7 @@
     "skills/maef-native-development/references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
     "skills/maef-native-development/references/maef-tools.md": "ae3466dc5a5a2f82b64277a942a0fa24f483bcfbdbf8b4301450aa68716772ed",
     "skills/maef-native-development/references/progress.md": "356888ff3f790a8434767827a01c0a83b65c6cb326618bdd621432937c01caf6",
-    "skills/maef-native-development/references/startup.md": "1a6f3b05e86f3bd13532c9a8c9fc0bde63ccf5fd1e35df1969624c574f12d7e6"
+    "skills/maef-native-development/references/startup.md": "bee3a09d9addf51f9b57dfbcc1ea7e88d0925296bb9efb27a4d9a046a728ad27"
   },
-  "review_note": "复核历史证据、SHA 角色、PR 查询暂不可用的重试与内联日志边界。"
+  "review_note": "Generalized the existing startup reference for vision-led bootstrap and non-authorizing stage-authorization proposals; retained existing project-analysis and recovery flow."
 }
