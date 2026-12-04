@@ -16,7 +16,7 @@
 | 活动 | 提交/基线 | 命令与退出码 | 实际结果/证据 |
 | --- | --- | --- | --- |
 | 接管与授权范围复核 | PR #39 head `f8feec2...`；main `2f7f1a8...` | 只读检查 | 尚未运行测试或修改代码；本报告及任务/状态/交接已记录接管检查点。 |
-| 复跑最新 main 基线 | `2f7f1a85bb845ce21ce0a7bcad5d38df11be8c42` | `PYTHONPATH=src python3.11 -m pytest -q tests/test_progress.py::ProgressTests::test_worktree_ahead_of_remote_is_reported_without_switching`（exit 1） | 同一 `StopIteration` 在路径字符串相等断言复现；标准输出/回溯见本报告记录的终端执行结果；下一步在功能分支以仅测试路径规范化比较修复。 |
+| 复跑最新 main 基线 | `2f7f1a85bb845ce21ce0a7bcad5d38df11be8c42` | `PYTHONPATH=src python3.11 -m pytest -q tests/test_progress.py::ProgressTests::test_worktree_ahead_of_remote_is_reported_without_switching`（exit 1） | 同一 `StopIteration` 在路径字符串相等断言复现；完整标准输出/回溯见`worktree-main-baseline.stdout`。 |
 | 修复后直接场景（首轮） | 实现提交 `a71320f89b6cbfd2684a9e7ad49e88010ad1bb42` | `PYTHONPATH=src /private/tmp/maef-pr39-venv/bin/python -m pytest -q tests/test_progress.py::ProgressTests::test_worktree_ahead_of_remote_is_reported_without_switching`（exit 0） | 1项通过，验证路径规范化定位、分支/HEAD/CLEAN状态、ahead=1和恢复调用不改变现场；独立评审指出还需补DIRTY状态，见最终迭代。 |
 | 修复后直接场景（最终代码） | `026a25fdd9dd87813ddb458640915c6c4ff956bb` | `PYTHONPATH=src /private/tmp/maef-pr39-venv/bin/python -m pytest -q tests/test_progress.py::ProgressTests::test_worktree_ahead_of_remote_is_reported_without_switching`（exit 0） | 1项通过；验证路径规范化、clean与dirty链接worktree报告、路径和内容、分支/HEAD，以及两次恢复前后主/链接仓库状态不变。 |
 | 进度模块回归（最终代码） | `026a25fdd9dd87813ddb458640915c6c4ff956bb` | `PYTHONPATH=src /private/tmp/maef-pr39-venv/bin/python -m pytest -q tests/test_progress.py`（exit 0） | 41项通过、10 subtests；原始输出附于`final-validation.txt`。 |
@@ -43,8 +43,17 @@
 
 ## 实现边界与闭环状态
 
-本次只改 `tests/test_progress.py` 的Worktree测试；不改 `src/maef`，不改Schema、Skill、UIM或用户配置。MAEF自身REQ-001仍 `PROPOSED`；本次只提供FA-T06授权子范围的实现/测试记录。独立Reviewer发现的问题已补齐并通过本地最终测试。最终HEAD尚需独立复审、GitHub CI、主线集成及恢复核验。
+本次只改 `tests/test_progress.py` 的Worktree测试及MAEF项目记录；不改 `src/maef`、Schema、Skill、UIM或用户配置。FA-T06的实现、测试、独立复核、PR集成和合并后CI均已完成；MAEF自身REQ-001仍`PROPOSED`。尚未由另一个ChatGPT新会话独立核验本交接恢复点；此局部试点也不能证明任意宿主已自动加载Skill或代表REQ-001整体验收。
 
-## 尚未完成
+## 尚待后续核验
 
-最终实现SHA `026a25fdd9dd87813ddb458640915c6c4ff956bb` 的本地测试完成；独立Reviewer正在复核该提交，PR最新head CI待完成。满足门禁后按既有授权合并，并在主线保存验证结果、集成状态和恢复检查点。REQ-001仍为 `PROPOSED`；本次闭环试验不等于需求整体验收，也不证明任意ChatGPT新会话自动恢复。
+请独立ChatGPT新会话按HANDOVER所列最小入口核对需求授权、实现与验证SHA、失败记录、PR集成状态、剩余边界和下一步。本会话未伪装完成该独立检查；REQ-001仍保持`PROPOSED`。
+
+## 集成与恢复检查点
+
+- PR #39 目标`main`，head `605613e91e22c3f7ebda489f2f4c7cc2fd3040fc`，通过仓库允许的Squash方式合并；merge commit及合并后当前main为`9689fc60bc71778252fecabd9a401ef37e66ae43`。PR有效内容包含原授权/来源/REQ关联以及本轮测试修复与证据，没有覆盖前序成果。
+- PR head的七项必需检查（Python base/contracts 3.11/3.12/3.13及document-contract）全部成功；独立Reviewer检查实现SHA `026a25fdd9dd87813ddb458640915c6c4ff956bb` 和最终head `605613e...`，结论无阻断。GitHub正式review submissions为空、review thread为0；main保护要求正式账户批准数0，conversation resolution启用；未绕过保护。
+- 合并后main CI：run `47380270027`（MAEF Python CI）和`47380270164`（MAEF Docs）均completed/success。保护与合并数据快照保存在`github-integration.json`。
+- 合并检查点记录在基于main `9689fc60bc71778252fecabd9a401ef37e66ae43` 的后续文档分支上准备；`git diff --check` exit 0，`python3.11 -m json.tool quality/reports/requirement-management-20261205/github-integration.json` exit 0。该更新不变更运行代码，后续通过独立PR集成。
+- 项目需求状态仅更新FA-T06子范围为实现/验证/集成完成；REQ-001整体保持`PROPOSED`。当前未完成项是独立ChatGPT新会话按HANDOVER入口核验恢复准确性；本会话没有冒充该独立试验。
+- 下一会话入口：`AGENTS.md`、`CONTEXT.md`、`PROJECT_STATUS.md`、`HANDOVER.md`，之后只读`management/tasks/DEVLOOP-001-实施与验收计划.md`中FA-T06、`docs/requirements/README.md`的REQ-001及本目录的`fa-t06-closure.md`、`final-validation.txt`、`github-integration.json`。复核授权、测试结果/失败、评审、PR合并、下一步及局部结果边界，不需全量源码审计。

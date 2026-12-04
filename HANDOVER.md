@@ -1,8 +1,10 @@
 # MAEF 当前交接检查点
 
-## 最新检查点：FA-T06 最小修复已验证，待PR集成
+## 最新检查点：FA-T06 已合并，待独立新会话核验
 
-PR #39 `docs/fa-t06-authorized` 已接续，原head `f8feec2dae83f82048b4a1d9edd04e969ed1d3ff`；授权与任务记录均保留。最新main复跑原测试仍以路径字符串断言触发`StopIteration`。独立复核提出的DIRTY状态和调用后链接分支检查已补入；最终实现提交`026a25fdd9dd87813ddb458640915c6c4ff956bb`定向1项、进度模块41项/10 subtests、全量229项/38 subtests、Skill同步和补丁检查通过，无运行时修改。首次全量测试缺PyYAML导致收集失败，安装项目声明的contracts依赖后完整通过。当前需提交最终证据、最终Head独立复审、PR最新head CI，再按既有授权集成。证据见`quality/reports/requirement-management-20261205/fa-t06-closure.md`及`final-validation.txt`。工作树在`/private/tmp/maef-pr39-work`，桌面旧目录未改。REQ-001整体仍PROPOSED；不得改运行时实现或消费项目。
+PR #39 `docs/fa-t06-authorized` 已按精确 head `605613e91e22c3f7ebda489f2f4c7cc2fd3040fc` 合入 main；Squash merge commit/current main `9689fc60bc71778252fecabd9a401ef37e66ae43`。七项PR必需检查、合并后 `MAEF Python CI` 和 `MAEF Docs` 均成功；独立Reviewer复核最终实现/证据，无阻断。只修改Worktree测试和MAEF项目记录；运行时源码、Skill、Schema、UIM及产品数据未变。最终实现SHA `026a25fdd9dd87813ddb458640915c6c4ff956bb` 的定向1项、进度模块41项/10 subtests、全量229项/38 subtests通过。原始失败、依赖缺失及修复输出在`quality/reports/requirement-management-20261205/`，GitHub集成快照为`github-integration.json`。本次FA-T06编码/验证/评审/集成闭环已记录；独立ChatGPT新会话尚未运行，后续可按下列恢复入口核验，不把此项或局部试点当作REQ-001整体验收。
+
+新会话恢复顺序：先读根 `AGENTS.md`、`CONTEXT.md`、`PROJECT_STATUS.md`、本文件；再读 `management/tasks/DEVLOOP-001-实施与验收计划.md` 的 FA-T06、`docs/requirements/README.md` 的 REQ-001、`quality/reports/requirement-management-20261205/fa-t06-closure.md`、`final-validation.txt` 和 `github-integration.json`。只核验已声明的授权、测试/失败证据、评审、PR合并和未完成项；不要求重新扫描全仓。REQ-001整体仍PROPOSED。
 
 统一报告：`quality/reports/requirement-management-20261205/fa-t06-closure.md`；授权与验收：`management/tasks/DEVLOOP-001-实施与验收计划.md` 的 FA-T06。
 

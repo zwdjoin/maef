@@ -1,0 +1,43 @@
+{
+  "pull_request": 39,
+  "repository": "zwdjoin/maef",
+  "base_branch": "main",
+  "base_sha": "2f7f1a85bb845ce21ce0a7bcad5d38df11be8c42",
+  "pr_head_sha": "605613e91e22c3f7ebda489f2f4c7cc2fd3040fc",
+  "state": "MERGED",
+  "merge_method": "squash",
+  "merge_commit_sha": "9689fc60bc71778252fecabd9a401ef37e66ae43",
+  "main_sha_after_merge": "9689fc60bc71778252fecabd9a401ef37e66ae43",
+  "pr_required_checks": {
+    "base (3.11)": "success",
+    "base (3.12)": "success",
+    "base (3.13)": "success",
+    "contracts (3.11)": "success",
+    "contracts (3.12)": "success",
+    "contracts (3.13)": "success",
+    "document-contract": "success"
+  },
+  "post_merge_actions": [
+    {"run_id": 47380270027, "name": "MAEF Python CI", "status": "completed", "conclusion": "success"},
+    {"run_id": 47380270164, "name": "MAEF Docs", "status": "completed", "conclusion": "success"}
+  ],
+  "independent_review": {
+    "reviewed_implementation_sha": "026a25fdd9dd87813ddb458640915c6c4ff956bb",
+    "reviewed_final_pr_head": "605613e91e22c3f7ebda489f2f4c7cc2fd3040fc",
+    "conclusion": "no_blockers",
+    "github_account_review_submission": false,
+    "unresolved_review_threads": 0
+  },
+  "main_branch_protection": {
+    "required_checks": [
+      "base (3.11)", "base (3.12)", "base (3.13)",
+      "contracts (3.11)", "contracts (3.12)", "contracts (3.13)",
+      "document-contract"
+    ],
+    "required_approving_review_count": 0,
+    "conversation_resolution_required": true,
+    "force_push_allowed": false
+  },
+  "scope": "test and project records only; no runtime code, Skill, Schema, UIM, or production data changed",
+  "remaining": "independent ChatGPT new-session recovery check is prepared but not performed; REQ-001 remains PROPOSED"
+}

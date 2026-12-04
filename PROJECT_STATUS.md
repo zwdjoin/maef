@@ -1,8 +1,8 @@
 # MAEF 项目状态
 
-## 2026-12-05 FA-T06 Worktree 测试修复（本地验证完成，集成待完成）
+## 2026-12-05 FA-T06 Worktree 恢复闭环（主线已集成，新会话核验待做）
 
-PR #39 已核对并由 Codex 接续：base main，原 head `f8feec2dae83f82048b4a1d9edd04e969ed1d3ff`，保留既有授权、REQ-001关联与交接提交。最新 main `2f7f1a85bb845ce21ce0a7bcad5d38df11be8c42` 上原失败再次复现。独立复核指出的DIRTY状态与调用后链接分支检查已补入；最终实现提交 `026a25fdd9dd87813ddb458640915c6c4ff956bb` 上定向1项、进度模块41项/10 subtests、全量229项/38 subtests、Skill同步和补丁检查均通过，未改运行时代码。首次全量收集缺PyYAML(exit 2)，在隔离contracts环境补齐依赖后重跑通过。原始输出、review与最终验证见 `quality/reports/requirement-management-20261205/fa-t06-closure.md`。待最终独立复审、PR head CI及集成；REQ-001整体仍PROPOSED。
+PR #39 复用用户批准的 FA-T06 并已合入 main。原失败在基线复现；最小修改仅规范化测试路径比较，覆盖 clean/dirty 链接 worktree、分支/HEAD/路径/ahead=1 和恢复前后状态不变。最终实现提交 `026a25fdd9dd87813ddb458640915c6c4ff956bb` 的定向、进度和全量测试均通过；独立Reviewer复核实现及最终PR head `605613e91e22c3f7ebda489f2f4c7cc2fd3040fc`，无阻断。PR七项检查和合并后主线 Python/Docs CI全部成功。PR合并提交及当前main均为 `9689fc60bc71778252fecabd9a401ef37e66ae43`。本次未改运行时代码、Skill、Schema、UIM或产品数据。命令、失败和修复输出见 `quality/reports/requirement-management-20261205/fa-t06-closure.md`、`final-validation.txt`；GitHub检查快照见 `github-integration.json`。待独立ChatGPT新会话仅按恢复入口核对工程/授权/证据，REQ-001整体仍PROPOSED。
 
 ## 2026-12-05 PR #37 已集成：研发成果持续记录规则
 
