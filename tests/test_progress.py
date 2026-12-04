@@ -236,10 +236,36 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(self.git('branch', '--show-current'), 'main')
         self.assertEqual(self.git('rev-parse', 'HEAD'), main_head_before)
         self.assertEqual(self.git('status', '--porcelain'), main_status_before)
+        self.assertEqual(subprocess.run(['git', '-C', str(linked), 'branch', '--show-current'], check=True,
+                                        capture_output=True, text=True).stdout.strip(), 'feature/worktree')
         self.assertEqual(subprocess.run(['git', '-C', str(linked), 'rev-parse', 'HEAD'], check=True,
                                         capture_output=True, text=True).stdout.strip(), linked_head_before)
         self.assertEqual(subprocess.run(['git', '-C', str(linked), 'status', '--porcelain'], check=True,
                                         capture_output=True, text=True).stdout.strip(), linked_status_before)
+
+        dirty_file = linked / 'src/dirty path.py'
+        dirty_file.write_text('uncommitted = True\n')
+        linked_dirty_before = subprocess.run(['git', '-C', str(linked), 'status', '--porcelain'], check=True,
+                                             capture_output=True, text=True).stdout.strip()
+        dirty_recovered = progress.recover(str(self.root))
+        dirty_worktree = next(
+            item for item in dirty_recovered['actual_development']['worktrees']
+            if Path(item['path']).resolve() == linked.resolve()
+        )
+        self.assertEqual(dirty_worktree['branch'], 'feature/worktree')
+        self.assertEqual(dirty_worktree['HEAD'], linked_head_before)
+        self.assertEqual(dirty_worktree['status'], 'DIRTY')
+        self.assertEqual(dirty_worktree['dirty_paths'], ['src/dirty path.py'])
+        self.assertEqual(dirty_file.read_text(), 'uncommitted = True\n')
+        self.assertEqual(self.git('branch', '--show-current'), 'main')
+        self.assertEqual(self.git('rev-parse', 'HEAD'), main_head_before)
+        self.assertEqual(self.git('status', '--porcelain'), main_status_before)
+        self.assertEqual(subprocess.run(['git', '-C', str(linked), 'branch', '--show-current'], check=True,
+                                        capture_output=True, text=True).stdout.strip(), 'feature/worktree')
+        self.assertEqual(subprocess.run(['git', '-C', str(linked), 'rev-parse', 'HEAD'], check=True,
+                                        capture_output=True, text=True).stdout.strip(), linked_head_before)
+        self.assertEqual(subprocess.run(['git', '-C', str(linked), 'status', '--porcelain'], check=True,
+                                        capture_output=True, text=True).stdout.strip(), linked_dirty_before)
 
     def test_remote_tracking_only_feature_is_discovered(self):
         bare = Path(self.tmp.name) / 'remote-only.git'

@@ -70,7 +70,7 @@ DL-01/DEP-FIX可先行准备实现，不把所有工作笼统等待全部ADR；�
 
 FA-T06沿用记录 Worktree 探测测试失败，不另建重复缺陷项。历史干净基线 `5932470082fd395af48663df60e404d5f34b0bf4` 与需求管理分支均因 `StopIteration` 失败；原始输出见 `quality/reports/requirement-management-20261204/worktree-baseline.txt` 和 `worktree-current.txt`。对当前 main `9a206b50cb9fb9a5d27dddc57a9d092b59c77494` 再执行后同样退出1，但独立临时Git复现表明恢复结果确实包含链接worktree，失败由测试以原始 `/var/...` 字符串匹配实现返回的 `/private/var/...` 规范化路径导致。当前证据指向测试比较缺陷，尚未修复；新输出见 `worktree-main-9a206b5.txt` 和 `worktree-main-9a206b5-path-normalization.txt`。最小候选范围是仅规范化测试两侧路径后比较；若进一步证据显示恢复结果字段缺失或错误，再考虑运行时代码。不得删测、豁免或修改运行时代码掩盖失败。
 
-该缺陷仍属于候选 FA-T06 的验证准备，不代表获得修复授权。建议验收：同一 macOS `/var`→`/private/var` 路径别名及含空格路径下，`progress recover` 能报告链接worktree路径、分支、HEAD及干净/脏状态；`progress check` 的分支关系报告 `ahead_of_cached_upstream=1` / `AHEAD_OF_CACHED_UPSTREAM`；调用前后主分支不切换、两个worktree的HEAD及工作区状态不变；定向测试通过且保留原始失败证据。需要时由独立隔离夹具验证错误common-dir仍被拒绝，不连接真实项目。
+以下“候选/未授权”是授权前历史记述，现由下方 FA-T06 授权小节取代。验收所需分支同步字段由 `maef progress recover` 返回的 `mainline_integration.branch_sync` 提供（不是 `progress check`）；要求同一 macOS `/var`→`/private/var` 路径别名及含空格路径下，能报告链接worktree路径、分支、HEAD及干净/脏状态、ahead=1；调用前后主分支不切换、两个worktree的HEAD及工作区状态不变；定向测试通过且保留原始失败证据。必要时用独立隔离夹具检查错误common-dir仍被拒绝，不连接真实项目。
 
 
 ### FA-T06 最小修复与真实研发闭环实施授权
@@ -86,6 +86,7 @@ FA-T06沿用记录 Worktree 探测测试失败，不另建重复缺陷项。历�
 
 - 当前批次：已从最新 `origin/main`（`2f7f1a85bb845ce21ce0a7bcad5d38df11be8c42`）接续 PR #39 分支 `docs/fa-t06-authorized`，head `f8feec2dae83f82048b4a1d9edd04e969ed1d3ff`；分支相对 main 仅增加本授权与任务交接记录，没有覆盖其他成果。
 - 已完成活动：读取当前 Skill、授权记录、历史失败输出和 PR 变更；确认测试断言以原始路径字符串匹配，而 `progress.recover` 返回规范化绝对路径。根因仍限定为测试比较问题，运行时代码无需修改。
-- 已实施与验证：最新 main `2f7f1a85bb845ce21ce0a7bcad5d38df11be8c42` 上原用例再次复现 `StopIteration`（exit 1）；仅将测试两侧路径解析后比较，并加强分支、HEAD、干净状态、ahead=1及调用前后现场不变断言。定向测试1项、`tests/test_progress.py` 41项和全量pytest 229项+38 subtests通过。初次全量测试因测试环境未装可选PyYAML而收集失败(exit 2)，在隔离venv安装`.[contracts]`及pytest后完整重跑成功；详情含原始输出见统一验证报告。
-- 当前状态：实现提交 `a71320f89b6cbfd2684a9e7ad49e88010ad1bb42` 已完成提交后全量复验（229项+38 subtests通过，Skill同步及补丁检查通过）；待提交验证检查点、推送、独立技术复核、PR最新head CI及集成。运行时代码未改；REQ-001整体仍PROPOSED。
+- 首轮实现与验证：提交 `a71320f89b6cbfd2684a9e7ad49e88010ad1bb42` 后全量229项+38 subtests通过；独立Reviewer确认修复方式合理，但指出授权要求的DIRTY状态和调用后链接worktree分支回读尚缺。此意见在阻断关闭前不合并。
+- 本次修复范围仍限定于 `tests/test_progress.py`：已补充脏文件路径、内容、dirty_paths与DIRTY状态，以及调用后链接worktree分支核对；更新 `progress recover` 的字段来源说明。正在重跑最终版本测试，结果将绑定新的测试提交并在报告记录。
+- 当前状态：代码和本地最终验证、独立复审复核、PR最新head CI、集成待完成。运行时代码未改；REQ-001整体仍PROPOSED。
 - 本批统一验证报告：`quality/reports/requirement-management-20261205/fa-t06-closure.md`。后续每次基线、修复、测试、复核、PR/CI/集成结果均追加到该报告并回写本任务及状态/交接；失败原输出保留。
