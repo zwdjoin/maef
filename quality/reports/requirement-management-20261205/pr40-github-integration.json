@@ -1,0 +1,48 @@
+{
+  "pull_request": 40,
+  "repository": "zwdjoin/maef",
+  "base_branch": "main",
+  "pr_head_sha": "043ce3ef74c8d4b738c838f2fe5ca351aafae0dd",
+  "state": "MERGED",
+  "merge_method": "squash",
+  "merge_commit_sha": "037e53b61536b8f59e3cf0d77f2ac0658d1bf6f5",
+  "main_sha_after_merge": "037e53b61536b8f59e3cf0d77f2ac0658d1bf6f5",
+  "initial_ci_failure": {
+    "run_id": 47381273063,
+    "cause": "consumer-neutrality test found a consumer project name in PROJECT_STATUS.md and HANDOVER.md",
+    "handling": "Kept the test unchanged; changed only those references to generic wording"
+  },
+  "pr_required_checks": {
+    "base (3.11)": "success",
+    "base (3.12)": "success",
+    "base (3.13)": "success",
+    "contracts (3.11)": "success",
+    "contracts (3.12)": "success",
+    "contracts (3.13)": "success",
+    "document-contract": "success"
+  },
+  "post_merge_actions": [
+    {
+      "run_id": 47383060349,
+      "name": "MAEF Python CI",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run_id": 47383060097,
+      "name": "MAEF Docs",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "local_validation": {
+    "command": "python -m unittest discover -s tests -p test_maef.py -v",
+    "result": "passed",
+    "full_suite_command": "python -m pytest -q tests",
+    "full_suite_result": "229 passed, 38 subtests passed",
+    "diff_check": "passed",
+    "consumer_name_scan": "passed"
+  },
+  "unresolved_review_threads": 0,
+  "scope": "status and handover records plus validation evidence only; no runtime code changed"
+}

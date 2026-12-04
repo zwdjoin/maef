@@ -4,7 +4,7 @@
 
 PR #39 `docs/fa-t06-authorized` 已按精确 head `605613e91e22c3f7ebda489f2f4c7cc2fd3040fc` 合入 main；Squash merge commit/current main `9689fc60bc71778252fecabd9a401ef37e66ae43`。七项PR必需检查、合并后 `MAEF Python CI` 和 `MAEF Docs` 均成功；独立Reviewer复核最终实现/证据，无阻断。只修改Worktree测试和MAEF项目记录；运行时源码、Skill、Schema、消费项目及产品数据未变。最终实现SHA `026a25fdd9dd87813ddb458640915c6c4ff956bb` 的定向1项、进度模块41项/10 subtests、全量229项/38 subtests通过。原始失败、依赖缺失及修复输出在`quality/reports/requirement-management-20261205/`，GitHub集成快照为`github-integration.json`。本次FA-T06编码/验证/评审/集成闭环已记录；独立ChatGPT新会话尚未运行，后续可按下列恢复入口核验，不把此项或局部试点当作REQ-001整体验收。
 
-PR #40 首次CI发现通用状态文档包含消费项目专名，触发 `test_core_and_default_templates_are_consumer_neutral`。失败输出归档于 `quality/reports/requirement-management-20261205/pr40-consumer-neutrality-ci-failure.txt`；已将记录改为通用表述，等待新提交的CI复核。
+PR #40 `codex/fa-t06-merge-checkpoint` head `043ce3ef74c8d4b738c838f2fe5ca351aafae0dd` 已合入 main，合并提交为 `037e53b61536b8f59e3cf0d77f2ac0658d1bf6f5`。首次 CI 因通用状态文档含消费项目专名而失败；保持测试门禁不变，仅修正文案。修订后的 PR 检查、合并后主线 Python CI 与文档检查均通过；失败摘录及本地全量229项/38 subtests通过的输出均归档在 `quality/reports/requirement-management-20261205/`。集成检查快照见 `pr40-github-integration.json`。
 
 新会话恢复顺序：先读根 `AGENTS.md`、`CONTEXT.md`、`PROJECT_STATUS.md`、本文件；再读 `management/tasks/DEVLOOP-001-实施与验收计划.md` 的 FA-T06、`docs/requirements/README.md` 的 REQ-001、`quality/reports/requirement-management-20261205/fa-t06-closure.md`、`final-validation.txt` 和 `github-integration.json`。只核验已声明的授权、测试/失败证据、评审、PR合并和未完成项；不要求重新扫描全仓。REQ-001整体仍PROPOSED。
 
