@@ -2,7 +2,7 @@
 
 ## 2026-12-05 FA-T06 Worktree 测试修复（本地验证完成，集成待完成）
 
-PR #39 已核对并由 Codex 接续：base main，原 head `f8feec2dae83f82048b4a1d9edd04e969ed1d3ff`，保留既有授权、REQ-001关联与交接提交。最新 main `2f7f1a85bb845ce21ce0a7bcad5d38df11be8c42` 上原失败再次复现。首轮修复提交 `a71320f89b6cbfd2684a9e7ad49e88010ad1bb42` 的全量229项及38 subtests通过；独立复核认为路径规范化合理，但指出尚缺DIRTY状态和调用后链接分支断言。已在当前未推送迭代补齐两项，正重跑最终版本测试，未改运行时代码。首次全量收集缺PyYAML(exit 2)，在隔离contracts环境补齐依赖后首轮重跑成功。原始输出、审查发现和最终验证见 `quality/reports/requirement-management-20261205/fa-t06-closure.md`。REQ-001整体仍PROPOSED。
+PR #39 已核对并由 Codex 接续：base main，原 head `f8feec2dae83f82048b4a1d9edd04e969ed1d3ff`，保留既有授权、REQ-001关联与交接提交。最新 main `2f7f1a85bb845ce21ce0a7bcad5d38df11be8c42` 上原失败再次复现。独立复核指出的DIRTY状态与调用后链接分支检查已补入；最终实现提交 `026a25fdd9dd87813ddb458640915c6c4ff956bb` 上定向1项、进度模块41项/10 subtests、全量229项/38 subtests、Skill同步和补丁检查均通过，未改运行时代码。首次全量收集缺PyYAML(exit 2)，在隔离contracts环境补齐依赖后重跑通过。原始输出、review与最终验证见 `quality/reports/requirement-management-20261205/fa-t06-closure.md`。待最终独立复审、PR head CI及集成；REQ-001整体仍PROPOSED。
 
 ## 2026-12-05 PR #37 已集成：研发成果持续记录规则
 
