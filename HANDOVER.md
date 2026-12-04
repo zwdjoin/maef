@@ -1,5 +1,11 @@
 # MAEF 当前交接检查点
 
+## 2026-12-04 最新文档检查点：持续记录
+
+- 独立 ChatGPT 新会话产品规划恢复通过报告评审，基线 `9a206b50cb9fb9a5d27dddc57a9d092b59c77494`；报告摘要、边界及新增持续记录要求见 `docs/requirements/README.md` 的 REQ-001。此结论更新下方旧待验证状态。
+- 本批由 ChatGPT 在 `docs/continuous-recording` 分支保存，未直接修改 main；恢复时查询实际 PR、head、CI 和合并状态。未检查本地工程现场，未重跑产品测试。
+- 下一步：Codex 复用现有 Skill/startup/progress 落实每项成果完成后的记录义务、失败及中断检查点，验证无需提醒的状态回写；按项目授权和门禁集成。REQ-001 整体仍为 PROPOSED；FA-T06 修复及消费项目实施不因本记录自动获授权。
+
 ## 2026-12-04 当前：通用需求管理已集成，转入真实应用验证
 
 - PR #33 最终 head `2ad70a53d841fc32aed33d9cf4493727994fd3af` 已合入 main，merge commit 为 `8fcb34fb72188f9d6ddb229f477a28c48f46ac6b`。PR #32 原始提交 `fb15621b8e1725e8794e5c22233b08b9795068af` 是 main 的祖先，GitHub 已将 #32 与 #33 均标记为 MERGED；两者共用同一 REQ-001 条目，没有第二套需求权威。
