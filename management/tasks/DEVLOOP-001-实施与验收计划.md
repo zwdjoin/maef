@@ -70,4 +70,23 @@ DL-01/DEP-FIX可先行准备实现，不把所有工作笼统等待全部ADR；�
 
 FA-T06沿用记录 Worktree 探测测试失败，不另建重复缺陷项。历史干净基线 `5932470082fd395af48663df60e404d5f34b0bf4` 与需求管理分支均因 `StopIteration` 失败；原始输出见 `quality/reports/requirement-management-20261204/worktree-baseline.txt` 和 `worktree-current.txt`。对当前 main `9a206b50cb9fb9a5d27dddc57a9d092b59c77494` 再执行后同样退出1，但独立临时Git复现表明恢复结果确实包含链接worktree，失败由测试以原始 `/var/...` 字符串匹配实现返回的 `/private/var/...` 规范化路径导致。当前证据指向测试比较缺陷，尚未修复；新输出见 `worktree-main-9a206b5.txt` 和 `worktree-main-9a206b5-path-normalization.txt`。最小候选范围是仅规范化测试两侧路径后比较；若进一步证据显示恢复结果字段缺失或错误，再考虑运行时代码。不得删测、豁免或修改运行时代码掩盖失败。
 
-该缺陷仍属于候选 FA-T06 的验证准备，不代表获得修复授权。建议验收：同一 macOS `/var`→`/private/var` 路径别名及含空格路径下，`progress recover` 能报告链接worktree路径、分支、HEAD及干净/脏状态；`progress check` 的分支关系报告 `ahead_of_cached_upstream=1` / `AHEAD_OF_CACHED_UPSTREAM`；调用前后主分支不切换、两个worktree的HEAD及工作区状态不变；定向测试通过且保留原始失败证据。需要时由独立隔离夹具验证错误common-dir仍被拒绝，不连接真实项目。
+以下“候选/未授权”是授权前历史记述，现由下方 FA-T06 授权小节取代。验收所需分支同步字段由 `maef progress recover` 返回的 `mainline_integration.branches` 提供，并摘要于`remote_sync.branch_sync`（不是 `progress check`）；要求同一 macOS `/var`→`/private/var` 路径别名及含空格路径下，能报告链接worktree路径、分支、HEAD及干净/脏状态、ahead=1；调用前后主分支不切换、两个worktree的HEAD及工作区状态不变；定向测试通过且保留原始失败证据。必要时用独立隔离夹具检查错误common-dir仍被拒绝，不连接真实项目。
+
+
+### FA-T06 最小修复与真实研发闭环实施授权
+
+- 授权来源：用户在 MAEF 产品规划会话明确回复“批准”，针对前一轮提出的 FA-T06 最小范围修复及真实研发闭环验证。登记基线 main `2f7f1a85bb845ce21ce0a7bcad5d38df11be8c42`。本节更新前文该最小子范围未获授权的历史状态；FA-T06 其余范围及 DEVLOOP ADR 不因此获批。
+- 状态：最小子范围已获实施授权，尚未启动实施、测试或验收。复用 FA-T06，不新增重复任务或正式需求编号；关联 REQ-001 的 Codex 消费闭环验证，整体仍 PROPOSED。
+- 允许范围：MAEF 自身相关 Worktree 路径比较测试、直接必要的隔离夹具、回归验证及现有需求/任务/证据/状态/交接记录。优先规范化测试两侧路径，保留原断言语义及失败证据。若发现真实运行时缺陷，先记录证据并另行评估授权；不授权修改运行时恢复实现、重构、调度平台或消费项目。
+- 验收：复用上文 macOS 路径别名、含空格路径、链接 worktree 路径/分支/HEAD/干净脏状态、ahead 1 及只读不改变现场等标准。保留原失败与修复后真实测试命令、退出码、被测 SHA；必要回归及独立评审、最新 CI 和仓库门禁通过后按根 AGENTS.md 已有持续合并授权集成，不删测、不豁免。宿主/平台不可用则明确未验证，不伪造加载或执行。
+- 闭环验证：Codex 从本授权记录恢复并执行，按最新 Skill 每项实际成果后主动写回现有记录，关联需求、任务、提交、测试、评审、PR、集成及未完成事项；新 ChatGPT 会话仅从仓库核对已完成、未完成、授权及下一步。不得把同会话回读、任务 DONE 或 CI 成功当作独立恢复或 REQ-001 整体验收。
+- 下一步：Codex 接管本批分支/PR，先核对实际工作区及最新 Skill 加载状态，按最小范围实施；无需再次申请本子范围授权。
+
+#### 2026-12-05 Codex 接管检查点
+
+- 当前批次：已从最新 `origin/main`（`2f7f1a85bb845ce21ce0a7bcad5d38df11be8c42`）接续 PR #39 分支 `docs/fa-t06-authorized`，head `f8feec2dae83f82048b4a1d9edd04e969ed1d3ff`；分支相对 main 仅增加本授权与任务交接记录，没有覆盖其他成果。
+- 已完成活动：读取当前 Skill、授权记录、历史失败输出和 PR 变更；确认测试断言以原始路径字符串匹配，而 `progress.recover` 返回规范化绝对路径。根因仍限定为测试比较问题，运行时代码无需修改。
+- 首轮实现与验证：提交 `a71320f89b6cbfd2684a9e7ad49e88010ad1bb42` 后全量229项+38 subtests通过；独立Reviewer确认修复方式合理，但指出授权要求的DIRTY状态和调用后链接worktree分支回读尚缺。此意见在阻断关闭前不合并。
+- 本次修复范围仍限定于 `tests/test_progress.py`：已补充脏文件路径、内容、dirty_paths与DIRTY状态，以及调用后链接worktree分支核对；更新 `progress recover` 的字段来源说明。最终实现提交 `026a25fdd9dd87813ddb458640915c6c4ff956bb` 的定向测试1项、进度模块41项/10 subtests、全量229项/38 subtests、Skill同步及补丁检查均通过，真实输出见统一报告及`final-validation.txt`。
+- 当前状态：本地最终验证完成，待独立Reviewer复核最终head、最新PR CI及集成；无运行时代码改动。REQ-001整体仍PROPOSED。
+- 本批统一验证报告：`quality/reports/requirement-management-20261205/fa-t06-closure.md`。后续每次基线、修复、测试、复核、PR/CI/集成结果均追加到该报告并回写本任务及状态/交接；失败原输出保留。

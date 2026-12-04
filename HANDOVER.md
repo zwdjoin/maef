@@ -1,5 +1,15 @@
 # MAEF 当前交接检查点
 
+## 最新检查点：FA-T06 最小修复已验证，待PR集成
+
+PR #39 `docs/fa-t06-authorized` 已接续，原head `f8feec2dae83f82048b4a1d9edd04e969ed1d3ff`；授权与任务记录均保留。最新main复跑原测试仍以路径字符串断言触发`StopIteration`。独立复核提出的DIRTY状态和调用后链接分支检查已补入；最终实现提交`026a25fdd9dd87813ddb458640915c6c4ff956bb`定向1项、进度模块41项/10 subtests、全量229项/38 subtests、Skill同步和补丁检查通过，无运行时修改。首次全量测试缺PyYAML导致收集失败，安装项目声明的contracts依赖后完整通过。当前需提交最终证据、最终Head独立复审、PR最新head CI，再按既有授权集成。证据见`quality/reports/requirement-management-20261205/fa-t06-closure.md`及`final-validation.txt`。工作树在`/private/tmp/maef-pr39-work`，桌面旧目录未改。REQ-001整体仍PROPOSED；不得改运行时实现或消费项目。
+
+统一报告：`quality/reports/requirement-management-20261205/fa-t06-closure.md`；授权与验收：`management/tasks/DEVLOOP-001-实施与验收计划.md` 的 FA-T06。
+
+## 最新检查点：FA-T06 最小范围已授权
+
+用户已批准 Worktree 测试路径规范化最小修复及真实研发闭环验证；详细范围和验收见 `management/tasks/DEVLOOP-001-实施与验收计划.md` 末尾 FA-T06 授权。该记录更新下方未授权候选状态，仅限本子范围。基线 main `2f7f1a85bb845ce21ce0a7bcad5d38df11be8c42`，ChatGPT 在 `docs/fa-t06-authorized` 保存授权，尚未修改测试或运行代码。Codex 接管同批分支/PR，核对工作区与 Skill 加载后实施，按现有规则持续回写证据；无需再次请求本范围授权。REQ-001 整体仍 PROPOSED。
+
 ## 2026-12-05 当前：持续记录机制已集成；REQ-001 整体仍待验证
 
 - 用户报告的独立 ChatGPT 新会话以 main `9a206b50cb9fb9a5d27dddc57a9d092b59c77494` 为基线，通过 GitHub 读取规则、愿景、架构、需求、状态、交接、PR、CI与证据并恢复产品规划上下文。报告摘要见 REQ-001 及 `quality/reports/requirement-management-20261204/new-session-product-context-recovery.md`；这是用户提供的实验结果，不是本会话对其宿主操作的独立复现。

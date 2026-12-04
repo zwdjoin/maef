@@ -118,3 +118,7 @@
 - 本批实现并集成：PR #37 将活动范围、ChatGPT/主Agent/子Agent职责、单点回写、失败/冲突/中断处理及交付条件写入现有Skill主说明、startup与progress reference；MAEF自身需求仍只保存在本文件，不进入默认模板。PR head `33876cc1f269b646d74c4a048fbf76d451fe1863` 以 merge commit `5331f8101f3a7b09a28dc6e58432e8f177110b9f` 集成到 main。无新增Python模块、Schema、数据库或状态机。
 - 验证：Skill同步与相关回归结果、源码外Skill/Plugin打包、进度记录写入失败/并发/失败测试留存/跨进程恢复场景，以及PR CI和合并后CI均记录在 `quality/reports/requirement-management-20261204/continuous-recording-validation.md`。规则已在本轮持续记录流程中实际使用；这不是自动写入系统，也未证明任意宿主都会加载Skill；消费项目隔离的真实试用仍待项目授权后进行。
 - 验收：需要在实际研发活动完成后无需提醒即可定位记录及证据；独立新会话恢复完成事项、失败、阻塞、授权及下一步；记录失败不误报完成；数据留在项目自身仓库。整体需求状态不晋级。
+
+### REQ-001 真实研发闭环试点授权
+
+用户已明确批准既有 FA-T06 的最小 Worktree 测试路径规范化修复及直接回归、持续记录与集成验证。具体授权和验收见 [FA-T06](../../management/tasks/DEVLOOP-001-实施与验收计划.md)。基线 main `2f7f1a85bb845ce21ce0a7bcad5d38df11be8c42`；独立复核提出的dirty状态和链接分支回读检查已补齐，最终实现提交`026a25fdd9dd87813ddb458640915c6c4ff956bb`的定向/全量本地测试通过，待最终独立复审、CI和集成。过程及失败输出见[验证报告](../../quality/reports/requirement-management-20261205/fa-t06-closure.md)。REQ-001整体保持PROPOSED；不得扩展至运行时重构或消费项目。
