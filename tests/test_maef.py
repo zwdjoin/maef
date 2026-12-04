@@ -274,6 +274,9 @@ class RequirementTests(Base):
             self.assertEqual(main(),0)
         with patch('sys.argv',['maef','requirement','check','--registry',str(second)]):
             self.assertEqual(main(),0)
+        second.write_text('## REQ-B1 Beta\n- 状态：VERIFIED\n',encoding='utf-8')
+        with patch('sys.argv',['maef','requirement','check','--registry',str(second)]):
+            self.assertEqual(main(),1)
 
     def test_project_specific_state_mapping_is_accepted(self):
         registry=self.root/'docs/requirements/README.md'; registry.parent.mkdir(parents=True)
