@@ -61,13 +61,13 @@
     "src/maef/tasks.py": "61b3db4a16af85359529ccc3bfc52d1996160f5cb261caf6077026d884de5e7e"
   },
   "skill_files": {
-    "skills/maef-native-development/SKILL.md": "61a6fa2b10b3e98d513fe13d25da3e93bc00900b40c8040eb56fb4e97d62ecab",
+    "skills/maef-native-development/SKILL.md": "ef0a60fb57a1b501a489683d87d6b00ea6332285fdca61a01d4e97db0b00722d",
     "skills/maef-native-development/agents/openai.yaml": "2c1ab4a9f70c0efd3bc15b9e39f482bf8d9219738b3065d4dee86ccec4a99a9f",
     "skills/maef-native-development/references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
     "skills/maef-native-development/references/maef-tools.md": "ae3466dc5a5a2f82b64277a942a0fa24f483bcfbdbf8b4301450aa68716772ed",
-    "skills/maef-native-development/references/progress.md": "35381562f46466be220228dbad392f56a9a18e90a980a39a5d3fc4eb824734cf",
+    "skills/maef-native-development/references/progress.md": "693664cec603ef9779886e55c4c60dde939202de937c59136e2c54f201e303fb",
     "skills/maef-native-development/references/project-bootstrap.md": "1040f2c4ea8598cbdaaea5c0371479913256c9f9cc6cff6bfa3d2f250e04ba8f",
-    "skills/maef-native-development/references/startup.md": "0f0a61705f5929a741447ca22850630eef4aa1457484363df41b2129d9389fd5"
+    "skills/maef-native-development/references/startup.md": "d65d76db2d3ea45c7743d498d0b87b1d69acfb905fb0aaaafc2c55bbd655db89"
   },
-  "review_note": "同步需求检查CLI的确定性退出码说明；代码、回归测试与Skill行为一致性已审查。"
+  "review_note": "落实研发成果持续记录职责、事件范围、失败和中断处理；复用原生需求、任务、测试及交接记录，无代码/Schema变化。"
 }

@@ -1,10 +1,12 @@
 # MAEF 当前交接检查点
 
-## 2026-12-04 最新文档检查点：持续记录
+## 2026-12-04 当前：REQ-001 产品规划恢复子范围已通过报告复核；持续记录机制待实现
 
-- 独立 ChatGPT 新会话产品规划恢复通过报告评审，基线 `9a206b50cb9fb9a5d27dddc57a9d092b59c77494`；报告摘要、边界及新增持续记录要求见 `docs/requirements/README.md` 的 REQ-001。此结论更新下方旧待验证状态。
-- 本批由 ChatGPT 在 `docs/continuous-recording` 分支保存，未直接修改 main；恢复时查询实际 PR、head、CI 和合并状态。未检查本地工程现场，未重跑产品测试。
-- 下一步：Codex 复用现有 Skill/startup/progress 落实每项成果完成后的记录义务、失败及中断检查点，验证无需提醒的状态回写；按项目授权和门禁集成。REQ-001 整体仍为 PROPOSED；FA-T06 修复及消费项目实施不因本记录自动获授权。
+- 用户报告的独立 ChatGPT 新会话以 main `9a206b50cb9fb9a5d27dddc57a9d092b59c77494` 为基线，通过 GitHub 读取规则、愿景、架构、需求、状态、交接、PR、CI与证据并恢复产品规划上下文。报告摘要见 REQ-001 及 `quality/reports/requirement-management-20261204/new-session-product-context-recovery.md`；这是用户提供的实验结果，不是本会话对其宿主操作的独立复现。
+- 仅产品知识恢复子范围通过；工程执行恢复、验收决策恢复、消费项目验收及 REQ-001 整体验收仍未验证，REQ-001 保持 `PROPOSED`。
+- 本轮复跑 Worktree 测试退出码1 / `StopIteration`。隔离复现确认恢复结果包含链接 worktree、`feature/worktree` 与 ahead 1；失败原因是测试以 `/var/folders/...` 原始字符串匹配返回的 `/private/var/folders/...` 规范化路径。证据见 `docs/requirements/REVIEW.md` 及 `quality/reports/requirement-management-20261204/worktree-main-9a206b5*`。FA-T06 仍为候选，修复未启动；最小候选只改测试路径比较。
+- PR #37 已在现有Skill中扩展持续记录规则；本地同步与相关回归已运行：Skill同步11项、打包4项、进度/并发/失败留存/跨进程恢复5项均通过。完整命令和限制见 `quality/reports/requirement-management-20261204/continuous-recording-validation.md`。PR CI、独立评审和集成状态仍待最终head复核；REQ-001整体不晋级。
+- 新会话先读 `AGENTS.md`、`CONTEXT.md`、本文件及 `PROJECT_STATUS.md`；再按需读 `docs/requirements/README.md`、`docs/requirements/REVIEW.md` 和既有 FA-T06。不得把产品规划上下文恢复扩写为工程或验收现场已恢复。
 
 ## 2026-12-04 当前：通用需求管理已集成，转入真实应用验证
 

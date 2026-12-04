@@ -1,8 +1,12 @@
 # MAEF 项目状态
 
-## 2026-12-04 独立恢复验证及持续记录要求（文档批次）
+## 2026-12-04 REQ-001 子范围复核及持续记录机制实施
 
-独立 ChatGPT 新会话报告以 main `9a206b50cb9fb9a5d27dddc57a9d092b59c77494` 恢复产品规划上下文，通过报告评审；证据摘要及限制见 [REQ-001](docs/requirements/README.md)。下方旧记录的恢复待验证状态由本结论更新。REQ-001 整体仍为 PROPOSED，Codex 消费闭环、消费项目验收及完整工程现场恢复未完成。用户确认每项研发活动完成须主动持久化成果及证据，不依赖提醒；通用 Skill 落实和闭环验收待 Codex 完成。本批仅文档，无产品代码修改。
+用户报告的独立 ChatGPT 新会话以 main `9a206b50cb9fb9a5d27dddc57a9d092b59c77494` 为基线，成功恢复产品规划上下文；本轮将其作为用户报告的子范围证据，未声称完整工程或验收恢复，REQ-001 仍为 `PROPOSED`。证据见 `quality/reports/requirement-management-20261204/new-session-product-context-recovery.md`。
+
+Worktree 定向测试在该基线实测退出码1、`StopIteration`。隔离复现确认恢复结果有链接worktree及 ahead 1；当前原因是测试字符串比较未处理 macOS `/var` 到 `/private/var` 的规范化。尚未修复，运行时代码未改。原始输出、复现和最小修复验收见 REVIEW、既有 FA-T06 及对应 `quality/reports/.../worktree-main-9a206b5*` 文件；FA-T06 未启动。
+
+PR #37 原始文档记录提出了研发成果持续持久化要求。本轮在同一PR分支把该要求落实到现有 MAEF Skill：单一权威记录、主Agent汇总、子Agent返回证据、失败/阻塞/中断留记录、保存失败不得宣称完整交付；未新增数据库或状态引擎。本地 Skill 同步11项、打包4项、进度冲突/原子写入失败/失败测试留存/跨进程恢复5项均通过。独立评审与CI仍须绑定最终PR head核对。详见 `quality/reports/requirement-management-20261204/continuous-recording-validation.md`。REQ-001整体和消费项目验收均不因此晋级。
 
 ## 2026-12-04 通用需求记录与状态对账（实现及主线集成完成，实际应用待验证）
 

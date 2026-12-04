@@ -68,4 +68,6 @@ DL-01/DEP-FIX可先行准备实现，不把所有工作笼统等待全部ADR；�
 
 完成任一候选后的交付要求：准确实现SHA、真实测试命令/退出码、失败和修复原件、独立评审、Skill同步复核、状态/交接、独立PR。提交不自动批准候选、不自动合并，也不自动升级UIM。
 
-FA-T06沿用记录本次发现的 Worktree 探测基线失败，不另建重复缺陷项：`test_worktree_ahead_of_remote_is_reported_without_switching` 在干净基线 `5932470082fd395af48663df60e404d5f34b0bf4` 与需求管理分支均因 `StopIteration` 失败，当前原因尚未定位。原始输出见 `quality/reports/requirement-management-20261204/worktree-baseline.txt` 和 `worktree-current.txt`。这是待验证问题，不代表本批回归；修复前不得删测或豁免。
+FA-T06沿用记录 Worktree 探测测试失败，不另建重复缺陷项。历史干净基线 `5932470082fd395af48663df60e404d5f34b0bf4` 与需求管理分支均因 `StopIteration` 失败；原始输出见 `quality/reports/requirement-management-20261204/worktree-baseline.txt` 和 `worktree-current.txt`。对当前 main `9a206b50cb9fb9a5d27dddc57a9d092b59c77494` 再执行后同样退出1，但独立临时Git复现表明恢复结果确实包含链接worktree，失败由测试以原始 `/var/...` 字符串匹配实现返回的 `/private/var/...` 规范化路径导致。当前证据指向测试比较缺陷，尚未修复；新输出见 `worktree-main-9a206b5.txt` 和 `worktree-main-9a206b5-path-normalization.txt`。最小候选范围是仅规范化测试两侧路径后比较；若进一步证据显示恢复结果字段缺失或错误，再考虑运行时代码。不得删测、豁免或修改运行时代码掩盖失败。
+
+该缺陷仍属于候选 FA-T06 的验证准备，不代表获得修复授权。建议验收：同一 macOS `/var`→`/private/var` 路径别名及含空格路径下，`progress recover` 能报告链接worktree路径、分支、HEAD及干净/脏状态；`progress check` 的分支关系报告 `ahead_of_cached_upstream=1` / `AHEAD_OF_CACHED_UPSTREAM`；调用前后主分支不切换、两个worktree的HEAD及工作区状态不变；定向测试通过且保留原始失败证据。需要时由独立隔离夹具验证错误common-dir仍被拒绝，不连接真实项目。
