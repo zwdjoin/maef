@@ -2,7 +2,9 @@
 
 ## 最新检查点：FA-T06 已合并，待独立新会话核验
 
-PR #39 `docs/fa-t06-authorized` 已按精确 head `605613e91e22c3f7ebda489f2f4c7cc2fd3040fc` 合入 main；Squash merge commit/current main `9689fc60bc71778252fecabd9a401ef37e66ae43`。七项PR必需检查、合并后 `MAEF Python CI` 和 `MAEF Docs` 均成功；独立Reviewer复核最终实现/证据，无阻断。只修改Worktree测试和MAEF项目记录；运行时源码、Skill、Schema、UIM及产品数据未变。最终实现SHA `026a25fdd9dd87813ddb458640915c6c4ff956bb` 的定向1项、进度模块41项/10 subtests、全量229项/38 subtests通过。原始失败、依赖缺失及修复输出在`quality/reports/requirement-management-20261205/`，GitHub集成快照为`github-integration.json`。本次FA-T06编码/验证/评审/集成闭环已记录；独立ChatGPT新会话尚未运行，后续可按下列恢复入口核验，不把此项或局部试点当作REQ-001整体验收。
+PR #39 `docs/fa-t06-authorized` 已按精确 head `605613e91e22c3f7ebda489f2f4c7cc2fd3040fc` 合入 main；Squash merge commit/current main `9689fc60bc71778252fecabd9a401ef37e66ae43`。七项PR必需检查、合并后 `MAEF Python CI` 和 `MAEF Docs` 均成功；独立Reviewer复核最终实现/证据，无阻断。只修改Worktree测试和MAEF项目记录；运行时源码、Skill、Schema、消费项目及产品数据未变。最终实现SHA `026a25fdd9dd87813ddb458640915c6c4ff956bb` 的定向1项、进度模块41项/10 subtests、全量229项/38 subtests通过。原始失败、依赖缺失及修复输出在`quality/reports/requirement-management-20261205/`，GitHub集成快照为`github-integration.json`。本次FA-T06编码/验证/评审/集成闭环已记录；独立ChatGPT新会话尚未运行，后续可按下列恢复入口核验，不把此项或局部试点当作REQ-001整体验收。
+
+PR #40 首次CI发现通用状态文档包含消费项目专名，触发 `test_core_and_default_templates_are_consumer_neutral`。失败输出归档于 `quality/reports/requirement-management-20261205/pr40-consumer-neutrality-ci-failure.txt`；已将记录改为通用表述，等待新提交的CI复核。
 
 新会话恢复顺序：先读根 `AGENTS.md`、`CONTEXT.md`、`PROJECT_STATUS.md`、本文件；再读 `management/tasks/DEVLOOP-001-实施与验收计划.md` 的 FA-T06、`docs/requirements/README.md` 的 REQ-001、`quality/reports/requirement-management-20261205/fa-t06-closure.md`、`final-validation.txt` 和 `github-integration.json`。只核验已声明的授权、测试/失败证据、评审、PR合并和未完成项；不要求重新扫描全仓。REQ-001整体仍PROPOSED。
 
@@ -61,3 +63,5 @@ MAEF此前的项目解耦PR #19、恢复PR #18和分支/恢复规则PR #17已合
 ## 恢复方式
 
 先检查当前分支、工作区及Worktree，再阅读本交接和`PROJECT_STATUS.md`。新ChatGPT会话先读取`AGENTS.md`、`CONTEXT.md`、`PROJECT_STATUS.md`、本文件，再读`docs/requirements/README.md`中的REQ-001及本批状态。通过关联提交核验实现和测试证据；仅在记录缺失、过期或冲突时扩展源码扫描。下一工作是一个实际项目中的小范围需求记录与跨会话恢复验证，消费项目授权和验收规则由该项目独立决定。
+
+PR #40 修正文案已在本地完成隔离验证：`python -m unittest discover -s tests -p test_maef.py -v` 通过；`python -m pytest -q tests` 为229 passed、38 subtests passed；`git diff --check` 和根状态文档通用性扫描均通过。对应原始输出为 `quality/reports/requirement-management-20261205/pr40-local-neutrality.stdout` 与 `pr40-local-full.stdout`。
