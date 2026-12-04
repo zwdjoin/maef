@@ -1,15 +1,13 @@
 # MAEF 当前交接检查点
 
-## 2026-12-04 当前：通用需求状态管理
+## 2026-12-04 当前：通用需求管理已集成，转入真实应用验证
 
-- 工作分支 `codex/requirements-management`，独立副本 `/private/tmp/maef-req-management`；用户工作区和既有改动未动。
-- PR #32 仍开放且未合入；PR #33 以 PR #32 提交 fb15621 为直接父提交并延续同一 REQ-001 条目，确认保留完整目标/范围/验收和来源，未建立第二需求权威。REQ-001整体PROPOSED；本次只授权通用需求状态管理及MAEF自身需求状态维护。
-- 新增只读 `maef requirement check --registry FILE`；progress check 明示记录有效、任务完成和产品验收为不同结果。规则/Skill复用项目文件，不放MAEF产品数据到模板。
-- MAEF自身需求对账见`docs/requirements/README.md`。历史CHG有既有授权记录，但其正式需求编号映射及需求级验收未知；未以旧任务DONE标记VERIFIED。
-- 测试：定向需求和状态用例通过；MAEF/进度相关套件64 passed、10 subtests，排除宿主敏感worktree回归一项。全量测试228 passed、38 subtests、1 failed；同一Worktree测试在干净基线及当前分支均失败，证据见`quality/reports/requirement-management-20261204/`，因此不是本轮回归。历史完整性PASS，Skill同步PASS，源码外wheel核对8项Skill资源及同步清单通过，安装后CLI和需求检查正常。
-- 未验证：其他平台Worktree探测表现、ChatGPT独立新会话恢复、消费项目自有需求表端到端试用。独立评审意见见`docs/requirements/REVIEW.md`。
-- 本次最终核验时 PR #33 head 为 `0b62531e7a6acc469cb1ce599286ac27ee506f06`；该 head 的 document-contract、base 3.11/3.12/3.13、contracts 3.11/3.12/3.13 检查均为 SUCCESS。GitHub branch protection 的 required approving review count 为 0，conversation resolution 开启且无未解决线程；GitHub Review 记录数为 0。Codex 独立只读评审未发现本批新增阻断，但不能替代非作者 GitHub Review。PR #33 保持 OPEN，未合并；PR #32 草稿仍 OPEN，因为其有效内容尚未进入 main。每次新提交后应重新核对PR实时head与CI。集成还需满足用户授权边界。
-- 实现与独立PR交付已完成；主线集成待评审/用户批准；ChatGPT新会话恢复和消费项目实际应用验收未完成。下一阶段是PR集成后开展真实项目应用验证，不新增需求管理功能。
+- PR #33 最终 head `2ad70a53d841fc32aed33d9cf4493727994fd3af` 已合入 main，merge commit 为 `8fcb34fb72188f9d6ddb229f477a28c48f46ac6b`。PR #32 原始提交 `fb15621b8e1725e8794e5c22233b08b9795068af` 是 main 的祖先，GitHub 已将 #32 与 #33 均标记为 MERGED；两者共用同一 REQ-001 条目，没有第二套需求权威。
+- 实现能力：只读 `maef requirement check --registry FILE`；`progress check` 分开展示记录有效性、任务完成和产品验收。通用规则及 MAEF 自身需求对账见`docs/requirements/README.md`，操作入口见`skills/maef-native-development/SKILL.md`。
+- 用户明确授予 MAEF 项目普通研发 PR 的持续合并权限，边界已记录在根`AGENTS.md`：必须已获实施授权、范围不扩大、最新必需 CI 成功、独立评审无阻断、评论解决并满足仓库保护；不适用于消费项目或高风险/新架构/发布等决策。
+- 测试：全量本地 pytest 228 passed、38 subtests、1 failed；唯一 Worktree 探测失败在干净基线和本分支均复现为`StopIteration`，未跳过或掩盖。该问题已挂接既有`management/tasks/DEVLOOP-001-实施与验收计划.md`的 FA-T06；原始输出在`quality/reports/requirement-management-20261204/`。PR 最新检查和合并后主线 CI 均通过。
+- 阶段状态：需求管理功能实现完成，main 集成完成；REQ-001整体仍为PROPOSED；ChatGPT独立新会话恢复、Codex消费需求闭环及消费项目实际应用验收未完成。没有修改消费项目。
+- 下一步：在获得相应消费项目授权后，以真实项目做小范围需求记录/恢复试用；保留该项目的任务、门禁和正式验收权威。MAEF侧暂不增加需求管理功能。
 
 ## 2026-12-02 当前：项目自主协作与恢复改进
 
@@ -38,4 +36,4 @@ MAEF此前的项目解耦PR #19、恢复PR #18和分支/恢复规则PR #17已合
 
 ## 恢复方式
 
-先检查当前分支、工作区及 Worktree，再阅读本交接和 `PROJECT_STATUS.md`。运行针对性测试及完整现有测试；确认默认入口与活跃核心代码没有具体消费项目假设。先核对分支、工作区和 PR 当前 head；查询最新 CI、未解决评审问题及合并状态。若所有质量门禁通过，按现有授权完成合并；结束前确认是否有未推送的重要成果。
+先检查当前分支、工作区及Worktree，再阅读本交接和`PROJECT_STATUS.md`。新ChatGPT会话先读取`AGENTS.md`、`CONTEXT.md`、`PROJECT_STATUS.md`、本文件，再读`docs/requirements/README.md`中的REQ-001及本批状态。通过关联提交核验实现和测试证据；仅在记录缺失、过期或冲突时扩展源码扫描。下一工作是一个实际项目中的小范围需求记录与跨会话恢复验证，消费项目授权和验收规则由该项目独立决定。

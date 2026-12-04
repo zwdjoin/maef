@@ -1,12 +1,14 @@
 # MAEF 项目状态
 
-## 2026-12-04 通用需求记录与状态对账（实现完成，待主线集成）
+## 2026-12-04 通用需求记录与状态对账（实现及主线集成完成，实际应用待验证）
 
 基于 PR #32 的 REQ-001 草案，在独立分支实现项目自有 Markdown 需求注册表的只读编号/状态/证据检查，并扩展 `progress check` 输出：账本状态有效性、任务完成状态、产品验收状态分开呈现。REQ-001 整体仍为 PROPOSED，仅通用状态管理与MAEF自身需求维护子范围获用户授权。消费项目需求留在各自仓库；未新增数据库或默认模板内容。MAEF状态对账见 `docs/requirements/README.md`，只将原有变更标为有来源、正式需求映射及验收未知，不从旧任务DONE推导需求VERIFIED。
 
-本地Python 3.11隔离环境专项：需求校验器及状态转换/重复ID/状态映射用例通过；progress validity-vs-completion用例通过。全量pytest 228 passed、38 subtests、1 failed；唯一失败`test_worktree_ahead_of_remote_is_reported_without_switching`在干净基线与本分支同样失败，未改无关逻辑或降低门禁。排除该已证实基线失败后MAEF/进度套件64 passed、10 subtests。历史完整性、Skill同步、源码外wheel及CLI通过。本次最终核验时 PR #33 head 为 `0b62531e7a6acc469cb1ce599286ac27ee506f06`，其所有必需 CI 均通过；PR #32 产品草案作为 PR #33 直接父提交完整继承且内容继续在同一需求条目中。独立只读评审未发现本批新增阻断，但 GitHub Review 记录为 0；作者不能自我批准，仓库必需批准数虽为 0，仍须遵守用户授权边界。main 仍为 `5932470082fd395af48663df60e404d5f34b0bf4`，不包含本批需求记录；PR #32 保持开放，待 #33 集成后再决定关闭。未改变消费项目、REQ-001批准状态或产品验收。
+本地 Python 3.11 隔离验证：定向需求校验、状态转换/重复ID/状态映射和 progress validity-vs-completion 用例通过；全量 pytest 228 passed、38 subtests、1 failed。唯一失败`test_worktree_ahead_of_remote_is_reported_without_switching`在干净基线与本分支均以`StopIteration`失败，原始输出见`quality/reports/requirement-management-20261204/`；未改探测逻辑、未跳过测试或降低门禁。排除该已证实基线失败后MAEF/进度套件64 passed、10 subtests。历史完整性、Skill同步、源码外wheel及CLI通过。
 
-进度拆分：通用实现已在PR分支完成；主线集成待评审及批准；真实ChatGPT新会话恢复、消费项目需求表试用和项目级验收尚未验证。集成后进入真实项目应用验证阶段，不扩展需求管理功能。
+PR #33 最终 head `2ad70a53d841fc32aed33d9cf4493727994fd3af` 通过所有必需 CI 及独立只读技术复核，并以 merge commit `8fcb34fb72188f9d6ddb229f477a28c48f46ac6b` 集成到 main；PR #32 原始提交是该集成提交祖先，其有效需求和产品知识已进入 main，GitHub 状态为 MERGED。主线合并后 base 3.11/3.12/3.13、contracts 3.11/3.12/3.13 和 document-contract 检查全部成功。REQ-001 仍为 PROPOSED；仅通用需求状态管理及 MAEF 自身状态维护子范围实施并集成。真实 ChatGPT 新会话恢复、Codex 消费需求闭环及消费项目实际应用验收仍未验证。未修改消费项目。
+
+进度拆分：通用功能实现完成；main 集成完成；真实 ChatGPT 新会话恢复、Codex 消费需求、消费项目需求表试用和项目级验收尚未验证。下一阶段进入真实应用验证，不扩展需求管理功能。
 
 ## 当前目标
 
