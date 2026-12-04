@@ -4,7 +4,7 @@
 
 基于 PR #32 的 REQ-001 草案，在独立分支实现项目自有 Markdown 需求注册表的只读编号/状态/证据检查，并扩展 `progress check` 输出：账本状态有效性、任务完成状态、产品验收状态分开呈现。REQ-001 整体仍为 PROPOSED，仅通用状态管理与MAEF自身需求维护子范围获用户授权。消费项目需求留在各自仓库；未新增数据库或默认模板内容。MAEF状态对账见 `docs/requirements/README.md`，只将原有变更标为有来源、正式需求映射及验收未知，不从旧任务DONE推导需求VERIFIED。
 
-本地Python 3.11隔离环境专项：需求校验器及状态转换/重复ID/状态映射用例通过；progress validity-vs-completion用例通过。全量pytest 228 passed、38 subtests、1 failed；唯一失败`test_worktree_ahead_of_remote_is_reported_without_switching`在干净基线与本分支同样失败，未改无关逻辑或降低门禁。排除该已证实基线失败后MAEF/进度套件64 passed、10 subtests。历史完整性、Skill同步、源码外wheel及CLI通过。PR #33提交37f6aa9的所有必需CI通过；PR #32产品草案作为PR #33直接父提交完整继承且内容继续在同一需求条目中。PR #33未合并：GitHub禁止作者自批，且待非作者评审/用户集成批准。未改变消费项目、REQ-001批准状态或产品验收。
+本地Python 3.11隔离环境专项：需求校验器及状态转换/重复ID/状态映射用例通过；progress validity-vs-completion用例通过。全量pytest 228 passed、38 subtests、1 failed；唯一失败`test_worktree_ahead_of_remote_is_reported_without_switching`在干净基线与本分支同样失败，未改无关逻辑或降低门禁。排除该已证实基线失败后MAEF/进度套件64 passed、10 subtests。历史完整性、Skill同步、源码外wheel及CLI通过。PR #33 当前 head `e750cba4b5545de503475c893e714f258032747f` 的所有必需 CI 均通过；PR #32 产品草案作为 PR #33 直接父提交完整继承且内容继续在同一需求条目中。PR #33 尚未合并：GitHub Review 记录为 0，作者不能自我批准；仓库必需批准数虽为 0，本轮仍需非作者独立评审及有效合并授权。main 仍为 `5932470082fd395af48663df60e404d5f34b0bf4`，不包含本批需求记录；PR #32 保持开放，待 #33 集成后再决定关闭。未改变消费项目、REQ-001批准状态或产品验收。
 
 进度拆分：通用实现已在PR分支完成；主线集成待评审及批准；真实ChatGPT新会话恢复、消费项目需求表试用和项目级验收尚未验证。集成后进入真实项目应用验证阶段，不扩展需求管理功能。
 
