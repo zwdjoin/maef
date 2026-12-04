@@ -67,3 +67,5 @@ DL-01/DEP-FIX可先行准备实现，不把所有工作笼统等待全部ADR；�
 |FA-T06 原生Skill与worktree宿主验证|在获批真实小任务验证加载/分工/停止与恢复；复用已有Skill/库存实例|明确宿主/版本和获准任务；不改UIM执行规则|实际调用与发现元数据分开；原生实例run ID、准确SHA、失败证据、子Agent返回及恢复可查；无工具即明确未验证|额度/工具不可用停止探针；不得自造执行器或伪造原生加载|
 
 完成任一候选后的交付要求：准确实现SHA、真实测试命令/退出码、失败和修复原件、独立评审、Skill同步复核、状态/交接、独立PR。提交不自动批准候选、不自动合并，也不自动升级UIM。
+
+FA-T06沿用记录本次发现的 Worktree 探测基线失败，不另建重复缺陷项：`test_worktree_ahead_of_remote_is_reported_without_switching` 在干净基线 `5932470082fd395af48663df60e404d5f34b0bf4` 与需求管理分支均因 `StopIteration` 失败，当前原因尚未定位。原始输出见 `quality/reports/requirement-management-20261204/worktree-baseline.txt` 和 `worktree-current.txt`。这是待验证问题，不代表本批回归；修复前不得删测或豁免。
