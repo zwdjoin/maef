@@ -23,9 +23,9 @@
 
 Worktree测试最小修复、隔离场景与回归、独立技术复核、CI、PR集成、需求状态和最终恢复检查点均待完成。REQ-001仍为 `PROPOSED`；本次闭环试验不等于需求整体验收，也不证明任意ChatGPT新会话自动恢复。
 | 复跑最新 main 基线 | `2f7f1a85bb845ce21ce0a7bcad5d38df11be8c42` | `PYTHONPATH=src python3.11 -m pytest -q tests/test_progress.py::ProgressTests::test_worktree_ahead_of_remote_is_reported_without_switching`（exit 1） | 同一 `StopIteration` 在路径字符串相等断言复现；标准输出/回溯见本报告记录的终端执行结果；下一步在功能分支以仅测试路径规范化比较修复。 |
-| 修复后直接场景 | 工作树当前未提交实现（以本节测试提交SHA最终补记） | `PYTHONPATH=src python3.11 -m pytest -q tests/test_progress.py::ProgressTests::test_worktree_ahead_of_remote_is_reported_without_switching`（exit 0） | 1项通过。真实临时Git含主仓库、bare origin和带空格的链接worktree；验证规范化路径定位、分支/HEAD/CLEAN/dirty_paths、ahead=1，并逐项确认恢复前后主/链接worktree分支、HEAD及状态不变。 |
-| 进度模块回归 | 同上 | `PYTHONPATH=src python3.11 -m pytest -q tests/test_progress.py`（exit 0） | 41项通过；覆盖进度恢复/记录相关回归。 |
-| 补丁格式检查 | 同上 | `git diff --check`（exit 0） | 无空白/补丁格式错误。 |
+| 修复后直接场景 | 实现提交 `a71320f89b6cbfd2684a9e7ad49e88010ad1bb42` | `PYTHONPATH=src /private/tmp/maef-pr39-venv/bin/python -m pytest -q tests/test_progress.py::ProgressTests::test_worktree_ahead_of_remote_is_reported_without_switching`（exit 0） | 1项通过。真实临时Git含主仓库、bare origin和带空格的链接worktree；验证规范化路径定位、分支/HEAD/CLEAN/dirty_paths、ahead=1，并逐项确认恢复前后主/链接worktree分支、HEAD及状态不变。 |
+| 进度模块回归 | 实现提交 `a71320f89b6cbfd2684a9e7ad49e88010ad1bb42` | `PYTHONPATH=src /private/tmp/maef-pr39-venv/bin/python -m pytest -q tests/test_progress.py`（exit 0） | 41项通过；覆盖进度恢复/记录相关回归。 |
+| 补丁格式检查 | 实现提交 `a71320f89b6cbfd2684a9e7ad49e88010ad1bb42` | `git diff --check`（exit 0） | 无空白/补丁格式错误。 |
 
 ## 本轮实际验证
 
@@ -37,7 +37,8 @@ Worktree测试最小修复、隔离场景与回归、独立技术复核、CI、P
 - 首次使用未安装可选依赖的系统解释器执行同一全量命令，收集在 `tests/test_traceability.py` 因 `ModuleNotFoundError: yaml` 退出码2；没有跳过测试。按`pyproject.toml`安装声明的 `.[contracts]` 后重跑通过；失败输出 `full-suite-missing-contracts.stdout`。
 - Skill/安装包未变，`/private/tmp/maef-pr39-venv/bin/python scripts/verify_skill_sync.py` exit 0，`status=PASS, issues=[]`；输出 `skill-sync.stdout`。补丁检查`git diff --check` exit 0。
 - 基线原始日志 `quality/reports/requirement-management-20261204/worktree-main-9a206b5.txt` 保留；本轮在当前PR所基于的main上再次重现并保存本报告附件，未覆盖任何失败记录。
+- 为精确绑定实现SHA，完成首个实现提交 `a71320f89b6cbfd2684a9e7ad49e88010ad1bb42` 后重新执行全量测试；记录在 `postcommit-validation.txt`：全量229通过、38 subtests通过，Skill同步PASS，`git diff --check` PASS。该证据提交仅追加本报告/检查点，不改变已测实现代码。
 
 ## 实现边界与闭环状态
 
-本次只改 `tests/test_progress.py` 的Worktree测试；不改 `src/maef`，不改Schema、Skill、UIM或用户配置。修复后测试保持对目标功能的严格检查，增加调用前后worktree HEAD和状态一致性断言。MAEF自身REQ-001仍 `PROPOSED`；本次只提供FA-T06授权子范围的实现/测试记录。PR最新head复核、独立技术审查、CI、合并及合并后恢复点待本报告后续更新。
+本次只改 `tests/test_progress.py` 的Worktree测试；不改 `src/maef`，不改Schema、Skill、UIM或用户配置。修复后测试保持对目标功能的严格检查，增加调用前后worktree HEAD和状态一致性断言。MAEF自身REQ-001仍 `PROPOSED`；本次只提供FA-T06授权子范围的实现/测试记录。提交SHA `a71320f89b6cbfd2684a9e7ad49e88010ad1bb42` 的本地完整验证通过。独立技术审查、PR最新head CI、合并及合并后恢复点待本报告后续更新。

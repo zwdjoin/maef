@@ -87,5 +87,5 @@ FA-T06沿用记录 Worktree 探测测试失败，不另建重复缺陷项。历�
 - 当前批次：已从最新 `origin/main`（`2f7f1a85bb845ce21ce0a7bcad5d38df11be8c42`）接续 PR #39 分支 `docs/fa-t06-authorized`，head `f8feec2dae83f82048b4a1d9edd04e969ed1d3ff`；分支相对 main 仅增加本授权与任务交接记录，没有覆盖其他成果。
 - 已完成活动：读取当前 Skill、授权记录、历史失败输出和 PR 变更；确认测试断言以原始路径字符串匹配，而 `progress.recover` 返回规范化绝对路径。根因仍限定为测试比较问题，运行时代码无需修改。
 - 已实施与验证：最新 main `2f7f1a85bb845ce21ce0a7bcad5d38df11be8c42` 上原用例再次复现 `StopIteration`（exit 1）；仅将测试两侧路径解析后比较，并加强分支、HEAD、干净状态、ahead=1及调用前后现场不变断言。定向测试1项、`tests/test_progress.py` 41项和全量pytest 229项+38 subtests通过。初次全量测试因测试环境未装可选PyYAML而收集失败(exit 2)，在隔离venv安装`.[contracts]`及pytest后完整重跑成功；详情含原始输出见统一验证报告。
-- 当前状态：实现和本地验证完成，待提交/推送、独立技术复核、最新head CI及集成。运行时代码未改；REQ-001整体仍PROPOSED。
+- 当前状态：实现提交 `a71320f89b6cbfd2684a9e7ad49e88010ad1bb42` 已完成提交后全量复验（229项+38 subtests通过，Skill同步及补丁检查通过）；待提交验证检查点、推送、独立技术复核、PR最新head CI及集成。运行时代码未改；REQ-001整体仍PROPOSED。
 - 本批统一验证报告：`quality/reports/requirement-management-20261205/fa-t06-closure.md`。后续每次基线、修复、测试、复核、PR/CI/集成结果均追加到该报告并回写本任务及状态/交接；失败原输出保留。

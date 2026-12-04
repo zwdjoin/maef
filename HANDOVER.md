@@ -2,7 +2,7 @@
 
 ## 最新检查点：FA-T06 最小修复已验证，待PR集成
 
-PR #39 `docs/fa-t06-authorized` 已接续，原head `f8feec2dae83f82048b4a1d9edd04e969ed1d3ff`；授权与任务记录均保留。最新main复跑原测试仍以路径字符串断言触发`StopIteration`。修复仅在测试中解析实际worktree路径后比较，并断言链接worktree的分支/HEAD/clean状态、ahead=1以及调用前后主/链接worktree状态不变；没有运行时修改。定向1项、进度模块41项、全量229项+38 subtests通过；首次全量测试因隔离环境缺PyYAML未收集，安装项目声明的contracts依赖后重跑通过。当前需完成提交推送、技术复核、PR最新head CI，再按既有授权集成。准确命令和输出在`quality/reports/requirement-management-20261205/fa-t06-closure.md`。工作树位于`/private/tmp/maef-pr39-work`，用户桌面旧目录未改。REQ-001整体仍PROPOSED；不得改运行时实现或消费项目。
+PR #39 `docs/fa-t06-authorized` 已接续，原head `f8feec2dae83f82048b4a1d9edd04e969ed1d3ff`；授权与任务记录均保留。最新main复跑原测试仍以路径字符串断言触发`StopIteration`。修复仅在测试中解析实际worktree路径后比较，并断言链接worktree的分支/HEAD/clean状态、ahead=1以及调用前后主/链接worktree状态不变；没有运行时修改。实现提交`a71320f89b6cbfd2684a9e7ad49e88010ad1bb42`已在提交后全量复验：进度模块41项、全量229项+38 subtests通过，Skill同步和补丁检查通过；首次全量测试因隔离环境缺PyYAML未收集，安装项目声明的contracts依赖后重跑通过。当前需提交验证检查点、推送、独立技术复核、PR最新head CI，再按既有授权集成。准确命令和输出在`quality/reports/requirement-management-20261205/fa-t06-closure.md`。工作树位于`/private/tmp/maef-pr39-work`，用户桌面旧目录未改。REQ-001整体仍PROPOSED；不得改运行时实现或消费项目。
 
 统一报告：`quality/reports/requirement-management-20261205/fa-t06-closure.md`；授权与验收：`management/tasks/DEVLOOP-001-实施与验收计划.md` 的 FA-T06。
 

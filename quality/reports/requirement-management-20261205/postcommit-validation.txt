@@ -1,0 +1,15 @@
+tested_commit=a71320f89b6cbfd2684a9e7ad49e88010ad1bb42
+................................................................ [ 27%]
+...................................................................................................................................... [ 86%]
+...............................                      [100%]
+229 passed, 38 subtests passed in 38.86s
+FULL_SUITE_EXIT=0
+SKILL_SYNC_EXIT=0
+{
+  "status": "PASS",
+  "exit_code": 0,
+  "issues": [],
+  "framework_version": "0.1.0",
+  "notice": "Digest synchronization only; review notes do not authenticate identity or semantic approval."
+}
+DIFF_CHECK_EXIT=0
