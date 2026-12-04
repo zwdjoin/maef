@@ -1,0 +1,51 @@
+{
+  "lexical_linked": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef progress test fq8l67rb/linked worktree",
+  "resolved_linked": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef progress test fq8l67rb/linked worktree",
+  "state_before": {
+    "main_head": "0f747cb9b908c4d30683ce48c7822583f70e53ec",
+    "linked_head": "a259fea1c714421067a3d76e8882cde4bc9dcebb",
+    "main_branch": "main",
+    "main_status": "",
+    "linked_status": ""
+  },
+  "state_after": {
+    "main_head": "0f747cb9b908c4d30683ce48c7822583f70e53ec",
+    "linked_head": "a259fea1c714421067a3d76e8882cde4bc9dcebb",
+    "main_branch": "main",
+    "main_status": "",
+    "linked_status": ""
+  },
+  "state_unchanged": true,
+  "recovered_worktrees": [
+    {
+      "path": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef progress test fq8l67rb/project",
+      "HEAD": "0f747cb9b908c4d30683ce48c7822583f70e53ec",
+      "branch": "main",
+      "dirty_paths": [],
+      "status": "CLEAN"
+    },
+    {
+      "path": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef progress test fq8l67rb/linked worktree",
+      "HEAD": "a259fea1c714421067a3d76e8882cde4bc9dcebb",
+      "branch": "feature/worktree",
+      "dirty_paths": [],
+      "status": "CLEAN"
+    }
+  ],
+  "feature_branch": {
+    "name": "feature/worktree",
+    "commit": "a259fea1c714421067a3d76e8882cde4bc9dcebb",
+    "upstream": "origin/feature/worktree",
+    "upstream_track": "[ahead 1]",
+    "behind_cached_upstream": 0,
+    "ahead_of_cached_upstream": 1,
+    "sync_state": "AHEAD_OF_CACHED_UPSTREAM",
+    "commits_not_in_mainline_ref": 1,
+    "integration_state": "INTEGRATION_NOT_CONFIRMED",
+    "mainline_refs_compared": [
+      "main",
+      "origin/main"
+    ],
+    "pull_requests": []
+  }
+}
