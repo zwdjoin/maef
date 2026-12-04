@@ -76,6 +76,14 @@ class ProgressTests(unittest.TestCase):
         return {str(p.relative_to(self.root)): (p.read_bytes(), p.stat().st_mtime_ns)
                 for p in self.root.rglob('*') if p.is_file() and not p.is_symlink()}
 
+    def test_check_separates_validity_from_incomplete_execution(self):
+        self.initialize()
+        self.assertEqual(self.record(self.snapshot(stage='VERIFYING'))['exit_code'], 0)
+        checked = progress.check(str(self.root))
+        self.assertEqual(checked['status'], 'VALID')
+        self.assertEqual(checked['execution']['status'], 'INCOMPLETE')
+        self.assertEqual(checked['acceptance']['status'], 'NOT_ASSESSED')
+
     def test_complete_chain_and_cross_process_recovery(self):
         self.initialize()
         self.assertEqual(self.record(self.snapshot())['exit_code'], 0)

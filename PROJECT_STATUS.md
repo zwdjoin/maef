@@ -1,5 +1,11 @@
 # MAEF 项目状态
 
+## 2026-12-04 通用需求记录与状态对账（进行中）
+
+基于 PR #32 的 REQ-001 草案，在独立分支实现项目自有 Markdown 需求注册表的只读编号/状态/证据检查，并扩展 `progress check` 输出：账本状态有效性、任务完成状态、产品验收状态分开呈现。REQ-001 整体仍为 PROPOSED，仅通用状态管理与MAEF自身需求维护子范围获用户授权。消费项目需求留在各自仓库；未新增数据库或默认模板内容。MAEF状态对账见 `docs/requirements/README.md`，只将原有变更标为有来源、正式需求映射及验收未知，不从旧任务DONE推导需求VERIFIED。
+
+本地Python 3.11隔离环境专项：需求校验器及状态转换/重复ID/状态映射用例通过；progress validity-vs-completion 用例通过。全量 pytest 首轮228 passed、38 subtests、1 failed；唯一失败 `test_worktree_ahead_of_remote_is_reported_without_switching` 在当前Git宿主环境无法枚举夹具worktree，独立重跑仍失败，未修改该工具或测试。排除此单一宿主敏感用例后 MAEF/进度套件64 passed、10 subtests。历史完整性 PASS。Skill同步首次因改动`progress.py`失败，按明确评审说明刷新后PASS。源码外wheel安装后CLI帮助可运行；完整wheel专项验收与独立代码审查仍待完成。未改变主线、消费项目、正式需求批准或产品验收。
+
 ## 当前目标
 
 维护独立通用的多 Agent 研发协作 Skill 和少量确定性工程工具。只根据实际问题改进框架，不将消费项目特定事项作为 MAEF 的强制前置或发布条件。

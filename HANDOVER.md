@@ -1,5 +1,15 @@
 # MAEF 当前交接检查点
 
+## 2026-12-04 当前：通用需求状态管理
+
+- 工作分支 `codex/requirements-management`，独立副本 `/private/tmp/maef-req-management`；用户工作区和既有改动未动。
+- PR #32 仍为提案入口，REQ-001整体PROPOSED；本次只授权通用需求状态管理及MAEF自身需求状态维护。
+- 新增只读 `maef requirement check --registry FILE`；progress check 明示记录有效、任务完成和产品验收为不同结果。规则/Skill复用项目文件，不放MAEF产品数据到模板。
+- MAEF自身需求对账见`docs/requirements/README.md`。历史CHG有既有授权记录，但其正式需求编号映射及需求级验收未知；未以旧任务DONE标记VERIFIED。
+- 测试：定向需求和状态用例通过；MAEF/进度相关套件64 passed、10 subtests，排除宿主敏感worktree回归一项。全量测试228 passed、38 subtests、1 failed；同一Worktree测试在干净基线及当前分支均失败，证据见`quality/reports/requirement-management-20261204/`，因此不是本轮回归。历史完整性PASS，Skill同步PASS，源码外wheel核对8项Skill资源及同步清单通过，安装后CLI和需求检查正常。
+- 未验证：其他平台Worktree探测表现、ChatGPT独立新会话恢复、消费项目自有需求表端到端试用。独立评审意见见`docs/requirements/REVIEW.md`。
+- 下一步：更新最终证据后提交、推送并创建独立PR；不得合并main、批准REQ-001整体或修改消费项目。
+
 ## 2026-12-02 当前：项目自主协作与恢复改进
 
 - 当前任务：按用户授权改进MAEF Skill的项目识别/能力选择、授权任务连续推进、轻量状态更新与跨会话恢复；不建设新调度器、数据库或面板。

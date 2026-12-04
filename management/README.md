@@ -5,7 +5,7 @@
 | 管理领域 | 入口及记录规则 |
 |---|---|
 | 远景与边界 | `docs/vision/VISION.md`、`docs/architecture/ARCHITECTURE.md` |
-| MAEF 需求 | `docs/requirements/README.md`；记录来源、状态、验收与追溯 |
+| MAEF 需求 | `docs/requirements/README.md`；仅MAEF自身需求。通用规则和只读检查见同文，不存消费项目需求 |
 | 研究与验证 | `docs/research/README.md`、`docs/verification/`；原始结果按现有报告位置保存 |
 | 架构决策 | `docs/decisions/README.md`；区分候选与批准状态 |
 | 知识归档 | `knowledge/inbox/`、`knowledge/sessions/`；显式输入，不后台抓取 |

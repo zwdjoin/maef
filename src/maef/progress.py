@@ -328,9 +328,15 @@ def _checked(project):
 def check(project):
     try:
         _, ledger, snapshot, issues = _checked(project)
+        incomplete = [ident for ident, task in snapshot['tasks'].items()
+                      if task.get('stage') != 'DONE']
         return dict(status='INVALID' if issues else 'VALID', exit_code=1 if issues else 0,
                     revision=ledger['revision'], issues=issues,
-                    counts={k: len(snapshot[k]) for k in ('changes', 'tasks', 'tests')}, notice=NOTICE)
+                    counts={k: len(snapshot[k]) for k in ('changes', 'tasks', 'tests')},
+                    execution=dict(status='INCOMPLETE' if incomplete else 'COMPLETE',
+                                   incomplete_tasks=incomplete),
+                    acceptance=dict(status='NOT_ASSESSED', reason='进度检查只验证记录一致性，不代表产品验收'),
+                    notice=NOTICE)
     except (OSError, ValueError, TypeError, KeyError, RecursionError, subprocess.SubprocessError) as exc:
         return _error(exc)
 

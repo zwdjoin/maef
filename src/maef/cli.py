@@ -61,6 +61,10 @@ def make_parser():
     contract = sub.add_parser('contract'); cs = contract.add_subparsers(dest='cmd', required=True)
     v = cs.add_parser('validate'); v.add_argument('--path'); v.add_argument('--schema-version')
 
+    requirement = sub.add_parser('requirement', help='在项目自有 Markdown 需求注册表中查重和核验状态')
+    rs = requirement.add_subparsers(dest='cmd', required=True)
+    v = rs.add_parser('check'); v.add_argument('--registry', required=True)
+
     k = sub.add_parser('knowledge'); ks = k.add_subparsers(dest='cmd', required=True)
     v = ks.add_parser('capture'); v.add_argument('--project', required=True)
     v.add_argument('--category', required=True, choices=sorted(knowledge.CATEGORIES))
@@ -114,6 +118,9 @@ def execute(a):
         if a.cmd == 'check': return progress.check(a.project)
         return progress.recover(a.project, remote=a.remote, evidence_paths=a.evidence_path, pr_numbers=a.pr,
                                 evidence_commit=a.evidence_commit)
+    if a.area == 'requirement':
+        from . import requirements
+        return requirements.check_registry(a.registry)
     if a.area == 'contract':
         from .contract_validation import validate_project
         return validate_project(a.path, a.schema_version)

@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 from maef.common import MAEFError, under
 from maef.storage import Store
-from maef import projects, knowledge, tasks, feedback, context
+from maef import projects, knowledge, tasks, feedback, context, requirements
 from maef.cli import make_parser
 
 
@@ -248,6 +248,37 @@ class FeedbackTests(Base):
         ctx=context.build(str(self.root),None,limit=4000)
         self.assertIn('CONTEXT.md',ctx)
         self.assertLess(len(ctx),4500)
+
+
+class RequirementTests(Base):
+    def test_registry_status_gates_and_duplicates(self):
+        registry=self.root/'docs/requirements/README.md'
+        registry.parent.mkdir(parents=True)
+        registry.write_text('## REQ-001 One\n- 状态：PROPOSED\n',encoding='utf-8')
+        self.assertEqual(requirements.check_registry(str(registry))['exit_code'],0)
+        registry.write_text('## REQ-001 One\n- 状态：VERIFIED\n',encoding='utf-8')
+        result=requirements.check_registry(str(registry))
+        self.assertEqual(result['status'],'INVALID')
+        self.assertEqual(result['requirements'][0]['product_acceptance'],'NOT_ASSESSED')
+        self.assertTrue(any('批准依据' in issue for issue in result['issues']))
+        registry.write_text('## REQ-001 One\n- 状态：PROPOSED\n## REQ-001 Duplicate\n- 状态：PROPOSED\n',encoding='utf-8')
+        self.assertTrue(any('重复' in issue for issue in requirements.check_registry(str(registry))['issues']))
+
+    def test_cli_reads_two_project_registries_without_shared_state(self):
+        first=self.root/'product-a/requirements.md'; first.parent.mkdir()
+        second=self.root/'product-b/reqs.md'; second.parent.mkdir()
+        first.write_text('## REQ-A1 Alpha\n- 状态：PROPOSED\n',encoding='utf-8')
+        second.write_text('## REQ-B1 Beta\n- 状态：PROPOSED\n',encoding='utf-8')
+        from maef.cli import main
+        with patch('sys.argv',['maef','requirement','check','--registry',str(first)]):
+            self.assertEqual(main(),0)
+        with patch('sys.argv',['maef','requirement','check','--registry',str(second)]):
+            self.assertEqual(main(),0)
+
+    def test_project_specific_state_mapping_is_accepted(self):
+        registry=self.root/'docs/requirements/README.md'; registry.parent.mkdir(parents=True)
+        registry.write_text('状态映射：DRAFT IN_REVIEW ACCEPTED\n\n## REQ-X1 Example\n- 状态：IN_REVIEW\n',encoding='utf-8')
+        self.assertEqual(requirements.check_registry(str(registry))['status'],'VALID')
 
 
 if __name__ == '__main__': unittest.main()
