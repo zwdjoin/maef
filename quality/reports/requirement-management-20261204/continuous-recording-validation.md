@@ -1,6 +1,6 @@
 # 研发成果持续记录机制：本批验证
 
-- 验证分支：PR #37 `docs/continuous-recording`，源 PR head `c95bd59feabe2eaa54a2f1830196090e0c5eb37d`。以下测试在本地 Skill 文档修改后、同步摘要更新后运行；确切最终实现 SHA 在合并后的 PR commit 中。
+- 验证分支：PR #37 `docs/continuous-recording`；实现提交 `86960483024ca96e362058acc793f20a7ce24e3f`。Skill 测试在上述 Skill 内容完成后、提交前运行，且提交后的源码同步检查与插件打包均以该准确提交运行。独立文档复审也绑定该提交并无阻断；PR CI仍待远端确认。
 - 环境：macOS，Python 3.11，使用仓库当前工作树与测试夹具；测试涉及的项目、Git 仓库及进度文件均为临时目录。
 - 范围：Skill 持续记录规则、已有 Skill 同步/打包检查、已有进度记录的冲突/失败恢复测试。没有新增代码、数据库或状态引擎。
 
@@ -13,6 +13,11 @@
 | `python3.11 -m unittest discover -s tests -p 'test_skill_sync.py' -v` | 0 | 11 项通过。 |
 | `python3.11 -m unittest discover -s tests -p 'test_skill_plugin_package.py' -v` | 0 | 4 项通过。 |
 | `PYTHONPATH=src python3.11 -m pytest -q tests/test_progress.py::ProgressTests::test_complete_chain_and_cross_process_recovery tests/test_progress.py::ProgressTests::test_revision_conflict_and_init_never_overwrite tests/test_progress.py::ProgressTests::test_failed_test_history_preserved_and_test_ids_immutable tests/test_progress.py::ProgressTests::test_competing_cli_records_with_same_revision_do_not_lose_history tests/test_progress.py::ProgressTests::test_failed_atomic_replace_preserves_previous_revision` | 0 | 5 项通过。 |
+| `python3.11 scripts/package_skill_plugin.py --commit 86960483024ca96e362058acc793f20a7ce24e3f --output-dir /private/tmp/maef-pr37-skill-package` | 0 | 生成 MAEF 0.1.0 Skill 与 Plugin 包；package root校验并输出 `sync.json` SHA `c1ce2b6a206b6011e5d4c603e74bd8d6bca67b9b33dd8c0b7e872041c7b76d1a`。 |
+| `python3.11 -m zipfile -t /private/tmp/maef-pr37-skill-package/maef-plugin.zip` | 0 | Plugin ZIP 测试通过；10 个条目且包含 `SKILL.md` 和 `references/progress.md`。 |
+| `python3.11 -m zipfile -t /private/tmp/maef-pr37-skill-package/maef-skill.zip` | 0 | Skill ZIP 测试通过；9 个条目且包含 `SKILL.md` 和 `references/progress.md`。 |
+
+一次初始归档清单命令 `python3.11 -m zipfile -l /private/tmp/maef-pr37-skill-package/*.zip` 退出码2，因为shell将两个ZIP路径都展开传给只接受一个文件的命令（输出：`unrecognized arguments: .../maef-skill.zip`）。未影响已成功生成的归档；按上述两个独立 `-t FILE` 命令重试，均通过。保留这次命令误用，未将它记为包内容失败。
 
 ## 场景核对
 
@@ -22,6 +27,7 @@
 - **中断与跨进程恢复：**已有 `test_complete_chain_and_cross_process_recovery` 验证写入检查点后由独立CLI进程读取恢复；退出码0。本批没有声称可恢复未持久化的突发断电前状态。
 - **责任分工与单点回写：**本轮流程按规则实跑：主Agent先写入同一REQ-001/状态/交接入口，测试后再补验证记录；子Agent未直接写共同状态。ChatGPT产品报告仍保留在同一需求权威记录。无需创建第二需求表或重复任务。
 - **回读核对：**报告、REQ-001、Skill、同步清单及交接入口写入后均在本地读回检查；Git差异检查由 `git diff --check` 完成。
+- **独立评审：**非实现作者复核提交 `86960483024ca96e362058acc793f20a7ce24e3f` 的13个文件，结论无阻断；明确本结论不替代远端CI。
 
 ## 边界
 

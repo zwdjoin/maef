@@ -6,7 +6,7 @@
 
 Worktree 定向测试在该基线实测退出码1、`StopIteration`。隔离复现确认恢复结果有链接worktree及 ahead 1；当前原因是测试字符串比较未处理 macOS `/var` 到 `/private/var` 的规范化。尚未修复，运行时代码未改。原始输出、复现和最小修复验收见 REVIEW、既有 FA-T06 及对应 `quality/reports/.../worktree-main-9a206b5*` 文件；FA-T06 未启动。
 
-PR #37 原始文档记录提出了研发成果持续持久化要求。本轮在同一PR分支把该要求落实到现有 MAEF Skill：单一权威记录、主Agent汇总、子Agent返回证据、失败/阻塞/中断留记录、保存失败不得宣称完整交付；未新增数据库或状态引擎。本地 Skill 同步11项、打包4项、进度冲突/原子写入失败/失败测试留存/跨进程恢复5项均通过。独立评审与CI仍须绑定最终PR head核对。详见 `quality/reports/requirement-management-20261204/continuous-recording-validation.md`。REQ-001整体和消费项目验收均不因此晋级。
+PR #37 原始文档记录提出了研发成果持续持久化要求。本轮在同一PR分支把该要求落实到现有 MAEF Skill：单一权威记录、主Agent汇总、子Agent返回证据、失败/阻塞/中断留记录、保存失败不得宣称完整交付；未新增数据库或状态引擎。本地Skill同步11项、打包4项、进度冲突/原子写入失败/失败测试留存/跨进程恢复5项均通过。Skill/Plugin包从实现提交 `86960483024ca96e362058acc793f20a7ce24e3f` 构建且ZIP检查通过；独立评审无阻断。远端CI仍须绑定最终PR head核对。详见 `quality/reports/requirement-management-20261204/continuous-recording-validation.md`。REQ-001整体和消费项目验收均不因此晋级。
 
 ## 2026-12-04 通用需求记录与状态对账（实现及主线集成完成，实际应用待验证）
 

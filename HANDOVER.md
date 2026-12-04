@@ -5,7 +5,7 @@
 - 用户报告的独立 ChatGPT 新会话以 main `9a206b50cb9fb9a5d27dddc57a9d092b59c77494` 为基线，通过 GitHub 读取规则、愿景、架构、需求、状态、交接、PR、CI与证据并恢复产品规划上下文。报告摘要见 REQ-001 及 `quality/reports/requirement-management-20261204/new-session-product-context-recovery.md`；这是用户提供的实验结果，不是本会话对其宿主操作的独立复现。
 - 仅产品知识恢复子范围通过；工程执行恢复、验收决策恢复、消费项目验收及 REQ-001 整体验收仍未验证，REQ-001 保持 `PROPOSED`。
 - 本轮复跑 Worktree 测试退出码1 / `StopIteration`。隔离复现确认恢复结果包含链接 worktree、`feature/worktree` 与 ahead 1；失败原因是测试以 `/var/folders/...` 原始字符串匹配返回的 `/private/var/folders/...` 规范化路径。证据见 `docs/requirements/REVIEW.md` 及 `quality/reports/requirement-management-20261204/worktree-main-9a206b5*`。FA-T06 仍为候选，修复未启动；最小候选只改测试路径比较。
-- PR #37 已在现有Skill中扩展持续记录规则；本地同步与相关回归已运行：Skill同步11项、打包4项、进度/并发/失败留存/跨进程恢复5项均通过。完整命令和限制见 `quality/reports/requirement-management-20261204/continuous-recording-validation.md`。PR CI、独立评审和集成状态仍待最终head复核；REQ-001整体不晋级。
+- PR #37 已在现有Skill中扩展持续记录规则；本地Skill同步11项、打包4项、进度场景5项通过；0.1.0 Skill/Plugin包从实现提交构建并通过ZIP检查。独立复审针对实现提交无阻断。完整命令和限制见 `quality/reports/requirement-management-20261204/continuous-recording-validation.md`。远端CI及集成仍待核对；REQ-001整体不晋级。
 - 新会话先读 `AGENTS.md`、`CONTEXT.md`、本文件及 `PROJECT_STATUS.md`；再按需读 `docs/requirements/README.md`、`docs/requirements/REVIEW.md` 和既有 FA-T06。不得把产品规划上下文恢复扩写为工程或验收现场已恢复。
 
 ## 2026-12-04 当前：通用需求管理已集成，转入真实应用验证
