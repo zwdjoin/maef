@@ -16,7 +16,7 @@
     "src/maef/__init__.py": "1bec6fb068c03938b90c940bd166911e5c46679a16be3fedba00271a775be44b",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
-    "src/maef/cli.py": "07ab39f6b691115c9e7170b23fd7ca07565add5b38266a6d56872c8fa46391dd",
+    "src/maef/cli.py": "e956df5eab87a5964e5dc9160dc33af4eb25e55bad41a58e59c6ec5476ddf79b",
     "src/maef/common.py": "142d6ea97019718ad2d941e718a4bf415bf464f4997ea01e874b13e51bd4b461",
     "src/maef/context.py": "c3a5a49f7478e60cc02ceeac67c36433390a054695670b92b1f6dfe9c3477408",
     "src/maef/contract_schemas/v1_1/agent-attempt.schema.json": "7708ba02e51f3ff1820a5a2fa67030f0b13d18ccb9ba0cf9bd20e8e30cf1aa17",
@@ -61,7 +61,7 @@
     "src/maef/tasks.py": "61b3db4a16af85359529ccc3bfc52d1996160f5cb261caf6077026d884de5e7e"
   },
   "skill_files": {
-    "skills/maef-native-development/SKILL.md": "395b6e5408b95e510d2754de4c59b5ea326887aa2dec010722f88dda5c96f9e6",
+    "skills/maef-native-development/SKILL.md": "61a6fa2b10b3e98d513fe13d25da3e93bc00900b40c8040eb56fb4e97d62ecab",
     "skills/maef-native-development/agents/openai.yaml": "2c1ab4a9f70c0efd3bc15b9e39f482bf8d9219738b3065d4dee86ccec4a99a9f",
     "skills/maef-native-development/references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
     "skills/maef-native-development/references/maef-tools.md": "ae3466dc5a5a2f82b64277a942a0fa24f483bcfbdbf8b4301450aa68716772ed",
@@ -69,5 +69,5 @@
     "skills/maef-native-development/references/project-bootstrap.md": "1040f2c4ea8598cbdaaea5c0371479913256c9f9cc6cff6bfa3d2f250e04ba8f",
     "skills/maef-native-development/references/startup.md": "0f0a61705f5929a741447ca22850630eef4aa1457484363df41b2129d9389fd5"
   },
-  "review_note": "补齐需求新增/查重/变更/批准/实施/集成/验收及持续维护规则；校验器显式区分字段检查与正式验收；同步需求实现Skill摘要"
+  "review_note": "同步需求检查CLI的确定性退出码说明；代码、回归测试与Skill行为一致性已审查。"
 }
