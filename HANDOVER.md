@@ -1,11 +1,13 @@
 # MAEF 当前交接检查点
 
-## 2026-12-04 当前：REQ-001 产品规划恢复子范围已通过报告复核；持续记录机制待实现
+## 2026-12-05 当前：持续记录机制已集成；REQ-001 整体仍待验证
 
 - 用户报告的独立 ChatGPT 新会话以 main `9a206b50cb9fb9a5d27dddc57a9d092b59c77494` 为基线，通过 GitHub 读取规则、愿景、架构、需求、状态、交接、PR、CI与证据并恢复产品规划上下文。报告摘要见 REQ-001 及 `quality/reports/requirement-management-20261204/new-session-product-context-recovery.md`；这是用户提供的实验结果，不是本会话对其宿主操作的独立复现。
 - 仅产品知识恢复子范围通过；工程执行恢复、验收决策恢复、消费项目验收及 REQ-001 整体验收仍未验证，REQ-001 保持 `PROPOSED`。
 - 本轮复跑 Worktree 测试退出码1 / `StopIteration`。隔离复现确认恢复结果包含链接 worktree、`feature/worktree` 与 ahead 1；失败原因是测试以 `/var/folders/...` 原始字符串匹配返回的 `/private/var/folders/...` 规范化路径。证据见 `docs/requirements/REVIEW.md` 及 `quality/reports/requirement-management-20261204/worktree-main-9a206b5*`。FA-T06 仍为候选，修复未启动；最小候选只改测试路径比较。
-- PR #37 已在现有Skill中扩展持续记录规则；本地Skill同步11项、打包4项、进度场景5项通过；0.1.0 Skill/Plugin包从实现提交构建并通过ZIP检查。独立复审针对实现提交无阻断。完整命令和限制见 `quality/reports/requirement-management-20261204/continuous-recording-validation.md`。远端CI及集成仍待核对；REQ-001整体不晋级。
+- PR #37 head `33876cc1f269b646d74c4a048fbf76d451fe1863` 已以 merge commit `5331f8101f3a7b09a28dc6e58432e8f177110b9f` 集成到 main。PR head 的7项必需检查全部成功；合并后 main 的 Python CI 与文档 CI 也全部成功。独立只读复审无阻断，main 保护要求7项检查、意见解决、所需账户批准数0、禁止强推；完整验证见 `quality/reports/requirement-management-20261204/continuous-recording-validation.md`。
+- 持续记录子范围已在现有Skill实现并集成；REQ-001 整体仍为 `PROPOSED`，产品规划恢复以外的工程执行/验收决策恢复、Codex完整消费闭环和消费项目验收仍未验证。机制依赖各宿主使用更新后的Skill，不是自动写入守护进程。
+- Worktree用例在 main `9a206b5` 的失败及路径规范化复现仍留档；最小候选修复属既有FA-T06，未启动。无需新需求或任务编号。
 - 新会话先读 `AGENTS.md`、`CONTEXT.md`、本文件及 `PROJECT_STATUS.md`；再按需读 `docs/requirements/README.md`、`docs/requirements/REVIEW.md` 和既有 FA-T06。不得把产品规划上下文恢复扩写为工程或验收现场已恢复。
 
 ## 2026-12-04 当前：通用需求管理已集成，转入真实应用验证
