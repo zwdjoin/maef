@@ -4,7 +4,7 @@
 
 PR #39 复用用户批准的 FA-T06 并已合入 main。原失败在基线复现；最小修改仅规范化测试路径比较，覆盖 clean/dirty 链接 worktree、分支/HEAD/路径/ahead=1 和恢复前后状态不变。最终实现提交 `026a25fdd9dd87813ddb458640915c6c4ff956bb` 的定向、进度和全量测试均通过；独立Reviewer复核实现及最终PR head `605613e91e22c3f7ebda489f2f4c7cc2fd3040fc`，无阻断。PR七项检查和合并后主线 Python/Docs CI全部成功。PR合并提交及当前main均为 `9689fc60bc71778252fecabd9a401ef37e66ae43`。本次未改运行时代码、Skill、Schema、消费项目或产品数据。命令、失败和修复输出见 `quality/reports/requirement-management-20261205/fa-t06-closure.md`、`final-validation.txt`；GitHub检查快照见 `github-integration.json`。待独立ChatGPT新会话仅按恢复入口核对工程/授权/证据，REQ-001整体仍PROPOSED。
 
-PR #40 首次CI发现状态文档中包含消费项目专名，通用性回归检查因此失败；原始日志摘录见 `quality/reports/requirement-management-20261205/pr40-consumer-neutrality-ci-failure.txt`。已改用通用称呼，待后续CI验证。
+PR #40 的首次CI发现状态文档中包含消费项目专名，通用性回归检查因此失败；保持测试门禁不变后修正文案，修订提交的PR检查及合并后主线Python CI、文档检查均通过。失败摘录、本地229项/38 subtests通过结果及集成检查快照见 `quality/reports/requirement-management-20261205/`。
 
 ## 2026-12-05 PR #37 已集成：研发成果持续记录规则
 
