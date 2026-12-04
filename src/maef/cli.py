@@ -227,7 +227,7 @@ def main():
             print(f'MAEF 错误: {e}', file=sys.stderr)
             return 2
         raise
-    if args.area in ('contract', 'progress'): return result['exit_code']
+    if args.area in ('contract', 'progress', 'requirement'): return result['exit_code']
     if args.area == 'project' and args.cmd == 'scope-audit': return result['exit_code']
     return 0
 
