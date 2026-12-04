@@ -51,7 +51,7 @@
 - 基线：5932470082fd395af48663df60e404d5f34b0bf4。
 - 已观察：ChatGPT 通过 GitHub 读取 MAEF 和试点项目文件、从试点项目验证记录定位固定 MAEF 提交并读取对应 Skill；当前会话读取 MAEF 愿景、需求约定、架构、路线、历史能力矩阵及交接入口。
 - 部分具备：项目知识保存规则、需求编号约定、进度及恢复机制。历史能力矩阵和交接存在陈旧状态，不能直接作为当前完整能力清单。
-- 已验证：草案 PR #32 实际写入与回读。待验证：真实新会话恢复、Codex 消费需求及反馈实现证据。不得用同会话回读替代新会话验证。
+- 已验证：草案 PR #32 实际写入与回读。独立新会话产品规划恢复已通过报告评审，见下方验证记录；Codex 消费需求及反馈实现证据待验证。不得用同会话回读替代新会话验证。
 - 关联 ADR/任务/代码/测试：尚未分配本需求实施任务或批准新 ADR；后续由 Codex 按项目规则关联，不在产品规划阶段预拆任务。
 
 ### 验收标准
@@ -80,14 +80,14 @@
 
 | 需求或既有变更来源 | 需求状态/批准依据 | 实现与验证状态 | 证据 |
 | --- | --- | --- | --- |
-| REQ-001 跨 Agent 产品知识持续管理 | PROPOSED；通用需求状态管理子范围已获用户实施授权 | 部分具备；需求记录和只读状态检查已实现并集成；真实新会话恢复及 Codex 消费闭环待验证 | PR #32、PR #33；main 集成提交 `8fcb34fb72188f9d6ddb229f477a28c48f46ac6b` |
+| REQ-001 跨 Agent 产品知识持续管理 | PROPOSED；通用需求状态管理子范围已获用户实施授权 | 部分具备；需求记录和只读状态检查已实现并集成；独立新会话产品规划恢复通过报告评审；Codex 消费闭环待验证 | PR #32、PR #33；main 集成提交 `8fcb34fb72188f9d6ddb229f477a28c48f46ac6b` |
 | MAEF 通用项目协作与隔离 | 愿景/架构方向已记录；独立正式需求编号及需求批准未知 | 项目隔离和模板/Skill边界已实现；跨宿主多项目的独立验收未知 | `docs/vision/VISION.md`、`docs/architecture/ARCHITECTURE.md`、`src/maef/projects.py`；当前任务证据需逐项核验 |
 | MAEF 知识捕获与审批发布 | 独立需求批准未知；代码中“approve”字段不是身份认证证据 | capture/propose/approve/publish及摘要复核有实现；可信身份认证及外部审批链未验证 | `src/maef/knowledge.py`、`tests/test_maef.py`；语义需限于本地记录 |
 | MAEF 任务状态、租约及恢复 | 独立需求批准未知 | 基础状态/lease/fencing已实现；过期VERIFYING恢复及续租目前在本分支改进，尚待完整验收 | `src/maef/tasks.py`、`.maef/progress.json`、`docs/contracts/CONTRACTS.md` |
 | MAEF 项目进度与跨会话恢复 | 独立需求批准未知；历史CHG-PROGRESS-001保留来源 | progress账本/只读recover存在；VALID仅表示记录一致，宿主敏感worktree发现仍有基线失败 | `src/maef/progress.py`、`docs/contracts/PROJECT_PROGRESS.md`、历史维护记录 |
 | MAEF 项目引用复核 | 独立需求批准未知；历史CHG-REFERENCE-001保留来源 | 只读引用复核及CLI存在；项目引用变化的真实消费项目端到端试用未知 | `src/maef/reference_review.py`、`docs/contracts/PROJECT_REFERENCE_REVIEW.md` |
 | MAEF 契约校验、路径范围与文件部署 | 独立需求批准未知 | 参考Schema校验、scope-audit和项目部署工具已实现；仅覆盖各自契约边界，不代表生产部署验收 | `src/maef/contract_validation.py`、`src/maef/scope_audit.py`、`src/maef/deployment.py`及对应contracts/tests |
-| MAEF 产品知识跨Agent协作 | REQ-001 PROPOSED | 规则、需求文档、进度和交接能力部分具备；ChatGPT新会话只依赖GitHub恢复及Codex完整消费闭环未知 | REQ-001；PR #32/#33 已集成至 `8fcb34f`，实际应用待验证 |
+| MAEF 产品知识跨Agent协作 | REQ-001 PROPOSED | 规则、需求文档、进度和交接能力部分具备；ChatGPT独立新会话产品规划恢复通过报告评审；Codex完整消费闭环未知 | REQ-001；PR #32/#33 已集成至 `8fcb34f`，实际应用待验证 |
 | CHG-PROGRESS-001 需求任务测试提交关联及恢复 | 既有变更 AUTHORIZED；对应正式需求及用户验收未知 | 历史记录称任务DONE；当前实现追溯工具存在，原任务提交不是最新代码状态证明 | `.maef/progress.json` revision 11；`src/maef/progress.py`；需按准确实现提交复核 |
 | CHG-REFERENCE-001 项目引用复核及恢复 | 既有变更 AUTHORIZED；对应正式需求及用户验收未知 | 历史记录称任务DONE；引用复核实现存在，当前端到端消费项目状态未验证 | `.maef/progress.json` revision 11；`src/maef/reference_review.py`；旧提交证据待重核 |
 | CHG-MAEF-PHASE1 项目接入、授权内持续推进及恢复 | 既有变更 AUTHORIZED；不等同当前所有项目验收 | Skill规则与进度工具存在；消费项目真实端到端交付属项目级验证，当前需求映射未知 | `.maef/progress.json` revision 11；`skills/maef-native-development/`；PR #19 / 历史条目待对照当前主线 |
@@ -99,6 +99,21 @@
 - 需求状态仍为 PROPOSED；用户仅批准“通用需求状态管理及MAEF自身需求维护”子范围。
 - 本批实现：需求记录约定、只读`maef requirement check`，以及进度检查将账本有效性、任务完成度、产品验收状态分开报告。
 - 实现证据：`src/maef/requirements.py`、`src/maef/cli.py`、`src/maef/progress.py`；验收用例见`tests/test_maef.py`与`tests/test_progress.py`。PR #33 已于 2026-12-04 以 merge commit `8fcb34fb72188f9d6ddb229f477a28c48f46ac6b` 集成到 main；PR #32 原始提交 `fb15621b8e1725e8794e5c22233b08b9795068af` 是其祖先，其有效产品知识已进入 main。GitHub 已将 PR #32 标记为 MERGED。
-- 阶段区分：通用功能实现完成、主线集成完成；REQ-001 整体仍为 PROPOSED，真实 ChatGPT 新会话恢复、Codex 消费闭环及消费项目实际应用验收仍未完成。
+- 阶段区分：通用功能实现完成、主线集成完成；REQ-001 整体仍为 PROPOSED，独立 ChatGPT 新会话产品规划恢复通过报告评审；Codex 消费闭环及消费项目实际应用验收仍未完成。
 
-后续由 Codex 对账正式需求、现有实现和当前主线证据，补齐其余能力，不重复创建任务或改写历史。此快照不代表通用需求管理实现已完成。
+后续由 Codex 对账正式需求、现有实现和当前主线证据，补齐其余能力，不重复创建任务或改写历史。通用需求管理已集成；本快照不代表 REQ-001 整体验收。
+
+### REQ-001 独立新会话恢复验证记录（2026-12-04）
+
+- 来源：用户在 MAEF 产品规划会话转交的独立 ChatGPT 新会话只读恢复报告；固定基线 `9a206b50cb9fb9a5d27dddc57a9d092b59c77494`。本记录为报告摘要及评审结论，不冒充原始工具日志或本会话独立重跑。
+- 报告实际读取 AGENTS.md、CONTEXT.md、PROJECT_STATUS.md、HANDOVER.md、愿景、架构、路线、需求及评审、ADR、Skill、进度契约、部分进度账本、wheel 与 Worktree 原始失败日志；查询 PR #32/#33/#35/#36、固定提交及七项成功 CI。未修改仓库、未全量源码审计或重跑测试。
+- 子范围结论：产品规划上下文恢复通过报告评审。恢复了愿景、架构隔离、需求状态、实施授权、主要能力、已知缺陷、职责分工及下一步。完整历史需求映射、本地未提交/未推送成果、宿主 Skill 加载、完整工程现场和消费项目验收仍未知或待验证。
+- 本次登记会话另行读取 GitHub main 引用及需求、状态、交接文件，确认基线一致且此前未登记该结果。REQ-001 整体保持 PROPOSED；Codex 消费闭环及消费项目验收仍待验证。
+
+### REQ-001 补充：研发成果持续持久化（2026-12-04）
+
+- 来源：用户明确要求 MAEF 在自动持续研发过程中每完成一项任务均主动记录，不依赖用户提醒，包括需求添加、需求验证、需求实现、测试等；随后确认上述持续记录方案。当前会话曾遗漏独立恢复报告登记，作为真实流程缺陷。
+- 产品要求：ChatGPT、主 Agent、子 Agent 按职责在每项有实际成果的活动完成时更新项目权威记录，覆盖需求新增/变更/批准、设计决策、任务、实现、测试（含失败）、验收、缺陷、集成、阻塞与中断检查点。记录必要的来源、状态、证据引用、剩余工作及下一步；无权限或写入失败时明确未持久化，不虚报交付。
+- 完成条件：验证成果并保存、回读核对必要记录后才宣称完整交付；按授权及时提交/推送，区分本地保存、远程同步及主线集成。普通记录更新不等待用户提醒或逐次批准；不扩大既有权限。长任务阶段结束、任务切换和可预见中断前保存检查点；不能保证突发断线前最后一次写入。
+- 设计：复用项目已有需求、任务、证据、状态和交接入口；按产品知识、工程执行、验收决策三类恢复职责按需读取，不建三套系统。引用 Git/CI 原始证据，避免重复文档、逐工具调用日志、每活动单独 PR；同批复用分支。通用规则与项目数据隔离。
+- 验收：实际研发活动完成后无需提醒即可定位记录及证据；独立新会话恢复已完成事项、失败、阻塞、授权及下一步；记录失败不误报完成；两个项目数据隔离。优先由 Codex 复用 Skill/startup/progress 与现有校验规则落实，必要时才增加工具；本次仅保存产品要求和证据，通用规则修改及真实闭环验收尚未完成。整体需求状态不晋级。
