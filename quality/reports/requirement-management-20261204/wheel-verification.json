@@ -1,0 +1,16 @@
+{
+  "wheel": "/private/tmp/maef-req-wheel/maef_core-0.1.0-py3-none-any.whl",
+  "sha256": "1f84dbac85b6b68df55d0c3fc5c77dc8024cb9f133d4e4319e91c3450176915e",
+  "skill_resource_count": 8,
+  "skill_resources": [
+    "maef_core-0.1.0.data/data/share/maef/skills/maef-native-development/SKILL.md",
+    "maef_core-0.1.0.data/data/share/maef/skills/maef-native-development/agents/openai.yaml",
+    "maef_core-0.1.0.data/data/share/maef/skills/maef-native-development/references/learning.md",
+    "maef_core-0.1.0.data/data/share/maef/skills/maef-native-development/references/maef-tools.md",
+    "maef_core-0.1.0.data/data/share/maef/skills/maef-native-development/references/progress.md",
+    "maef_core-0.1.0.data/data/share/maef/skills/maef-native-development/references/project-bootstrap.md",
+    "maef_core-0.1.0.data/data/share/maef/skills/maef-native-development/references/startup.md",
+    "maef_core-0.1.0.data/data/share/maef/skills/maef-native-development/sync.json"
+  ],
+  "sync_json_included": true
+}

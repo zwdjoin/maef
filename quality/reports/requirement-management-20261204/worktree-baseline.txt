@@ -1,0 +1,32 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ ProgressTests.test_worktree_ahead_of_remote_is_reported_without_switching ___
+
+self = <test_progress.ProgressTests testMethod=test_worktree_ahead_of_remote_is_reported_without_switching>
+
+    def test_worktree_ahead_of_remote_is_reported_without_switching(self):
+        bare = Path(self.tmp.name) / 'remote.git'
+        subprocess.run(['git', 'init', '--bare', str(bare)], check=True, capture_output=True)
+        self.git('remote', 'add', 'origin', str(bare))
+        self.git('push', '-u', 'origin', 'main')
+        self.git('switch', '-c', 'feature/worktree')
+        self.git('push', '-u', 'origin', 'feature/worktree')
+        self.git('switch', 'main')
+        linked = Path(self.tmp.name) / 'linked worktree'
+        self.git('worktree', 'add', str(linked), 'feature/worktree')
+        with (linked / 'src/app.py').open('a') as handle:
+            handle.write('linked = True\n')
+        subprocess.run(['git', '-C', str(linked), 'add', 'src/app.py'], check=True, capture_output=True)
+        subprocess.run(['git', '-C', str(linked), '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
+                        '-c', 'commit.gpgsign=false', 'commit', '-m', 'linked worktree implementation'],
+                       check=True, capture_output=True)
+        recovered = progress.recover(str(self.root))
+        self.assertEqual(recovered['current_branch'], 'main')
+>       linked_status = next(item for item in recovered['actual_development']['worktrees'] if item['path'] == str(linked))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+tests/test_progress.py:211: StopIteration
+=========================== short test summary info ============================
+FAILED tests/test_progress.py::ProgressTests::test_worktree_ahead_of_remote_is_reported_without_switching
+1 failed, 39 deselected in 0.74s

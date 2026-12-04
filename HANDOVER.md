@@ -1,5 +1,16 @@
 # MAEF 当前交接检查点
 
+## 2026-12-04 当前：通用需求状态管理
+
+- 工作分支 `codex/requirements-management`，独立副本 `/private/tmp/maef-req-management`；用户工作区和既有改动未动。
+- PR #32 仍开放且未合入；PR #33 以 PR #32 提交 fb15621 为直接父提交并延续同一 REQ-001 条目，确认保留完整目标/范围/验收和来源，未建立第二需求权威。REQ-001整体PROPOSED；本次只授权通用需求状态管理及MAEF自身需求状态维护。
+- 新增只读 `maef requirement check --registry FILE`；progress check 明示记录有效、任务完成和产品验收为不同结果。规则/Skill复用项目文件，不放MAEF产品数据到模板。
+- MAEF自身需求对账见`docs/requirements/README.md`。历史CHG有既有授权记录，但其正式需求编号映射及需求级验收未知；未以旧任务DONE标记VERIFIED。
+- 测试：定向需求和状态用例通过；MAEF/进度相关套件64 passed、10 subtests，排除宿主敏感worktree回归一项。全量测试228 passed、38 subtests、1 failed；同一Worktree测试在干净基线及当前分支均失败，证据见`quality/reports/requirement-management-20261204/`，因此不是本轮回归。历史完整性PASS，Skill同步PASS，源码外wheel核对8项Skill资源及同步清单通过，安装后CLI和需求检查正常。
+- 未验证：其他平台Worktree探测表现、ChatGPT独立新会话恢复、消费项目自有需求表端到端试用。独立评审意见见`docs/requirements/REVIEW.md`。
+- 本次最终核验时 PR #33 head 为 `0b62531e7a6acc469cb1ce599286ac27ee506f06`；该 head 的 document-contract、base 3.11/3.12/3.13、contracts 3.11/3.12/3.13 检查均为 SUCCESS。GitHub branch protection 的 required approving review count 为 0，conversation resolution 开启且无未解决线程；GitHub Review 记录数为 0。Codex 独立只读评审未发现本批新增阻断，但不能替代非作者 GitHub Review。PR #33 保持 OPEN，未合并；PR #32 草稿仍 OPEN，因为其有效内容尚未进入 main。每次新提交后应重新核对PR实时head与CI。集成还需满足用户授权边界。
+- 实现与独立PR交付已完成；主线集成待评审/用户批准；ChatGPT新会话恢复和消费项目实际应用验收未完成。下一阶段是PR集成后开展真实项目应用验证，不新增需求管理功能。
+
 ## 2026-12-02 当前：项目自主协作与恢复改进
 
 - 当前任务：按用户授权改进MAEF Skill的项目识别/能力选择、授权任务连续推进、轻量状态更新与跨会话恢复；不建设新调度器、数据库或面板。
