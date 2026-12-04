@@ -1,5 +1,9 @@
 # MAEF 项目状态
 
+## 2026-12-05 FA-T06 Worktree 测试修复（本地验证完成，集成待完成）
+
+PR #39 已核对并由 Codex 接续：base main，原 head `f8feec2dae83f82048b4a1d9edd04e969ed1d3ff`，保留既有授权、REQ-001关联与交接提交。最新 main `2f7f1a85bb845ce21ce0a7bcad5d38df11be8c42` 上原失败再次复现；测试仅改为解析两侧路径后比较，并增加 worktree 分支/HEAD/干净状态、ahead 1和恢复前后只读不变断言，未改运行时代码。定向用例1项、进度模块41项、全量229项及38 subtests通过。首次全量收集缺PyYAML(exit 2)，在隔离contracts环境补齐依赖后真实重跑成功。原始输出与后续评审、CI、集成证据在 `quality/reports/requirement-management-20261205/fa-t06-closure.md`。当前待提交/推送/评审和CI；REQ-001整体仍为PROPOSED。
+
 ## 2026-12-05 PR #37 已集成：研发成果持续记录规则
 
 PR #37 head `33876cc1f269b646d74c4a048fbf76d451fe1863` 已合入 main，merge commit 为 `5331f8101f3a7b09a28dc6e58432e8f177110b9f`，父提交为本次基线 `9a206b50cb9fb9a5d27dddc57a9d092b59c77494` 与 PR head。PR head 的 7 项必需 CI 全通过；合并后 main 的 `MAEF Python CI` 和 `MAEF Docs` 也以成功结束。

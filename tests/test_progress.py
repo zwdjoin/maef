@@ -214,13 +214,32 @@ class ProgressTests(unittest.TestCase):
         subprocess.run(['git', '-C', str(linked), '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
                         '-c', 'commit.gpgsign=false', 'commit', '-m', 'linked worktree implementation'],
                        check=True, capture_output=True)
+        main_head_before = self.git('rev-parse', 'HEAD')
+        linked_head_before = subprocess.run(['git', '-C', str(linked), 'rev-parse', 'HEAD'], check=True,
+                                            capture_output=True, text=True).stdout.strip()
+        main_status_before = self.git('status', '--porcelain')
+        linked_status_before = subprocess.run(['git', '-C', str(linked), 'status', '--porcelain'], check=True,
+                                              capture_output=True, text=True).stdout.strip()
         recovered = progress.recover(str(self.root))
         self.assertEqual(recovered['current_branch'], 'main')
-        linked_status = next(item for item in recovered['actual_development']['worktrees'] if item['path'] == str(linked))
-        self.assertEqual(linked_status['branch'], 'feature/worktree')
+        linked_worktree = next(
+            item for item in recovered['actual_development']['worktrees']
+            if Path(item['path']).resolve() == linked.resolve()
+        )
+        self.assertEqual(linked_worktree['branch'], 'feature/worktree')
+        self.assertEqual(linked_worktree['HEAD'], linked_head_before)
+        self.assertEqual(linked_worktree['status'], 'CLEAN')
+        self.assertEqual(linked_worktree['dirty_paths'], [])
         branch = next(item for item in recovered['mainline_integration']['branches'] if item['name'] == 'feature/worktree')
         self.assertEqual(branch['ahead_of_cached_upstream'], 1)
         self.assertEqual(branch['sync_state'], 'AHEAD_OF_CACHED_UPSTREAM')
+        self.assertEqual(self.git('branch', '--show-current'), 'main')
+        self.assertEqual(self.git('rev-parse', 'HEAD'), main_head_before)
+        self.assertEqual(self.git('status', '--porcelain'), main_status_before)
+        self.assertEqual(subprocess.run(['git', '-C', str(linked), 'rev-parse', 'HEAD'], check=True,
+                                        capture_output=True, text=True).stdout.strip(), linked_head_before)
+        self.assertEqual(subprocess.run(['git', '-C', str(linked), 'status', '--porcelain'], check=True,
+                                        capture_output=True, text=True).stdout.strip(), linked_status_before)
 
     def test_remote_tracking_only_feature_is_discovered(self):
         bare = Path(self.tmp.name) / 'remote-only.git'

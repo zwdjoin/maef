@@ -81,3 +81,11 @@ FA-T06沿用记录 Worktree 探测测试失败，不另建重复缺陷项。历�
 - 验收：复用上文 macOS 路径别名、含空格路径、链接 worktree 路径/分支/HEAD/干净脏状态、ahead 1 及只读不改变现场等标准。保留原失败与修复后真实测试命令、退出码、被测 SHA；必要回归及独立评审、最新 CI 和仓库门禁通过后按根 AGENTS.md 已有持续合并授权集成，不删测、不豁免。宿主/平台不可用则明确未验证，不伪造加载或执行。
 - 闭环验证：Codex 从本授权记录恢复并执行，按最新 Skill 每项实际成果后主动写回现有记录，关联需求、任务、提交、测试、评审、PR、集成及未完成事项；新 ChatGPT 会话仅从仓库核对已完成、未完成、授权及下一步。不得把同会话回读、任务 DONE 或 CI 成功当作独立恢复或 REQ-001 整体验收。
 - 下一步：Codex 接管本批分支/PR，先核对实际工作区及最新 Skill 加载状态，按最小范围实施；无需再次申请本子范围授权。
+
+#### 2026-12-05 Codex 接管检查点
+
+- 当前批次：已从最新 `origin/main`（`2f7f1a85bb845ce21ce0a7bcad5d38df11be8c42`）接续 PR #39 分支 `docs/fa-t06-authorized`，head `f8feec2dae83f82048b4a1d9edd04e969ed1d3ff`；分支相对 main 仅增加本授权与任务交接记录，没有覆盖其他成果。
+- 已完成活动：读取当前 Skill、授权记录、历史失败输出和 PR 变更；确认测试断言以原始路径字符串匹配，而 `progress.recover` 返回规范化绝对路径。根因仍限定为测试比较问题，运行时代码无需修改。
+- 已实施与验证：最新 main `2f7f1a85bb845ce21ce0a7bcad5d38df11be8c42` 上原用例再次复现 `StopIteration`（exit 1）；仅将测试两侧路径解析后比较，并加强分支、HEAD、干净状态、ahead=1及调用前后现场不变断言。定向测试1项、`tests/test_progress.py` 41项和全量pytest 229项+38 subtests通过。初次全量测试因测试环境未装可选PyYAML而收集失败(exit 2)，在隔离venv安装`.[contracts]`及pytest后完整重跑成功；详情含原始输出见统一验证报告。
+- 当前状态：实现和本地验证完成，待提交/推送、独立技术复核、最新head CI及集成。运行时代码未改；REQ-001整体仍PROPOSED。
+- 本批统一验证报告：`quality/reports/requirement-management-20261205/fa-t06-closure.md`。后续每次基线、修复、测试、复核、PR/CI/集成结果均追加到该报告并回写本任务及状态/交接；失败原输出保留。

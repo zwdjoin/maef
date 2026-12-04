@@ -1,0 +1,43 @@
+# FA-T06 最小修复与研发闭环验证
+
+## 授权与范围
+
+用户授权来源为 MAEF ChatGPT 会话对既有 FA-T06 的明确批准，并已记录于 `management/tasks/DEVLOOP-001-实施与验收计划.md`。仅限修复 MAEF Worktree 恢复测试对 macOS `/var` 与 `/private/var` 路径别名的比较、相关临时 Git 验证、回归、需求/任务/交接记录及 PR 集成。运行时实现、消费项目和 REQ-001 整体状态不在本次变更范围。
+
+## 恢复基线
+
+- PR：[#39](https://github.com/zwdjoin/maef/pull/39)，目标 `main`，复用分支 `docs/fa-t06-authorized`。
+- 本轮开始的 PR head：`f8feec2dae83f82048b4a1d9edd04e969ed1d3ff`；基线 main：`2f7f1a85bb845ce21ce0a7bcad5d38df11be8c42`，main 是 PR head 的祖先。
+- 恢复确认：PR 已有授权、REQ-001关联、FA-T06任务验收，不新增编号；历史失败输出继续保留在 `quality/reports/requirement-management-20261204/worktree-main-9a206b5.txt` 和 `worktree-main-9a206b5-path-normalization.txt`。
+- 根因线索：测试比较原始临时路径与恢复结果规范化后的路径字符串；在 macOS `/var` 是 `/private/var` 的路径别名。既有隔离复现已证明恢复数据含 worktree、分支、HEAD、状态与 ahead 信息。该历史证据不冒充本轮重跑。
+
+## 本轮执行记录
+
+| 活动 | 提交/基线 | 命令与退出码 | 实际结果/证据 |
+| --- | --- | --- | --- |
+| 接管与授权范围复核 | PR #39 head `f8feec2...`；main `2f7f1a8...` | 只读检查 | 尚未运行测试或修改代码；本报告及任务/状态/交接已记录接管检查点。 |
+
+后续追加真实命令、退出码、原始失败和修复证据、测试被测提交、评审结论、PR head/CI及合并提交。失败尝试不覆盖。
+
+## 尚未完成
+
+Worktree测试最小修复、隔离场景与回归、独立技术复核、CI、PR集成、需求状态和最终恢复检查点均待完成。REQ-001仍为 `PROPOSED`；本次闭环试验不等于需求整体验收，也不证明任意ChatGPT新会话自动恢复。
+| 复跑最新 main 基线 | `2f7f1a85bb845ce21ce0a7bcad5d38df11be8c42` | `PYTHONPATH=src python3.11 -m pytest -q tests/test_progress.py::ProgressTests::test_worktree_ahead_of_remote_is_reported_without_switching`（exit 1） | 同一 `StopIteration` 在路径字符串相等断言复现；标准输出/回溯见本报告记录的终端执行结果；下一步在功能分支以仅测试路径规范化比较修复。 |
+| 修复后直接场景 | 工作树当前未提交实现（以本节测试提交SHA最终补记） | `PYTHONPATH=src python3.11 -m pytest -q tests/test_progress.py::ProgressTests::test_worktree_ahead_of_remote_is_reported_without_switching`（exit 0） | 1项通过。真实临时Git含主仓库、bare origin和带空格的链接worktree；验证规范化路径定位、分支/HEAD/CLEAN/dirty_paths、ahead=1，并逐项确认恢复前后主/链接worktree分支、HEAD及状态不变。 |
+| 进度模块回归 | 同上 | `PYTHONPATH=src python3.11 -m pytest -q tests/test_progress.py`（exit 0） | 41项通过；覆盖进度恢复/记录相关回归。 |
+| 补丁格式检查 | 同上 | `git diff --check`（exit 0） | 无空白/补丁格式错误。 |
+
+## 本轮实际验证
+
+- 环境：macOS ARM64，Python 3.11.17，隔离目录 `/private/tmp/maef-pr39-work`；测试目标均为临时Git仓库/临时bare remote/worktree。全量测试用 `/private/tmp/maef-pr39-venv` 安装MAEF editable、`.[contracts]` 和 pytest；依赖快照 `environment.txt`。
+- 精确原失败用例在基线 `2f7f1a85bb845ce21ce0a7bcad5d38df11be8c42` 的退出码1原始输出：`worktree-main-baseline.stdout`。失败是路径字符串直接相等导致 `StopIteration`，无运行时错误证据。
+- 修复后定向用例：`PYTHONPATH=src /private/tmp/maef-pr39-venv/bin/python -m pytest -q tests/test_progress.py::ProgressTests::test_worktree_ahead_of_remote_is_reported_without_switching`，exit 0，1 passed；原始输出 `worktree-fixed.stdout`。
+- 进度模块回归：`PYTHONPATH=src /private/tmp/maef-pr39-venv/bin/python -m pytest -q tests/test_progress.py`，exit 0，41 passed、10 subtests；输出 `progress-suite.stdout`。
+- 全量套件：`PYTHONPATH=src /private/tmp/maef-pr39-venv/bin/python -m pytest -q`，exit 0，229 passed、38 subtests；输出 `full-suite.stdout`。
+- 首次使用未安装可选依赖的系统解释器执行同一全量命令，收集在 `tests/test_traceability.py` 因 `ModuleNotFoundError: yaml` 退出码2；没有跳过测试。按`pyproject.toml`安装声明的 `.[contracts]` 后重跑通过；失败输出 `full-suite-missing-contracts.stdout`。
+- Skill/安装包未变，`/private/tmp/maef-pr39-venv/bin/python scripts/verify_skill_sync.py` exit 0，`status=PASS, issues=[]`；输出 `skill-sync.stdout`。补丁检查`git diff --check` exit 0。
+- 基线原始日志 `quality/reports/requirement-management-20261204/worktree-main-9a206b5.txt` 保留；本轮在当前PR所基于的main上再次重现并保存本报告附件，未覆盖任何失败记录。
+
+## 实现边界与闭环状态
+
+本次只改 `tests/test_progress.py` 的Worktree测试；不改 `src/maef`，不改Schema、Skill、UIM或用户配置。修复后测试保持对目标功能的严格检查，增加调用前后worktree HEAD和状态一致性断言。MAEF自身REQ-001仍 `PROPOSED`；本次只提供FA-T06授权子范围的实现/测试记录。PR最新head复核、独立技术审查、CI、合并及合并后恢复点待本报告后续更新。
