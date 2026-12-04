@@ -1,0 +1,84 @@
+test_bounded_context (test_maef.FeedbackTests.test_bounded_context) ... ok
+test_feedback_capture (test_maef.FeedbackTests.test_feedback_capture) ... ok
+test_approval_publish_and_no_overwrite (test_maef.KnowledgeTests.test_approval_publish_and_no_overwrite) ... ok
+test_capture_with_newline_is_stable (test_maef.KnowledgeTests.test_capture_with_newline_is_stable) ... ok
+test_changed_evidence_invalidates_approval (test_maef.KnowledgeTests.test_changed_evidence_invalidates_approval) ... ok
+test_path_escape_rejected (test_maef.KnowledgeTests.test_path_escape_rejected) ... ok
+test_source_dedupe (test_maef.KnowledgeTests.test_source_dedupe) ... ok
+test_symlink_escape_rejected (test_maef.KnowledgeTests.test_symlink_escape_rejected) ... ok
+test_core_and_default_templates_are_consumer_neutral (test_maef.ProjectTests.test_core_and_default_templates_are_consumer_neutral) ... ok
+test_init_default_is_standard_metadata_only (test_maef.ProjectTests.test_init_default_is_standard_metadata_only) ... ok
+test_init_mode_labels_do_not_change_project_record_layout (test_maef.ProjectTests.test_init_mode_labels_do_not_change_project_record_layout) ... ok
+test_init_non_destructive (test_maef.ProjectTests.test_init_non_destructive) ... ok
+test_legacy_candidate_lock_is_preserved_and_blocks_replacement (test_maef.ProjectTests.test_legacy_candidate_lock_is_preserved_and_blocks_replacement) ... ok
+test_project_init_cli_defaults_to_standard_label (test_maef.ProjectTests.test_project_init_cli_defaults_to_standard_label) ... ok
+test_project_integrate_previews_and_refuses_overwrite (test_maef.ProjectTests.test_project_integrate_previews_and_refuses_overwrite) ... ok
+test_readonly_audit (test_maef.ProjectTests.test_readonly_audit) ... ok
+test_scaffold_only_adds_missing_directories (test_maef.ProjectTests.test_scaffold_only_adds_missing_directories) ... ok
+test_two_projects_integrate_independently_with_generic_proposals (test_maef.ProjectTests.test_two_projects_integrate_independently_with_generic_proposals) ... ok
+test_cli_reads_two_project_registries_without_shared_state (test_maef.RequirementTests.test_cli_reads_two_project_registries_without_shared_state) ... ok
+test_project_specific_state_mapping_is_accepted (test_maef.RequirementTests.test_project_specific_state_mapping_is_accepted) ... ok
+test_registry_status_gates_and_duplicates (test_maef.RequirementTests.test_registry_status_gates_and_duplicates) ... ok
+test_fencing_and_recovery (test_maef.TaskTests.test_fencing_and_recovery) ... ok
+test_revision_conflict (test_maef.TaskTests.test_revision_conflict) ... ok
+test_task_lifecycle_and_evidence (test_maef.TaskTests.test_task_lifecycle_and_evidence) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 2.870s
+
+OK
+{
+  "status": "VALID",
+  "exit_code": 0,
+  "registry": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/tmptg93fnti/sample-product/product-a/requirements.md",
+  "requirements": [
+    {
+      "id": "REQ-A1",
+      "state": "PROPOSED",
+      "approval_recorded": false,
+      "implementation_evidence_recorded": false,
+      "verification_evidence_recorded": false,
+      "product_acceptance": "NOT_ASSESSED"
+    }
+  ],
+  "issues": [],
+  "notice": "只检查记录格式和字段存在；不校验证据内容/真实性，不认证批准人，不代表正式产品验收。"
+}
+{
+  "status": "VALID",
+  "exit_code": 0,
+  "registry": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/tmptg93fnti/sample-product/product-b/reqs.md",
+  "requirements": [
+    {
+      "id": "REQ-B1",
+      "state": "PROPOSED",
+      "approval_recorded": false,
+      "implementation_evidence_recorded": false,
+      "verification_evidence_recorded": false,
+      "product_acceptance": "NOT_ASSESSED"
+    }
+  ],
+  "issues": [],
+  "notice": "只检查记录格式和字段存在；不校验证据内容/真实性，不认证批准人，不代表正式产品验收。"
+}
+{
+  "status": "INVALID",
+  "exit_code": 1,
+  "registry": "/private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/tmptg93fnti/sample-product/product-b/reqs.md",
+  "requirements": [
+    {
+      "id": "REQ-B1",
+      "state": "VERIFIED",
+      "approval_recorded": false,
+      "implementation_evidence_recorded": false,
+      "verification_evidence_recorded": false,
+      "product_acceptance": "NOT_ASSESSED"
+    }
+  ],
+  "issues": [
+    "REQ-B1: VERIFIED 缺少需求批准依据",
+    "REQ-B1: VERIFIED 缺少实现证据",
+    "REQ-B1: VERIFIED 缺少需求验收证据"
+  ],
+  "notice": "只检查记录格式和字段存在；不校验证据内容/真实性，不认证批准人，不代表正式产品验收。"
+}

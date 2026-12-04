@@ -1,0 +1,28 @@
+PR #40 首次必需 CI 失败记录
+
+PR head: 34d32df52d3be74e760add58634cf069cc5da324
+GitHub Actions run: 47381273063
+
+实际失败：
+- 检查：MAEF Python CI，contracts (3.12) 与 base (3.13) 作业。
+- 测试：ProjectTests.test_core_and_default_templates_are_consumer_neutral
+- 断言：self.assertNotIn('UIM', text, str(path))
+- 实际结果：AssertionError，PROJECT_STATUS.md 内容意外包含该字符串。
+- contracts (3.12)：1 failed, 228 passed, 38 subtests passed；退出码 1。
+- base (3.13)：24 项测试中 1 项失败；退出码 1。
+- MAEF Docs 检查成功。
+
+日志原文摘录（GitHub Actions）：
+
+contracts (3.12)
+______ ProjectTests.test_core_and_default_templates_are_consumer_neutral _______
+> self.assertNotIn('UIM', text, str(path))
+E AssertionError: 'UIM' unexpectedly found in PROJECT_STATUS.md
+1 failed, 228 passed, 38 subtests passed in 16.45s
+
+base (3.13)
+FAIL: test_core_and_default_templates_are_consumer_neutral
+Ran 24 tests in 0.889s
+FAILED (failures=1)
+
+处理：保持测试与门禁不变，仅将根状态文档中的项目专名改成“消费项目”等通用表述。该修订在 PR #40 的后续提交中等待重新验证。
