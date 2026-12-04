@@ -1,5 +1,13 @@
 # MAEF 项目状态
 
+## 2026-12-05 PR #37 已集成：研发成果持续记录规则
+
+PR #37 head `33876cc1f269b646d74c4a048fbf76d451fe1863` 已合入 main，merge commit 为 `5331f8101f3a7b09a28dc6e58432e8f177110b9f`，父提交为本次基线 `9a206b50cb9fb9a5d27dddc57a9d092b59c77494` 与 PR head。PR head 的 7 项必需 CI 全通过；合并后 main 的 `MAEF Python CI` 和 `MAEF Docs` 也以成功结束。
+
+通用Skill现要求：每项有实际研发成果后写回项目现有权威记录；ChatGPT维护产品意图/需求/决策来源，Codex主Agent单点维护工程状态并汇总，子Agent返回可核验成果；失败、阻塞、冲突和中断均记录，必要记录未保存或未回读时不得声称受影响交付完整。Skill同步、打包及进度文件已有失败/并发/中断恢复场景验证记录见 `quality/reports/requirement-management-20261204/continuous-recording-validation.md`。没有新增代码、数据库、状态机或调度器。
+
+REQ-001整体仍为 `PROPOSED`。独立会话实验只验证产品规划上下文恢复；工程执行恢复、验收决策恢复、消费项目验收和完整Codex消费闭环未验证。FA-T06 Worktree测试失败已定位为测试路径字面值与规范化路径不一致的可能原因，但缺陷未修复、候选任务未启动。
+
 ## 2026-12-04 REQ-001 子范围复核及持续记录机制实施
 
 用户报告的独立 ChatGPT 新会话以 main `9a206b50cb9fb9a5d27dddc57a9d092b59c77494` 为基线，成功恢复产品规划上下文；本轮将其作为用户报告的子范围证据，未声称完整工程或验收恢复，REQ-001 仍为 `PROPOSED`。证据见 `quality/reports/requirement-management-20261204/new-session-product-context-recovery.md`。

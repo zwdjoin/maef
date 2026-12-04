@@ -1,6 +1,6 @@
 # 研发成果持续记录机制：本批验证
 
-- 验证分支：PR #37 `docs/continuous-recording`；实现提交 `86960483024ca96e362058acc793f20a7ce24e3f`。Skill 测试在上述 Skill 内容完成后、提交前运行，且提交后的源码同步检查与插件打包均以该准确提交运行。独立文档复审也绑定该提交并无阻断；PR CI仍待远端确认。
+- 验证分支：PR #37 `docs/continuous-recording`；实现提交 `86960483024ca96e362058acc793f20a7ce24e3f`，PR head `33876cc1f269b646d74c4a048fbf76d451fe1863`，merge commit `5331f8101f3a7b09a28dc6e58432e8f177110b9f`。Skill回归在Skill文件完成后运行；提交后的源码同步检查与插件打包以实现提交运行。独立复审无阻断，PR与合并后CI均成功。
 - 环境：macOS，Python 3.11，使用仓库当前工作树与测试夹具；测试涉及的项目、Git 仓库及进度文件均为临时目录。
 - 范围：Skill 持续记录规则、已有 Skill 同步/打包检查、已有进度记录的冲突/失败恢复测试。没有新增代码、数据库或状态引擎。
 
@@ -17,6 +17,8 @@
 | `python3.11 -m zipfile -t /private/tmp/maef-pr37-skill-package/maef-plugin.zip` | 0 | Plugin ZIP 测试通过；10 个条目且包含 `SKILL.md` 和 `references/progress.md`。 |
 | `python3.11 -m zipfile -t /private/tmp/maef-pr37-skill-package/maef-skill.zip` | 0 | Skill ZIP 测试通过；9 个条目且包含 `SKILL.md` 和 `references/progress.md`。 |
 
+GitHub CI：PR head `33876cc1f269b646d74c4a048fbf76d451fe1863` 的7个必需检查（base Python 3.11/3.12/3.13、contracts Python 3.11/3.12/3.13、document-contract）全部 `completed/success`。合并后 main merge commit `5331f8101f3a7b09a28dc6e58432e8f177110b9f` 上，GitHub Actions run 47372839214（MAEF Python CI）及 47372839305（MAEF Docs）最终均 `completed/success`。main保护设置实读结果：上述7项为required checks、强制PR、conversation resolution启用、required approving reviews为0、force push禁止。
+
 一次初始归档清单命令 `python3.11 -m zipfile -l /private/tmp/maef-pr37-skill-package/*.zip` 退出码2，因为shell将两个ZIP路径都展开传给只接受一个文件的命令（输出：`unrecognized arguments: .../maef-skill.zip`）。未影响已成功生成的归档；按上述两个独立 `-t FILE` 命令重试，均通过。保留这次命令误用，未将它记为包内容失败。
 
 ## 场景核对
@@ -27,8 +29,8 @@
 - **中断与跨进程恢复：**已有 `test_complete_chain_and_cross_process_recovery` 验证写入检查点后由独立CLI进程读取恢复；退出码0。本批没有声称可恢复未持久化的突发断电前状态。
 - **责任分工与单点回写：**本轮流程按规则实跑：主Agent先写入同一REQ-001/状态/交接入口，测试后再补验证记录；子Agent未直接写共同状态。ChatGPT产品报告仍保留在同一需求权威记录。无需创建第二需求表或重复任务。
 - **回读核对：**报告、REQ-001、Skill、同步清单及交接入口写入后均在本地读回检查；Git差异检查由 `git diff --check` 完成。
-- **独立评审：**非实现作者复核提交 `86960483024ca96e362058acc793f20a7ce24e3f` 的13个文件，结论无阻断；明确本结论不替代远端CI。
+- **独立评审：**非实现作者复核实现提交 `86960483024ca96e362058acc793f20a7ce24e3f` 的13个文件及PR最终head `33876cc1f269b646d74c4a048fbf76d451fe1863` 的增量状态更新，结论无阻断。摘要已作为PR #37评论保存；它不是GitHub账户批准。
 
 ## 边界
 
-这些结果验证了现有Skill分发与进度文件工具具备复用基础，并验证了规则可按本轮工作流执行；不证明任意ChatGPT宿主、子Agent或用户项目都已加载该Skill，也不证明全自动持久化机制存在。GitHub CI及独立评审需以本报告最终绑定的PR head重新确认。
+这些结果验证了现有Skill分发与进度文件工具具备复用基础，并验证了规则可按本轮工作流执行；不证明任意ChatGPT宿主、子Agent或用户项目都已加载该Skill，也不证明全自动持久化机制存在。PR head及合并后CI和独立评审已按以上SHA核对；之后仍应以未来实际PR的head重新验证。
