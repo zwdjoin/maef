@@ -87,7 +87,8 @@ def make_parser():
         if cmd == 'lease': v.add_argument('--owner', required=True); v.add_argument('--ttl', type=int, default=300)
         if cmd in ('start','verify','finish'): v.add_argument('--token', type=int, required=True)
         if cmd == 'finish': v.add_argument('--evidence', required=True)
-        if cmd == 'recover': v.add_argument('--reason', required=True)
+        if cmd == 'recover': v.add_argument('--reason', required=True,
+                                           help='说明恢复原因；只允许过期的 LEASED / RUNNING / VERIFYING 任务，恢复后进入 BLOCKED')
 
     v = sub.add_parser('context'); vs = v.add_subparsers(dest='cmd', required=True)
     v = vs.add_parser('build'); v.add_argument('--project', required=True); v.add_argument('--task')

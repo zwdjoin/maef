@@ -116,8 +116,8 @@ def finish(store: Store, root: Path, ident: str, token: int, evidence: str) -> d
 def recover(store: Store, ident: str, reason: str) -> dict:
     with store.transaction() as con:
         old = get(store, ident)
-        if old['status'] not in ('LEASED', 'RUNNING'):
-            raise MAEFError('只有 LEASED / RUNNING 状态可恢复')
+        if old['status'] not in ('LEASED', 'RUNNING', 'VERIFYING'):
+            raise MAEFError('只有 LEASED / RUNNING / VERIFYING 状态可恢复')
         row = con.execute('SELECT * FROM leases WHERE task_id=?', (ident,)).fetchone()
         if not row or row['expires_at'] > time.time():
             raise MAEFError('租约尚未过期，不允许抢占')

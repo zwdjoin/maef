@@ -362,6 +362,96 @@ PR #18 仍 open；PR #19 已合入。
         self.assertEqual([(item['number'], item['recorded'], item['observed']) for item in history], [(18, 'OPEN', 'MERGED')])
         self.assertEqual(self.filesystem(), before)
 
+    def test_leading_current_summary_supersedes_obsolete_current_marker(self):
+        self.write('HANDOVER.md', """# Handover
+
+## Current work: PR #45
+
+PR #45 review-trigger implementation is in progress.
+
+## 2026-12-05 older checkpoint
+<!-- maef:current -->
+
+Old checkpoint selected by a stale marker.
+""")
+        recovered = progress.recover(str(self.root))
+        self.assertEqual(recovered['handover']['latest']['section'], 'Current work: PR #45')
+        self.assertEqual(recovered['handover']['latest']['selection'], 'EXPLICIT_CURRENT')
+
+    def test_merged_pr_in_current_summary_is_reconciled_without_inventing_acceptance(self):
+        self.write('HANDOVER.md', """# Handover
+
+## Current work: PR #45
+
+PR #45 review-trigger implementation is in progress; the summary was not updated after integration.
+""")
+        before = self.filesystem()
+        pr = dict(number=45, title='review trigger', state='MERGED', url='https://github.com/fixture/project/pull/45',
+                  headRefName='feature/review-trigger', headRefOid=self.commit, headRepository=None,
+                  baseRefName='main', mergedAt='2026-12-05T00:00:00Z', updatedAt=None,
+                  mergeCommit={'oid': self.commit})
+        with patch.object(progress, '_pull_requests', return_value=dict(requested=True, status='AVAILABLE',
+               repository='fixture/project', items=[pr], message='fixture', truncated=False)):
+            recovered = progress.recover(str(self.root), remote=True)
+        consistency = recovered['handover']['consistency']
+        self.assertEqual(consistency['status'], 'STALE_CURRENT_SUMMARY_RECONCILED')
+        self.assertEqual(consistency['conflicts'], [])
+        self.assertEqual(len(consistency['stale_current_summaries']), 1)
+        finding = consistency['stale_current_summaries'][0]
+        self.assertEqual((finding['number'], finding['merge_sha'], finding['mainline_integration']),
+                         (45, self.commit, 'VERIFIED'))
+        self.assertEqual(finding['formal_acceptance'], 'UNKNOWN_NOT_INFERRED')
+        self.assertEqual(recovered['formal_acceptance']['status'], 'UNKNOWN_NOT_INFERRED')
+        self.assertTrue(any('without creating a merge-only PR' in warning
+                            for warning in recovered['warnings']))
+        self.assertEqual(self.filesystem(), before)
+
+    def test_merged_pr_summary_not_in_mainline_stays_blocked(self):
+        self.write('HANDOVER.md', """# Handover
+
+## Current work: PR #45
+
+PR #45 review-trigger implementation is in progress.
+""")
+        pr = dict(number=45, title='review trigger', state='MERGED', url='https://github.com/fixture/project/pull/45',
+                  headRefName='feature/review-trigger', headRefOid=self.commit, headRepository=None,
+                  baseRefName='main', mergedAt='2026-12-05T00:00:00Z', updatedAt=None,
+                  mergeCommit={'oid': 'a' * 40})
+        with patch.object(progress, '_pull_requests', return_value=dict(requested=True, status='AVAILABLE',
+               repository='fixture/project', items=[pr], message='fixture', truncated=False)):
+            recovered = progress.recover(str(self.root), remote=True)
+        consistency = recovered['handover']['consistency']
+        self.assertEqual(consistency['status'], 'DISCREPANCIES_NEED_REVIEW')
+        self.assertEqual(consistency['conflicts'][0]['kind'], 'CURRENT_SUMMARY_PR_MERGE_NOT_IN_MAINLINE')
+        self.assertEqual(consistency['conflicts'][0]['formal_acceptance'], 'UNKNOWN_NOT_INFERRED')
+        self.assertFalse(recovered['ready_to_resume'])
+
+    def test_current_summary_older_than_unmentioned_mainline_merge_is_reported(self):
+        self.write('HANDOVER.md', """# Handover
+
+## 当前状态
+
+Work is complete; next task is ready to be selected.
+""")
+        checkpoint = self.make_commit('save current handover', 'HANDOVER.md')
+        self.write('src/app.py', 'value = 2\n')
+        merge_commit = self.make_commit('integrate next authorized PR')
+        pr = dict(number=46, title='another completed batch', state='MERGED',
+                  url='https://github.com/fixture/project/pull/46', headRefName='feature/next',
+                  headRefOid=merge_commit, headRepository=None, baseRefName='main',
+                  mergedAt='2026-12-05T00:00:00Z', updatedAt=None, mergeCommit={'oid': merge_commit})
+        with patch.object(progress, '_pull_requests', return_value=dict(requested=True, status='AVAILABLE',
+               repository='fixture/project', items=[pr], message='fixture', truncated=False)):
+            recovered = progress.recover(str(self.root), remote=True)
+        consistency = recovered['handover']['consistency']
+        self.assertEqual(recovered['handover']['latest']['section'], '当前状态')
+        self.assertEqual(consistency['status'], 'STALE_CURRENT_SUMMARY_RECONCILED')
+        finding, = consistency['stale_current_summaries']
+        self.assertEqual((finding['checkpoint_commit'], finding['number'], finding['merge_sha']),
+                         (checkpoint, 46, merge_commit))
+        self.assertEqual(finding['formal_acceptance'], 'UNKNOWN_NOT_INFERRED')
+        self.assertFalse(any('缺' in item for item in consistency['conflicts']))
+
     def test_ambiguous_same_day_handover_requires_revalidation(self):
         self.initialize()
         self.record(self.snapshot())

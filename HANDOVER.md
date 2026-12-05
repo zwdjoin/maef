@@ -1,3 +1,12 @@
+## 当前状态（2026-12-05：Issue #46/#48 修复评审前检查点）
+
+- 工作分支：`codex/p0-issue-46-48-recovery-reconciliation`，基线 `5abd39e04d87739d3448189e8b72b8b802c9d4be`；隔离克隆 `/private/tmp/maef-p0-46-48`。桌面 MAEF 工作区原分支/文件未修改。
+- 已完成：过期 `VERIFYING` 任务的 fencing 安全恢复；进度恢复识别当前摘要过期、PR实时合并状态和当前main，并与正式验收状态分栏；Skill和契约说明更新。
+- 验证：完整pytest 235 passed、38 subtests；Skill同步及其11项测试通过；IMU历史快照和最新main只读复验。IMU正式项目未修改。细节见 `quality/reports/p0-issue-46-48/validation.md`。
+- 已知限制：IMU历史progress revision 12 因隔离快照缺失历史Git对象仍为INVALID；MAEF/IMU探针都保留正式验收UNKNOWN，不能据此宣称项目任务完成。首次全量pytest因临时环境缺PyYAML在收集阶段退出2，安装项目声明的contracts extras后完整测试通过。
+- 当前下一步：等待本PR独立评审；修复阻断意见（若有），推送最终head并核对所有必需CI；满足门禁后自主合并。未合并前不关闭Issue。
+- 效率基线：本环境未提供可核验的会话Token用量遥测；开始任务时没有可复核的单调计时起点，不能伪报总耗时。评审轮次、CI运行数和人工干预将在最终交付时按实际记录。
+
 # MAEF 当前交接检查点
 
 ## 当前工作：会话内主动 PR 评审规则（PR #45）

@@ -757,7 +757,10 @@ def _mainline_history(root, head, refs, limit=12):
 
 
 _RECORD_PATHS = ('HANDOVER.md', '.maef/HANDOVER.md', 'PROJECT_STATUS.md', '.maef/STATUS.md')
-_CURRENT_HEADING = re.compile(r'当前(?:交接摘要|状态摘要|真实状态)|\bcurrent (?:handover|status)(?: summary)?\b', re.I)
+_CURRENT_HEADING = re.compile(
+    r'当前(?:交接摘要|状态摘要|真实状态|状态|工作|任务|批次)|'
+    r'\bcurrent (?:handover|status|work|task|batch)(?: summary)?\b|'
+    r'实施中|进行中|\bin progress\b', re.I)
 _DATE = re.compile(r'20\d{2}-\d{2}-\d{2}')
 
 
@@ -777,7 +780,10 @@ def _record(relative, content, *, commit=None, modified_at=None):
     top = [section for section in sections if section['top_summary']]
     dated = [section for section in sections if section['section_date']]
     newest = [section for section in dated if section['section_date'] == max(item['section_date'] for item in dated)]
-    candidates = explicit or top or newest or sections[:1]
+    # A leading current summary supersedes a leftover marker in an older
+    # section. Otherwise, an explicit marker remains the strongest signal.
+    leading_top = [section for section in top if explicit and section['line'] < explicit[0]['line']]
+    candidates = leading_top or explicit or top or newest or sections[:1]
     selected = candidates[0] if len(candidates) == 1 else None
     selection = ('AMBIGUOUS' if not selected else
                  'EXPLICIT_CURRENT' if explicit or top else 'DATED_REFERENCE' if newest else 'FIRST_HEADING_REFERENCE')
@@ -863,6 +869,106 @@ def _historical_pr_conflicts(records, active_records, prs):
     return conflicts
 
 
+_ACTIVE_SUMMARY = re.compile(
+    r'当前(?:状态|工作|任务|批次)|\bcurrent (?:status|work|task|batch)\b|实施中|进行中|'
+    r'待(?:评审|审查|合并|CI)|\b(?:in progress|under review|pending merge)\b', re.I)
+_MERGED_CLAIM = re.compile(r'已(?:合并|合入)|\bmerged\b', re.I)
+
+
+def _active_summary_pr_status(active_records, prs, mainline_commits, *, objects):
+    """Separate stale activity pointers from unverified PR/mainline integration."""
+    by_number = {pr.get('number'): pr for pr in prs if isinstance(pr.get('number'), int)}
+    mainline_tips = [sha for name, sha in mainline_commits.items()
+                     if name == 'main' or name.endswith('/main')]
+    stale = {}
+    conflicts = {}
+    for record in active_records:
+        if not record or not record.get('excerpt'):
+            continue
+        excerpt = record['excerpt']
+        active_title = bool(_ACTIVE_SUMMARY.search(record.get('section') or ''))
+        for match in re.finditer(r'(?i)PR\s*#(\d+)', excerpt):
+            number = int(match[1])
+            pr = by_number.get(number)
+            if not pr or pr.get('state') != 'MERGED' or pr.get('baseRefName') != 'main':
+                continue
+            line_start = excerpt.rfind('\n', 0, match.start()) + 1
+            line_end = excerpt.find('\n', match.end())
+            line = excerpt[line_start:] if line_end < 0 else excerpt[line_start:line_end]
+            if _MERGED_CLAIM.search(line):
+                continue
+            if not (active_title or _ACTIVE_SUMMARY.search(line)):
+                continue
+            merge = pr.get('mergeCommit')
+            merge_sha = merge.get('oid') if isinstance(merge, dict) else None
+            integrated = bool(merge_sha and SHA.fullmatch(merge_sha) and any(
+                _git_optional(objects, 'merge-base', '--is-ancestor', merge_sha, tip)[0] == 0
+                for tip in mainline_tips
+            ))
+            entry = dict(path=record['path'], section=record.get('section'), number=number,
+                         observed='MERGED', target='main', merge_sha=merge_sha,
+                         mainline_integration='VERIFIED' if integrated else 'UNKNOWN',
+                         formal_acceptance='UNKNOWN_NOT_INFERRED')
+            key = (record['path'], record.get('section'), number)
+            if integrated:
+                entry['kind'] = 'CURRENT_SUMMARY_PR_ALREADY_MERGED'
+                entry['interpretation'] = (
+                    'The current summary still points to active work, but live GitHub and mainline history confirm '
+                    'integration. Treat this as a stale checkpoint; preserve the evidence and reconcile it with the '
+                    'next normal project record update. This does not imply product acceptance.'
+                )
+                stale[key] = entry
+            else:
+                entry['kind'] = 'CURRENT_SUMMARY_PR_MERGE_NOT_IN_MAINLINE'
+                entry['interpretation'] = (
+                    'GitHub reports a merged PR, but its merge commit is not confirmed in the current mainline; '
+                    'keep integration unknown and revalidate before acting.'
+                )
+                conflicts[key] = entry
+    return list(stale.values()), list(conflicts.values())
+
+
+def _summary_predates_merged_prs(root, active_records, prs, mainline_commits, dirty_paths, *, objects, head):
+    """Find verified mainline merges newer than the selected committed summary."""
+    mainline_tips = [sha for name, sha in mainline_commits.items()
+                     if name == 'main' or name.endswith('/main')]
+    results = {}
+    for record in active_records:
+        if not record or not record.get('excerpt') or record['path'] in dirty_paths:
+            continue
+        snapshot_tip = record.get('commit') or head
+        code, updated_sha, _ = _git_optional(
+            objects, 'log', '-1', '--format=%H', snapshot_tip, '--', record['path'])
+        updated_sha = updated_sha.strip() if code == 0 else ''
+        if not updated_sha or not SHA.fullmatch(updated_sha):
+            continue
+        excerpt = record['excerpt']
+        for pr in prs:
+            if pr.get('state') != 'MERGED' or pr.get('baseRefName') != 'main':
+                continue
+            merge = pr.get('mergeCommit')
+            merge_sha = merge.get('oid') if isinstance(merge, dict) else None
+            if not merge_sha or not SHA.fullmatch(merge_sha):
+                continue
+            if str(pr.get('number')) in re.findall(r'(?i)PR\s*#(\d+)', excerpt) or merge_sha in excerpt:
+                continue
+            on_main = any(_git_optional(objects, 'merge-base', '--is-ancestor', merge_sha, tip)[0] == 0
+                          for tip in mainline_tips)
+            if not on_main or merge_sha == updated_sha:
+                continue
+            followed_by_merge = _git_optional(objects, 'merge-base', '--is-ancestor', updated_sha, merge_sha)[0] == 0
+            if not followed_by_merge:
+                continue
+            results[(record['path'], record.get('section'), pr['number'])] = dict(
+                kind='CURRENT_SUMMARY_PREDATES_MERGED_PR', path=record['path'],
+                section=record.get('section'), checkpoint_commit=updated_sha,
+                number=pr['number'], observed='MERGED', target='main', merge_sha=merge_sha,
+                mainline_integration='VERIFIED', formal_acceptance='UNKNOWN_NOT_INFERRED',
+                interpretation='This committed summary predates a PR merge verified on current main and does not reference it. Recover the PR/CI evidence live; fold the result into the next normal project record update rather than creating a merge-only PR.',
+            )
+    return list(results.values())
+
+
 def _progress_state(root):
     ledger_path = root / '.maef' / 'progress.json'
     if not ledger_path.exists() and not ledger_path.is_symlink():
@@ -916,7 +1022,8 @@ def _sha_mentions(text):
 
 def _handover_consistency(root, handover, branches, remote_refs, prs, *, objects=None, histories=None):
     if not handover or not handover.get('excerpt'):
-        return dict(status='NO_HANDOVER', references=[], conflicts=[])
+        return dict(status='NO_HANDOVER', references=[], conflicts=[], historical_conflicts=[],
+                    stale_current_summaries=[])
     objects = objects or root
     text = handover['excerpt']
     cached_names = {item['name'].split('/', 1)[1] for item in remote_refs if '/' in item['name'] and not item['is_symbolic_head']}
@@ -1278,6 +1385,16 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
         claims = _historical_pr_conflicts(records, (changed_handover, project_status), pull_request_data['items'])
         handover_consistency['historical_conflicts'] = [item for item in claims if item['historical']]
         handover_consistency['conflicts'].extend(item for item in claims if not item['historical'])
+        stale_current_summaries, active_pr_conflicts = _active_summary_pr_status(
+            (changed_handover, project_status), pull_request_data['items'], mainline_info['commits'],
+            objects=objects,
+        )
+        stale_current_summaries.extend(_summary_predates_merged_prs(
+            root, (changed_handover, project_status), pull_request_data['items'], mainline_info['commits'],
+            dirty_paths, objects=objects, head=head,
+        ))
+        handover_consistency['stale_current_summaries'] = stale_current_summaries
+        handover_consistency['conflicts'].extend(active_pr_conflicts)
         for selected in (changed_handover, project_status):
             if not selected or not live_main:
                 continue
@@ -1289,6 +1406,8 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
                 ))
         if handover_consistency['conflicts']:
             handover_consistency['status'] = 'DISCREPANCIES_NEED_REVIEW'
+        elif stale_current_summaries:
+            handover_consistency['status'] = 'STALE_CURRENT_SUMMARY_RECONCILED'
         ambiguous = bool((handover_sources and not changed_handover) or (status_sources and not project_status))
         if ambiguous and not handover_consistency['conflicts']:
             handover_consistency['status'] = 'CURRENT_RECORD_UNKNOWN'
@@ -1317,6 +1436,8 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
             warnings.append('The GitHub PR list reached its limit; branches without an exact matching PR remain integration-unknown.')
         warnings.append('Branches and worktrees on other devices cannot be discovered from this repository.')
         warnings.append('Formal acceptance is project-specific and is not inferred from commits, tests, sync, or ledger status.')
+        if stale_current_summaries:
+            warnings.append('A current summary still points to an already integrated PR; use the verified PR/mainline facts and reconcile the existing summary during the next normal record update, without creating a merge-only PR.')
         exit_code = 0 if no_ledger else (2 if progress_info['status'] == 'UNREADABLE' else (1 if blocked else 0))
         return dict(status=status, exit_code=exit_code,
                     revision=ledger['revision'] if ledger else None, current_head=head, current_branch=current_branch,
