@@ -1,4 +1,12 @@
-## 当前状态（2026-12-05：Issue #46/#48 修复与恢复检查）
+## 当前状态（2026-12-05：Issue #49 提交、评审与 CI 效率改进）
+
+- Issue #46 与 #48 均已由 PR #51—#53 的已合入成果关闭；本轮不重复实施。PR #53 已合入 main，当前主线为 `6b4f7ce833e6b0544328530b6c6883592bd2f333`。
+- revision 11 账本未修改。当前克隆非浅克隆；其本地对象库含 `6cb4144`、`b95ce19`，缺少主线外的 `865e79a`、`928af9e`、`ccd649d`。按远端已核实 SHA 在隔离仓库精确获取后，将对象作为临时 alternate 提供给隔离主线副本：`progress check` 为 `VALID`、退出码0；`progress recover` 仍为 `NEEDS_REVALIDATION`、退出码1，原因是多项历史证据提交相对当前 main 已过期，且保留的 `TEST-MAEF-PHASE1-CONSUMER-NEUTRALITY` 原始结果为 `FAIL`。这不是账本格式错误，也不证明产品验收；正式账本与历史 SHA 保持不变。
+- Issue #49 的效率基线取自 PR #51—#53：3个PR、4次独立评审、18次工作流运行、63项必需检查、约65分钟证据跨度、无额外用户介入；Token 使用量未知。PR #51—#53 的 PR 检查记录可见 push 与 pull_request 对同一提交重复触发；main 当前仍要求原七项检查。
+- 本分支仅调整两份 GitHub Actions 工作流的触发与并发取消策略，并补充 Skill 的低风险自检、按变更影响复评、有效证据复用及避免紧密轮询规则；不改分支保护或七项检查，不修改 `.maef/progress.json`，不涉及 IMU。
+- 验证与提交状态见 `quality/reports/issue-49-efficiency/validation.md`；PR、最新 CI、独立评审及 Issue 关闭情况须按实时 GitHub 状态更新。
+
+## 历史快照（2026-12-05：Issue #46/#48 修复与恢复检查，PR #53 合并前）
 
 - PR #51 已合入 `main`（2026-12-05 squash；merge SHA `f6cd840daf8bffe5ee5ac6ab3139c657c740e262`），完成 #46 过期 VERIFYING 任务安全恢复，并首次补充 #48 实时 PR/主线/验收状态分离。PR #52 已合入 `main`（2026-12-05 squash；merge SHA `ae4cd0f5afe4db94ce282c9a4ba5da1926621917`），补充评审前记录准确 PR 编号和真实 squash 场景验证。#46 已关闭；#48 因合并后发现 HANDOVER 重复当前标题造成恢复不确定而重新打开。
 - 两批的最终 head 均通过仓库7项必需检查，独立复核无阻断。合并后主线 MAEF Python CI 与 Docs CI均成功。当前完整维护测试为237 passed、38 subtests；Skill同步检查及11项同步测试通过；历史资产完整性检查通过。

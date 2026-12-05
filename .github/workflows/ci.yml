@@ -1,7 +1,11 @@
 name: MAEF Python CI
 on:
   push:
+    branches: [main]
   pull_request:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   base:
     name: base (${{ matrix.python-version }})
