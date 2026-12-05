@@ -2,7 +2,7 @@
 
 - 最新主线基线：`38fa116bfa7619fd1deda0520ed3e244781aa6cc`；功能分支 `codex/feature/66-verifying-issue-state`，从该主线创建。Issue #66 已获授权并标记 `status:in-progress`。
 - 本批在现有 MAEF Skill 中增加 `status:verifying` 及恢复时主动推进可执行验证、具体阻塞/解除和剩余范围待授权的状态规则。版本按 #65 规则从 0.2.0 升为 0.2.1；不新增运行时代码模块或治理服务。
-- 已在 GitHub 建立 `status:verifying` 标签，并按最新 Issue 事实把 #58/#59 调为 verifying、#60 调为 proposed；原分类标签保留。每个开放 Issue 仅一个 status 标签。
+- 已在 GitHub 建立 `status:verifying` 标签；结合真实验收依赖，#58 为 verifying、#59 保留 blocked（等待两个消费项目授权/PR及独立新会话证据）、#60 为 proposed；其他分类标签保留。每个开放 Issue 仅一个 status 标签。
 - 实际命令、专项测试、耗时及 CI/评审统计见 `quality/reports/issue-66-efficiency/validation.md`。本地只运行受影响的 Skill 同步/版本验证；完整强制回归交由现有 CI。
 - PR、最终评审与 CI 结果以 GitHub 实时状态为准。Issue #66 在 Merge Commit 集成及验收记录完成后关闭；不新建记录型 PR，不修改消费项目。
 

@@ -99,11 +99,11 @@ MAEF 仓库中，每个包含实际文件变更的 PR 都在同一 PR 内将补�
 
 ## GitHub Issue 状态标签（项目采用该模式时）
 
-项目以 GitHub Issues 作为 backlog 且未定义兼容状态标签时，可使用一组互斥的 `status:` 标签：`status:proposed`（待确认/授权，或已授权子范围完成但剩余范围待授权）、`status:ready`（已授权且依赖满足）、`status:in-progress`（已接手）、`status:review`（等待评审/CI/集成）、`status:verifying`（实现已集成，实际功能验证或产品验收未完成，且仍有可执行验证）、`status:blocked`（有明确障碍，当前没有可执行推进）。开放 Issue 同时只保留其中一个状态标签，其他分类标签原样保留；项目已有约定优先，不强迫消费项目迁移。
+项目以 GitHub Issues 作为 backlog 且未定义兼容状态标签时，可使用一组互斥的 `status:` 标签：`status:proposed`（待确认/授权，或已授权子范围完成但剩余范围待授权）、`status:ready`（已授权且依赖满足）、`status:in-progress`（已接手）、`status:review`（等待评审/CI/集成）、`status:verifying`（实现已集成，实际功能验证或产品验收未完成，且存在当前可执行的验证动作）、`status:blocked`（有明确障碍，当前没有范围内可执行推进）。开放 Issue 同时只保留其中一个状态标签，其他分类标签原样保留；项目已有约定优先，不强迫消费项目迁移。
 
-主 Agent 恢复时优先检查 `status:verifying` 项，并在现有授权范围内推进可执行验证，不因实现已合入就关闭 Issue。若出现具体且当前无法自主解除的障碍，记录阻塞原因、影响和解除条件，再转为 `status:blocked`；障碍解除后回到 `status:verifying` 或 `status:in-progress`。不要把等待用户批准的新范围标成 verifying：已授权子范围交付而剩余工作待批准时使用 `status:proposed`。验证与产品验收条件实际满足后关闭 Issue，不新增完成状态标签。
+主 Agent 恢复时优先检查 `status:verifying` 项，并在现有授权范围内推进可执行验证，不因实现已合入就关闭 Issue。若出现具体且当前无法自主解除的障碍，记录阻塞原因、影响和解除条件，再转为 `status:blocked`。阻塞解除时按下一项可执行工作选择状态：仍有待做验证/验收则回到 `status:verifying`；还需已授权的实现工作则回到 `status:in-progress`；依赖均满足但尚未接手则为 `status:ready`；需新批准的剩余范围则为 `status:proposed`。不要把等待用户批准的新范围标成 verifying。验证与产品验收条件实际满足后关闭 Issue，不新增完成状态标签。
 
-主 Agent 在授权接手、等待评审、阻塞/解除及完成等阶段更新真实 Issue。新会话先核对实际 Issue、关联 PR 和当前任务，再恢复已接手工作；标签不能证明 Agent 进程仍在运行，也不能代替用户授权、任务租约、fencing token、代码验证或产品验收。阻塞解除后按仍需工作或已可执行的事实改为 `in-progress` 或 `ready`；验收完成后关闭 Issue，不另外添加 `done` 标签。标签更新不应触发无关代码提交或 CI。
+主 Agent 在授权接手、等待评审、阻塞/解除及完成等阶段更新真实 Issue。新会话先核对实际 Issue、关联 PR 和当前任务，再恢复已接手工作；标签不能证明 Agent 进程仍在运行，也不能代替用户授权、任务租约、fencing token、代码验证或产品验收。验收完成后关闭 Issue，不另外添加 `done` 标签。标签更新不应触发无关代码提交或 CI。
 
 ## 使用原生多Agent推进
 

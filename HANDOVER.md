@@ -1,7 +1,7 @@
 ## 当前交接（2026-12-05：Issue #66）
 
 - 当前分支 `codex/feature/66-verifying-issue-state`，基线 `38fa116bfa7619fd1deda0520ed3e244781aa6cc`，MAEF 版本由 0.2.0 升至 0.2.1。
-- 已按 Issue #66 授权扩展 Skill 状态规则并在 GitHub 建立 `status:verifying`；#58/#59 当前验证中，#60 当前待授权，#66 当前处理中。GitHub Issue 为这些状态的实际权威；继续时先读取实时标签和评论。
+- 已按 Issue #66 授权扩展 Skill 状态规则并在 GitHub 建立 `status:verifying`；#58 为 verifying，#59 因真实消费项目 PR/新会话验收依赖且缺相应项目授权而 blocked，#60 为 proposed，#66 按 PR 阶段推进。GitHub Issue 为实际状态权威；继续时先读取实时标签和评论。
 - 专项测试、版本转换命令、效率实验计时基准、失败/重试与评审/CI开销入口：`quality/reports/issue-66-efficiency/validation.md`。不运行无关本地全量测试；七项强制状态由 CI 验证。
 - 后续：完成 Skill 同步与定向测试，提交同一批次唯一 PR；最新 head 必须有非作者评审，原七项 CI 通过；按 Merge Commit 合入、核对双父和 PR head 可达性，关闭 #66。复用 PR 评论记录合并和效率结果，不追加版本 PR。
 

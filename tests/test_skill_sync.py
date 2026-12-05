@@ -119,7 +119,9 @@ class SkillSyncTests(unittest.TestCase):
         self.assertIn('开放 Issue 同时只保留其中一个状态标签', skill)
         self.assertIn('恢复时优先检查 `status:verifying` 项', skill)
         self.assertIn('记录阻塞原因、影响和解除条件', skill)
-        self.assertIn('已授权子范围交付而剩余工作待批准时使用 `status:proposed`', skill)
+        self.assertIn('仍有待做验证/验收则回到 `status:verifying`', skill)
+        self.assertIn('需新批准的剩余范围则为 `status:proposed`', skill)
+        self.assertNotIn('阻塞解除后按仍需工作或已可执行的事实改为 `in-progress` 或 `ready`', skill)
 
     def test_runtime_skill_contract_and_version_changes_fail(self):
         for path, text in [('src/maef/__init__.py', '# changed'),
