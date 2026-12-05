@@ -16,7 +16,7 @@
     "src/maef/__init__.py": "1bec6fb068c03938b90c940bd166911e5c46679a16be3fedba00271a775be44b",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
-    "src/maef/cli.py": "88d4742c3447cbc72c7a5e57ff0072f8deb56d79562f48026b95ba7081b340a7",
+    "src/maef/cli.py": "af5e5a62126ba5fbec5b476654a7ae1a02e6f82f761aac6196500dd932eda85a",
     "src/maef/common.py": "142d6ea97019718ad2d941e718a4bf415bf464f4997ea01e874b13e51bd4b461",
     "src/maef/context.py": "c3a5a49f7478e60cc02ceeac67c36433390a054695670b92b1f6dfe9c3477408",
     "src/maef/contract_schemas/v1_1/agent-attempt.schema.json": "7708ba02e51f3ff1820a5a2fa67030f0b13d18ccb9ba0cf9bd20e8e30cf1aa17",
@@ -69,5 +69,5 @@
     "skills/maef-native-development/references/project-bootstrap.md": "1040f2c4ea8598cbdaaea5c0371479913256c9f9cc6cff6bfa3d2f250e04ba8f",
     "skills/maef-native-development/references/startup.md": "d65d76db2d3ea45c7743d498d0b87b1d69acfb905fb0aaaafc2c55bbd655db89"
   },
-  "review_note": "Issue #60：新增 progress recover --summary，保留完整检查语义并优先按需读取细节"
+  "review_note": "Issue #60：progress recover摘要保留授权恢复事实、PR head绑定及CI检查状态"
 }

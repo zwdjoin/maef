@@ -11,6 +11,7 @@ import unittest
 from unittest.mock import patch
 
 from maef import progress
+from maef.cli import _progress_recovery_summary
 from maef.common import MAEFError
 
 SOURCE = Path(__file__).resolve().parents[1] / 'src'
@@ -122,6 +123,27 @@ class ProgressTests(unittest.TestCase):
         self.assertNotIn('pr_commit_history', summary_data['remote_sync'])
         self.assertLess(len(summary.stdout.encode()), len(full.stdout.encode()))
         self.assertEqual(self.filesystem(), before)
+
+    def test_recovery_summary_keeps_pr_head_bound_check_statuses(self):
+        result = {
+            'remote_sync': {
+                'pull_requests': [{
+                    'number': 7, 'title': 'Feature', 'state': 'OPEN', 'headRefOid': 'a' * 40,
+                    'baseRefName': 'main', 'mergeCommit': None, 'mergedAt': None,
+                    'statusCheckRollup': [{'__typename': 'CheckRun', 'name': 'base (3.11)',
+                                           'status': 'COMPLETED', 'conclusion': 'SUCCESS',
+                                           'detailsUrl': 'https://example.invalid/check'}],
+                    'ci_evidence': {'head_commit': 'a' * 40, 'status': 'REPORTED',
+                                    'checks': [{'name': 'base (3.11)'}]},
+                }],
+            },
+            'handover': {'latest': None},
+        }
+        summary = _progress_recovery_summary(result)
+        pr = summary['remote_sync']['pull_requests'][0]
+        self.assertEqual(pr['headRefOid'], 'a' * 40)
+        self.assertEqual(pr['ci_evidence'], {'head_commit': 'a' * 40, 'status': 'REPORTED', 'check_count': 1})
+        self.assertEqual(pr['checks'][0]['conclusion'], 'SUCCESS')
 
     def test_not_run_and_old_commit_cannot_complete_new_implementation(self):
         self.initialize()

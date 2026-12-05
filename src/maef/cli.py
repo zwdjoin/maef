@@ -237,6 +237,21 @@ def _progress_recovery_summary(result):
                                         'section_date')) for item in latest_handover]
     else:
         latest_handover = None
+    def summarize_pr(item):
+        summary = select(item, ('number', 'title', 'state', 'url', 'headRefName', 'headRefOid',
+                                'headRepository', 'baseRefName', 'mergeCommit', 'mergedAt', 'updatedAt'))
+        checks = item.get('statusCheckRollup')
+        if isinstance(checks, list):
+            summary['checks'] = [select(check, ('name', 'context', 'state', 'status', 'conclusion',
+                                                 'workflowName', 'startedAt', 'completedAt', 'detailsUrl',
+                                                 'targetUrl')) for check in checks]
+        elif checks is not None:
+            summary['checks'] = checks
+        ci = item.get('ci_evidence')
+        if isinstance(ci, dict):
+            summary['ci_evidence'] = select(ci, ('head_commit', 'status'))
+            summary['ci_evidence']['check_count'] = len(ci.get('checks', []))
+        return summary
     return {
         'detail_level': 'summary',
         'status': result.get('status'),
@@ -265,9 +280,7 @@ def _progress_recovery_summary(result):
             'other_device_results': remote.get('other_device_results'),
             'ref_query': select(refs, ('status', 'remotes')),
             'pull_request_query': select(pr_query, ('requested', 'status', 'repository', 'truncated', 'error')),
-            'pull_requests': [select(item, ('number', 'title', 'state', 'url', 'headRefOid',
-                                             'baseRefName', 'mergeCommit', 'mergedAt'))
-                              for item in remote.get('pull_requests', [])],
+            'pull_requests': [summarize_pr(item) for item in remote.get('pull_requests', [])],
             'branch_sync': [select(item, ('name', 'upstream', 'sync_state', 'ahead_of_cached_upstream',
                                            'behind_cached_upstream', 'commits_not_in_mainline_ref'))
                             for item in remote.get('branch_sync', [])],
@@ -299,7 +312,8 @@ def _progress_recovery_summary(result):
         'notice': result.get('notice'),
         'omitted_detail_sections': ['historical_evidence.entries', 'remote_sync.pr_commit_history',
                                     'remote_sync.tracking_refs', 'remote_sync.live_refs',
-                                    'remote_sync.full pull request records', 'remote_sync.full branch comparisons',
+                                    'remote_sync.full pull request records and check annotations',
+                                    'remote_sync.full branch comparisons',
                                     'mainline_integration.branches', 'handover.source document contents',
                                     'handover.project_status_sources', 'test command and raw artifact contents'],
     }
