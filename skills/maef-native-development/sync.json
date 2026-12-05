@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "framework_version": "0.2.2",
+  "framework_version": "0.2.3",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
     "docs/contracts/CONTRACTS.md": "f4e4c1eba6208d396ec5e4cb20933c1477450b2717a8c75885a96dc11e45f8fd",
@@ -11,9 +11,9 @@
     "docs/contracts/PROJECT_REFERENCE_REVIEW_GAP.md": "900ce15b1b9552a84bde0d475f0af083963f55da316d7f169515913207490a42",
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "34ee247cd2ef4515d73ccc4b06d33b84264d3bbacadd7975f51533b1d2e8320e",
-    "pyproject.toml": "599022e40027be17ecb41e7d00e4a6bcaa7abad9605ba7fffab0d8e8adfce33b",
+    "pyproject.toml": "3a28d3ae44c147f99f179e1af77ae5ee8278eca6186473c441491560b2779d2b",
     "scripts/verify_skill_sync.py": "ae854929e6f91405f083b50a310c3637fa5dee6e34fee5492ffc3ee8e12f6eaa",
-    "src/maef/__init__.py": "1068e959b8862ed7c2d827d090f71e0a784d8f8428459d677d11a392e2e1a1a4",
+    "src/maef/__init__.py": "ef37140862bf5b64242a21d08e9eecb540561b1d167e80edfc14a1fd38152d57",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
     "src/maef/cli.py": "933efefe63b4362b9faa64efe7e32e925faaa088e3a6afd4e70b850a369bed4e",
@@ -61,13 +61,13 @@
     "src/maef/tasks.py": "4b46beef9b207bc4c4e2f6a7896ee3935f61e4a96210af340a2b32bf7e2498f1"
   },
   "skill_files": {
-    "skills/maef-native-development/SKILL.md": "aefb03e2039b44e1387ea2dfd88674ed5247f999ea029db27b2b144fa66da5ba",
+    "skills/maef-native-development/SKILL.md": "c04ce8d6cf856c1c4f5dabb551dfbfc7f004b0eb08a83e7a8064d32b474acd6e",
     "skills/maef-native-development/agents/openai.yaml": "2c1ab4a9f70c0efd3bc15b9e39f482bf8d9219738b3065d4dee86ccec4a99a9f",
     "skills/maef-native-development/references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
     "skills/maef-native-development/references/maef-tools.md": "8c8190a82650ea9dd85d64c505b3e000e9bc80a9e7fb919b358a35dfe4fbd171",
-    "skills/maef-native-development/references/progress.md": "6077ea36030c7f4b6ed69ee14107ef7087ef88690a6c8633f9b1a81cd7754f33",
+    "skills/maef-native-development/references/progress.md": "0828dec42b8d5969b3804d11dfbc2816c4b29ad20af0c5e4f8aab5c2df53d953",
     "skills/maef-native-development/references/project-bootstrap.md": "1040f2c4ea8598cbdaaea5c0371479913256c9f9cc6cff6bfa3d2f250e04ba8f",
     "skills/maef-native-development/references/startup.md": "d65d76db2d3ea45c7743d498d0b87b1d69acfb905fb0aaaafc2c55bbd655db89"
   },
-  "review_note": "Issue #60/#64：v2当前快照、v1显式备份迁移/安全回退及按required_tests区分历史替代证据；同步实现契约摘要。"
+  "review_note": "Issue #71：GitHub Issue/PR/Actions保留实时研发状态，项目文件只补充实质进展与恢复上下文；避免状态补记产生重复提交、CI和评审。"
 }
