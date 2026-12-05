@@ -1,5 +1,10 @@
 # MAEF 当前交接检查点
 
+## 当前工作：会话内主动 PR 评审规则（PR #45）
+
+在既有授权内修改现有 Skill，不增加外部服务或调度器。开发分支 `docs/automatic-review-trigger` 已对齐 main `f3ff834e53daf96231b74301c00a12806f81a180`，同步提交 `3ef42260151175dc443bbe2da462a7d973b14ae5`；新增主动触发、待评审 PR 接管、同 SHA 评审复用和整改后复评要求。同步摘要校验、11项同步测试及全量维护测试229项/38 subtests通过。真实 PR #45 head `bcfa4f12f66a2681bcb23ef4a3b7486d564748c6` 已无提醒触发独立 Reviewer；新 Agent 上下文从交接和实时PR复用同SHA结果，未重复派审；该head七项CI全通过。此后状态报告提交会改变head，最新Head的CI/评审必须重新核对；结果保存在PR评论/检查记录。下一位从 `management/tasks/DEVLOOP-001-实施与验收计划.md` 的 REQ-DL-01、`quality/reports/requirement-management-20261205/pr-review-trigger.md` 及 GitHub PR #45 恢复；不要把当前部分验证写成完整交付。
+
+
 
 ## 独立宿主恢复与验收依据（2026-12-05）
 

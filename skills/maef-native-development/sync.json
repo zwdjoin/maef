@@ -61,7 +61,7 @@
     "src/maef/tasks.py": "61b3db4a16af85359529ccc3bfc52d1996160f5cb261caf6077026d884de5e7e"
   },
   "skill_files": {
-    "skills/maef-native-development/SKILL.md": "ef0a60fb57a1b501a489683d87d6b00ea6332285fdca61a01d4e97db0b00722d",
+    "skills/maef-native-development/SKILL.md": "1a2f3894dee1782c01759ab4ac76ee75fe189784d13b74e7d12c8291a41b6e84",
     "skills/maef-native-development/agents/openai.yaml": "2c1ab4a9f70c0efd3bc15b9e39f482bf8d9219738b3065d4dee86ccec4a99a9f",
     "skills/maef-native-development/references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
     "skills/maef-native-development/references/maef-tools.md": "ae3466dc5a5a2f82b64277a942a0fa24f483bcfbdbf8b4301450aa68716772ed",
@@ -69,5 +69,5 @@
     "skills/maef-native-development/references/project-bootstrap.md": "1040f2c4ea8598cbdaaea5c0371479913256c9f9cc6cff6bfa3d2f250e04ba8f",
     "skills/maef-native-development/references/startup.md": "d65d76db2d3ea45c7743d498d0b87b1d69acfb905fb0aaaafc2c55bbd655db89"
   },
-  "review_note": "落实研发成果持续记录职责、事件范围、失败和中断处理；复用原生需求、任务、测试及交接记录，无代码/Schema变化。"
+  "review_note": "PR #45：加入会话内主动PR评审、跨会话接管及阻断整改复评规则；复用现有Reviewer与GitHub流程。"
 }
