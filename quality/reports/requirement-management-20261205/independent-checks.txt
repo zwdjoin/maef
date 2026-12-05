@@ -1,0 +1,4 @@
+2026-12-05 independent recovery documentation checks
+python3 JSON parse / required documents / linked evidence presence / checkpoint readback: exit 0
+git diff --check: exit 0
+Product tests: NOT_RUN (existing evidence reviewed)
