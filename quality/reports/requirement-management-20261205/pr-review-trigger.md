@@ -20,4 +20,4 @@ PR #45 是本轮真实验证对象。该PR最初为草稿，内容只有主动�
 - `PYTHONPATH=src /private/tmp/maef-pr40-venv/bin/python -m pytest -q tests`：退出码 0，229 项通过、38 个 subtests 通过（39.76s）。
 - `git diff --check`：退出码 0。
 
-以上验证同步工具行为，不单独证明自然语言触发规则。PR分支更新后的完整CI、固定提交Skill打包、PR真实独立评审触发、跨会话恢复接管、同SHA评审复用和最终复评尚待执行；此处不提前标记通过。
+以上验证同步工具行为，不单独证明自然语言触发规则。固定实现提交 `1fc47716d662cd55d1930c90a1511c55c4ec1bc0` 已通过 `python3.11 scripts/package_skill_plugin.py --commit 1fc47716d662cd55d1930c90a1511c55c4ec1bc0 --output-dir /private/tmp/maef-pr45-plugin-build`，退出码0。产物为临时目录的 Plugin/Skill ZIP；报告显示 sync.json SHA-256 `46787ca30f8977656e7c60aa2866c020c27af6559a80b736ac4100bfde582395`，Plugin版本 `0.1.0+g1fc47716d662cd55d1930c90a1511c55c4ec1bc0.s46787ca30f8977656e7c60aa2866c020c27af6559a80b736ac4100bfde582395`。随后仅在PR分支补写本报告和状态入口，Skill字节未变。PR分支更新后的完整CI、真实独立评审触发、跨会话恢复接管、同SHA评审复用和最终复评尚待执行；此处不提前标记通过。

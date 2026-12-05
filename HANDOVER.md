@@ -2,7 +2,7 @@
 
 ## 当前工作：会话内主动 PR 评审规则（PR #45）
 
-在既有授权内修改现有 Skill，不增加外部服务或调度器。开发分支 `docs/automatic-review-trigger` 已对齐 main `f3ff834e53daf96231b74301c00a12806f81a180`，同步提交 `3ef42260151175dc443bbe2da462a7d973b14ae5`；新增主动触发、待评审 PR 接管、同 SHA 评审复用和整改后复评要求。同步摘要校验、11项同步测试及全量维护测试229项/38 subtests通过。尚需在 PR #45 上验证实际独立 Reviewer 触发、恢复接管、固定提交 Skill 打包、完整 CI 和独立最终复评。下一位从 `management/tasks/DEVLOOP-001-实施与验收计划.md` 的 REQ-DL-01、`quality/reports/requirement-management-20261205/pr-review-trigger.md` 及 GitHub PR #45 恢复；不要把当前部分验证写成完整交付。
+在既有授权内修改现有 Skill，不增加外部服务或调度器。开发分支 `docs/automatic-review-trigger` 已对齐 main `f3ff834e53daf96231b74301c00a12806f81a180`，同步提交 `3ef42260151175dc443bbe2da462a7d973b14ae5`；新增主动触发、待评审 PR 接管、同 SHA 评审复用和整改后复评要求。同步摘要校验、11项同步测试及全量维护测试229项/38 subtests通过。尚需在 PR #45 上验证实际独立 Reviewer 触发、恢复接管、完整 CI 和独立最终复评。下一位从 `management/tasks/DEVLOOP-001-实施与验收计划.md` 的 REQ-DL-01、`quality/reports/requirement-management-20261205/pr-review-trigger.md` 及 GitHub PR #45 恢复；不要把当前部分验证写成完整交付。
 
 
 
