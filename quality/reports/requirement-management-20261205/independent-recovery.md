@@ -25,3 +25,40 @@ GitHub main：`8dd2c85e5e745728d472487e642fab3f27b654e2`（PR #41）。本地原
 - 本轮不重跑既有测试、不运行新宿主/多Agent探针；检查记录格式、证据存在、JSON解析和diff，结果见independent-checks.txt。
 
 本记录完成仓库状态恢复核验，不是产品新增功能或REQ-001批准/整体验收。下一位先读根四文件本轮检查点及本报告，再按关联证据读取，不重复实施FA-T06。
+
+## 2026-12-05 当前 main 工程闭环与验收决策补充恢复
+<!-- maef:current -->
+
+### 实验身份及边界
+本轮由用户明确要求通过GitHub连接器恢复，仅读取本仓库，未读取其他会话或采用会话记忆。真实执行宿主为Codex Desktop；因此本轮可证明独立会话的仓库工程状态和验收依据恢复，不能证明独立ChatGPT产品宿主实验已经完成。未运行产品测试或progress CLI，未全量扫描源码。只读核验已有结果与实际运行测试严格分开。
+
+固定基线 main `acacf2a116080f38267d52a9ff43f9bb2ad44878`（#42），写入前复查main未移动。分支 `docs/recovery-decision-evidence-20261205`，仅经连接器写入文档/证据，不操作本地仓库、其他worktree、main、产品代码或保护设置。远程同步由本PR提交证明；其他设备本地/未推送成果、worktree与脏树未知，不能说不存在。
+
+### 实际读取清单
+恢复顺序为README/AGENTS → PROJECT_STATUS/HANDOVER/CONTEXT → REQ-001、REVIEW、既有FA-T06 → closure/final-validation/GitHub快照及本报告。补读愿景、架构、仓库Skill及progress reference、PROJECT_PROGRESS契约、RECOVERY_TRACEABILITY_2026-12-02.md；历史失败原件为worktree-main-baseline.stdout、full-suite-missing-contracts.stdout、pr40-consumer-neutrality-ci-failure.txt。范围核对仅取PR #39文件清单及tests/test_progress.py两个明确提交的blob，不展开其他源码。愿景与架构位置分别为docs/vision/VISION.md、docs/architecture/ARCHITECTURE.md；需求与任务为docs/requirements/README.md、management/tasks/DEVLOOP-001-实施与验收计划.md。
+GitHub实时读取main提交/分支、全部7条可见分支、开放PR列表（空）、最近15条关闭PR、#39/#42详情、#39 review/comment（均空）、#39最终head及当前main checks；六条历史分支逐一比较main。原始响应见[连接器证据](recovery-decision-github.json)。本清单是本次实际范围，不宣称全部历史已审计。
+
+### 目标、能力及最近成果
+产品目标仍是独立通用的原生协作Skill和少量确定性工具，帮助交付可运行、可测试、可验证的功能；项目需求/授权/正式验收归各项目。现有资料支持知识捕获与提案、任务状态/租约、进度与只读恢复、需求格式检查、契约/范围/受控资料部署等能力；不是对全部实现的全量审计，亦不证明可信审批、后台调度或任意宿主加载。
+#33需求检查和状态分层、#35 INVALID进程码修复、#37持续记录规则已集成；#39只改Worktree测试和记录，#40/#41保存其主线结果，#42保存Codex独立恢复证据。最近15条PR响应确认这些PR已合并。FA-T06不要重复实现。
+
+### 验收决策恢复
+|层级|恢复结论及依据|
+|---|---|
+|需求批准|REQ-001整体PROPOSED，缺少整体验收/批准依据，不晋级APPROVED或VERIFIED。历史需求映射、原始批准身份的独立认证仍未知。|
+|实施授权|FA-T06末尾明确登记用户“批准”，仅允许测试路径规范化、隔离夹具、必要回归及记录/集成；其余FA/DL候选不因此READY。此为仓库授权记录的恢复，不是本轮新增批准或外部身份认证。|
+|实现完成|最终实现026a25fdd9dd87813ddb458640915c6c4ff956bb；PR #39 head 605613e91e22c3f7ebda489f2f4c7cc2fd3040fc。实现仅测试路径比较和clean/dirty验证。|
+|测试通过|final-validation.txt绑定上述实现：定向1、进度41/10 subtests、全量229/38 subtests，退出码均0；本轮没有重跑。被测与当前main的tests/test_progress.py blob均6cc6740c913283ecc597b115b8efe186a9dbfeef，证明该文件一致，不能扩称全树一致。|
+|技术评审|closure及PR正文记录Reviewer fa_t06_review对精确实现和最终head无阻断；GitHub账户review submissions及inline comments均空。作者/Agent记录不是正式账户审批，也无法仅由此独立认证Reviewer身份。|
+|主线集成|实时#39 merged=true，merge 9689fc60bc71778252fecabd9a401ef37e66ae43；#42 merged=true，merge即本轮固定基线。当前main七项检查全部success，#39最终head所见检查也均success。|
+|正式验收|FA-T06工程实现/测试/评审记录/集成链可恢复；未找到REQ-001整体由项目验收主体确认全部标准的收据。不能由DONE/CI/合并推导正式验收。独立ChatGPT宿主及真实项目端到端验收仍待完成。|
+
+### 历史失败及风险对账
+- 原Worktree失败是路径字符串比较触发StopIteration（exit 1）；最终修复不删测、不修改运行时。缺yaml造成收集exit 2，安装声明依赖后通过。首轮评审缺DIRTY验收，后补齐；组合脚本末尾语法exit 2与其逐命令测试exit 0分别记录。#40首次文档通用性CI失败后仅修文案，后续集成记录为成功。失败证据未覆盖。
+- 根状态/交接最新段仍写#42“主线集成待PR审查”；实时已MERGED，应由本段更新。历史9689fc6、8dd2c85及5932470分别是阶段基线，不是当前main；旧“未修复/未启动/待CI”及需求表旧快照需结合日期读取，不删除原文。
+- 六条历史分支：design/native-codex-skill-20261129、review/autonomous-development-loop相对main ahead=0；audit/pr7-merge-20261129、audit/skill-main-merge-20261129各ahead=1；review/hist-001-reuse-migration ahead=3；review/hist-002-asset-recovery ahead=4。后四条有独有提交，主要为历史审计/设计/证据；不能仅以非祖先关系判未实现，也不能自动清理或重复开发，整树/内容等价及历史验收需相关任务获授权后再定向对账。开放PR为空不代表没有未交付分支成果。
+- 旧候选计划“不自动合并”与根AGENTS后续持续合并授权适用范围不同；本轮更窄授权只保存独立分支/PR，不执行合并、不启动候选代码任务。版本号0.1.0不唯一标识实现；已安装Skill、宿主发现和实际加载继续分开。
+
+### 本轮结果、阻塞与下一步
+仓库目标/能力、工程进展与验收决策分层恢复完成；正式需求验收并未因此完成。连接器读取成功、两份测试blob一致、当前main七项检查成功，报告保留原失败与未知。新增证据可解析性及文档回读在提交后核对；PR状态以实时PR为准。
+独立ChatGPT产品宿主实验受当前实际宿主限制，不能在Codex中伪造完成；其执行应在目标宿主沿相同入口留真实证据，无须重复既有产品测试。真实项目跨宿主应用、需求整体批准和验收仍需要相应项目责任方及授权；未定位其他设备状态不阻塞本次仓库证据PR，但阻止宣称完整本地工程现场恢复。下一步先审查本PR，再在真实项目既有授权中选择实际问题；没有依据自动启动FA-T01～05、DL候选或运行时重构。
