@@ -1,4 +1,12 @@
-## 当前状态（2026-12-05：首批 Git 历史、分支和 Issue 状态管理）
+## 当前状态（2026-12-05：第二批阶段授权与需求追溯）
+
+- 最新 main 是首批 PR #61 的 Merge Commit `65e58ef6a7220240e0430978fdf6f9cf7c3a6417`，原 PR head `c94fb70eb27d37e0ccdf7f8e6cb6d2ffd81e8f22` 已验证为其祖先；主线 CI 成功。
+- 第二批分支 `codex/feature/58-59-requirement-delivery` 已从该 main 创建；#58/#59 状态为 `in-progress`。用户一条批次授权覆盖第一、二批；无需重复请示。#60 只授权基线、上下文读取优化和最小方案评估；schema/迁移/历史写回仍排除。
+- #58/#59 本批只完善通用 MAEF Skill 与需求约定：显式阶段授权的边界继承、需求批准/实现/集成/验收分别呈现、需求驱动功能与需求记录同一 PR 回写。已有 CLI、状态机和数据 Schema 不变；消费项目正式数据未修改。
+- MAEF 历史账本只读结论：新克隆直接检查 revision 11 为 `INVALID`；显式 fetch PR #22 原 head 后 `progress check` 为 `VALID`。`progress recover` 仍 `NEEDS_REVALIDATION`（历史证据陈旧并保留一项真实失败），正式验收未知；不因进度规则变化而写回账本。
+- #59 的真实消费项目双 PR/新会话应用验收尚未验证；本批使用隔离合成验证，不能将其报告为真实消费项目已验收。细节见 `quality/reports/issue-58-59/validation.md`。完成本批后继续已授权 #60 的只读基线及无 Schema 变更优化；若需要 schema/迁移/历史改写，停在具体决策请求。
+
+## 历史快照（2026-12-05：首批 Git 历史、分支和 Issue 状态管理，PR #61 合并前）
 
 - 当前主线为 PR #55 的 Merge Commit `c5180555d1fd233576dd921f258b9a132f379036`，本地与 `origin/main` 同步。PR #55 已关闭 Issue #49；PR body 含合并后 CI 与实际效率数据，未另建记录型 PR。
 - 首批分支 `codex/feature/57-54-56-git-issue-workflow` 整合 #57、#54、#56：为 MAEF 自身仓库规定 Merge Commit 并保留消费项目独立策略；补充类型化短分支命名；采用互斥 GitHub `status:*` Issue 标签。#54/#56/#57 已标记 `in-progress`，#58/#59 标记 `ready`，#60 仍是 `proposed`，第三批开始时仅按用户批准的子范围转为处理中。

@@ -1,4 +1,13 @@
-## 当前状态（2026-12-05：首批 Issue #57/#54/#56）
+## 当前状态（2026-12-05：第二批 Issue #58/#59）
+
+- 最新 main 基线：`65e58ef6a7220240e0430978fdf6f9cf7c3a6417`。首批 PR #61 使用 Merge Commit，原 head 可达；PR #61 七项 CI 和合并后主线 Python/Docs CI 成功，#57/#54/#56 已关闭。PR body 有新克隆和账本诊断结果。
+- 当前分支：`codex/feature/58-59-requirement-delivery`，目录 `/Users/zwd/work/project/maef`；开始时基线与 `origin/main` 相同、工作区干净。已确认 PR #61 远端功能分支自动删除且无未集成提交；本地清理已集成短期分支。
+- 当前授权：用户指令批量授权 #58/#59，issue comments 记录了来源和范围；#58/#59 为 `status:in-progress`，#60 仍 `status:proposed`。#60 获批的只是第三批基线/上下文读取优化/方案评估；任何 Schema、迁移、历史账本写回需独立决定。
+- 本批修改 Skill 及 `docs/requirements/README.md` 的通用规则，不改 CLI/Schema/数据库、不写入消费项目。目标是授权范围继承、部分进展可见，以及需求驱动产品变更与需求记录同 PR。现有 check 只校验格式/字段存在，不据此声称需求通过。
+- 首批完整验收：PR #22 原提交链的三个历史对象在新克隆初始缺失，按准确 PR head fetch 后 revision 11 `progress check` 由 INVALID/1 变 VALID/0；`progress recover` 仍 NEEDS_REVALIDATION/1，旧失败保留。当前 MAEF 正式账本未改。
+- 下一步：对临时项目执行同 PR 需求/实现/测试回写探针；运行受影响的 RequirementTests、Skill sync 与文档检查；按独立 Reviewer 和七项 CI 完成一个 #58/#59 PR。真实消费项目两次产品 PR/新会话应用验收不在本仓库证明，保持未验证；后续如需项目写入先遵守消费项目授权。之后直接进入 #60 获批的只读/非 Schema 子范围。
+
+## 历史快照（2026-12-05：首批 Issue #57/#54/#56，PR #61 合并前）
 
 - 主线基线：`c5180555d1fd233576dd921f258b9a132f379036`，本地 `main` 与 `origin/main` 一致且干净。PR #55 Merge Commit 已合入；Issue #49 CLOSED，合并后 Python CI/Docs CI 均成功，PR body 保存最终证据。
 - 当前分支：`codex/feature/57-54-56-git-issue-workflow`，基于上述 main，工作目录 `/Users/zwd/work/project/maef`。临时旧 worktree `/private/tmp/maef-takeover-sidecar-20261129` 指向不存在 gitdir，未动。
