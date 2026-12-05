@@ -62,3 +62,42 @@ GitHub实时读取main提交/分支、全部7条可见分支、开放PR列表（
 ### 本轮结果、阻塞与下一步
 仓库目标/能力、工程进展与验收决策分层恢复完成；正式需求验收并未因此完成。连接器读取成功、两份测试blob一致、当前main七项检查成功，报告保留原失败与未知。新增证据可解析性及文档回读在提交后核对；PR状态以实时PR为准。
 独立ChatGPT产品宿主实验受当前实际宿主限制，不能在Codex中伪造完成；其执行应在目标宿主沿相同入口留真实证据，无须重复既有产品测试。真实项目跨宿主应用、需求整体批准和验收仍需要相应项目责任方及授权；未定位其他设备状态不阻塞本次仓库证据PR，但阻止宣称完整本地工程现场恢复。下一步先审查本PR，再在真实项目既有授权中选择实际问题；没有依据自动启动FA-T01～05、DL候选或运行时重构。
+
+
+## 2026-12-05 独立 ChatGPT 宿主真实恢复核验（原始实验记录）
+
+### 宿主和权限事实
+- 实际交互界面是普通 ChatGPT 聊天，不是 Codex Desktop/CLI/Cloud 执行会话；本会话直接调用已连接的 GitHub 插件，未调用 Codex。此结论基于当前会话宿主和工具实际执行；未执行 MAEF Skill 自动发现/加载探针，不推断其他宿主支持情况。
+- GitHub 插件 `get_repo(zwdjoin/maef)` 成功：公开仓库、默认 `main`、连接账号 `zwdjoin`、pull/push/admin 权限均为 true；`get_user_login` 返回 `zwdjoin`。远端分支创建由 GitHub 连接器执行并成功；不代表具有本机 Git worktree 权限。
+- 恢复基线：远端 `main` 为 `acacf2a116080f38267d52a9ff43f9bb2ad44878`，系已集成 #42 后的状态。记录分支 `docs/chatgpt-host-recovery-20261205` 直接从此 SHA 建立。与此前独立 Codex 恢复实验严格区分。没有使用其他会话记忆或本地项目目录。
+
+### 实际读取范围及恢复结论
+- 最小恢复入口依次为 `AGENTS.md`、`CONTEXT.md`、`PROJECT_STATUS.md`、`HANDOVER.md`；按其指引补读 `docs/requirements/README.md` 的 REQ-001、`management/tasks/DEVLOOP-001-实施与验收计划.md` 的 FA-T06、`fa-t06-closure.md`、`final-validation.txt`、`github-integration.json` 和已有 `independent-recovery.md`；补读仓库 Skill、愿景及架构的直接入口。仅定向查 PR #39/#43、主线和 PR 检查；没有全量扫描源码。
+- 产品目标：项目无关的原生多 Agent 协作 Skill 与少量确定性工程工具，用于支撑可运行、可测试、可验证的产品交付。项目自己的需求、架构、授权和正式验收不由 MAEF 自动取代。现有记录描述知识捕获/提案、任务/租约、进度恢复、需求只读检查、契约/范围校验与受控部署；并非本次对全部代码或宿主 Skill 加载的验证。
+- 最近集成成果：PR #33 需求只读校验与状态分层；#35 INVALID 进程退出码；#37 持续记录规则；#39 在明确局部授权内修复 Worktree 测试路径别名并增加 clean/dirty 夹具；#40/#41 后续集成检查点；#42 独立 Codex 恢复记录。#43 在本次ChatGPT实验发生时仍 OPEN，head `90960e83993bea7b0505a7bb92c7593a0c1a8b54`；随后该独立 Codex 恢复证据经 PR #43 合入 main（merge `a433dda9496067cd63dcf75837076c95d7167c1d`）。本报告保留实验时点，不将当时状态冒充当前状态。
+
+### 授权、测试与验收决策分层
+| 阶段 | 本次可恢复结论 |
+| --- | --- |
+| 需求批准 | REQ-001 整体 `PROPOSED`，未获整体验收或全范围实施批准。历史需求映射、独立身份认证不足之处继续 UNKNOWN。 |
+| 局部实施授权 | FA-T06 已有用户授权记录，只覆盖 Worktree 测试路径规范化、临时 Git 验证、必要回归和持续记录/集成；其余候选任务不因本实验获授权。 |
+| 实现完成 | 实现提交 `026a25fdd9dd87813ddb458640915c6c4ff956bb`；PR #39 最终 head `605613e91e22c3f7ebda489f2f4c7cc2fd3040fc`。仅测试/记录改动，不是运行时重构。 |
+| 历史测试通过 | `final-validation.txt` 明确绑定实现 SHA：定向 1 passed、进度 41 passed/10 subtests、全量 229 passed/38 subtests、Skill sync PASS、diff check PASS，各退出码 0；这是已有记录，本会话没有重新运行测试。 |
+| 技术评审 | `fa-t06-closure.md` 记录独立 Reviewer 对最终实现/PR head 无阻断；不能据此推导 GitHub 账号正式批准或可信身份认证。 |
+| 主线集成及 CI | GitHub 实时报告 PR #39 merged=true；Squash merge `9689fc60bc71778252fecabd9a401ef37e66ae43`。当前 main `acacf2a...` 的七项必需检查（base/contracts Python 3.11/3.12/3.13 与 document-contract）全部 completed/success；main 的 Docs/Python workflow 也 completed/success。 |
+| 正式需求验收 | **未通过/未作决定**：已恢复工程子范围的实现、测试、评审和集成链，但没有 REQ-001 全部验收标准经项目责任方确认的证据；不得由 CI、任务 DONE 或本次恢复推导 VERIFIED。 |
+
+### 历史失败、冲突及风险
+- `StopIteration` 为旧 Worktree 路径字符串比较失败，已由 PR #39 对测试修复；缺少 `yaml` 造成的依赖收集失败在补齐声明依赖后重测通过。评审要求的 DIRTY 场景已补测。#40 首次文档通用性检查失败后修正文案，随后通过；均保留在既有报告，不删除失败史。
+- `PROJECT_STATUS.md` 和 `HANDOVER.md` 的旧段落仍称“尚未修复/待CI/独立 ChatGPT 待验证”；这些是阶段快照。本次更新了 ChatGPT 恢复实验实际状态，但不回写覆盖旧段；即使本子范围成功，也不是跨宿主真实 Skill 自动加载或消费项目端到端使用证明。
+- 实验时点 #43 尚未合入；之后 #43 先行集成。PR #44 对齐其主线后保留同一报告内两个独立宿主章节及各自基线，不覆盖 Codex 证据；没有重跑宿主实验或产品测试。
+- 当前 GitHub 远程分支可列出，但本宿主未读取本机 worktree、未推送提交、脏树、其他设备成果；这些一律 UNKNOWN，而不是“没有”。版本号 0.1.0 不足以替代源码 SHA；历史分支尚有待定向对账的独有提交，不能自动清理或重做。
+
+### 本次验收范围与下一步
+- 本次实际完成：普通 ChatGPT 宿主识别、GitHub 插件读取/写入能力检查、依托仓库最小入口的产品/需求/工程/授权/历史测试/验收依据恢复，按单一现有报告追加真实结论。**可支持“独立 ChatGPT 从 GitHub 恢复工程状态与验收决策依据”这一子场景；不支持 REQ-001 整体验收通过的宣称。**
+- 本次未运行产品测试、未操作本机 Git、未更改产品代码、Skill、schema、消费项目或 main。GitHub 分支/PR、回读及 PR CI 应单独核对，不把尚未发生或尚未完成的步骤写成完成。
+- 本报告原始实验阶段的下一步是审查本 PR 与并行 #43。此后 PR #43 已先行合入，#44 在对齐主线时保留两份证据；当前真实消费项目应用及 REQ-001整体验收仍未由此证明，保留 `PROPOSED` 状态。
+
+### 与独立 Codex 恢复记录的对账（后续）
+
+本报告记录的 ChatGPT 实验固定基线为 `acacf2a116080f38267d52a9ff43f9bb2ad44878`，这是实验发生时的事实；不得将其改写为实验针对后续提交运行。PR #43 随后把独立 Codex 报告合入，merge commit 为 `a433dda9496067cd63dcf75837076c95d7167c1d`。PR #44 对齐该主线后，将两份宿主报告保留为本文件内各自独立章节，并更新 #43 已合并的状态。此对账仅处理记录冲突，没有重跑任何宿主恢复实验或产品测试。REQ-001 整体继续 `PROPOSED`。

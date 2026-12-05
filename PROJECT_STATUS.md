@@ -1,22 +1,30 @@
 # MAEF 项目状态
 
-## 2026-12-05 工程闭环与验收决策恢复（当前）
+
+## 2026-12-05 独立宿主工程与验收依据恢复
+
+独立 Codex Desktop 的恢复报告由 PR #43 合入（merge `a433dda9496067cd63dcf75837076c95d7167c1d`），其合并后 Python CI 与文档检查均成功。独立 ChatGPT 普通会话的 GitHub 连接器恢复报告由 PR #44 保存；其固定实验基线为当时 main `acacf2a116080f38267d52a9ff43f9bb2ad44878`。两份记录在 `quality/reports/requirement-management-20261205/independent-recovery.md` 分别保留，#44 对齐主线时保留了 #43 的 Codex 证据，未将两种宿主结果混记。实际 PR 检查、评审及合并状态见 [#43](https://github.com/zwdjoin/maef/pull/43) 和 [#44](https://github.com/zwdjoin/maef/pull/44)。
+
+本次只核验工程状态与验收依据恢复；没有重跑宿主实验或产品测试，也没有证明 Skill 自动加载、其他设备本地现场恢复、消费项目验收或 REQ-001 整体验收。REQ-001 整体仍为 `PROPOSED`。
+
+
+## 2026-12-05 工程闭环与验收决策恢复（PR #43 集成前快照）
 <!-- maef:current -->
 
 本轮仅通过GitHub连接器，以main `acacf2a116080f38267d52a9ff43f9bb2ad44878`（#42）为固定基线恢复；#42已合并，下方“待PR审查”为历史状态。FA-T06最小子范围的授权、实现、历史失败/修复、测试、技术评审记录和#39主线集成链可恢复；当前基线七项检查全部成功，未重复运行产品测试。REQ-001整体仍PROPOSED，没有整体验收收据。执行宿主为Codex Desktop，不能冒称完成独立ChatGPT宿主实验。
 
-本轮分支 `docs/recovery-decision-evidence-20261205` 只保存文档/证据并提交PR，尚未集成，不操作main或产品代码。详细读取清单、六层状态区分、历史分支差异、授权与未知、下一步见[既有恢复报告补充](quality/reports/requirement-management-20261205/independent-recovery.md#2026-12-05-当前-main-工程闭环与验收决策补充恢复)。四条历史分支仍有主线外提交，不判定不存在成果、不删除；其他设备未推送内容/worktree未知。下一步审查本PR，目标ChatGPT宿主及真实项目应用仍需真实执行证据；不自动启动未批准候选或扩大FA-T06授权。
+该段记录的是PR #43 合并前的状态快照；报告和证据现已随PR #43合入main（merge `a433dda9496067cd63dcf75837076c95d7167c1d`）。当前联合恢复状态见本文档顶部。详细读取清单、六层状态区分、历史分支差异、授权与未知、下一步见[既有恢复报告补充](quality/reports/requirement-management-20261205/independent-recovery.md#2026-12-05-当前-main-工程闭环与验收决策补充恢复)。四条历史分支仍有主线外提交，不判定不存在成果、不删除；其他设备未推送内容/worktree未知。下一步审查本PR，目标ChatGPT宿主及真实项目应用仍需真实执行证据；不自动启动未批准候选或扩大FA-T06授权。
 
-## 2026-12-05 独立 Codex 会话恢复核验（最新）
+## 2026-12-05 独立 Codex 会话恢复核验（PR #43 合并前快照）
 
 以 GitHub main `8dd2c85e5e745728d472487e642fab3f27b654e2`（PR #41）为本轮基线，按最小恢复入口独立核对授权、实现、失败/修复、评审、集成和未完成项；未重跑产品测试。FA-T06最小子范围已经实现、验证并集成，历史“尚未修复/未启动/待CI”不再是当前状态；`9689fc6`仅为#39历史合并点。实时核实#41已合并，当前基线Python/Docs CI成功。
 
-本次仅完成独立Codex工程状态与证据恢复，不能冒称独立ChatGPT宿主试验或需求验收。REQ-001整体保持PROPOSED；独立ChatGPT最新工程闭环核验、验收决策恢复、跨宿主/真实项目应用仍未证明。详情、命令/退出码、状态冲突及下一步见 `quality/reports/requirement-management-20261205/independent-recovery.md`。本次在 `codex/independent-recovery-20261205` 经独立PR保存，主线集成待PR审查；历史段落保留为阶段记录。
+本次仅完成独立Codex工程状态与证据恢复，不能冒称独立ChatGPT宿主试验或需求验收。REQ-001整体保持PROPOSED；独立ChatGPT最新工程闭环核验、验收决策恢复、跨宿主/真实项目应用仍未证明。详情、命令/退出码、状态冲突及下一步见 `quality/reports/requirement-management-20261205/independent-recovery.md`。本记录当时在 `codex/independent-recovery-20261205` 通过PR保存；随后由PR #43集成。此为阶段记录，当前状态见本文档顶部。
 
 
-## 2026-12-05 FA-T06 Worktree 恢复闭环（主线已集成，新会话核验待做）
+## 2026-12-05 FA-T06 Worktree 恢复闭环（当时的新会话核验前检查点）
 
-PR #39 复用用户批准的 FA-T06 并已合入 main。原失败在基线复现；最小修改仅规范化测试路径比较，覆盖 clean/dirty 链接 worktree、分支/HEAD/路径/ahead=1 和恢复前后状态不变。最终实现提交 `026a25fdd9dd87813ddb458640915c6c4ff956bb` 的定向、进度和全量测试均通过；独立Reviewer复核实现及最终PR head `605613e91e22c3f7ebda489f2f4c7cc2fd3040fc`，无阻断。PR七项检查和合并后主线 Python/Docs CI全部成功。PR合并提交及当前main均为 `9689fc60bc71778252fecabd9a401ef37e66ae43`。本次未改运行时代码、Skill、Schema、消费项目或产品数据。命令、失败和修复输出见 `quality/reports/requirement-management-20261205/fa-t06-closure.md`、`final-validation.txt`；GitHub检查快照见 `github-integration.json`。待独立ChatGPT新会话仅按恢复入口核对工程/授权/证据，REQ-001整体仍PROPOSED。
+PR #39 复用用户批准的 FA-T06 并已合入 main。原失败在基线复现；最小修改仅规范化测试路径比较，覆盖 clean/dirty 链接 worktree、分支/HEAD/路径/ahead=1 和恢复前后状态不变。最终实现提交 `026a25fdd9dd87813ddb458640915c6c4ff956bb` 的定向、进度和全量测试均通过；独立Reviewer复核实现及最终PR head `605613e91e22c3f7ebda489f2f4c7cc2fd3040fc`，无阻断。PR七项检查和合并后主线 Python/Docs CI全部成功。PR合并提交及当前main均为 `9689fc60bc71778252fecabd9a401ef37e66ae43`。本次未改运行时代码、Skill、Schema、消费项目或产品数据。命令、失败和修复输出见 `quality/reports/requirement-management-20261205/fa-t06-closure.md`、`final-validation.txt`；GitHub检查快照见 `github-integration.json`。独立ChatGPT后续核验记录见PR #44及本文件顶部；REQ-001整体仍PROPOSED。
 
 PR #40 的首次CI发现状态文档中包含消费项目专名，通用性回归检查因此失败；保持测试门禁不变后修正文案，修订提交的PR检查及合并后主线Python CI、文档检查均通过。失败摘录、本地229项/38 subtests通过结果及集成检查快照见 `quality/reports/requirement-management-20261205/`。
 
@@ -74,4 +82,4 @@ PR #33 最终 head `2ad70a53d841fc32aed33d9cf4493727994fd3af` 通过所有必需
 - 部署与升级：[PROJECT_DEPLOYMENT 契约](docs/contracts/PROJECT_DEPLOYMENT.md)
 - 可选消费项目案例：[examples/consumers/README.md](examples/consumers/README.md)
 
-PR #40 文案修正的本地验证：MAEF 项目文档检查通过；维护测试229 passed、38 subtests passed；差异空白检查与根状态文档通用性扫描通过。原始失败及本地输出均保存在 `quality/reports/requirement-management-20261205/`。GitHub 对修正提交的必需检查尚待完成。
+PR #40 文案修正时的本地验证：MAEF 项目文档检查和维护测试229项/38 subtests通过；首次CI失败与修订后CI及主线CI的最终结果分别见 `pr40-consumer-neutrality-ci-failure.txt` 和 `pr40-github-integration.json`。
