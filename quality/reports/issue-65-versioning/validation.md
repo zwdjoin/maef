@@ -21,19 +21,26 @@
 | `./.venv/bin/python -c 'import importlib.metadata, maef; ...'` 与 `./.venv/bin/maef --version` | 包元数据、`maef.__version__`、CLI 均为 0.2.0 | 具体结果：`metadata 0.2.0`、`runtime 0.2.0`、`maef 0.2.0`。 |
 | `./.venv/bin/python scripts/verify_environment.py` | PASS，退出码 0 | 现在同时断言 pyproject、运行时及已安装分发元数据一致。 |
 | `./.venv/bin/python scripts/verify_skill_sync.py --refresh --review-note 'Issue #65…'`；随后不带参数校验 | REFRESHED / PASS，退出码均为 0 | Skill 清单框架版本为 0.2.0；默认校验无差异。 |
-| `git diff --check` | 退出码 0 | 最后文件改动后需再次执行并填入最终结果。 |
+| `./.venv/bin/python scripts/verify_skill_sync.py --check-version-transition --base-ref e751651a04d605f6e12414f5458009298c85892e --head-ref 44e0a4181a300ff25e97f44b5ba756e51d9352a5` | PASS，退出码 0 | 实际解析并记录 base/head SHA；0.1.0→0.2.0 作为 #65 获批的一次性首升。 |
+| `./.venv/bin/python -m pip wheel --no-deps --no-build-isolation . --wheel-dir /private/tmp/maef-issue65.itJ72o/wheels` | wheel 构建成功，退出码 0 | 产物 `maef_core-0.2.0-py3-none-any.whl`，SHA-256 `0b0e8d593a68198f3444985447bdefcc050e38481e901f604a13735b2ecee09d`。 |
+| `./.venv/bin/python scripts/verify_skill_sync.py --wheel <wheel>` | PASS，退出码 0 | wheel 中 Skill 资源与同步清单逐项匹配。 |
+| 临时新环境安装 wheel 后执行 `verify_distribution.py --mode wheel`（cwd 在源码目录外，`PYTHONPATH=''`） | `PASS_WHEEL_OUTSIDE_SOURCE`，退出码 0 | wheel 内分发元数据/runtime 版本相同；22 个 Schema、7 个模板资源齐全；CLI 与契约验证均运行成功。CLI 输出 `maef 0.2.0`。 |
+| `scripts/package_skill_plugin.py --commit 44e0a4181a300ff25e97f44b5ba756e51d9352a5 --output-dir /private/tmp/maef-issue65.itJ72o/plugin` | 插件和 Skill 包生成成功，退出码 0 | MAEF/Skill 版本均为 0.2.0；来源提交为该 commit；插件版本包含 commit 与清单摘要。Skill zip 含 9 个文件。产物仅留在临时目录，没有发布。 |
+| 对 wheel 与 Skill zip 作独立元数据读取 | 22 个 wheel Schema；Skill 清单与 `MAEF_VERSION.json` 均为 0.2.0 | 插件 `plugin.json`、来源文件、wheel 元数据、运行时与 CLI 版本相符。 |
+| `git diff --check` | 退出码 0 | 初始代码提交前及验证结果文档更新后均执行通过。 |
 
 ## 修正的验证调用问题
 
 - 第一次定向测试退出码 1：新增运行时版本一致性后，旧测试仍把配置/源码版本不一致当作普通摘要 FAIL；另一个多提交夹具错误地从首次升级基线验证普通 patch。已修正测试夹具，使版本不一致按校验错误拒绝，并以 0.2.0 为普通 patch 基线；随后两个定向套件均通过。未改低验收标准。
 - 第一次示例测试调用漏传 CI 所需 `PYTHONPATH=examples/native_inventory`，退出码 1、导入失败。按 CI 原命令补环境后 15 项通过；这不是产品代码失败。
+- 第一次 wheel 安装探针在 zsh 命令中错误拼接 wheel extras，临时环境没有安装 `maef-core`，分发探针退出码 1。改为明确的 `"${WHEEL_FILE}[contracts]"` 后重新安装，并从源码目录外验证通过。之后一次独立 Schema 计数命令的绝对路径多了 `./`，退出码 127；改正后确认 22 个资源。构建本身、wheel 同步验证及最终分发探针均通过。
 - 已在验证器中把旧的“当前运行时 0.1.0”历史描述改成“历史 Core 基线 0.1.0、当前包元数据版本 0.2.0”，避免版本升级后误报。
 
 ## 尚待完成
 
-- [ ] 从最终提交构建 wheel，使用源码目录外的新虚拟环境安装；核对 `maef-core` 元数据、CLI、22 个契约资源、Skill 资源与 `verify_skill_sync.py --wheel`。
-- [ ] 从最终提交运行 `scripts/package_skill_plugin.py`，检查插件与 Skill 包中的版本及来源元数据均为 0.2.0；仅生成本地临时产物，不发布。
-- [ ] 完整门禁及最终 `git diff --check`。
+- [x] 已构建 wheel 并在源码目录外安装验证；具体来源 commit 为 `44e0a4181a300ff25e97f44b5ba756e51d9352a5`。
+- [x] 已从同一提交生成插件与 Skill 包并核对版本/来源元数据；仅为临时验证产物。
+- [x] 验证结果文档更新后 `git diff --check` 退出码 0。
 - [ ] 精确 PR head 的独立评审和七项必需 CI。
 - [ ] 以 Merge Commit 合入后核验原始 PR head 可达，更新本记录、项目状态/交接并关闭 Issue #65。
 

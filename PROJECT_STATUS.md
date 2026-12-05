@@ -3,8 +3,8 @@
 - 接手基线：`main` / `origin/main` 为 `e751651a04d605f6e12414f5458009298c85892e`，工作区初始干净；功能分支 `codex/feature/65-version-0.2.0`。Issue #65 已由用户授权并标记 `status:in-progress`。
 - 当前改动将 `pyproject.toml`、运行时 `maef.__version__` 与 Skill 同步清单升级到 0.2.0；更新版本管理说明及 Skill；现有 `verify_skill_sync.py` 检查运行时/项目元数据一致，并能按 PR base/head SHA 检查有文件变化的 PR 恰好递增一个 patch。此次明确授权的 0.1.0→0.2.0 是校验器中的一次性初始基线例外；其他 MAJOR/MINOR 升级仍需单独授权。
 - GitHub CI 在原 `base` 工作内增加 PR 版本转换检查，保留原七项必需检查和 main 集成检查；不改变仓库保护、Tag 或发布。`verify_environment.py` 比较包元数据与运行时版本；历史完整性输出分别显示 0.1.0 历史基线与当前包元数据版本。
-- 已通过：Skill 同步/递增定向测试 15 项；Skill 打包测试 4 项；全量 `pytest tests` 为 243 passed、37 subtests passed；历史原件边界检查；历史参考回归；原生示例 15 项；`verify_environment.py`；CLI 输出 `maef 0.2.0`。 wheel/安装包外部目录验证、PR CI、独立评审和集成仍待完成，不能视为交付完成。
-- 当前尚未提交/推送；尚无 PR。工作证据入口：`quality/reports/issue-65-versioning/validation.md`。目标为一个 PR、Merge Commit；不发 Tag、不发布软件包。Issue 只有在 PR 集成且验收证据齐全后关闭。
+- 已通过：Skill 同步/递增定向测试 15 项；Skill 打包测试 4 项；全量 `pytest tests` 为 243 passed、37 subtests passed；历史原件边界检查；历史参考回归；原生示例 15 项；`verify_environment.py`；CLI 输出 `maef 0.2.0`；wheel 在源码目录外安装验证；Skill 插件包及 wheel 资源版本校验。PR 七项 CI、独立评审和集成状态以对应 GitHub PR 实时记录为准。
+- 代码与初步验证已提交至此功能分支；当前交付仍以单一 PR 完成。工作证据入口：`quality/reports/issue-65-versioning/validation.md`。不发 Tag、不发布软件包。Issue 只有在 PR 集成且验收证据齐全后关闭。
 
 ## 当前状态（2026-12-05：第一、二批已合入；#60只读恢复摘要实施中）
 

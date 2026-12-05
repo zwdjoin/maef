@@ -2,8 +2,8 @@
 
 - 先读 `AGENTS.md`、`CONTEXT.md`、本文件和 `PROJECT_STATUS.md`。当前主线基线 `e751651a04d605f6e12414f5458009298c85892e`；本地分支 `codex/feature/65-version-0.2.0`。
 - 用户授权 #65：首个版本升级 PR 使用 MAEF 0.2.0；未来每个有文件差异的 MAEF PR 在同一 PR 内 patch +1，一 PR 多次提交只加一次；主/次版本另行授权；不发布 Tag/软件包。唯一首升例外 `0.1.0→0.2.0` 由本任务校验逻辑明确限制。
-- 实现已在工作树：版本来源/运行时一致性检查、PR base/head 转换校验和 CI 步骤、Skill 规则、版本说明、历史核验输出校正。定向测试及全量本地测试通过；首次错误的测试夹具/命令已修正并记录。完整命令和退出码见 `quality/reports/issue-65-versioning/validation.md`。
-- 交付尚未完成：需确认 `sync.json` 当前 0.2.0、运行 wheel 及插件/Skill 包的真实打包验证、完成文档差异检查，稳定提交并推送一个 PR；非作者按当前精确 head 独立评审；待原七项必需检查通过后，以 Merge Commit 集成并核对 PR head 可达性；随后更新 PR/Issue 状态、主线记录并关闭 #65。不得创建 Tag、发布包或第二个版本 PR。
+- 实现及本地验证已提交：版本来源/运行时一致性检查、PR base/head 转换校验和 CI 步骤、Skill 规则、版本说明、历史核验输出校正。定向及全量测试、源码目录外 wheel 安装、22 个 Schema、插件/Skill 包元数据均通过。准确命令、退出码和修正过的无效调用见 `quality/reports/issue-65-versioning/validation.md`。
+- 交付闭环以唯一 GitHub PR 为准：确认 PR 最新 head 的独立评审与原七项必需检查成功后，按 MAEF 规则以 Merge Commit 集成并核对 PR head 可达性，再关闭 #65。不得创建 Tag、发布包或第二个版本 PR。PR 上的实时 CI/评审/合并状态优先于本快照。
 - 若开启新会话，先核对远端 PR 和 main 实时状态；验证证据与精确 commit 绑定，合并后再更新本交接，不依赖本段旧快照推断完成状态。
 
 ## 当前状态（2026-12-05：MAEF 批次 1/2 集成及 #60 只读优化）
