@@ -2,7 +2,7 @@
 
 ## 2026-12-05 会话内主动 PR 评审规则（实施中）
 
-沿用已批准的 REQ-DL-01 局部范围，在现有 MAEF Skill 中补入授权 PR 的主动评审触发、同一 head 结论复用、跨会话接管和阻断整改复评规则；没有新增框架模块。PR #45 正作为真实验证对象。Skill同步检查、11项Skill同步测试及全量维护测试229项/38 subtests通过；固定实现提交的Plugin/Skill打包通过；真实PR评审触发/复用和最终CI/独立复评仍待完成。详细记录见 `quality/reports/requirement-management-20261205/pr-review-trigger.md`。REQ-001 和整个 REQ-DL-01 均未升级为已验收。
+沿用已批准的 REQ-DL-01 局部范围，在现有 MAEF Skill 中补入授权 PR 的主动评审触发、同一 head 结论复用、跨会话接管和阻断整改复评规则；没有新增框架模块。PR #45 是真实验证对象。Skill同步检查、11项Skill同步测试及全量维护测试229项/38 subtests通过；固定实现提交的Plugin/Skill打包通过。head `bcfa4f12f66a2681bcb23ef4a3b7486d564748c6` 上已主动触发独立评审，七项CI通过；新 Agent 上下文复用同head结论且未重复派审。当前状态记录提交会改变head，最新评审/CI以PR #45实时状态为准。详细记录见 `quality/reports/requirement-management-20261205/pr-review-trigger.md`。REQ-001 和整个 REQ-DL-01 均未升级为已验收。
 
 
 
