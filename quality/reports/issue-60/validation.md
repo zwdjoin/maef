@@ -1,7 +1,7 @@
 # Issue #60：账本读取基线与摘要输出验证
 
 日期：2026-12-05  
-测量基线：MAEF main `0657ca77dec973e3c08b3a55f796fdde02eda157`，PR #62 的 Merge Commit。实现提交：`b41e04aacd0c7a1c2dc5b44ec4b5d389d35230ef`。
+测量基线：MAEF main `0657ca77dec973e3c08b3a55f796fdde02eda157`，PR #62 的 Merge Commit。实现提交：`b41e04aacd0c7a1c2dc5b44ec4b5d389d35230ef`、`e7a1a7f23d1488999ec5afdade21ec04c800c077`。
 范围：只读检查 MAEF 自身 `.maef/progress.json`，优化恢复结果的初始读取；不改账本 Schema、内容、历史 SHA 或消费项目。
 
 ## 基线事实
@@ -57,16 +57,16 @@
 
 | 命令 | 退出码 | 结果 |
 |---|---:|---|
-| `.venv/bin/python -m unittest discover -s tests -p test_progress.py -v` | 0 | 48 项通过，25.076 秒；包含摘要与完整恢复字段一致性、只读边界、退出码保留及交接映射场景 |
+| `.venv/bin/python -m unittest discover -s tests -p test_progress.py -v` | 0 | 49 项通过，25.512 秒；包含摘要与完整恢复字段一致性、只读边界、退出码保留、交接映射及 PR head/CI 状态保留场景 |
 | `.venv/bin/python scripts/verify_skill_sync.py --refresh --review-note 'Issue #60：新增 progress recover --summary，保留完整检查语义并优先按需读取细节'` | 0 | 显式同步 Skill 来源及清单 |
 | `.venv/bin/python scripts/verify_skill_sync.py` | 0 | PASS |
-| `.venv/bin/python -m unittest discover -s tests -p test_skill_sync.py -v` | 0 | 11 项通过，0.631 秒 |
+| `.venv/bin/python -m unittest discover -s tests -p test_skill_sync.py -v` | 0 | 11 项通过，0.639 秒 |
 | `git diff --check` | 0 | 通过 |
 | 外部临时 venv 中构建并安装 wheel 后执行 `maef progress recover --project <MAEF> --summary` | 1（预期业务状态码） | CLI 输出可解析 JSON；状态 `NEEDS_REVALIDATION`、8 条历史对象问题、`ready_to_resume=false`；包内命令正确保留实际失败，不误报成功 |
 
-wheel 构建：`maef_core-0.1.0-py3-none-any.whl`，SHA-256 `4d8110425076aa000354530857a6cb34ac62fc41ad0f0410ed43a0a0ef650bab`。外部运行目录在系统临时目录；不连接消费项目，不创建项目数据库。
+源码目录外 wheel 构建命令：`.venv/bin/python -m pip wheel --no-deps --no-build-isolation . -w /private/tmp/maef-issue60-final-64py_zeu/dist`，退出码 0。`maef_core-0.1.0-py3-none-any.whl` 大小 140,368 bytes，SHA-256 `36357ad2eecfd4400514b8f6131655b7b357c057704ca206db62a1a7f7941862`。另建临时 venv 安装后从源码目录外调用 CLI；JSON 解析和返回码一致性断言通过。原 MAEF 账本当前是 `NEEDS_REVALIDATION`，所以该只读命令按约定返回业务状态码 1，不是安装错误。
 
-固定提交的 Skill 插件包验证：`.venv/bin/python scripts/package_skill_plugin.py --output-dir /tmp/maef-issue60-skill-final` 退出码 0；打包识别 MAEF `0.1.0` 和实现提交 `b41e04aacd0c7a1c2dc5b44ec4b5d389d35230ef`。插件包 SHA-256 `0b524d95a1bdfa8ff6621ec888671e1ce21da17b43a9243dfc906d0194cb2573`，Skill ZIP SHA-256 `c81f26814406c97da9b2d03d1b69d6bbf6e602971b14ff8ec07e4504100bc651`。这些是临时构建产物，不提交到 Git。
+固定提交的 Skill 插件包验证：`.venv/bin/python scripts/package_skill_plugin.py --output-dir /private/tmp/maef-issue60-skill-e7a1` 退出码 0；打包识别 MAEF `0.1.0` 和实现提交 `e7a1a7f23d1488999ec5afdade21ec04c800c077`。插件包 SHA-256 `7c8d2b6df49840a5e0026869640750601555f00b0b9ff99f7263f8e4a499e80e`，Skill ZIP SHA-256 `352a0b876f68232395144409e2af192a93276355053086abe0108b04426edc9b`。这些是临时构建产物，不提交到 Git。
 
 ## 最小方案评估与限制
 
