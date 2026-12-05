@@ -1,4 +1,14 @@
-## 当前状态（2026-12-05：Issue #48 squash 合并摘要遗漏修复）
+## 当前状态（2026-12-05：Issue #46/#48 修复与恢复检查）
+
+- PR #51 已合入 `main`（2026-12-05 squash；merge SHA `f6cd840daf8bffe5ee5ac6ab3139c657c740e262`），完成 #46 过期 VERIFYING 任务安全恢复，并首次补充 #48 实时 PR/主线/验收状态分离。PR #52 已合入 `main`（2026-12-05 squash；merge SHA `ae4cd0f5afe4db94ce282c9a4ba5da1926621917`），补充评审前记录准确 PR 编号和真实 squash 场景验证。#46 已关闭；#48 因合并后发现 HANDOVER 重复当前标题造成恢复不确定而重新打开。
+- 两批的最终 head 均通过仓库7项必需检查，独立复核无阻断。合并后主线 MAEF Python CI 与 Docs CI均成功。当前完整维护测试为237 passed、38 subtests；Skill同步检查及11项同步测试通过；历史资产完整性检查通过。
+- IMU Analyzer 只在隔离副本进行只读复核，正式项目未修改。历史revision 12 ledger仍因缺失历史Git对象标记INVALID；`M1-SIGNAL-CORE`仍为VERIFYING；正式业务验收保持UNKNOWN。MAEF工具不会改写这些项目记录或推导验收。
+- MAEF `.maef/progress.json` revision 11 为 `INVALID`，引用的历史提交对象当前不可得；工具整体返回 `NEEDS_REVALIDATION`，账本内的下一步是旧快照，不当作当前任务授权或验收状态。以本文件当前摘要、实时PR与证据分别恢复，不重建或伪造账本。
+- 当前恢复缺口：PR #52 已合入后的实际 `progress recover --remote --pr 52` 发现 `HANDOVER.md` 有两个被识别为当前的标题，返回 `CURRENT_RECORD_UNKNOWN`。已保留旧状态段并重命名为历史快照，整理唯一当前入口。该记录校正分支 `codex/p0-issue-48-recovery-checkpoint` 基于 `ae4cd0f5afe4db94ce282c9a4ba5da1926621917`；PR #53 待评审与合并。
+- 本轮目标是完成 #48 恢复入口的真实验证，不扩大框架功能。PR #53 门禁通过并合入后，重新运行只读恢复，确认 HANDOVER 选中唯一最新摘要、PR/主线状态准确且产品验收仍未知；随后关闭 #48。无需仅为记录合并再创建PR。
+- 详细的复现、修复、命令、退出码和边界见 `quality/reports/p0-issue-46-48/validation.md`。
+
+## 历史快照（2026-12-05：Issue #48 squash 合并摘要修复，PR #52 合并前）
 
 PR #51 已于 2026-12-05 合入 main（head `36a3347fee5bc09e29a2d09d30404b9833578726`，merge `f6cd840daf8bffe5ee5ac6ab3139c657c740e262`），Issue #46 已关闭。PR #51 合并后针对 main 执行实时恢复，发现当交接/状态文件由同一个 PR 更新、且以 squash 合并时，最新文件提交就是 merge commit；旧判断没有将其中仍写“等待本 PR 评审/合并”的内容标为过期。Issue #48 已重新打开，未把该缺口计为已验收；后续在本PR前置记录真实PR编号后，恢复工具可按编号精确匹配，不把其他PR的等待状态误归属。
 

@@ -72,3 +72,17 @@ PR #51 已按 squash 合并至 main，merge SHA `f6cd840daf8bffe5ee5ac6ab3139c65
 同时在现有进度Skill中加入PR编号前置记录规则，在HANDOVER/PROJECT_STATUS记录PR #51实际合入及Issue #48 follow-up状态。没有改变核心对账算法；依靠明确编号将当前摘要绑定到准确PR，避免“本PR”歧义。这样是本轮必要工作流补缺与真实回归，不是为合并结果另开记录PR。
 
 已知本分支针对性命令：`PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src /private/tmp/maef-p0-venv/bin/python -m unittest tests.test_progress.ProgressTests.test_squash_merged_pr_number_in_pending_summary_is_reconciled tests.test_progress.ProgressTests.test_current_summary_older_than_unmentioned_mainline_merge_is_reported tests.test_progress.ProgressTests.test_merged_pr_in_current_summary_is_reconciled_without_inventing_acceptance -v`，退出码0，5项通过；后续完整回归退出码0：`237 passed, 38 subtests passed in 48.62s`；Skill同步检查PASS、同步套件11项通过，历史完整性检查PASS。最终PR/评审/CI仍待执行。
+
+
+## PR #52 合并后恢复检查与当前交接修正
+
+- PR #52 `c79c3e6287b705046ec1beb9edf222b0ec1a7f3e` 于 2026-12-05 squash 合入 `main`，merge SHA `ae4cd0f5afe4db94ce282c9a4ba5da1926621917`；7项必需检查均成功，独立评审通过。主线 `MAEF Python CI` run `47481640820` 与 `MAEF Docs` run `47481640879` 均成功。Issue #48 自动关闭后，立即运行：`maef progress recover --project /private/tmp/maef-p0-maef52-check --remote --pr 52`；退出码1，整体 `NEEDS_REVALIDATION`。其原因之一是 `handover.latest=null`、consistency `CURRENT_RECORD_UNKNOWN`：文件有多个当前标题；project status能选到摘要，并确认PR #51/#52的merge SHA在main，正式验收仍`UNKNOWN_NOT_INFERRED`。工作树只读未改。
+- 该结果意味着 PR #52 虽满足其自身的 squash编号匹配及CI验收，仍未满足新会话恢复所需的唯一当前交接入口。Issue #48 已重新打开。本 follow-up 仅整理已有文档：新增唯一当前状态摘要，旧的重复当前标题保留原文并重命名为历史快照，保留所有历史事实；不新增代码或状态机制。
+- 完整回归仍为 `237 passed, 38 subtests passed`；Skill同步与历史完整性检查通过。目标分支 `codex/p0-issue-48-recovery-checkpoint` 基于 PR #52 merge SHA。当前 PR #53 待创建；最终CI与独立评审尚未完成。
+
+
+### 唯一当前交接入口复验
+
+将HANDOVER历史中的重复“当前状态/当前工作”标题重命名为历史快照，原章节正文保留；PROJECT_STATUS/HANDOVER各只保留一个当前摘要。隔离工作树只读复验命令：`PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/private/tmp/maef-p0-46-48/src /private/tmp/maef-p0-venv/bin/python -m maef progress recover --project /private/tmp/maef-p0-46-48 --remote --pr 52`，退出码1（既有MAEF progress ledger仍INVALID，故总体 NEEDS_REVALIDATION）；`progress_ledger` 为 `INVALID`（revision 11），具体问题是历史任务/测试/checkpoint引用提交对象不可得；`next_action`来自该旧快照，不能覆盖当前交接。`handover.latest` 已唯一选中 `HANDOVER.md` 顶部 `当前状态（2026-12-05：Issue #46/#48 修复与恢复检查）`；consistency `REFERENCES_MATCH_OR_RESOLVE`，无 stale summary、无冲突；正式验收仍`UNKNOWN_NOT_INFERRED`。复验未写入目标文件。该检查是在隔离克隆的工作区修改文件后执行，dirty paths 保持显式；PR #53 最终clean head及合入后会再执行真实复核。
+
+PR #52 两个触发工作流各7项检查全部成功；合并后main的Python CI run `47481640820` 与Docs CI run `47481640879` 均成功。该项是合并后发现的交接资料冲突修复，不是为合并状态重复开记录PR。
