@@ -126,3 +126,7 @@
 ### REQ-001 独立Codex工程恢复核验（2026-12-05）
 
 本轮仅按GitHub仓库完成最新工程状态、FA-T06授权及失败/修复/评审/集成证据恢复，未重跑产品测试。FA-T06最小子范围已闭环；上文“worktree仍有基线失败/Codex闭环待验证”等历史快照由此局部更新，不扩大到完整需求。独立ChatGPT宿主最新工程核验、验收决策及跨宿主真实应用仍未证明；REQ-001整体仍PROPOSED。报告：[独立恢复核验](../../quality/reports/requirement-management-20261205/independent-recovery.md)。本次仅记录验证事实，不新增需求、任务或批准。
+
+### REQ-001 工程闭环及验收决策补充恢复（2026-12-05）
+
+本轮仅通过GitHub连接器，以main `acacf2a116080f38267d52a9ff43f9bb2ad44878`恢复FA-T06的批准记录、最小实施授权、最终实现/测试、技术评审记录及主线集成；当前main七项必需检查成功。未重跑产品测试，未发现需求整体正式验收收据，REQ-001保持PROPOSED。本次独立执行宿主为Codex Desktop，不能冒称完成独立ChatGPT产品宿主实验。完整读取清单、分层决策、旧快照冲突和未知见[既有恢复报告补充](../../quality/reports/requirement-management-20261205/independent-recovery.md)。本条仅记录验证事实，不批准需求、候选任务或扩大实施范围；本轮PR尚待审查集成。
