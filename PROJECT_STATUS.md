@@ -1,3 +1,13 @@
+## 当前状态（2026-12-06：v0.3.0 状态架构审计待评审）
+<!-- maef:current -->
+
+- 基线 `main` / `origin/main`：`e760a89e274a881ca820599bb57a066dc2cb0ce4`，MAEF 0.2.3；审计分支 `codex/audit-v03-state-architecture`。审计 Issue #73：<https://github.com/zwdjoin/maef/issues/73>。
+- 已完成源码与契约审计、IMU revision 60 隔离只读重放、整份 JSON / 分任务 JSON / SQLite 对照、进程中断/fencing 和 Git worktree/ref 探针。审计与实验报告、候选 ADR、实施计划及机器结果见 `docs/research/V0.3.0-状态管理架构审计.md` 和 `quality/reports/v0.3.0-state-audit/`。
+- 相关 MAEF 测试 87 passed、10 subtests；Skill 同步、历史原件边界检查及隔离环境版本检查通过。没有改运行时代码、Schema、正式版本或 IMU 正式数据。完整命令、失败夹具和边界见 `quality/reports/v0.3.0-state-audit/validation.md`。
+- `ADR-STATE-003` 仍为 `PROPOSED`。未批准 v0.3.0 存储选择、迁移、代码实施或发布。
+- 当前已知门禁冲突：任务禁止改正式版本号，但 MAEF PR 版本策略要求每个有变更 PR 递增 patch。保持两条原规则，不绕过版本检查；PR 检查若因此失败须保持待处理并请用户裁决。
+- 下一步：完成独立审阅、更新实际评审结果，检查差异并提交/推送审计分支，创建待评审 PR；不合并。
+
 ## 当前状态（2026-12-05：Issue #60/#64 已提交PR，当前head重新验收中）
 
 - 实现分支 `codex/feature/60-64-current-state-ledger` 基于 main `35e2940bb276bcc53edfc6f0c6927bd53bc4d021`；核心实现提交为 `43ffa07049d2ceb657991ceae68dc9c158bf53eb`。单一PR为 [#69](https://github.com/zwdjoin/maef/pull/69)，目标main。初始head `15485ef42dec76357346c698685068bb5c6e5559` 的7项必需CI成功，独立只读评审无阻断，评审范围和结论已记入PR评论；随后将本次CI、包构建证据和交接更新纳入新提交，故合并必须重新核对最新head的CI及文档增量评审。
@@ -102,7 +112,6 @@ PR #51 已于 2026-12-05 合入 main（head `36a3347fee5bc09e29a2d09d30404b98335
 
 
 ## 2026-12-05 工程闭环与验收决策恢复（PR #43 集成前快照）
-<!-- maef:current -->
 
 本轮仅通过GitHub连接器，以main `acacf2a116080f38267d52a9ff43f9bb2ad44878`（#42）为固定基线恢复；#42已合并，下方“待PR审查”为历史状态。FA-T06最小子范围的授权、实现、历史失败/修复、测试、技术评审记录和#39主线集成链可恢复；当前基线七项检查全部成功，未重复运行产品测试。REQ-001整体仍PROPOSED，没有整体验收收据。执行宿主为Codex Desktop，不能冒称完成独立ChatGPT宿主实验。
 

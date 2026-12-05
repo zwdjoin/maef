@@ -1,3 +1,13 @@
+## 最新检查点（2026-12-06：v0.3.0 状态管理审计）
+<!-- maef:current -->
+
+- 分支 `codex/audit-v03-state-architecture`，基于 MAEF `main` / `origin/main` `e760a89e274a881ca820599bb57a066dc2cb0ce4`，版本 0.2.3。Issue #73 为本轮跟踪入口。
+- 交付草案：`docs/research/V0.3.0-状态管理架构审计.md`、`docs/research/V0.3.0-状态存储与并发实验.md`、`docs/decisions/ADR-STATE-003-v0.3.0-任务级状态权威与恢复.md`、`docs/roadmap/V0.3.0-状态管理实施与验收计划.md`。实际命令和退出码见 `quality/reports/v0.3.0-state-audit/validation.md`；可复现实验和去标识结果在同目录。
+- 主要结果：IMU revision 60 在隔离完整克隆中 check=VALID/0、recover=NEEDS_REVALIDATION/1；119 条历史记录结果均 PASS，115 条被标为适用性过期，不能称为测试失败。简化存储模型 72 组/216 次重复无丢失更新；15 项故障/fencing 检查通过。实验边界与限制见两份研究报告。
+- 审计建议 Git 任务文件作为候选持久权威，先修复验证影响语义；这是建议而非批准。ADR 保持 `PROPOSED`，未改源码、Schema、正式版本、IMU 数据或发布状态。
+- 版本策略有待裁决：本任务禁止改正式版本号，而仓库要求每个文件变更 PR 增递 patch。不得改门禁或版本校验绕过；PR 若版本转换检查失败，保持 draft/待处理并向用户报告冲突。
+- 恢复后下一步：读根规则、此检查点、项目状态和四份草案；确认独立审阅意见与当前 CI/PR SHA。完成审阅后可提交并开待评审 PR，但不合并。只有用户批准 ADR 后才能另行启动实现。
+
 ## 当前交接（2026-12-05：Issue #60/#64 PR已建立，最终head待复核）
 
 - 基线：main `35e2940bb276bcc53edfc6f0c6927bd53bc4d021`；开发分支 `codex/feature/60-64-current-state-ledger`；实现提交 `43ffa07049d2ceb657991ceae68dc9c158bf53eb`。请先检查实时GitHub与工作区，不能按旧交接假设PR/CI状态。
@@ -105,7 +115,6 @@ PR #43 的独立 Codex Desktop 工程/验收依据恢复记录已合入 main（m
 
 
 ## 2026-12-05 工程闭环与验收决策恢复（PR #43 集成前快照）
-<!-- maef:current -->
 
 本轮仅通过GitHub连接器，以main `acacf2a116080f38267d52a9ff43f9bb2ad44878`（#42）为固定基线恢复；#42已合并，下方“待PR审查”为历史状态。FA-T06最小子范围的授权、实现、历史失败/修复、测试、技术评审记录和#39主线集成链可恢复；当前基线七项检查全部成功，未重复运行产品测试。REQ-001整体仍PROPOSED，没有整体验收收据。执行宿主为Codex Desktop，不能冒称完成独立ChatGPT宿主实验。
 

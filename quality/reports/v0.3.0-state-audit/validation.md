@@ -1,0 +1,58 @@
+# v0.3.0 状态管理审计验证记录
+
+## 固定基线与边界
+
+- MAEF 审计分支：`codex/audit-v03-state-architecture`
+- 基线：`main` / `origin/main` `e760a89e274a881ca820599bb57a066dc2cb0ce4`
+- 正式包版本：`0.2.3`
+- 本记录只覆盖审计材料及隔离实验；MAEF runtime、Schema、正式版本和 IMU 正式工作区均未改。
+- 真实 IMU 样本为完整隔离克隆，源账本/PR 证据的 SHA 与摘要见 `imu-r60-replay-summary.json`；无真实硬件测试。
+
+## 实际执行命令及结果
+
+| 命令/检查 | 退出码 | 实际结果 |
+|---|---:|---|
+| `/Users/zwd/work/project/maef/.venv/bin/python -m pytest -q tests/test_progress.py tests/test_maef.py` | 0 | 87 passed，10 subtests passed，37.89 秒。仅运行相关模块，不是全量维护测试。 |
+| `scripts/verify_skill_sync.py` | 0 | PASS；包/Skill 版本一致，为 0.2.3。 |
+| `tools/history/verify.py` | 0 | `PASS_ORIGINALS_AND_BOUNDARIES`；历史原件摘要和边界通过。 |
+| `git diff --check`（审计文档落盘前及提交前） | 0 | 无空白错误。最终工作区检查退出 0。 |
+| 必需文档 `test -s` 检查 + `.github/workflows/doc-check.yml` 三个必需文档检查 | 0 | 审计报告、实验报告、ADR、路线图及主架构/契约/路线图文件存在且非空。 |
+| 原持久环境 `.venv/bin/python scripts/verify_environment.py` | 1 | 发现环境安装元数据为 `maef-core 0.2.2`，源码与项目元数据为 `0.2.3`。这是原有虚拟环境的陈旧安装，不是源码测试失败。 |
+| `python -m pip install --no-deps -e /Users/zwd/work/project/maef`（隔离环境 `/private/tmp/maef-v03-audit-venv`）后运行 `scripts/verify_environment.py` | 0 | PASS；隔离环境安装元数据与源码版本均为 0.2.3。工具同时说明当前没有正式 JSON Schema validator，且未验证消费项目/真实 Runner。 |
+
+### 隔离实验
+
+在系统 Python 3.9.6、macOS 26.6.2 arm64 上执行：
+
+```bash
+python3 quality/reports/v0.3.0-state-audit/bench_storage.py \
+  --output quality/reports/v0.3.0-state-audit/bench-results.json \
+  --tasks 10 50 100 1000 --workers 1 4 8 \
+  --ops-per-worker 60 --repeats 3
+python3 quality/reports/v0.3.0-state-audit/crashcheck.py
+python3 quality/reports/v0.3.0-state-audit/git-boundary.py
+```
+
+- 存储实验 72 组配置、216 次重复；期望更新数全部保留，lost updates 为 0。结果在 `bench-results.json`。
+- 故障与 fencing 探针 15 项通过，包括 JSON/SQLite 提交边界中断、过期 token 拒写及两进程竞争接管。竞争使用共享 start Event 同步启动，结果在 `crash-results.json`。这是本机适配器模型，不覆盖外部副作用、断电或异地设备。
+- Git 边界探针确认全局账本的不同任务字段并行修改会冲突；分任务文件的不同任务可干净合并；两个工作树内 SQLite 文件相互隔离；临时裸仓库对同一 ref 的竞争推送拒绝非快进。结果在 `git-boundary-results.json`，不是 GitHub API/规则实测。
+- 真实账本重放在完整隔离 clone：`progress check` 为 `VALID` / exit 0；`progress recover` 为 `NEEDS_REVALIDATION` / exit 1。归档与重放的关键状态和分类匹配；119 条原始测试记录均为 PASS，115 条适用性为 stale。未把历史结果冒充为本轮产品测试。
+
+## 实验夹具失败与处理
+
+- shell 中 `python` 不存在，退出 127；改用 `python3`。
+- 系统 Python 编译缓存默认路径不可写；改用临时 `PYTHONPYCACHEPREFIX`。
+- SQLite 首轮夹具错误关闭了 worker 复用连接，导致 `sqlite3.ProgrammingError`；修复实验脚本后重跑全矩阵。
+- 首轮 Git worktree 夹具复用了已 checkout 分支/错误共同基线，Git 拒绝操作；调整到唯一 worktree 分支及共同基线后重跑。
+- 上述为验证夹具/本机环境问题，不是 MAEF runtime 缺陷；修订前失败证据均保留于本轮执行记录，没有计入通过数。
+
+## 未执行及门禁状态
+
+- 未运行完整 `pytest`，因为未改运行代码；相关 progress/task 测试已运行，最终 PR CI 应运行项目要求的完整检查。
+- 未执行真实 IMU 硬件、真正两台设备、GitHub CAS、分支保护或网络文件系统验证。
+- 未运行本分支 CI 或完成最终 head 评审；必须以 PR 最终 SHA 的 Actions 和独立 review 为准。
+- 仓库版本策略要求有文件变更的 PR 按规则递增 patch；本轮任务明确禁止修改正式版本号。不得绕过检查或改保护规则。创建 PR 后若该检查失败，应保持 draft/待处理状态并报告该具体冲突，除非用户另行授权版本递增。
+
+## 本轮记录解释
+
+这是审计文档和隔离实验的交付，不是 v0.3.0 实施、生产批准、迁移授权或 IMU 验收。`ADR-STATE-003` 保持 `PROPOSED`，待用户决定。

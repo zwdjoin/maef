@@ -1,0 +1,21 @@
+{
+  "worktrees": [
+    "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-v03-git-boundary-avuarmv7/a",
+    "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/maef-v03-git-boundary-avuarmv7/b"
+  ],
+  "global_progress_same_file_merge_conflict": true,
+  "global_merge_exit": 1,
+  "task_files_independent_edit_merge_clean": true,
+  "task_files_merge_exit": 0,
+  "shared_ref_claim_cas": {
+    "first_push_exit": 0,
+    "second_competing_push_exit": 1,
+    "second_rejected_non_fast_forward": true
+  },
+  "sqlite_paths_distinct": true,
+  "sqlite_runtime_contents": [
+    "local-C",
+    "local-D"
+  ],
+  "interpretation": "Two Git worktrees have separate ignored local SQLite files. Current single progress ledger causes a merge conflict when two branches change separate task fields because both rewrite the whole snapshot. A task-file layout can reduce disjoint-task merge conflicts but same-task edits still need revision checking and explicit conflict handling."
+}

@@ -1,0 +1,188 @@
+{
+  "checks": [
+    {
+      "backend": "global-json",
+      "point": "json-after-temp-write",
+      "exit": 77,
+      "record_value": 0,
+      "expected_after_restart": 0,
+      "pass": true
+    },
+    {
+      "backend": "global-json",
+      "point": "stale-fence",
+      "accepted": false,
+      "before": 0,
+      "after": 0,
+      "pass": true
+    },
+    {
+      "backend": "global-json",
+      "point": "json-after-replace",
+      "exit": 77,
+      "record_value": 1,
+      "expected_after_restart": 1,
+      "pass": true
+    },
+    {
+      "backend": "global-json",
+      "point": "stale-fence",
+      "accepted": false,
+      "before": 1,
+      "after": 1,
+      "pass": true
+    },
+    {
+      "backend": "task-json",
+      "point": "task-json-after-temp-write",
+      "exit": 77,
+      "record_value": 0,
+      "expected_after_restart": 0,
+      "pass": true
+    },
+    {
+      "backend": "task-json",
+      "point": "stale-fence",
+      "accepted": false,
+      "before": 0,
+      "after": 0,
+      "pass": true
+    },
+    {
+      "backend": "task-json",
+      "point": "task-json-after-replace",
+      "exit": 77,
+      "record_value": 1,
+      "expected_after_restart": 1,
+      "pass": true
+    },
+    {
+      "backend": "task-json",
+      "point": "stale-fence",
+      "accepted": false,
+      "before": 1,
+      "after": 1,
+      "pass": true
+    },
+    {
+      "backend": "sqlite",
+      "point": "sqlite-before-commit",
+      "exit": 77,
+      "record_value": 0,
+      "expected_after_restart": 0,
+      "pass": true
+    },
+    {
+      "backend": "sqlite",
+      "point": "stale-fence",
+      "accepted": false,
+      "before": 0,
+      "after": 0,
+      "pass": true
+    },
+    {
+      "backend": "sqlite",
+      "point": "sqlite-after-commit",
+      "exit": 77,
+      "record_value": 1,
+      "expected_after_restart": 1,
+      "pass": true
+    },
+    {
+      "backend": "sqlite",
+      "point": "stale-fence",
+      "accepted": false,
+      "before": 1,
+      "after": 1,
+      "pass": true
+    },
+    {
+      "backend": "global-json",
+      "point": "expired-lease-takeover-race",
+      "workers": 2,
+      "released_by_shared_start_event": true,
+      "attempts": [
+        {
+          "token": 1,
+          "attempt_started_ns": 352695583,
+          "attempt_finished_ns": 352978250,
+          "accepted": false
+        },
+        {
+          "token": 2,
+          "attempt_started_ns": 353113333,
+          "attempt_finished_ns": 353654583,
+          "accepted": true
+        }
+      ],
+      "worker_exit_codes": [
+        0,
+        0
+      ],
+      "old_token_1_accepted": false,
+      "new_token_2_accepted": true,
+      "value_after_race": 1,
+      "one_current_write": true,
+      "pass": true
+    },
+    {
+      "backend": "task-json",
+      "point": "expired-lease-takeover-race",
+      "workers": 2,
+      "released_by_shared_start_event": true,
+      "attempts": [
+        {
+          "token": 1,
+          "attempt_started_ns": 356963375,
+          "attempt_finished_ns": 357258750,
+          "accepted": false
+        },
+        {
+          "token": 2,
+          "attempt_started_ns": 357500458,
+          "attempt_finished_ns": 358354000,
+          "accepted": true
+        }
+      ],
+      "worker_exit_codes": [
+        0,
+        0
+      ],
+      "old_token_1_accepted": false,
+      "new_token_2_accepted": true,
+      "value_after_race": 1,
+      "one_current_write": true,
+      "pass": true
+    },
+    {
+      "backend": "sqlite",
+      "point": "expired-lease-takeover-race",
+      "workers": 2,
+      "released_by_shared_start_event": true,
+      "attempts": [
+        {
+          "token": 1,
+          "attempt_started_ns": 366784750,
+          "attempt_finished_ns": 367712416,
+          "accepted": false
+        },
+        {
+          "token": 2,
+          "attempt_started_ns": 367220666,
+          "attempt_finished_ns": 368292791,
+          "accepted": true
+        }
+      ],
+      "worker_exit_codes": [
+        0,
+        0
+      ],
+      "old_token_1_accepted": false,
+      "new_token_2_accepted": true,
+      "value_after_race": 1,
+      "one_current_write": true,
+      "pass": true
+    }
+  ],
+  "all_pass": true
+}
