@@ -1,10 +1,20 @@
-## 当前状态（2026-12-05：Issue #48 squash 合并摘要遗漏修复）
+## 当前状态（2026-12-05：Issue #46/#48 修复与恢复检查）
+
+- PR #51 已合入 `main`（2026-12-05 squash；merge SHA `f6cd840daf8bffe5ee5ac6ab3139c657c740e262`），完成 #46 过期 VERIFYING 任务安全恢复，并首次补充 #48 实时 PR/主线/验收状态分离。PR #52 已合入 `main`（2026-12-05 squash；merge SHA `ae4cd0f5afe4db94ce282c9a4ba5da1926621917`），补充评审前记录准确 PR 编号和真实 squash 场景验证。#46 已关闭；#48 因合并后发现 HANDOVER 重复当前标题造成恢复不确定而重新打开。
+- 两批的最终 head 均通过仓库7项必需检查，独立复核无阻断。合并后主线 MAEF Python CI 与 Docs CI均成功。当前完整维护测试为237 passed、38 subtests；Skill同步检查及11项同步测试通过；历史资产完整性检查通过。
+- IMU Analyzer 只在隔离副本进行只读复核，正式项目未修改。历史revision 12 ledger仍因缺失历史Git对象标记INVALID；`M1-SIGNAL-CORE`仍为VERIFYING；正式业务验收保持UNKNOWN。MAEF工具不会改写这些项目记录或推导验收。
+- MAEF `.maef/progress.json` revision 11 为 `INVALID`，引用的历史提交对象当前不可得；工具整体返回 `NEEDS_REVALIDATION`，账本内的下一步是旧快照，不当作当前任务授权或验收状态。以本文件当前摘要、实时PR与证据分别恢复，不重建或伪造账本。
+- 当前恢复缺口：PR #52 已合入后的实际 `progress recover --remote --pr 52` 发现 `HANDOVER.md` 有两个被识别为当前的标题，返回 `CURRENT_RECORD_UNKNOWN`。已保留旧状态段并重命名为历史快照，整理唯一当前入口。该记录校正分支 `codex/p0-issue-48-recovery-checkpoint` 基于 `ae4cd0f5afe4db94ce282c9a4ba5da1926621917`；PR #53 待评审与合并。
+- 本轮目标是完成 #48 恢复入口的真实验证，不扩大框架功能。PR #53 门禁通过并合入后，重新运行只读恢复，确认 HANDOVER 选中唯一最新摘要、PR/主线状态准确且产品验收仍未知；随后关闭 #48。无需仅为记录合并再创建PR。
+- 详细的复现、修复、命令、退出码和边界见 `quality/reports/p0-issue-46-48/validation.md`。
+
+## 历史快照（2026-12-05：Issue #48 squash 合并摘要修复，PR #52 合并前）
 
 PR #51 已于 2026-12-05 合入 main（head `36a3347fee5bc09e29a2d09d30404b9833578726`，merge `f6cd840daf8bffe5ee5ac6ab3139c657c740e262`），Issue #46 已关闭。PR #51 合并后针对 main 执行实时恢复，发现当交接/状态文件由同一个 PR 更新、且以 squash 合并时，最新文件提交就是 merge commit；旧判断没有将其中仍写“等待本 PR 评审/合并”的内容标为过期。Issue #48 已重新打开，未把该缺口计为已验收；后续在本PR前置记录真实PR编号后，恢复工具可按编号精确匹配，不把其他PR的等待状态误归属。
 
 后续修复分支 `codex/p0-issue-48-squash-checkpoint` 基于上述最新 main。当前下一步：等待本PR #52评审与合并，门禁通过后按授权集成。已增加真实 Git squash 合并回归，针对性相关测试3项通过；本轮完整回归236项及38个子用例通过，Skill同步11项通过；最终PR及独立评审待完成。本轮不新增核心判断；通过Skill规则要求在进入评审前记录具体PR编号，并用实际squash历史测试已有编号匹配逻辑。只报告集成状态，不推断产品验收。细节见 `quality/reports/p0-issue-46-48/validation.md` 的“合并后发现与修复”章节。
 
-## 当前状态（2026-12-05：Issue #46/#48 修复评审前检查点）
+## 历史快照（2026-12-05：Issue #46/#48 修复评审前检查点）
 
 - 工作分支：`codex/p0-issue-46-48-recovery-reconciliation`，基线 `5abd39e04d87739d3448189e8b72b8b802c9d4be`；隔离克隆 `/private/tmp/maef-p0-46-48`。桌面 MAEF 工作区原分支/文件未修改。
 - 已完成：过期 `VERIFYING` 任务的 fencing 安全恢复；进度恢复识别当前摘要过期、PR实时合并状态和当前main，并与正式验收状态分栏；Skill和契约说明更新。
@@ -15,7 +25,7 @@ PR #51 已于 2026-12-05 合入 main（head `36a3347fee5bc09e29a2d09d30404b98335
 
 # MAEF 当前交接检查点
 
-## 当前工作：会话内主动 PR 评审规则（PR #45）
+## 历史快照：会话内主动 PR 评审规则（PR #45）
 
 在既有授权内修改现有 Skill，不增加外部服务或调度器。开发分支 `docs/automatic-review-trigger` 已对齐 main `f3ff834e53daf96231b74301c00a12806f81a180`，同步提交 `3ef42260151175dc443bbe2da462a7d973b14ae5`；新增主动触发、待评审 PR 接管、同 SHA 评审复用和整改后复评要求。同步摘要校验、11项同步测试及全量维护测试229项/38 subtests通过。真实 PR #45 head `bcfa4f12f66a2681bcb23ef4a3b7486d564748c6` 已无提醒触发独立 Reviewer；新 Agent 上下文从交接和实时PR复用同SHA结果，未重复派审；该head七项CI全通过。此后状态报告提交会改变head，最新Head的CI/评审必须重新核对；结果保存在PR评论/检查记录。下一位从 `management/tasks/DEVLOOP-001-实施与验收计划.md` 的 REQ-DL-01、`quality/reports/requirement-management-20261205/pr-review-trigger.md` 及 GitHub PR #45 恢复；不要把当前部分验证写成完整交付。
 
