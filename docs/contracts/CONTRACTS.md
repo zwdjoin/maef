@@ -14,7 +14,7 @@
 
 - 通过 `expected_revision` 拒绝旧版本更新。
 - `lease` 生成单调递增 fencing token；`start/verify/finish` 校验 token 和期限。
-- 过期任务 `recover` 会作废旧令牌并进入 BLOCKED，由授权执行者决定是否重试。
+- 过期的 `LEASED` / `RUNNING` / `VERIFYING` 任务可通过 `task recover` 撤销旧 fencing token 并进入 `BLOCKED`；随后须由执行者依据当前任务/证据显式以最新 revision 转回 `READY`，再领取新租约。重复恢复、未过期租约恢复及旧 token 的 `start` / `verify` / `finish` 均拒绝。该机制不认证执行者身份，也不等于正式验收。
 - 完成时需非空的项目证据文件；并不能代替独立验收。
 
 **状态分离：** 消费项目的静态任务定义不被自动导入 SQLite 或改变正式状态。

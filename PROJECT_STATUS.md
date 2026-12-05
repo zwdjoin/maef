@@ -1,3 +1,11 @@
+## 2026-12-05 P0 缺陷修复：Issue #46 / #48（实施与隔离验证完成，评审/集成待完成）
+
+本批基于 main `5abd39e04d87739d3448189e8b72b8b802c9d4be`，在 `codex/p0-issue-46-48-recovery-reconciliation` 同一分支处理过期 `VERIFYING` 安全恢复及 PR 合并状态与当前交接摘要对账。恢复会递增 fencing token 并先进入 `BLOCKED`；之后须按 revision 显式回到 `READY` 并由新执行者领取。过期摘要可由实时 GitHub PR 与 mainline merge SHA 识别；不从合并、测试或账本状态推导正式产品验收，也不要求为单纯记录合并另开 PR。
+
+隔离验证：完整 pytest `235 passed, 38 subtests passed`；Skill 同步检查通过、Skill同步套件11项通过。IMU 历史快照与远端最新 main 均只读检查，原正式仓库未改；其历史 revision 12 ledger 因缺失历史 Git 对象仍 INVALID，`M1-SIGNAL-CORE`仍VERIFYING，验收未知。MAEF 自身恢复探针同样保留既有 ledger INVALID，同时确认过期摘要及 PR #45/#47/#50 主线集成状态。详细命令、退出码、限制见 `quality/reports/p0-issue-46-48/validation.md`。
+
+本地实现与联合验证已完成，正在等待独立评审；随后推送单一 PR 关联 #46/#48，并按 MAEF 既有合并授权核实最终 head、CI、评审和分支保护。Issue 只在对应验收实际满足后关闭。
+
 # MAEF 项目状态
 
 ## 2026-12-05 会话内主动 PR 评审规则（实施中）

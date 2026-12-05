@@ -3,10 +3,13 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
+import threading
 import time
 import unittest
 from unittest.mock import patch
+from concurrent.futures import ThreadPoolExecutor
 
 from maef.common import MAEFError, under
 from maef.storage import Store
@@ -236,6 +239,84 @@ class TaskTests(Base):
         self.assertGreater(second,first)
         with self.assertRaises(MAEFError): tasks.start(self.store,'T-03',first)
         tasks.start(self.store,'T-03',second)
+
+    def test_expired_verifying_task_cross_process_recovery_and_revalidation(self):
+        tasks.create(self.store, 'T-VERIFY-RECOVER', 'expired verification')
+        tasks.transition(self.store, 'T-VERIFY-RECOVER', 'READY', 0, 'ready')
+        first = tasks.lease(self.store, 'T-VERIFY-RECOVER', 'old-agent', 60)['fencing_token']
+        tasks.start(self.store, 'T-VERIFY-RECOVER', first)
+        tasks.verify(self.store, 'T-VERIFY-RECOVER', first)
+        self.store.con.execute('UPDATE leases SET expires_at=? WHERE task_id=?',
+                               (time.time() - 1, 'T-VERIFY-RECOVER'))
+
+        # A fresh CLI process revokes the expired verifier. Resuming requires
+        # an explicit BLOCKED -> READY decision and a new lease/token.
+        source = Path(__file__).resolve().parents[1] / 'src'
+        env = dict(os.environ, PYTHONPATH=str(source), PYTHONDONTWRITEBYTECODE='1')
+
+        def cli(*args, expected=0):
+            result = subprocess.run([sys.executable, '-m', 'maef', *args], env=env, text=True,
+                                    capture_output=True, timeout=15)
+            self.assertEqual(result.returncode, expected, (args, result.stdout, result.stderr))
+            return result
+
+        recovered = json.loads(cli('task', 'recover', '--project', str(self.root), '--id', 'T-VERIFY-RECOVER',
+                                   '--reason', 'verification lease expired').stdout)
+        self.assertEqual((recovered['status'], recovered['revision']), ('BLOCKED', 5))
+        cli('task', 'recover', '--project', str(self.root), '--id', 'T-VERIFY-RECOVER', '--reason', 'duplicate',
+            expected=2)
+        self.assertEqual(tasks.get(self.store, 'T-VERIFY-RECOVER')['status'], 'BLOCKED')
+
+        evidence = self.root / 'quality/reports/T-VERIFY-RECOVER.md'
+        evidence.parent.mkdir(parents=True, exist_ok=True)
+        evidence.write_text('isolated task recovery evidence\n', encoding='utf-8')
+        cli('task', 'finish', '--project', str(self.root), '--id', 'T-VERIFY-RECOVER', '--token', str(first),
+            '--evidence', 'quality/reports/T-VERIFY-RECOVER.md', expected=2)
+        cli('task', 'transition', '--project', str(self.root), '--id', 'T-VERIFY-RECOVER', '--to', 'READY',
+            '--expected-revision', '5', '--reason', 'revalidation assigned')
+        second = json.loads(cli('task', 'lease', '--project', str(self.root), '--id', 'T-VERIFY-RECOVER',
+                                '--owner', 'new-agent', '--ttl', '60').stdout)['fencing_token']
+        self.assertGreater(second, first)
+        for command in ('start', 'verify'):
+            cli('task', command, '--project', str(self.root), '--id', 'T-VERIFY-RECOVER', '--token', str(first),
+                expected=2)
+        cli('task', 'finish', '--project', str(self.root), '--id', 'T-VERIFY-RECOVER', '--token', str(first),
+            '--evidence', 'quality/reports/T-VERIFY-RECOVER.md', expected=2)
+
+        cli('task', 'start', '--project', str(self.root), '--id', 'T-VERIFY-RECOVER', '--token', str(second))
+        cli('task', 'verify', '--project', str(self.root), '--id', 'T-VERIFY-RECOVER', '--token', str(second))
+        finished = json.loads(cli('task', 'finish', '--project', str(self.root), '--id', 'T-VERIFY-RECOVER',
+                                  '--token', str(second), '--evidence', 'quality/reports/T-VERIFY-RECOVER.md').stdout)
+        self.assertEqual(finished['status'], 'DONE')
+
+    def test_concurrent_expired_verification_recovery_has_one_winner(self):
+        ident = 'T-VERIFY-RACE'
+        tasks.create(self.store, ident, 'concurrent verifier recovery')
+        tasks.transition(self.store, ident, 'READY', 0, 'ready')
+        token = tasks.lease(self.store, ident, 'old-agent', 60)['fencing_token']
+        tasks.start(self.store, ident, token)
+        tasks.verify(self.store, ident, token)
+        self.store.con.execute('UPDATE leases SET expires_at=? WHERE task_id=?',
+                               (time.time() - 1, ident))
+        barrier = threading.Barrier(2)
+        source = Path(__file__).resolve().parents[1] / 'src'
+        env = dict(os.environ, PYTHONPATH=str(source), PYTHONDONTWRITEBYTECODE='1')
+
+        def recover_from_process(owner):
+            barrier.wait(timeout=10)
+            return subprocess.run(
+                [sys.executable, '-m', 'maef', 'task', 'recover', '--project', str(self.root),
+                 '--id', ident, '--reason', owner], env=env, text=True, capture_output=True, timeout=15,
+            )
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(recover_from_process, ('agent-a', 'agent-b')))
+        self.assertEqual(sorted(result.returncode for result in results), [0, 2])
+        self.assertEqual(tasks.get(self.store, ident)['status'], 'BLOCKED')
+        count = self.store.con.execute(
+            "SELECT COUNT(*) FROM events WHERE entity_id=? AND event_type='task.recovered'", (ident,)
+        ).fetchone()[0]
+        self.assertEqual(count, 1)
 
 
 class FeedbackTests(Base):
