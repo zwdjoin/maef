@@ -96,7 +96,9 @@ class SkillPluginPackageTests(unittest.TestCase):
 
     def test_version_source_mismatch_in_committed_snapshot_is_rejected(self):
         pyproject = self.root / "pyproject.toml"
-        pyproject.write_text(pyproject.read_text().replace('version = "0.1.0"', 'version = "0.2.0"', 1))
+        import re
+        pyproject.write_text(re.sub(r'version = "[^"]+"', 'version = "99.99.99"',
+                                    pyproject.read_text(), count=1))
         subprocess.run(["git", "-C", str(self.root), "add", "pyproject.toml"], check=True)
         subprocess.run(["git", "-C", str(self.root), "commit", "-m", "mismatched version fixture"],
                        check=True, capture_output=True)

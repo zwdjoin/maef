@@ -77,7 +77,7 @@ ChatGPT 与 Codex 共用 Plugin Directory，但具体安装、启用和同步仍
 
 ### 版本核对与更新
 
-源码版本不能只看 `0.1.0`。在 MAEF 仓库中检查同步摘要和完整提交：
+源码版本不能只看版本号。在 MAEF 仓库中检查同步摘要和完整提交：
 
 ```bash
 python scripts/verify_skill_sync.py

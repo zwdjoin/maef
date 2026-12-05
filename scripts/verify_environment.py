@@ -1,11 +1,12 @@
 """Isolated smoke verification; never writes to an existing consumer project."""
 import json
+from importlib.metadata import version as installed_version
 from pathlib import Path
 import subprocess
 import tempfile
 import tomllib
 
-from maef import projects, knowledge, feedback
+from maef import __version__, projects, knowledge, feedback
 from maef.storage import Store
 
 
@@ -13,7 +14,7 @@ def main():
     repo = Path(__file__).resolve().parents[1]
     metadata = tomllib.loads((repo / 'pyproject.toml').read_text())
     assert metadata['project']['requires-python'] == '>=3.11'
-    assert metadata['project']['version'] == '0.1.0'
+    assert metadata['project']['version'] == __version__ == installed_version('maef-core')
     with tempfile.TemporaryDirectory(prefix='maef-verify-') as temp:
         root = Path(temp) / 'consumer'
         root.mkdir()
@@ -42,7 +43,7 @@ def main():
         feedback.import_feedback(str(root), str(target), item['id'])
         assert (target / f"management/feedback/{item['id']}.json").is_file()
     print('PASS: TOML, generic project integration record, session capture, SQLite integrity, feedback import')
-    print('LIMIT: no formal JSON Schema validator exists in Core v0.1.0; no consumer-project or real Runner validation')
+    print('LIMIT: no formal JSON Schema validator exists in the current MAEF release; no consumer-project or real Runner validation')
 
 
 if __name__ == '__main__':

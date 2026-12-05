@@ -4,6 +4,7 @@ Hashes detect stale delivery, not semantic review, identity or approval.
 """
 from __future__ import annotations
 import argparse
+import ast
 import hashlib
 import json
 import os
@@ -46,6 +47,15 @@ def snapshot(root):
     version = tomllib.loads((root / 'pyproject.toml').read_text())['project']['version']
     if not isinstance(version, str) or not version.strip():
         raise ValueError('Missing framework version')
+    init_tree = ast.parse((root / 'src/maef/__init__.py').read_text(encoding='utf-8'))
+    runtime_versions = [
+        ast.literal_eval(node.value)
+        for node in init_tree.body
+        if isinstance(node, ast.Assign)
+        and any(isinstance(target, ast.Name) and target.id == '__version__' for target in node.targets)
+    ]
+    if runtime_versions != [version]:
+        raise ValueError('pyproject.toml project.version must match src/maef/__init__.py __version__')
     runtime = _files(root, Path('src/maef'), EXTENSIONS)
     runtime.update(_files(root, Path('docs/contracts'), EXTENSIONS))
     for name in ('pyproject.toml', 'scripts/verify_skill_sync.py'):
@@ -55,6 +65,65 @@ def snapshot(root):
         raise ValueError('Skill entrypoint missing')
     return dict(schema_version=1, framework_version=version,
                 runtime_files=dict(sorted(runtime.items())), skill_files=skill)
+
+
+def _git_text(root, *args):
+    result = _git_bytes(root, *args)
+    return result.decode('utf-8').strip() if result is not None else None
+
+
+def _version_at(root, commit):
+    raw = _git_bytes(root, 'show', f'{commit}:pyproject.toml')
+    if raw is None:
+        raise ValueError(f'Cannot read pyproject.toml at commit {commit}')
+    version = tomllib.loads(raw.decode('utf-8'))['project']['version']
+    if not isinstance(version, str):
+        raise ValueError(f'Invalid project version at commit {commit}')
+    return version
+
+
+def version_transition(root, base_ref, head_ref):
+    """Validate the one-patch-per-changed-PR rule against immutable Git commits."""
+    root = Path(root)
+    base = _git_text(root, 'rev-parse', '--verify', '--end-of-options', f'{base_ref}^{{commit}}')
+    head = _git_text(root, 'rev-parse', '--verify', '--end-of-options', f'{head_ref}^{{commit}}')
+    if base is None or head is None:
+        raise ValueError('Base and head must resolve to available Git commits')
+    changed = _git_text(root, 'diff', '--name-only', f'{base}...{head}')
+    if changed is None:
+        raise ValueError('Base and head must have a common ancestor')
+    files = [line for line in changed.splitlines() if line]
+    base_version = _version_at(root, base)
+    head_version = _version_at(root, head)
+    if not files:
+        return dict(status='PASS', exit_code=0, mode='version_transition',
+                    base_commit=base, head_commit=head, base_version=base_version,
+                    head_version=head_version, changed_files=[], rule='No repository file changes; no bump required.')
+
+    # Issue #65 authorizes this one-time baseline transition. Subsequent PRs use
+    # the ordinary patch rule; major/minor transitions require separate approval.
+    if (base_version, head_version) == ('0.1.0', '0.2.0'):
+        return dict(status='PASS', exit_code=0, mode='version_transition',
+                    base_commit=base, head_commit=head, base_version=base_version,
+                    head_version=head_version, changed_files=files,
+                    rule='Authorized initial baseline transition for Issue #65.')
+
+    version_pattern = re.compile(r'^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$')
+    base_parts = version_pattern.fullmatch(base_version)
+    head_parts = version_pattern.fullmatch(head_version)
+    if not base_parts or not head_parts:
+        raise ValueError('Automatic patch policy requires numeric MAJOR.MINOR.PATCH versions')
+    base_numbers = tuple(map(int, base_parts.groups()))
+    head_numbers = tuple(map(int, head_parts.groups()))
+    if head_numbers[:2] != base_numbers[:2] or head_numbers[2] != base_numbers[2] + 1:
+        return dict(status='FAIL', exit_code=1, mode='version_transition',
+                    base_commit=base, head_commit=head, base_version=base_version,
+                    head_version=head_version, changed_files=files,
+                    rule='Every PR with file changes must increment PATCH exactly once; MAJOR/MINOR changes need separate approval.')
+    return dict(status='PASS', exit_code=0, mode='version_transition',
+                base_commit=base, head_commit=head, base_version=base_version,
+                head_version=head_version, changed_files=files,
+                rule='Changed PR increments PATCH exactly once, independent of commit count.')
 
 
 def _object(pairs):
@@ -242,6 +311,9 @@ def main(argv=None):
     parser.add_argument('--refresh', action='store_true')
     parser.add_argument('--review-note')
     parser.add_argument('--wheel', type=Path)
+    parser.add_argument('--check-version-transition', action='store_true')
+    parser.add_argument('--base-ref', help='Base commit/ref for PR version policy validation')
+    parser.add_argument('--head-ref', help='Head commit/ref for PR version policy validation')
     parser.add_argument('--inspect', action='store_true', help='Report distinct file sources and unknown host loading')
     parser.add_argument('--project-skill', type=Path)
     parser.add_argument('--installed-skill', type=Path)
@@ -250,7 +322,14 @@ def main(argv=None):
     try:
         source_paths = dict(project_skill=args.project_skill, installed_skill=args.installed_skill,
                             explicit_skill=args.explicit_skill)
-        if args.inspect:
+        if args.check_version_transition:
+            if (not args.base_ref or not args.head_ref or args.refresh or args.wheel or args.inspect
+                    or args.review_note is not None or any(source_paths.values())):
+                raise ValueError('--check-version-transition requires --base-ref and --head-ref only')
+            result = version_transition(args.root, args.base_ref, args.head_ref)
+        elif args.base_ref or args.head_ref:
+            raise ValueError('--base-ref/--head-ref require --check-version-transition')
+        elif args.inspect:
             if args.refresh or args.wheel or args.review_note is not None:
                 raise ValueError('--inspect is a separate read-only operation')
             result = inspect_sources(args.root, **source_paths)

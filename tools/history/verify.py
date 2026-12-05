@@ -1,6 +1,6 @@
 """Portable, stdlib-only integrity/import-boundary check; does not execute historical code."""
 from pathlib import Path
-import argparse,hashlib,json,re
+import argparse,hashlib,json,re,tomllib
 R=Path(__file__).resolve().parents[2]
 def verify(root=R, *, batch1_core_baseline=False):
  R=Path(root)
@@ -29,7 +29,8 @@ def verify(root=R, *, batch1_core_baseline=False):
   for path,sha in baseline['files'].items():assert hashlib.sha256((R/path).read_bytes()).hexdigest()==sha,path
  if (R/'historical/patches').exists():
   assert not any((R/'historical/patches').rglob('*.py')),'Use explicit reviewed patch records, not silent replacement code'
- return dict(status='PASS_ORIGINALS_AND_BOUNDARIES',source_members=389,physical_files=248,bridge_aliases=141,batch1_core_baseline_checked=batch1_core_baseline,default_runtime='src/maef 0.1.0',historical_runtime_activated=False,license_status='NO_EXPLICIT_HISTORICAL_LICENSE_FOUND_NOT_RELICENSED')
+ current_version=tomllib.loads((R/'pyproject.toml').read_text())['project']['version']
+ return dict(status='PASS_ORIGINALS_AND_BOUNDARIES',source_members=389,physical_files=248,bridge_aliases=141,batch1_core_baseline_checked=batch1_core_baseline,historical_core_baseline='0.1.0',current_package_metadata_version=current_version,historical_runtime_activated=False,license_status='NO_EXPLICIT_HISTORICAL_LICENSE_FOUND_NOT_RELICENSED')
 
 def main():
  parser=argparse.ArgumentParser(description=__doc__)

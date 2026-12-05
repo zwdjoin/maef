@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "framework_version": "0.1.0",
+  "framework_version": "0.2.0",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
     "docs/contracts/CONTRACTS.md": "f4e4c1eba6208d396ec5e4cb20933c1477450b2717a8c75885a96dc11e45f8fd",
@@ -11,9 +11,9 @@
     "docs/contracts/PROJECT_REFERENCE_REVIEW_GAP.md": "900ce15b1b9552a84bde0d475f0af083963f55da316d7f169515913207490a42",
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "34ee247cd2ef4515d73ccc4b06d33b84264d3bbacadd7975f51533b1d2e8320e",
-    "pyproject.toml": "de0161f42cd63c1f0837ad1160664bde032786628b75fa313f49e37d11fd5b12",
-    "scripts/verify_skill_sync.py": "ebca657f6e2977b4b11ea859f817f9bacb030cb5e3b83f7a400e269f2250f4ad",
-    "src/maef/__init__.py": "1bec6fb068c03938b90c940bd166911e5c46679a16be3fedba00271a775be44b",
+    "pyproject.toml": "3cf31c2cb7512616741fe908c78dec04d059a9bf275643a6f8ce8c2e97ef9337",
+    "scripts/verify_skill_sync.py": "ae854929e6f91405f083b50a310c3637fa5dee6e34fee5492ffc3ee8e12f6eaa",
+    "src/maef/__init__.py": "b7d731cc041b87240f1466d80eaf846b39f23cda45396876522818c7f48a16a1",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
     "src/maef/cli.py": "af5e5a62126ba5fbec5b476654a7ae1a02e6f82f761aac6196500dd932eda85a",
@@ -61,7 +61,7 @@
     "src/maef/tasks.py": "4b46beef9b207bc4c4e2f6a7896ee3935f61e4a96210af340a2b32bf7e2498f1"
   },
   "skill_files": {
-    "skills/maef-native-development/SKILL.md": "a8b42200d80595a508c1147c272f3d2a6956a7c3676c610fd7027cb58c476061",
+    "skills/maef-native-development/SKILL.md": "bb0903a1f6ee7e55e85a0da13771b81b93ce0a816fe780d7d925dd06e0d3ec98",
     "skills/maef-native-development/agents/openai.yaml": "2c1ab4a9f70c0efd3bc15b9e39f482bf8d9219738b3065d4dee86ccec4a99a9f",
     "skills/maef-native-development/references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
     "skills/maef-native-development/references/maef-tools.md": "8c8190a82650ea9dd85d64c505b3e000e9bc80a9e7fb919b358a35dfe4fbd171",
@@ -69,5 +69,5 @@
     "skills/maef-native-development/references/project-bootstrap.md": "1040f2c4ea8598cbdaaea5c0371479913256c9f9cc6cff6bfa3d2f250e04ba8f",
     "skills/maef-native-development/references/startup.md": "d65d76db2d3ea45c7743d498d0b87b1d69acfb905fb0aaaafc2c55bbd655db89"
   },
-  "review_note": "Issue #60：progress recover摘要保留授权恢复事实、PR head绑定及CI检查状态"
+  "review_note": "Issue #65: 同步 MAEF 0.2.0、运行时版本、PR patch 递增规则与 CI 校验，并完成 Skill 内容复核。"
 }

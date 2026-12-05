@@ -1,5 +1,6 @@
 """Run from outside checkout in the interpreter being verified (base or wheel)."""
 import argparse
+import importlib.metadata
 import importlib.util
 import json
 from pathlib import Path
@@ -17,6 +18,7 @@ def invoke(*args):
     return proc.returncode,proc.stdout,proc.stderr
 
 import maef
+assert importlib.metadata.version('maef-core') == maef.__version__
 assert invoke('--version')[0]==0
 assert invoke('--help')[0]==0
 assert invoke('project','--help')[0]==0
