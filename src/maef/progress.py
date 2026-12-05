@@ -872,6 +872,10 @@ def _historical_pr_conflicts(records, active_records, prs):
 _ACTIVE_SUMMARY = re.compile(
     r'当前(?:状态|工作|任务|批次)|\bcurrent (?:status|work|task|batch)\b|实施中|进行中|'
     r'待(?:评审|审查|合并|CI)|\b(?:in progress|under review|pending merge)\b', re.I)
+_SELF_PR_PENDING = re.compile(
+    r'(?:等待|待).{0,20}(?:本|此)(?:个)?\s*PR|'
+    r'(?:本|此)(?:个)?\s*PR.{0,40}(?:待|等待|评审|审核|合并)|'
+    r'\bthis PR.{0,60}\b(?:pending|awaiting|review|merge)\b', re.I)
 _MERGED_CLAIM = re.compile(r'已(?:合并|合入)|\bmerged\b', re.I)
 
 
@@ -954,17 +958,35 @@ def _summary_predates_merged_prs(root, active_records, prs, mainline_commits, di
                 continue
             on_main = any(_git_optional(objects, 'merge-base', '--is-ancestor', merge_sha, tip)[0] == 0
                           for tip in mainline_tips)
-            if not on_main or merge_sha == updated_sha:
+            if not on_main:
                 continue
             followed_by_merge = _git_optional(objects, 'merge-base', '--is-ancestor', updated_sha, merge_sha)[0] == 0
-            if not followed_by_merge:
+            # In squash/fast-forward merges, the PR's own merge commit can
+            # also be the latest commit touching the handover file. If that
+            # merged change preserved text saying this PR is still pending,
+            # the checkpoint is stale even though there is no later commit.
+            same_merge_pending_checkpoint = False
+            if merge_sha == updated_sha and _SELF_PR_PENDING.search(excerpt):
+                code, touched, _ = _git_optional(
+                    objects, 'diff-tree', '--no-commit-id', '--name-only', '-r', merge_sha, '--', record['path'])
+                same_merge_pending_checkpoint = code == 0 and record['path'] in touched.splitlines()
+            if not followed_by_merge and not same_merge_pending_checkpoint:
                 continue
             results[(record['path'], record.get('section'), pr['number'])] = dict(
-                kind='CURRENT_SUMMARY_PREDATES_MERGED_PR', path=record['path'],
+                kind=('CURRENT_SUMMARY_MERGE_SNAPSHOT_STILL_PENDING' if same_merge_pending_checkpoint
+                      else 'CURRENT_SUMMARY_PREDATES_MERGED_PR'), path=record['path'],
                 section=record.get('section'), checkpoint_commit=updated_sha,
                 number=pr['number'], observed='MERGED', target='main', merge_sha=merge_sha,
                 mainline_integration='VERIFIED', formal_acceptance='UNKNOWN_NOT_INFERRED',
-                interpretation='This committed summary predates a PR merge verified on current main and does not reference it. Recover the PR/CI evidence live; fold the result into the next normal project record update rather than creating a merge-only PR.',
+                interpretation=(
+                    'This current summary was included in the merged PR commit while still saying review/merge is pending. '
+                    'Live GitHub and mainline history confirm integration; reconcile the existing summary during the '
+                    'next normal record update, without creating a merge-only PR.'
+                    if same_merge_pending_checkpoint else
+                    'This committed summary predates a PR merge verified on current main and does not reference it. '
+                    'Recover the PR/CI evidence live; fold the result into the next normal project record update '
+                    'rather than creating a merge-only PR.'
+                ),
             )
     return list(results.values())
 

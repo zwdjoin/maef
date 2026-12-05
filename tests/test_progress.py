@@ -452,6 +452,34 @@ Work is complete; next task is ready to be selected.
         self.assertEqual(finding['formal_acceptance'], 'UNKNOWN_NOT_INFERRED')
         self.assertFalse(any('缺' in item for item in consistency['conflicts']))
 
+    def test_squash_merge_with_pending_summary_in_same_commit_is_reconciled(self):
+        self.git('switch', '-c', 'feature/pending-summary')
+        self.write('HANDOVER.md', """# Handover
+
+## Current task: P0 recovery
+
+等待本PR独立评审并合并。产品验收保持未知。
+""")
+        self.write('src/change.py', 'changed = True\n')
+        self.make_commit('prepare implementation and pending handover', 'HANDOVER.md', 'src/change.py')
+        self.git('switch', 'main')
+        self.git('merge', '--squash', 'feature/pending-summary')
+        merge_commit = self.make_commit('squash merge recovery PR', 'HANDOVER.md', 'src/change.py')
+        pr = dict(number=51, title='recovery', state='MERGED', url='https://github.com/fixture/project/pull/51',
+                  headRefName='feature/pending-summary', headRefOid=merge_commit, headRepository=None,
+                  baseRefName='main', mergedAt='2026-12-05T00:00:00Z', updatedAt=None,
+                  mergeCommit={'oid': merge_commit})
+        with patch.object(progress, '_pull_requests', return_value=dict(requested=True, status='AVAILABLE',
+               repository='fixture/project', items=[pr], message='fixture', truncated=False)):
+            recovered = progress.recover(str(self.root), remote=True, pr_numbers=(51,))
+        consistency = recovered['handover']['consistency']
+        self.assertEqual(consistency['status'], 'STALE_CURRENT_SUMMARY_RECONCILED')
+        finding, = consistency['stale_current_summaries']
+        self.assertEqual((finding['kind'], finding['number'], finding['checkpoint_commit'], finding['merge_sha']),
+                         ('CURRENT_SUMMARY_MERGE_SNAPSHOT_STILL_PENDING', 51, merge_commit, merge_commit))
+        self.assertEqual(finding['formal_acceptance'], 'UNKNOWN_NOT_INFERRED')
+        self.assertEqual(recovered['formal_acceptance']['status'], 'UNKNOWN_NOT_INFERRED')
+
     def test_ambiguous_same_day_handover_requires_revalidation(self):
         self.initialize()
         self.record(self.snapshot())

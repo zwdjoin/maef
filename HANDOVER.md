@@ -1,3 +1,9 @@
+## 当前状态（2026-12-05：Issue #48 squash 合并摘要遗漏修复）
+
+PR #51 已于 2026-12-05 合入 main（head `36a3347fee5bc09e29a2d09d30404b9833578726`，merge `f6cd840daf8bffe5ee5ac6ab3139c657c740e262`），Issue #46 已关闭。PR #51 合并后针对 main 执行实时恢复，发现当交接/状态文件由同一个 PR 更新、且以 squash 合并时，最新文件提交就是 merge commit；旧判断没有将其中仍写“等待本 PR 评审/合并”的内容标为过期。Issue #48 已重新打开，未把该缺口计为已验收。
+
+后续修复分支 `codex/p0-issue-48-squash-checkpoint` 基于上述最新 main。当前下一步：等待本PR评审与合并，门禁通过后按授权集成。已增加真实 Git squash 合并回归，针对性相关测试3项通过；本轮完整回归236项及38个子用例通过，Skill同步11项通过；最终PR及独立评审待完成。修复将要求确认该 merge commit 确实修改了所选记录文件，且记录明确指向本 PR 仍待评审/合并；只报告集成状态，不推断产品验收。细节见 `quality/reports/p0-issue-46-48/validation.md` 的“合并后发现与修复”章节。
+
 ## 当前状态（2026-12-05：Issue #46/#48 修复评审前检查点）
 
 - 工作分支：`codex/p0-issue-46-48-recovery-reconciliation`，基线 `5abd39e04d87739d3448189e8b72b8b802c9d4be`；隔离克隆 `/private/tmp/maef-p0-46-48`。桌面 MAEF 工作区原分支/文件未修改。

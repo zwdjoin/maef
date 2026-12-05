@@ -61,3 +61,12 @@
 - `tools/history/verify.py`：退出码 0，`PASS_ORIGINALS_AND_BOUNDARIES`；389 source members、248 physical files、141 bridge aliases；历史运行时未激活。
 - `scripts/verify_environment.py`：退出码 0；TOML、通用项目集成记录、会话捕获、SQLite integrity、feedback import 检查通过；其输出指出 Core v0.1.0 没有正式 JSON Schema validator，亦未验证消费项目或真实 Runner。
 - `git diff --check`：退出码 0。
+
+
+## 合并后发现与修复（Issue #48 follow-up）
+
+PR #51 已按 squash 合并至 main，merge SHA `f6cd840daf8bffe5ee5ac6ab3139c657c740e262`，Issue #46/#48 随 PR 自动关闭。合并后立即以 `maef progress recover --project /private/tmp/maef-p0-46-48 --remote --pr 51` 执行只读探针，退出码1，`mainline_integration` 已确认 PR #51 的 merge SHA 在 main，但选定 HANDOVER/PROJECT_STATUS 的当前一致性仍为 `REFERENCES_MATCH_OR_RESOLVE`，`stale_current_summaries=[]`；这暴露了 squash 合并时文件最新修改 SHA 恰等于 merge SHA 的漏检。该探针未推导正式验收（仍 `UNKNOWN_NOT_INFERRED`）。
+
+因此已重新打开 Issue #48，并在 `codex/p0-issue-48-squash-checkpoint`（基线 PR #51 merge SHA）实施最小修复：仅当实时 PR 已合入 main、合并提交本身确实修改了所选交接/状态文件，且文件内容明确写明仍等待本 PR 评审/合并时，报告 `CURRENT_SUMMARY_MERGE_SNAPSHOT_STILL_PENDING`。新增真实 Git squash 回归，验证 merge commit 与摘要最后修改 SHA 相同时仍报告 `STALE_CURRENT_SUMMARY_RECONCILED`，且验收保持未知；既有“早于后续合并”及直接提及已合并 PR 的用例继续通过。此修复不是单纯合并记录PR，而是满足 #48 差异识别验收的通用恢复逻辑补缺。
+
+已知本分支针对性命令：`PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src /private/tmp/maef-p0-venv/bin/python -m unittest tests.test_progress.ProgressTests.test_squash_merge_with_pending_summary_in_same_commit_is_reconciled tests.test_progress.ProgressTests.test_current_summary_older_than_unmentioned_mainline_merge_is_reported tests.test_progress.ProgressTests.test_merged_pr_in_current_summary_is_reconciled_without_inventing_acceptance -v`，退出码0，3项通过；后续完整回归退出码0：`236 passed, 38 subtests passed in 51.67s`；Skill同步检查PASS、同步套件11项通过，历史完整性检查PASS。最终PR/评审/CI仍待执行。
