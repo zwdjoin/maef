@@ -114,12 +114,88 @@ class SkillSyncTests(unittest.TestCase):
     def test_runtime_skill_contract_and_version_changes_fail(self):
         for path, text in [('src/maef/__init__.py', '# changed'),
                            ('docs/contracts/EXISTING.md', 'new behavior'),
-                           ('skills/maef-native-development/SKILL.md', 'new skill'),
-                           ('pyproject.toml', '[project]\nversion="0.2.0"')]:
+                           ('skills/maef-native-development/SKILL.md', 'new skill')]:
             with self.subTest(path=path):
                 p = self.root / path; old = p.read_text(); p.write_text(text)
-                self.assertEqual(guard.verify(self.root)['status'], 'FAIL')
-                p.write_text(old)
+                try:
+                    if path == 'src/maef/__init__.py':
+                        with self.assertRaisesRegex(ValueError, 'must match'):
+                            guard.verify(self.root)
+                    else:
+                        self.assertEqual(guard.verify(self.root)['status'], 'FAIL')
+                finally:
+                    p.write_text(old)
+        pyproject = self.root / 'pyproject.toml'
+        old = pyproject.read_text()
+        pyproject.write_text(old.replace('0.1.0', '0.2.0'))
+        with self.assertRaisesRegex(ValueError, 'must match'):
+            guard.verify(self.root)
+        pyproject.write_text(old)
+
+    def _commit(self, message):
+        subprocess.run(['git', '-C', str(self.root), 'add', '-A'], check=True)
+        subprocess.run(['git', '-C', str(self.root), '-c', 'user.name=Fixture',
+                        '-c', 'user.email=fixture@example.invalid', '-c', 'commit.gpgsign=false',
+                        'commit', '-m', message], check=True, capture_output=True)
+        return subprocess.check_output(['git', '-C', str(self.root), 'rev-parse', 'HEAD'], text=True).strip()
+
+    def _set_version(self, version):
+        p = self.root / 'pyproject.toml'
+        import re
+        p.write_text(re.sub(r'version="[^"]+"', f'version="{version}"', p.read_text(), count=1))
+        marker = self.root / 'docs/contracts/EXISTING.md'
+        marker.write_text(marker.read_text() + f'\n{version}\n')
+
+    def test_authorized_initial_upgrade_then_two_patch_pr_batches(self):
+        base = self.commit_fixture()
+        self._set_version('0.2.0')
+        first_pr = self._commit('initial authorized baseline upgrade')
+        self.assertEqual(guard.version_transition(self.root, base, first_pr)['status'], 'PASS')
+
+        second_base = first_pr
+        self._set_version('0.2.1')
+        second_pr = self._commit('patch batch one')
+        self.assertEqual(guard.version_transition(self.root, second_base, second_pr)['status'], 'PASS')
+
+        third_base = second_pr
+        self._set_version('0.2.2')
+        third_pr = self._commit('patch batch two')
+        self.assertEqual(guard.version_transition(self.root, third_base, third_pr)['status'], 'PASS')
+
+    def test_changed_pr_requires_exactly_one_patch_bump_regardless_of_commit_count(self):
+        self.commit_fixture()
+        self._set_version('0.2.0')
+        base = self._commit('authorized baseline upgrade')
+        marker = self.root / 'docs/contracts/EXISTING.md'
+        marker.write_text(marker.read_text() + '\nfirst commit\n')
+        intermediate = self._commit('first commit in same PR')
+        self._set_version('0.2.1')
+        head = self._commit('version update in same PR')
+        self.assertEqual(guard.version_transition(self.root, base, head)['status'], 'PASS')
+        self.assertNotEqual(intermediate, head)
+
+    def test_changed_pr_without_exact_patch_bump_fails_and_empty_change_passes(self):
+        base = self.commit_fixture()
+        marker = self.root / 'docs/contracts/EXISTING.md'
+        marker.write_text(marker.read_text() + '\nchange\n')
+        no_bump = self._commit('change without version bump')
+        self.assertEqual(guard.version_transition(self.root, base, no_bump)['status'], 'FAIL')
+        self.assertEqual(guard.version_transition(self.root, no_bump, no_bump)['status'], 'PASS')
+
+    def test_version_transition_cli_reports_resolved_commits_and_exit_code(self):
+        base = self.commit_fixture()
+        self._set_version('0.2.0')
+        head = self._commit('authorized initial baseline upgrade')
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT), '--root', str(self.root),
+             '--check-version-transition', '--base-ref', base, '--head-ref', head],
+            text=True, capture_output=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload['status'], 'PASS')
+        self.assertEqual(payload['base_commit'], base)
+        self.assertEqual(payload['head_commit'], head)
 
     def test_added_and_deleted_resources_fail(self):
         p = self.root / 'src/maef/new.py'; p.write_text('new')

@@ -40,6 +40,13 @@ jobs:
         run: |
           /tmp/maef-base/bin/python scripts/verify_skill_sync.py
           /tmp/maef-base/bin/python -m unittest discover -s tests -p test_skill_sync.py -v
+      - name: Changed PR increments patch version
+        if: github.event_name == 'pull_request'
+        run: >-
+          /tmp/maef-base/bin/python scripts/verify_skill_sync.py
+          --check-version-transition
+          --base-ref "${{ github.event.pull_request.base.sha }}"
+          --head-ref "${{ github.event.pull_request.head.sha }}"
       - run: /tmp/maef-base/bin/python scripts/verify_environment.py
       - run: /tmp/maef-base/bin/python tools/history/verify.py
   contracts:

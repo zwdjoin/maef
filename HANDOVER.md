@@ -1,3 +1,11 @@
+## 当前交接（2026-12-05：Issue #65 版本维护）
+
+- 先读 `AGENTS.md`、`CONTEXT.md`、本文件和 `PROJECT_STATUS.md`。当前主线基线 `e751651a04d605f6e12414f5458009298c85892e`；本地分支 `codex/feature/65-version-0.2.0`。
+- 用户授权 #65：首个版本升级 PR 使用 MAEF 0.2.0；未来每个有文件差异的 MAEF PR 在同一 PR 内 patch +1，一 PR 多次提交只加一次；主/次版本另行授权；不发布 Tag/软件包。唯一首升例外 `0.1.0→0.2.0` 由本任务校验逻辑明确限制。
+- 实现及本地验证已提交：版本来源/运行时一致性检查、PR base/head 转换校验和 CI 步骤、Skill 规则、版本说明、历史核验输出校正。定向及全量测试、源码目录外 wheel 安装、22 个 Schema、插件/Skill 包元数据均通过。准确命令、退出码和修正过的无效调用见 `quality/reports/issue-65-versioning/validation.md`。
+- 唯一交付 PR 为 [#67](https://github.com/zwdjoin/maef/pull/67)。评审检查点 `42e83e7` 的独立技术评审无阻断、原七项必需 CI 全部成功；仓库保护仅要求这七项状态。集成前务必重新读取 PR 实时 head/检查/评论；满足门禁后以 Merge Commit 合入、核对 PR head 可达并关闭 #65。不得创建 Tag、发布包或第二个版本 PR。GitHub PR 是合并状态权威，本文件及验证记录保留本次评审检查点。
+- 若开启新会话，先核对远端 PR 和 main 实时状态；验证证据与精确 commit 绑定，合并后再更新本交接，不依赖本段旧快照推断完成状态。
+
 ## 当前状态（2026-12-05：MAEF 批次 1/2 集成及 #60 只读优化）
 
 - 最新集成主线：`0657ca77dec973e3c08b3a55f796fdde02eda157`（PR #62 Merge Commit）。PR #62 head `ff781f55ea9201edaad816ff06945a85bb1f1457` 是 main 祖先；合并提交双父已核对。PR #61/#62 的七项必需检查均通过。
