@@ -1,3 +1,11 @@
+## 当前状态（2026-12-05：Issue #60/#64 状态账本与证据恢复实现已提交）
+
+- 本地实现分支 `codex/feature/60-64-current-state-ledger` 基于 main `35e2940bb276bcc53edfc6f0c6927bd53bc4d021`；核心实现提交为 `43ffa07049d2ceb657991ceae68dc9c158bf53eb`。工作区当前仅有验证报告的提交后证据补充。
+- 版本由0.2.1升至0.2.2，Skill同步清单检查、插件包构建、wheel构建及相关测试均已通过；完整命令/数据见 `quality/reports/issue-60-64/validation.md`。
+- 功能边界：新账本只保存当前快照；v1兼容读取，迁移必须显式执行并备份，可在状态未变化且备份摘要匹配时精确回退。历史旧测试只有被当前有效PASS替代时才不再阻断。没有迁移正式MAEF账本或消费项目账本。
+- 当前状态：本地实现已提交；PR、独立评审、最终CI、合并及Issue关闭尚未完成。#60/#64仍处理中，不将本地测试等同于交付验收。
+- 下一步：提交验证报告补充，推送单一分支并创建同一个PR；检查独立评审与全部七项CI，通过后使用Merge Commit。随后验证PR head进入main再关闭Issue。
+
 ## 当前状态（2026-12-05：Issue #60/#64 当前状态账本与证据恢复修复）
 
 - 当前基线为 GitHub `main` `35e2940bb276bcc53edfc6f0c6927bd53bc4d021`；本地功能分支 `codex/feature/60-64-current-state-ledger` 从该基线创建。Issue #60、#64 均已按用户最新批次授权转为 `status:in-progress`。

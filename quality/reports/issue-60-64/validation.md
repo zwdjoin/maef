@@ -47,11 +47,14 @@
 | `.venv/bin/python -m pip install --no-build-isolation --no-deps -e .`；`.venv/bin/maef --version` | 安装成功；输出`maef 0.2.2`。pip缓存目录不可写提示导致缓存禁用，不影响安装 |
 | `.venv/bin/python scripts/verify_environment.py` | 退出0，PASS；提示当前没有正式JSON Schema validator，且未做消费项目/真实Runner验证 |
 | `git diff --check` | 退出0 |
+| `.venv/bin/python scripts/verify_skill_sync.py --check-version-transition --base-ref 35e2940bb276bcc53edfc6f0c6927bd53bc4d021 --head-ref 43ffa070` | 退出0，确认本PR相对基线只增加一个patch版本：0.2.1→0.2.2 |
+| `.venv/bin/python scripts/package_skill_plugin.py --output-dir /tmp/maef-issue60-64-skill-package` | 退出0；Skill插件包构建成功，包元数据包含MAEF 0.2.2、实现提交及同步摘要 |
+| `.venv/bin/python -m pip wheel --no-deps --no-build-isolation . -w /tmp/maef-issue60-64-wheel` | 退出0；生成`maef_core-0.2.2-py3-none-any.whl`，142,595 bytes，SHA-256 `b95b6c0765f2254e398456abf8c9715d14b619df6c9127ed062ff5d06fdd973c` |
 
-不运行本地无关全量套件；PR现有7项CI按门禁运行。版本转换检查在创建包含版本文件变更的实际提交后执行（未提交工作树无法用于其Git base/head差分判断）。独立评审、最终head CI、PR与合并数据尚待补充。
+不运行本地无关全量套件；PR现有7项CI按门禁运行。独立评审、最终head CI、PR与合并数据尚待补充。
 
 ## 效率记录
 
-- 首个可靠时钟点为`10:44:19 UTC`；截至当前验证完成的已计时区间约10分51秒，之前的上下文恢复和基线测量未做精确计时，最终交付总时间待PR交付后补齐。
+- 首个可靠时钟点为`10:44:19 UTC`；截至本次打包及版本验证完成的可计时区间约15分55秒，之前的上下文恢复和基线测量未做精确计时，最终交付总时间待PR交付后补齐。
 - 实际遇到的错误：首轮恢复套件中摘要投影漏了新增状态字段，合成增长断言起初拿空账本大小作为比较基线；随后一轮有一段迁移等价断言放入错误测试方法；均为测试/契约整理，不是运行时数据缺陷，均已修复并重测。Skill同步检查曾因首次refresh后继续编辑进度契约/实现而发现清单摘要陈旧；核对差异仅为预期修改的两条文件，重新refresh后默认检查PASS。首次本地Git fetch被沙箱阻止写Git元数据，改用GitHub只读提交查询确认远端SHA，没有重复远端全量查询。
 - Token统计：当前工具无法读取，未知。用户额外介入：本批明确授权为0次后续追加确认。
