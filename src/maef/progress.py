@@ -21,6 +21,7 @@ from .common import MAEFError
 
 LIMIT = 16 * 1024 * 1024
 MAX_REVISIONS = 1024
+V1_BACKUP = '.maef/progress.v1.backup.json'
 ID = re.compile(r'[A-Za-z0-9_-]{1,128}')
 SHA = re.compile(r'[0-9a-f]{40}')
 DIGEST = re.compile(r'[0-9a-f]{64}')
@@ -128,25 +129,55 @@ def _read(path):
                       parse_constant=lambda value: (_ for _ in ()).throw(_Malformed('Nonfinite JSON number')))
 
 
-def _ledger(root):
-    value = _read(_path(root, '.maef/progress.json'))
-    _fields(value, ('schema_version', 'project_id', 'revision', 'history'), 'ledger')
-    _require(type(value['schema_version']) is int and value['schema_version'] == 1, 'Unsupported schema version')
+def _snapshot_shape(snapshot):
+    _fields(snapshot, ('changes', 'tasks', 'tests', 'checkpoint'), 'snapshot')
+    for group in ('changes', 'tasks', 'tests'):
+        _require(isinstance(snapshot[group], dict), f'{group}: expected object')
+
+
+def _decode_ledger(raw):
+    _require(len(raw) <= LIMIT, 'Progress input exceeds 16 MiB')
+    value = json.loads(raw.decode('utf-8'), object_pairs_hook=_object,
+                       parse_constant=lambda item: (_ for _ in ()).throw(_Malformed('Nonfinite JSON number')))
+    _require(isinstance(value, dict), 'ledger: expected object')
+    _require(type(value.get('schema_version')) is int, 'Unsupported schema version')
     _require(_text(value['project_id']), 'Missing project ID')
-    _require(type(value['revision']) is int and 0 <= value['revision'] <= MAX_REVISIONS, 'Invalid revision')
-    _require(isinstance(value['history'], list) and len(value['history']) == value['revision'], 'History/revision mismatch')
-    previous = None
-    for index, entry in enumerate(value['history'], 1):
-        _fields(entry, ('revision', 'note', 'snapshot'), 'history entry')
-        _require(type(entry['revision']) is int and entry['revision'] == index and _text(entry['note']), 'Invalid history sequence/note')
-        snapshot = entry['snapshot']
-        _fields(snapshot, ('changes', 'tasks', 'tests', 'checkpoint'), 'snapshot')
-        for group in ('changes', 'tasks', 'tests'):
-            _require(isinstance(snapshot[group], dict), f'{group}: expected object')
-        if previous is not None:
-            _retained(previous, snapshot)
-        previous = snapshot
+    _require(type(value.get('revision')) is int and value['revision'] >= 0, 'Invalid revision')
+    if value['schema_version'] == 1:
+        _fields(value, ('schema_version', 'project_id', 'revision', 'history'), 'ledger')
+        _require(value['revision'] <= MAX_REVISIONS, 'Invalid revision')
+        _require(isinstance(value['history'], list) and len(value['history']) == value['revision'], 'History/revision mismatch')
+        previous = None
+        for index, entry in enumerate(value['history'], 1):
+            _fields(entry, ('revision', 'note', 'snapshot'), 'history entry')
+            _require(type(entry['revision']) is int and entry['revision'] == index and _text(entry['note']), 'Invalid history sequence/note')
+            snapshot = entry['snapshot']
+            _snapshot_shape(snapshot)
+            if previous is not None:
+                _retained(previous, snapshot)
+            previous = snapshot
+    elif value['schema_version'] == 2:
+        _fields(value, ('schema_version', 'project_id', 'revision', 'snapshot', 'last_note',
+                        'migration_backup_sha256'), 'ledger')
+        _require(_text(value['last_note']), 'Missing last note')
+        _require(value['migration_backup_sha256'] is None or
+                 (isinstance(value['migration_backup_sha256'], str) and
+                  DIGEST.fullmatch(value['migration_backup_sha256'])), 'Invalid migration backup digest')
+        _snapshot_shape(value['snapshot'])
+    else:
+        raise _Malformed('Unsupported schema version')
     return value
+
+
+def _ledger(root):
+    return _decode_ledger(_path(root, '.maef/progress.json').read_bytes())
+
+
+def _ledger_snapshot(ledger):
+    if ledger['schema_version'] == 2:
+        return ledger['snapshot']
+    return ledger['history'][-1]['snapshot'] if ledger['history'] else dict(
+        changes={}, tasks={}, tests={}, checkpoint=None)
 
 
 def _retained(previous, current):
@@ -264,12 +295,17 @@ def _write(root, ledger, initial=False):
     raw = (json.dumps(ledger, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
     _require(len(raw) <= LIMIT, 'Journal exceeds 16 MiB; preserve/archive before continuing')
     target = _path(root, '.maef/progress.json', exists=False)
+    _atomic_write(target, raw, create_only=initial)
+
+
+def _atomic_write(target, raw, create_only=False):
+    _require(len(raw) <= LIMIT, 'Journal exceeds 16 MiB; preserve/archive before continuing')
     temporary = None
     try:
         with tempfile.NamedTemporaryFile(dir=target.parent, prefix='.progress-', delete=False) as handle:
             temporary = Path(handle.name)
             handle.write(raw); handle.flush(); os.fsync(handle.fileno())
-        if initial:
+        if create_only:
             os.link(temporary, target)  # Atomic create-only: never replace existing records.
         else:
             os.replace(temporary, target)
@@ -289,9 +325,75 @@ def initialize(project, project_id):
         _require(_text(project_id), 'Project ID required')
         root = _root(project)
         with _lock(root, create=True):
-            _write(root, dict(schema_version=1, project_id=project_id, revision=0, history=[]), initial=True)
+            _write(root, dict(schema_version=2, project_id=project_id, revision=0,
+                               snapshot=dict(changes={}, tasks={}, tests={}, checkpoint=None),
+                               last_note='Initialized', migration_backup_sha256=None), initial=True)
         return dict(status='INITIALIZED', exit_code=0, revision=0, notice=NOTICE)
     except (OSError, ValueError, TypeError, RecursionError, subprocess.SubprocessError) as exc:
+        raise MAEFError(str(exc)) from exc
+
+
+def migrate(project, to_version, expected_revision):
+    """Explicitly migrate a validated v1 ledger to the current-state v2 format."""
+    try:
+        _require(to_version == 2, 'Only explicit migration to schema version 2 is supported')
+        _require(type(expected_revision) is int and expected_revision >= 0,
+                 'Expected revision is required')
+        root = _root(project)
+        with _lock(root):
+            ledger_path = _path(root, '.maef/progress.json')
+            original = ledger_path.read_bytes()
+            ledger = _decode_ledger(original)
+            _require(ledger['schema_version'] == 1, 'Migration requires a schema v1 ledger')
+            _require(ledger['revision'] == expected_revision, 'Revision conflict; reread journal')
+            snapshot = _ledger_snapshot(ledger)
+            issues = _validate(root, snapshot)
+            raw_backup_path = root / V1_BACKUP
+            if raw_backup_path.exists() or raw_backup_path.is_symlink():
+                backup_path = _path(root, V1_BACKUP)
+                _require(backup_path.read_bytes() == original,
+                         'Existing v1 backup differs; preserve it and resolve manually')
+            else:
+                backup_path = _path(root, V1_BACKUP, exists=False)
+                _atomic_write(backup_path, original, create_only=True)
+            note = ledger['history'][-1]['note'] if ledger['history'] else 'Initialized'
+            migrated = dict(schema_version=2, project_id=ledger['project_id'],
+                            revision=ledger['revision'], snapshot=copy.deepcopy(snapshot),
+                            last_note=note, migration_backup_sha256=hashlib.sha256(original).hexdigest())
+            _write(root, migrated)
+        return dict(status='MIGRATED', exit_code=0, from_version=1, to_version=2,
+                    revision=expected_revision, backup=V1_BACKUP,
+                    backup_sha256=hashlib.sha256(original).hexdigest(),
+                    source_state_status='VALID' if not issues else 'INVALID_PRESERVED',
+                    preserved_issues=issues, notice=NOTICE)
+    except (OSError, ValueError, TypeError, KeyError, RecursionError, subprocess.SubprocessError) as exc:
+        raise MAEFError(str(exc)) from exc
+
+
+def rollback(project):
+    """Restore the exact v1 backup only while migrated state is still unchanged."""
+    try:
+        root = _root(project)
+        with _lock(root):
+            current = _ledger(root)
+            _require(current['schema_version'] == 2, 'Rollback requires a schema v2 ledger')
+            backup_path = _path(root, V1_BACKUP)
+            original = backup_path.read_bytes()
+            backup = _decode_ledger(original)
+            _require(backup['schema_version'] == 1, 'Backup is not a schema v1 ledger')
+            _require(current['migration_backup_sha256'] == hashlib.sha256(original).hexdigest(),
+                     'Migration backup digest mismatch; preserve current data and resolve manually')
+            expected_note = backup['history'][-1]['note'] if backup['history'] else 'Initialized'
+            _require(current['project_id'] == backup['project_id'] and
+                     current['revision'] == backup['revision'] and
+                     current['last_note'] == expected_note and
+                     current['snapshot'] == _ledger_snapshot(backup),
+                     'Progress changed after migration; rollback would discard current state')
+            _atomic_write(_path(root, '.maef/progress.json'), original)
+        return dict(status='ROLLED_BACK', exit_code=0, to_version=1,
+                    revision=backup['revision'], backup=V1_BACKUP,
+                    restored_sha256=hashlib.sha256(original).hexdigest(), notice=NOTICE)
+    except (OSError, ValueError, TypeError, KeyError, RecursionError, subprocess.SubprocessError) as exc:
         raise MAEFError(str(exc)) from exc
 
 
@@ -303,15 +405,23 @@ def record(project, input_path, expected_revision, note):
         with _lock(root):
             ledger = _ledger(root)
             _require(ledger['revision'] == expected_revision, 'Revision conflict; reread journal')
-            _require(ledger['revision'] < MAX_REVISIONS, 'Journal revision limit reached')
-            if ledger['history']:
-                _retained(ledger['history'][-1]['snapshot'], snapshot)
+            current = _ledger_snapshot(ledger)
+            if ledger['schema_version'] == 1:
+                _require(ledger['revision'] < MAX_REVISIONS, 'Journal revision limit reached')
+            if ledger['revision']:
+                _retained(current, snapshot)
             issues = _validate(root, snapshot)
             _require(not issues, '; '.join(issues))
             revision = ledger['revision'] + 1
-            ledger['history'].append(dict(revision=revision, note=note, snapshot=copy.deepcopy(snapshot)))
-            ledger['revision'] = revision
-            _write(root, ledger)
+            if ledger['schema_version'] == 1:
+                ledger['history'].append(dict(revision=revision, note=note, snapshot=copy.deepcopy(snapshot)))
+                ledger['revision'] = revision
+                updated = ledger
+            else:
+                updated = dict(schema_version=2, project_id=ledger['project_id'], revision=revision,
+                               snapshot=copy.deepcopy(snapshot), last_note=note,
+                               migration_backup_sha256=ledger['migration_backup_sha256'])
+            _write(root, updated)
         return dict(status='RECORDED', exit_code=0, revision=revision, notice=NOTICE)
     except (OSError, ValueError, TypeError, KeyError, RecursionError, subprocess.SubprocessError) as exc:
         raise MAEFError(str(exc)) from exc
@@ -320,7 +430,7 @@ def record(project, input_path, expected_revision, note):
 def _checked(project):
     root = _root(project)
     ledger = _ledger(root)
-    snapshot = ledger['history'][-1]['snapshot'] if ledger['history'] else dict(changes={}, tasks={}, tests={}, checkpoint=None)
+    snapshot = _ledger_snapshot(ledger)
     issues = _validate(root, snapshot)
     return root, ledger, snapshot, issues
 
@@ -975,7 +1085,7 @@ def _progress_state(root):
         return None, dict(available=False, status='NOT_INITIALIZED', path='.maef/progress.json')
     try:
         ledger = _ledger(root)
-        snapshot = ledger['history'][-1]['snapshot'] if ledger['history'] else dict(changes={}, tasks={}, tests={}, checkpoint=None)
+        snapshot = _ledger_snapshot(ledger)
         issues = _validate(root, snapshot)
         return (ledger, snapshot, issues), dict(available=True, status='VALID' if not issues else 'INVALID',
                                                 path='.maef/progress.json', revision=ledger['revision'])
@@ -986,16 +1096,46 @@ def _progress_state(root):
 def _test_evidence(snapshot, stale_tasks=()):
     evidence = []
     stale = []
+    required_by = {}
+    for task_id, task in snapshot['tasks'].items():
+        for test_id in task['required_tests']:
+            required_by.setdefault(test_id, set()).add(task_id)
+    passing_current = {}
+    for test_id, test in snapshot['tests'].items():
+        if test['result'] != 'PASS' or not test['commit']:
+            continue
+        if all(task_id in snapshot['tasks'] and
+               snapshot['tasks'][task_id]['implementation_commit'] == test['commit'] and
+               task_id not in stale_tasks for task_id in test['task_ids']):
+            for task_id in test['task_ids']:
+                passing_current.setdefault(task_id, set()).add(test_id)
     for ident, test in snapshot['tests'].items():
         tasks = [snapshot['tasks'].get(task) for task in test['task_ids']]
         comparisons = [{'task_id': task_id, 'implementation_commit': task.get('implementation_commit') if task else None,
                         'matches': bool(task and test['commit'] and task.get('implementation_commit') == test['commit'])}
                        for task_id, task in zip(test['task_ids'], tasks)]
         current = bool(comparisons) and all(item['matches'] for item in comparisons) and not any(task in stale_tasks for task in test['task_ids'])
-        if test['result'] != 'NOT_RUN' and not current:
+        required_tasks = sorted(required_by.get(ident, set()))
+        superseded_by = {
+            task_id: sorted(passing_current.get(task_id, set()))
+            for task_id in test['task_ids'] if task_id not in required_tasks and passing_current.get(task_id)
+        }
+        if required_tasks:
+            state = 'REQUIRED_CURRENT' if current and test['result'] == 'PASS' else 'REQUIRED_NOT_RUN' if test['result'] == 'NOT_RUN' else 'REQUIRED_STALE'
+            if state == 'REQUIRED_STALE':
+                stale.append(ident)
+        elif len(superseded_by) == len(test['task_ids']):
+            state = 'SUPERSEDED'
+        elif test['result'] == 'NOT_RUN':
+            state = 'HISTORICAL_NOT_RUN'
+        elif current and test['result'] == 'PASS':
+            state = 'HISTORICAL_CURRENT'
+        else:
+            state = 'HISTORICAL_UNRESOLVED'
             stale.append(ident)
         evidence.append(dict(test_id=ident, task_ids=test['task_ids'], result=test['result'], commit=test['commit'],
-                             artifact=test['artifact'], matches_implementation=current, task_comparisons=comparisons))
+                             artifact=test['artifact'], matches_implementation=current, task_comparisons=comparisons,
+                             required_by=required_tasks, evidence_status=state, superseded_by=superseded_by))
     return evidence, sorted(stale)
 
 
@@ -1260,8 +1400,8 @@ def _recover_archive(root, commit, scopes, prs, histories):
     # Use the archived ledger, never the potentially newer working ledger.
     journal = _archive_blob(root, commit, '.maef/progress.json')
     try:
-        history = json.loads(journal, object_pairs_hook=_object).get('history', []) if journal else []
-        tests = history[-1]['snapshot']['tests'] if history else {}
+        archived = _decode_ledger(journal) if journal else None
+        tests = _ledger_snapshot(archived)['tests'] if archived else {}
         if not isinstance(tests, dict):
             raise ValueError('Archived tests is not an object')
     except (ValueError, TypeError, KeyError, AttributeError, RecursionError):

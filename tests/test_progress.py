@@ -213,7 +213,12 @@ class ProgressTests(unittest.TestCase):
         self.record(second, revision=1)
         data = json.loads(self.ledger.read_text())
         self.assertEqual(data['revision'], 2)
-        self.assertEqual(data['history'][0]['snapshot']['tests']['TEST-1']['result'], 'FAIL')
+        self.assertEqual(data['snapshot']['tests']['TEST-1']['result'], 'FAIL')
+        recovered = progress.recover(str(self.root))
+        old_evidence = next(item for item in recovered['test_evidence'] if item['test_id'] == 'TEST-1')
+        self.assertEqual(old_evidence['evidence_status'], 'SUPERSEDED')
+        self.assertNotIn('TEST-1', recovered['stale_tests'])
+        self.assertTrue(recovered['ready_to_resume'], recovered)
         changed = copy.deepcopy(second)
         changed['tests']['TEST-1']['result'] = 'PASS'
         changed['tests']['TEST-1']['exit_code'] = 0
@@ -222,6 +227,61 @@ class ProgressTests(unittest.TestCase):
         self.reject(removed, revision=2)
         removed = copy.deepcopy(second); del removed['tasks']['TASK-1']
         self.reject(removed, revision=2)
+
+
+    def test_old_passing_evidence_is_superseded_by_new_commit_test_for_done_task(self):
+        self.initialize()
+        old_commit = self.commit
+        first = self.snapshot(stage='DONE')
+        self.record(first, note='initial implementation tested')
+        self.write('src/app.py', 'value = 2\n')
+        new_commit = self.make_commit('revalidated implementation')
+        second = self.snapshot(stage='DONE')
+        second['tasks']['TASK-1']['implementation_commit'] = new_commit
+        second['tasks']['TASK-1']['required_tests'] = ['TEST-2']
+        second['tests']['TEST-1']['commit'] = old_commit
+        second['tests']['TEST-2'] = copy.deepcopy(second['tests']['TEST-1'])
+        second['tests']['TEST-2']['commit'] = new_commit
+        second['checkpoint']['head_commit'] = new_commit
+        self.record(second, revision=1, note='current implementation revalidated')
+        recovered = progress.recover(str(self.root))
+        by_id = {item['test_id']: item for item in recovered['test_evidence']}
+        self.assertEqual(recovered['stale_tasks'], [])
+        self.assertEqual(recovered['stale_tests'], [])
+        self.assertEqual(by_id['TEST-1']['evidence_status'], 'SUPERSEDED')
+        self.assertEqual(by_id['TEST-1']['superseded_by'], {'TASK-1': ['TEST-2']})
+        self.assertEqual(by_id['TEST-2']['evidence_status'], 'REQUIRED_CURRENT')
+        self.assertTrue(recovered['ready_to_resume'], recovered)
+
+
+    def test_shared_test_is_not_superseded_while_any_task_still_requires_it(self):
+        self.initialize()
+        old_commit = self.commit
+        first = self.snapshot(stage='DONE')
+        first['tasks']['TASK-2'] = copy.deepcopy(first['tasks']['TASK-1'])
+        first['tasks']['TASK-2']['title'] = 'Independent documentation task'
+        first['tasks']['TASK-2']['allowed_paths'] = ['docs/*']
+        first['tests']['TEST-1']['task_ids'] = ['TASK-1', 'TASK-2']
+        self.record(first, note='shared test evidence')
+        self.write('src/app.py', 'value = 2\n')
+        new_commit = self.make_commit('task one implementation update')
+        second = self.snapshot(stage='DONE')
+        second['tasks']['TASK-1']['implementation_commit'] = new_commit
+        second['tasks']['TASK-1']['required_tests'] = ['TEST-2']
+        second['tasks']['TASK-2'] = copy.deepcopy(first['tasks']['TASK-2'])
+        second['tests']['TEST-1']['task_ids'] = ['TASK-1', 'TASK-2']
+        second['tests']['TEST-1']['commit'] = old_commit
+        second['tests']['TEST-2'] = copy.deepcopy(second['tests']['TEST-1'])
+        second['tests']['TEST-2']['task_ids'] = ['TASK-1']
+        second['tests']['TEST-2']['commit'] = new_commit
+        second['checkpoint']['head_commit'] = new_commit
+        self.record(second, revision=1, note='task one updated, shared task remains')
+        recovered = progress.recover(str(self.root))
+        old = next(item for item in recovered['test_evidence'] if item['test_id'] == 'TEST-1')
+        self.assertEqual(old['evidence_status'], 'REQUIRED_STALE')
+        self.assertEqual(old['required_by'], ['TASK-2'])
+        self.assertIn('TEST-1', recovered['stale_tests'])
+        self.assertFalse(recovered['ready_to_resume'])
 
     def test_default_checks_do_not_create_files_or_database(self):
         before = self.filesystem()
@@ -876,7 +936,7 @@ Branch feature/actual merge_sha: `{merge}`
         self.assertEqual(self.ledger.read_bytes(), before)
 
 
-    def test_competing_cli_records_with_same_revision_do_not_lose_history(self):
+    def test_competing_cli_records_with_same_revision_do_not_lose_current_state(self):
         self.initialize()
         self.input.write_text(json.dumps(self.snapshot()))
         env = dict(os.environ, PYTHONPATH=str(SOURCE), PYTHONDONTWRITEBYTECODE='1')
@@ -897,8 +957,199 @@ Branch feature/actual merge_sha: `{merge}`
         self.assertEqual(sorted(x[0] for x in outputs), [0, 2], outputs)
         ledger = json.loads(self.ledger.read_text())
         self.assertEqual(ledger['revision'], 1)
-        self.assertEqual(len(ledger['history']), 1)
+        self.assertEqual(ledger['schema_version'], 2)
+        self.assertEqual(ledger['snapshot']['tasks']['TASK-1']['stage'], 'DONE')
         self.assertEqual(progress.check(str(self.root))['exit_code'], 0)
+
+
+    def test_schema_v1_is_readable_and_remains_v1_when_recorded(self):
+        self.initialize(); self.record(self.snapshot())
+        ledger = json.loads(self.ledger.read_text())
+        v1 = dict(schema_version=1, project_id=ledger['project_id'], revision=1,
+                  history=[dict(revision=1, note='legacy snapshot', snapshot=ledger['snapshot'])])
+        self.ledger.write_text(json.dumps(v1))
+        self.assertEqual(progress.check(str(self.root))['exit_code'], 0)
+        self.assertTrue(progress.recover(str(self.root))['ready_to_resume'])
+        self.record(ledger['snapshot'], revision=1, note='continue legacy ledger')
+        updated = json.loads(self.ledger.read_text())
+        self.assertEqual(updated['schema_version'], 1)
+        self.assertEqual(len(updated['history']), 2)
+
+
+    def test_v2_repeated_records_replace_one_current_snapshot_without_history_growth(self):
+        self.initialize()
+        snapshot = self.snapshot(stage='VERIFYING')
+        for revision in range(80):
+            snapshot['checkpoint']['next_action'] = f'continue synthetic verification {revision:03d}'
+            self.record(snapshot, revision=revision, note=f'current state {revision + 1:03d}')
+            if revision == 0:
+                size_after_first_record = self.ledger.stat().st_size
+        data = json.loads(self.ledger.read_text())
+        self.assertEqual(data['schema_version'], 2)
+        self.assertEqual(data['revision'], 80)
+        self.assertNotIn('history', data)
+        self.assertEqual(data['snapshot']['checkpoint']['next_action'], 'continue synthetic verification 079')
+        self.assertLessEqual(self.ledger.stat().st_size, size_after_first_record + 4)
+
+
+    def test_explicit_v1_migration_equivalence_backup_and_exact_rollback(self):
+        self.initialize(); self.record(self.snapshot())
+        current = json.loads(self.ledger.read_text())
+        legacy = dict(schema_version=1, project_id=current['project_id'], revision=current['revision'],
+                      history=[dict(revision=1, note='legacy current', snapshot=current['snapshot'])])
+        self.ledger.write_text(json.dumps(legacy, ensure_ascii=False, indent=2) + '\n')
+        original = self.ledger.read_bytes()
+        before_check = progress.check(str(self.root))
+        before_recover = progress.recover(str(self.root))
+        migrated = progress.migrate(str(self.root), 2, expected_revision=1)
+        self.assertEqual(migrated['status'], 'MIGRATED')
+        backup = self.root / progress.V1_BACKUP
+        self.assertEqual(backup.read_bytes(), original)
+        v2 = json.loads(self.ledger.read_text())
+        self.assertEqual(v2['schema_version'], 2)
+        self.assertEqual(v2['revision'], 1)
+        self.assertEqual(v2['snapshot'], legacy['history'][-1]['snapshot'])
+        after_check = progress.check(str(self.root))
+        after_recover = progress.recover(str(self.root))
+        self.assertEqual((after_check['status'], after_check['execution'], after_check['counts']),
+                         (before_check['status'], before_check['execution'], before_check['counts']))
+        for key in ('status','revision','checkpoint','task_stages','test_results','test_evidence',
+                    'stale_tests','stale_tasks','issues','ready_to_resume','revalidation_required',
+                    'formal_acceptance'):
+            self.assertEqual(after_recover[key], before_recover[key], key)
+        rolled_back = progress.rollback(str(self.root))
+        self.assertEqual(rolled_back['status'], 'ROLLED_BACK')
+        self.assertEqual(self.ledger.read_bytes(), original)
+        self.assertEqual(backup.read_bytes(), original)
+
+
+    def test_migration_preserves_invalid_git_reference_without_promoting_validity(self):
+        self.initialize(); self.record(self.snapshot())
+        current = json.loads(self.ledger.read_text())
+        snapshot = copy.deepcopy(current['snapshot'])
+        snapshot['tasks']['TASK-1']['implementation_commit'] = 'f' * 40
+        snapshot['checkpoint']['head_commit'] = 'f' * 40
+        legacy = dict(schema_version=1, project_id=current['project_id'], revision=1,
+                      history=[dict(revision=1, note='legacy invalid ref', snapshot=snapshot)])
+        self.ledger.write_text(json.dumps(legacy))
+        original = self.ledger.read_bytes()
+        before = progress.check(str(self.root))
+        migrated = progress.migrate(str(self.root), 2, expected_revision=1)
+        after = progress.check(str(self.root))
+        self.assertEqual(migrated['source_state_status'], 'INVALID_PRESERVED')
+        self.assertEqual(migrated['preserved_issues'], before['issues'])
+        self.assertEqual((after['status'], after['exit_code'], after['issues']),
+                         (before['status'], before['exit_code'], before['issues']))
+        self.assertEqual(progress.rollback(str(self.root))['status'], 'ROLLED_BACK')
+        self.assertEqual(self.ledger.read_bytes(), original)
+
+
+    def test_cli_exposes_explicit_migrate_and_rollback(self):
+        self.initialize(); self.record(self.snapshot())
+        current = json.loads(self.ledger.read_text())
+        legacy = dict(schema_version=1, project_id=current['project_id'], revision=1,
+                      history=[dict(revision=1, note='legacy', snapshot=current['snapshot'])])
+        self.ledger.write_text(json.dumps(legacy))
+        env = dict(os.environ, PYTHONPATH=str(SOURCE), PYTHONDONTWRITEBYTECODE='1')
+        migrate = subprocess.run([sys.executable, '-m', 'maef', 'progress', 'migrate', '--project', str(self.root),
+                                  '--to', '2', '--expected-revision', '1'], env=env, text=True,
+                                 capture_output=True, timeout=15)
+        self.assertEqual(migrate.returncode, 0, (migrate.stdout, migrate.stderr))
+        self.assertEqual(json.loads(migrate.stdout)['status'], 'MIGRATED')
+        rollback = subprocess.run([sys.executable, '-m', 'maef', 'progress', 'rollback', '--project', str(self.root)],
+                                  env=env, text=True, capture_output=True, timeout=15)
+        self.assertEqual(rollback.returncode, 0, (rollback.stdout, rollback.stderr))
+        self.assertEqual(json.loads(rollback.stdout)['status'], 'ROLLED_BACK')
+
+
+    def test_migration_refuses_stale_revision_and_rollback_after_new_record(self):
+        self.initialize(); self.record(self.snapshot())
+        ledger = json.loads(self.ledger.read_text())
+        legacy = dict(schema_version=1, project_id=ledger['project_id'], revision=1,
+                      history=[dict(revision=1, note='legacy current', snapshot=ledger['snapshot'])])
+        self.ledger.write_text(json.dumps(legacy))
+        original = self.ledger.read_bytes()
+        with self.assertRaises(MAEFError): progress.migrate(str(self.root), 2, expected_revision=0)
+        self.assertEqual(self.ledger.read_bytes(), original)
+        self.assertFalse((self.root / progress.V1_BACKUP).exists())
+        progress.migrate(str(self.root), 2, expected_revision=1)
+        self.record(ledger['snapshot'], revision=1, note='post migration record')
+        before = self.ledger.read_bytes()
+        with self.assertRaises(MAEFError): progress.rollback(str(self.root))
+        self.assertEqual(self.ledger.read_bytes(), before)
+        self.assertEqual(progress.check(str(self.root))['revision'], 2)
+
+
+    def test_rollback_rejects_modified_backup(self):
+        self.initialize(); self.record(self.snapshot())
+        ledger = json.loads(self.ledger.read_text())
+        legacy = dict(schema_version=1, project_id=ledger['project_id'], revision=1,
+                      history=[dict(revision=1, note='legacy current', snapshot=ledger['snapshot'])])
+        self.ledger.write_text(json.dumps(legacy))
+        progress.migrate(str(self.root), 2, expected_revision=1)
+        backup = self.root / progress.V1_BACKUP
+        tampered = json.loads(backup.read_text())
+        tampered['history'][0]['note'] = 'altered historical note'
+        backup.write_text(json.dumps(tampered))
+        before = self.ledger.read_bytes()
+        with self.assertRaises(MAEFError): progress.rollback(str(self.root))
+        self.assertEqual(self.ledger.read_bytes(), before)
+
+
+    def test_migration_replace_interruption_keeps_v1_and_retry_uses_original_backup(self):
+        self.initialize(); self.record(self.snapshot())
+        ledger = json.loads(self.ledger.read_text())
+        legacy = dict(schema_version=1, project_id=ledger['project_id'], revision=1,
+                      history=[dict(revision=1, note='legacy current', snapshot=ledger['snapshot'])])
+        self.ledger.write_text(json.dumps(legacy))
+        original = self.ledger.read_bytes()
+        with patch.object(progress.os, 'replace', side_effect=OSError('injected migration replace failure')):
+            with self.assertRaises(MAEFError): progress.migrate(str(self.root), 2, expected_revision=1)
+        self.assertEqual(self.ledger.read_bytes(), original)
+        self.assertEqual((self.root / progress.V1_BACKUP).read_bytes(), original)
+        self.assertEqual(progress._ledger(self.root)['schema_version'], 1)
+        self.assertEqual(list(self.ledger.parent.glob('.progress-*')), [])
+        self.assertEqual(progress.migrate(str(self.root), 2, expected_revision=1)['status'], 'MIGRATED')
+
+
+    def test_historical_failure_is_retained_and_marked_superseded_by_current_pass(self):
+        self.initialize()
+        failed = self.snapshot(stage='VERIFYING', result='FAIL')
+        self.record(failed)
+        current = copy.deepcopy(failed)
+        current['tests']['TEST-1']['result'] = 'PASS'
+        current['tests']['TEST-1']['exit_code'] = 0
+        # A failed record is immutable, so a new current test is needed to supersede it.
+        current['tests']['TEST-1'] = copy.deepcopy(failed['tests']['TEST-1'])
+        current['tests']['TEST-2'] = copy.deepcopy(failed['tests']['TEST-1'])
+        current['tests']['TEST-2'].update(result='PASS', exit_code=0)
+        current['tasks']['TASK-1']['required_tests'] = ['TEST-2']
+        self.record(current, revision=1)
+        recovered = progress.recover(str(self.root))
+        old = next(item for item in recovered['test_evidence'] if item['test_id'] == 'TEST-1')
+        self.assertEqual(old['evidence_status'], 'SUPERSEDED')
+        self.assertEqual(old['result'], 'FAIL')
+        self.assertNotIn('TEST-1', recovered['stale_tests'])
+        self.assertEqual(next(item for item in recovered['test_evidence'] if item['test_id']=='TEST-2')['evidence_status'],
+                         'REQUIRED_CURRENT')
+
+
+    def test_unreplaced_historical_failure_remains_a_recovery_blocker(self):
+        self.initialize()
+        failed = self.snapshot(stage='VERIFYING', result='FAIL')
+        self.record(failed)
+        current = copy.deepcopy(failed)
+        current['tasks']['TASK-1']['required_tests'] = []
+        self.write('src/app.py', 'value = 2\n')
+        new_commit = self.make_commit('new implementation without replacement test')
+        current['tasks']['TASK-1']['implementation_commit'] = new_commit
+        current['checkpoint']['head_commit'] = new_commit
+        self.record(current, revision=1, note='unresolved failure retained')
+        recovered = progress.recover(str(self.root))
+        evidence = next(item for item in recovered['test_evidence'] if item['test_id'] == 'TEST-1')
+        self.assertEqual(evidence['evidence_status'], 'HISTORICAL_UNRESOLVED')
+        self.assertIn('TEST-1', recovered['stale_tests'])
+        self.assertFalse(recovered['ready_to_resume'])
 
 
     def test_ledger_metadata_commit_is_ignored_even_with_broad_scope(self):
