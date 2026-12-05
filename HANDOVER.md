@@ -6,7 +6,7 @@
 - 主要结果：IMU revision 60 在隔离完整克隆中 check=VALID/0、recover=NEEDS_REVALIDATION/1；119 条历史记录结果均 PASS，115 条被标为适用性过期，不能称为测试失败。简化存储模型 72 组/216 次重复无丢失更新；15 项故障/fencing 检查通过。实验边界与限制见两份研究报告。
 - 审计建议 Git 任务文件作为候选持久权威，先修复验证影响语义；这是建议而非批准。ADR 保持 `PROPOSED`，未改源码、Schema、正式版本、IMU 数据或发布状态。
 - 版本策略有待裁决：本任务禁止改正式版本号，而仓库要求每个文件变更 PR 增递 patch。不得改门禁或版本校验绕过；PR 若版本转换检查失败，保持 draft/待处理并向用户报告冲突。
-- PR #76 已创建，目标 `main`，保持 draft；最新 head 与实时检查见 GitHub [PR #76](https://github.com/zwdjoin/maef/pull/76)。本地版本转换检查为失败（base/head 都是 0.2.3），因为任务禁止改版本，而仓库规则要求变更 PR 补丁号递增；不绕过、不合并。独立技术复核记录在 `quality/reports/v0.3.0-state-audit/independent-review.md`，没有 GitHub 账号 review。恢复后先检查 PR 最新 Actions 和评论；继续保持 ADR `PROPOSED`，除非用户明确批准版本处理方式，不改版本、不合并。
+- PR #76 已创建，目标 `main`，保持 draft；最新 head `b13eeb0582e3ad7c5ef992fc79dff973b169d31f`：文档检查和 contracts 3.11/3.12/3.13 成功；base 3.12 的“Changed PR increments patch version”失败，base 3.11/3.13 被矩阵 fail-fast 取消。本地版本转换检查同样因 base/head 都是 0.2.3 退出1；任务禁止改版本而仓库规则要求变更 PR 补丁递增。不绕过、不合并。独立技术复核记录在 `quality/reports/v0.3.0-state-audit/independent-review.md`，没有 GitHub 账号 review。恢复后先检查 PR 最新 Actions 和评论；继续保持 ADR `PROPOSED`，除非用户明确批准版本处理方式，不改版本、不合并。
 
 ## 当前交接（2026-12-05：Issue #60/#64 PR已建立，最终head待复核）
 

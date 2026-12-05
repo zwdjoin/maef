@@ -6,7 +6,7 @@
 - 相关 MAEF 测试 87 passed、10 subtests；Skill 同步、历史原件边界检查及隔离环境版本检查通过。没有改运行时代码、Schema、正式版本或 IMU 正式数据。完整命令、失败夹具和边界见 `quality/reports/v0.3.0-state-audit/validation.md`。
 - `ADR-STATE-003` 仍为 `PROPOSED`。未批准 v0.3.0 存储选择、迁移、代码实施或发布。
 - 当前已知门禁冲突：任务禁止改正式版本号，但 MAEF PR 版本策略要求每个有变更 PR 递增 patch。保持两条原规则，不绕过版本检查；PR 检查若因此失败须保持待处理并请用户裁决。
-- 下一步：完成独立审阅、更新实际评审结果，检查差异并提交/推送审计分支，创建待评审 PR；不合并。
+- PR #76 为 draft 且未合并；独立技术复核意见无阻断，但没有 GitHub review。当前 head `b13eeb0582e3ad7c5ef992fc79dff973b169d31f` 的文档检查及 contracts 三个版本通过；base 3.12 的“Changed PR increments patch version”失败，base 3.11/3.13 因矩阵 fail-fast 取消。原因是本任务要求保持 0.2.3，而仓库规则要求每个变更 PR 补丁递增。保持当前 draft，不绕过、不合并；下一步需用户决定是否放宽本轮版本限制并授权0.2.4，或保留冲突并关闭/搁置评审。
 
 ## 当前状态（2026-12-05：Issue #60/#64 已提交PR，当前head重新验收中）
 
