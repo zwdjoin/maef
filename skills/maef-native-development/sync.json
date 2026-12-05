@@ -52,7 +52,7 @@
     "src/maef/deployment_templates/maef-coordinator.toml": "cb4215d7c10b96e772552cef8cbf2941854bba35c511cae4affffa14c00d410d",
     "src/maef/feedback.py": "00803ff98418773bd618aad21c90c00de5a33c059f4d8c6678c9d28d342e9e57",
     "src/maef/knowledge.py": "efa5a911b8db19b6dc5e558e23e0370558e864795cea3ea403c0c0ab963d965c",
-    "src/maef/progress.py": "07d9e1721f2762aa084f090722cc1b3edd6f3d894d010d8cf7d2c2a445dd385a",
+    "src/maef/progress.py": "7cd2dd10925f1e061e714cfb5bf34a724a3da0d16dac4d563dd39c985fd41484",
     "src/maef/projects.py": "260f2da9e57b15818cb9730e96eecb25d96bf54f1bebbf189cb95d40c83f60f4",
     "src/maef/reference_review.py": "4138f48a2197125db0390e93acde7abd318ccea714b8286d46e67cb96d8b5288",
     "src/maef/requirements.py": "4f959d38f21f3376abd523acae8ba11b84ae098a46c49f733d313e240b38c5e6",
@@ -65,9 +65,9 @@
     "skills/maef-native-development/agents/openai.yaml": "2c1ab4a9f70c0efd3bc15b9e39f482bf8d9219738b3065d4dee86ccec4a99a9f",
     "skills/maef-native-development/references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
     "skills/maef-native-development/references/maef-tools.md": "8c8190a82650ea9dd85d64c505b3e000e9bc80a9e7fb919b358a35dfe4fbd171",
-    "skills/maef-native-development/references/progress.md": "e641efb6711206a8c56512ef9e60f8922a40bfb4c791c7c164bae8f5764704ad",
+    "skills/maef-native-development/references/progress.md": "f9217c28dce95beba5edd00b5385e8658e8cd9bcefe40e7539b506d3aed0caf7",
     "skills/maef-native-development/references/project-bootstrap.md": "1040f2c4ea8598cbdaaea5c0371479913256c9f9cc6cff6bfa3d2f250e04ba8f",
     "skills/maef-native-development/references/startup.md": "d65d76db2d3ea45c7743d498d0b87b1d69acfb905fb0aaaafc2c55bbd655db89"
   },
-  "review_note": "Issue #48：识别包含本PR待评审状态的squash合并快照，并验证未推导正式验收。"
+  "review_note": "Issue #48：PR进入评审前记录准确编号，真实验证squash合并后摘要对账。"
 }
