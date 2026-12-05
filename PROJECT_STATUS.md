@@ -1,5 +1,10 @@
 # MAEF 项目状态
 
+## 2026-12-05 会话内主动 PR 评审规则（实施中）
+
+沿用已批准的 REQ-DL-01 局部范围，在现有 MAEF Skill 中补入授权 PR 的主动评审触发、同一 head 结论复用、跨会话接管和阻断整改复评规则；没有新增框架模块。PR #45 正作为真实验证对象。Skill同步检查、11项Skill同步测试及全量维护测试229项/38 subtests通过；真实PR评审触发/复用、固定提交打包和最终CI/独立复评仍待完成。详细记录见 `quality/reports/requirement-management-20261205/pr-review-trigger.md`。REQ-001 和整个 REQ-DL-01 均未升级为已验收。
+
+
 
 ## 2026-12-05 独立宿主工程与验收依据恢复
 
