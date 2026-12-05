@@ -127,9 +127,13 @@
 
 本轮仅按GitHub仓库完成最新工程状态、FA-T06授权及失败/修复/评审/集成证据恢复，未重跑产品测试。FA-T06最小子范围已闭环；上文“worktree仍有基线失败/Codex闭环待验证”等历史快照由此局部更新，不扩大到完整需求。独立ChatGPT宿主最新工程核验、验收决策及跨宿主真实应用仍未证明；REQ-001整体仍PROPOSED。报告：[独立恢复核验](../../quality/reports/requirement-management-20261205/independent-recovery.md)。本次仅记录验证事实，不新增需求、任务或批准。
 
+### REQ-001 工程闭环及验收决策补充恢复（2026-12-05）
 
-### REQ-001 独立 ChatGPT 宿主工程与验收依据恢复（2026-12-05）
+本轮仅通过GitHub连接器，以main `acacf2a116080f38267d52a9ff43f9bb2ad44878`恢复FA-T06的批准记录、最小实施授权、最终实现/测试、技术评审记录及主线集成；当前main七项必需检查成功。未重跑产品测试，未发现需求整体正式验收收据，REQ-001保持PROPOSED。本次独立执行宿主为Codex Desktop，不能冒称完成独立ChatGPT产品宿主实验。完整读取清单、分层决策、旧快照冲突和未知见[既有恢复报告补充](../../quality/reports/requirement-management-20261205/independent-recovery.md)。本条仅记录验证事实，不批准需求、候选任务或扩大实施范围；本轮PR尚待审查集成。
 
-- 本次在普通 ChatGPT 聊天中真实调用 GitHub 连接器，读回 MAEF 根恢复入口、REQ-001、FA-T06、历史失败/修复、最终测试、评审及实时 PR/CI；GitHub 读写权限已确认，并由独立分支保存核验记录。具体读取范围、事实及限制附于既有 [independent-recovery.md](../../quality/reports/requirement-management-20261205/independent-recovery.md) 最后新增的“独立 ChatGPT 宿主真实恢复核验”一节。
-- 局部结论：GitHub 中的工程结果、FA-T06 实施授权、实现/测试/评审/主线集成及已有验收决策依据可被独立 ChatGPT 会话恢复，未全量扫描源码、未重跑产品测试。当前 main `acacf2a116080f38267d52a9ff43f9bb2ad44878` 的七项必需检查成功。实时 PR #43 仍 OPEN，不能把其证据视为已集成。
-- 未证明：MAEF Skill 在此 ChatGPT 宿主自动加载、消费项目真实跨宿主端到端接管、其他设备未推送工程现场，以及 REQ-001 整体正式需求验收。本次仅是项目知识与工程证据恢复的子范围，不是本轮新增需求批准或实施授权；REQ-001 **继续 PROPOSED**，不晋级 APPROVED/IMPLEMENTED/VERIFIED。
+
+### REQ-001 独立 ChatGPT 宿主工程及验收依据恢复（2026-12-05）
+
+独立 ChatGPT 普通会话通过 GitHub 连接器读取 MAEF 工程与验收依据的报告由 PR #44 归档，实验基线为当时已合入 #42 的 main `acacf2a116080f38267d52a9ff43f9bb2ad44878`。独立 Codex Desktop 恢复证据由 PR #43 保存并先行集成；#44 对齐该主线后保留两个宿主的独立报告章节及原始实验基线。详见[独立恢复报告](../../quality/reports/requirement-management-20261205/independent-recovery.md)。
+
+此子范围只证明相应宿主会话读取/恢复 GitHub 工程状态和验收依据的报告事实；不证明本机/其他设备未推送状态、Skill 自动加载、消费项目端到端应用或 REQ-001 整体验收。没有重跑产品测试。REQ-001 整体继续 `PROPOSED`，不因此批准新需求或实施范围。PR #43/#44 的当前集成事实见各自 GitHub 页面。
