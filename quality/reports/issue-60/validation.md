@@ -1,7 +1,7 @@
 # Issue #60：账本读取基线与摘要输出验证
 
 日期：2026-12-05  
-测量基线：MAEF main `0657ca77dec973e3c08b3a55f796fdde02eda157`，PR #62 的 Merge Commit。  
+测量基线：MAEF main `0657ca77dec973e3c08b3a55f796fdde02eda157`，PR #62 的 Merge Commit。实现提交：`b41e04aacd0c7a1c2dc5b44ec4b5d389d35230ef`。
 范围：只读检查 MAEF 自身 `.maef/progress.json`，优化恢复结果的初始读取；不改账本 Schema、内容、历史 SHA 或消费项目。
 
 ## 基线事实
@@ -49,7 +49,7 @@
 
 - 首次完整进度测试新增摘要用例时，48 项中 1 项失败：无交接的 fixture 返回 `handover.latest=None`，摘要投影直接遍历后触发 `TypeError`。已调整为兼容无交接值。
 - 实际 MAEF 账本的 `handover.latest` 是映射对象，而不是列表；第一次直接运行暴露摘要又把映射键当对象的错误。已按映射/列表/空值分别安全处理，并在单测中增加有当前交接记录的真实 CLI 场景。
-- 首次同步 Skill 时摘要实现还未提交，插件打包器按规则拒绝从未提交工作树打包。该拒绝是来源保护，不是产物测试通过；最终会在提交后重新运行打包验证。
+- 首次同步 Skill 时摘要实现还未提交，插件打包器按规则拒绝从未提交工作树打包。提交 `b41e04aacd0c7a1c2dc5b44ec4b5d389d35230ef` 后重新打包成功；该拒绝保留为来源保护证据，不计作成功验证。
 
 没有跳过测试、删除历史失败或更改验收阈值。
 
@@ -65,6 +65,8 @@
 | 外部临时 venv 中构建并安装 wheel 后执行 `maef progress recover --project <MAEF> --summary` | 1（预期业务状态码） | CLI 输出可解析 JSON；状态 `NEEDS_REVALIDATION`、8 条历史对象问题、`ready_to_resume=false`；包内命令正确保留实际失败，不误报成功 |
 
 wheel 构建：`maef_core-0.1.0-py3-none-any.whl`，SHA-256 `4d8110425076aa000354530857a6cb34ac62fc41ad0f0410ed43a0a0ef650bab`。外部运行目录在系统临时目录；不连接消费项目，不创建项目数据库。
+
+固定提交的 Skill 插件包验证：`.venv/bin/python scripts/package_skill_plugin.py --output-dir /tmp/maef-issue60-skill-final` 退出码 0；打包识别 MAEF `0.1.0` 和实现提交 `b41e04aacd0c7a1c2dc5b44ec4b5d389d35230ef`。插件包 SHA-256 `0b524d95a1bdfa8ff6621ec888671e1ce21da17b43a9243dfc906d0194cb2573`，Skill ZIP SHA-256 `c81f26814406c97da9b2d03d1b69d6bbf6e602971b14ff8ec07e4504100bc651`。这些是临时构建产物，不提交到 Git。
 
 ## 最小方案评估与限制
 
