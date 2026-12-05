@@ -1,3 +1,12 @@
+## 当前状态（2026-12-05：MAEF 批次 1/2 集成及 #60 只读优化）
+
+- 最新集成主线：`0657ca77dec973e3c08b3a55f796fdde02eda157`（PR #62 Merge Commit）。PR #62 head `ff781f55ea9201edaad816ff06945a85bb1f1457` 是 main 祖先；合并提交双父已核对。PR #61/#62 的七项必需检查均通过。
+- #57/#54/#56 已随 PR #61 合入并关闭。PR #62 将 #58/#59 通用授权及需求追溯规则合入；两 Issue 因真实应用验收未完成仍开放并标记阻塞。不得在 MAEF 中伪称消费项目双 PR 或独立宿主验证已完成。
+- 当前开发分支：`codex/feature/60-progress-summary`，基线为上述 main。当前工作只围绕 #60 已授权范围：真实账本读路径测量、`progress recover --summary`、Skill 使用说明、隔离 CLI 回归。实现提交及 PR head 在本分支提交后记录于 PR #63；没有改写 `.maef/progress.json`、Schema 或消费项目账本。
+- 真实账本 SHA-256 `3ee8eecc4c47ee89215b9b8485ede6024559220d37d46385433eb5764f2de322`，79,739 bytes，revision 11。测量前后字节/哈希/mtime 相同。当前 clone 非 shallow，但仍缺 `865e79a`、`928af9e`、`ccd649d` 对象；主线 `progress check` 为 INVALID/1，`recover` 为 NEEDS_REVALIDATION/1，保留 8 个对象引用错误，正式验收 UNKNOWN_NOT_INFERRED。详见 `quality/reports/issue-60/validation.md`。
+- `--summary` 输出实测从 51,205 降至 20,804 bytes，关键恢复字段及 exit code 与完整输出一致。它仍执行完整恢复，因此只证明首轮上下文输出减少，不证明扫描耗时降低；准确 token 数未知。
+- 下一步：完成最后定向回归、Skill 同步、源码目录外 wheel/CLI 和 Skill 插件包验证；对最终提交做一次独立只读评审，取得该 head 的全部七项 CI，再按 MAEF 约定 Merge Commit 合并并验证 PR head 祖先关系。合并后 #60 的长序列/存储迁移验收仍未完成；任何 Schema、迁移或历史改写须等用户决策。#58/#59 保持开放，消费项目的真实验证需等消费项目自身授权。
+
 ## 当前状态（2026-12-05：第二批 Issue #58/#59）
 
 - 最新 main 基线：`65e58ef6a7220240e0430978fdf6f9cf7c3a6417`。首批 PR #61 使用 Merge Commit，原 head 可达；PR #61 七项 CI 和合并后主线 Python/Docs CI 成功，#57/#54/#56 已关闭。PR body 有新克隆和账本诊断结果。

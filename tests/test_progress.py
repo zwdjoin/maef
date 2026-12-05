@@ -99,6 +99,30 @@ class ProgressTests(unittest.TestCase):
         self.assertIn('Independent review', p.stdout)
         self.assertFalse(list(self.root.rglob('*.sqlite3')))
 
+    def test_recover_summary_preserves_decision_facts_and_is_read_only(self):
+        self.initialize()
+        self.assertEqual(self.record(self.snapshot())['exit_code'], 0)
+        self.write('HANDOVER.md', '## 当前交接摘要\n<!-- maef:current -->\n\n下一步：继续验证。\n')
+        before = self.filesystem()
+        env = dict(os.environ, PYTHONPATH=str(SOURCE), PYTHONDONTWRITEBYTECODE='1')
+        command = [sys.executable, '-m', 'maef', 'progress', 'recover', '--project', str(self.root)]
+        full = subprocess.run(command, env=env, text=True, capture_output=True, timeout=15)
+        summary = subprocess.run(command + ['--summary'], env=env, text=True, capture_output=True, timeout=15)
+        self.assertEqual(full.returncode, 0, (full.stdout, full.stderr))
+        self.assertEqual(summary.returncode, full.returncode, (summary.stdout, summary.stderr))
+        full_data, summary_data = json.loads(full.stdout), json.loads(summary.stdout)
+        for field in ('status', 'exit_code', 'revision', 'current_head', 'checkpoint', 'task_stages',
+                      'test_results', 'test_evidence', 'issues', 'progress_ledger', 'stale_tasks',
+                      'formal_acceptance', 'revalidation_required', 'ready_to_resume', 'next_action'):
+            self.assertEqual(summary_data[field], full_data[field], field)
+        self.assertEqual(summary_data['detail_level'], 'summary')
+        self.assertEqual(summary_data['handover']['latest']['path'], 'HANDOVER.md')
+        self.assertEqual(summary_data['handover']['latest']['section'], '当前交接摘要')
+        self.assertIn('remote_sync.pr_commit_history', summary_data['omitted_detail_sections'])
+        self.assertNotIn('pr_commit_history', summary_data['remote_sync'])
+        self.assertLess(len(summary.stdout.encode()), len(full.stdout.encode()))
+        self.assertEqual(self.filesystem(), before)
+
     def test_not_run_and_old_commit_cannot_complete_new_implementation(self):
         self.initialize()
         self.reject(self.snapshot(result='NOT_RUN'))

@@ -57,6 +57,7 @@ def make_parser():
             v.add_argument('--evidence-path', action='append', default=[], help='重复指定仓库内已有证据文件或目录')
             v.add_argument('--evidence-commit', help='指定归档快照的完整 Git SHA')
             v.add_argument('--pr', type=int, action='append', default=[], help='与 --remote 一起指定需恢复提交列表的 PR')
+            v.add_argument('--summary', action='store_true', help='只输出恢复决策所需摘要；详细证据仍可不加此选项读取')
 
     contract = sub.add_parser('contract'); cs = contract.add_subparsers(dest='cmd', required=True)
     v = cs.add_parser('validate'); v.add_argument('--path'); v.add_argument('--schema-version')
@@ -117,8 +118,9 @@ def execute(a):
         if a.cmd == 'init': return progress.initialize(a.project, a.project_id)
         if a.cmd == 'record': return progress.record(a.project, a.input, a.expected_revision, a.note)
         if a.cmd == 'check': return progress.check(a.project)
-        return progress.recover(a.project, remote=a.remote, evidence_paths=a.evidence_path, pr_numbers=a.pr,
-                                evidence_commit=a.evidence_commit)
+        result = progress.recover(a.project, remote=a.remote, evidence_paths=a.evidence_path, pr_numbers=a.pr,
+                                  evidence_commit=a.evidence_commit)
+        return _progress_recovery_summary(result) if a.summary else result
     if a.area == 'requirement':
         from . import requirements
         return requirements.check_registry(a.registry)
@@ -211,6 +213,96 @@ def execute(a):
     finally:
         store.close()
     raise MAEFError('不支持的操作')
+
+
+def _progress_recovery_summary(result):
+    """Preserve decision-critical recovery facts while omitting verbose details."""
+    def select(value, fields):
+        if not isinstance(value, dict):
+            return value
+        return {key: value[key] for key in fields if key in value}
+
+    remote = result.get('remote_sync', {})
+    refs = remote.get('ref_query', {})
+    pr_query = remote.get('pull_request_query', {})
+    mainline = result.get('mainline_integration', {})
+    handover = result.get('handover', {})
+    historical = result.get('historical_evidence', {})
+    latest_handover = handover.get('latest')
+    if isinstance(latest_handover, dict):
+        latest_handover = select(latest_handover, ('path', 'commit', 'modified_at', 'selection',
+                                                    'section', 'section_date'))
+    elif isinstance(latest_handover, list):
+        latest_handover = [select(item, ('path', 'commit', 'modified_at', 'selection', 'section',
+                                        'section_date')) for item in latest_handover]
+    else:
+        latest_handover = None
+    return {
+        'detail_level': 'summary',
+        'status': result.get('status'),
+        'exit_code': result.get('exit_code'),
+        'revision': result.get('revision'),
+        'current_head': result.get('current_head'),
+        'current_branch': result.get('current_branch'),
+        'repository_root': result.get('repository_root'),
+        'checkpoint': result.get('checkpoint'),
+        'task_stages': result.get('task_stages', {}),
+        'test_results': result.get('test_results', {}),
+        'test_evidence': [select(item, ('test_id', 'task_ids', 'result', 'commit', 'artifact',
+                                          'matches_implementation', 'task_comparisons'))
+                          for item in result.get('test_evidence', [])],
+        'stale_tests': result.get('stale_tests', []),
+        'stale_tasks': result.get('stale_tasks', []),
+        'dirty_paths': result.get('dirty_paths', []),
+        'issues': result.get('issues', []),
+        'progress_ledger': result.get('progress_ledger'),
+        'actual_development': select(result.get('actual_development', {}),
+                                     ('current_branch', 'head', 'dirty_paths', 'worktrees',
+                                      'candidate_branches', 'local_branch_count', 'worktree_paths')),
+        'remote_sync': {
+            'query_status': remote.get('query_status'),
+            'live_remote_refs_checked': remote.get('live_remote_refs_checked'),
+            'other_device_results': remote.get('other_device_results'),
+            'ref_query': select(refs, ('status', 'remotes')),
+            'pull_request_query': select(pr_query, ('requested', 'status', 'repository', 'truncated', 'error')),
+            'pull_requests': [select(item, ('number', 'title', 'state', 'url', 'headRefOid',
+                                             'baseRefName', 'mergeCommit', 'mergedAt'))
+                              for item in remote.get('pull_requests', [])],
+            'branch_sync': [select(item, ('name', 'upstream', 'sync_state', 'ahead_of_cached_upstream',
+                                           'behind_cached_upstream', 'commits_not_in_mainline_ref'))
+                            for item in remote.get('branch_sync', [])],
+        },
+        'mainline_integration': {
+            'references': mainline.get('references', {}),
+            'commits_since_current_head': mainline.get('commits_since_current_head', []),
+            'reference_freshness': mainline.get('reference_freshness'),
+        },
+        'handover': {
+            'latest': latest_handover,
+            'consistency': select(handover.get('consistency', {}),
+                                  ('status', 'conflicts', 'historical_conflicts', 'stale_current_summaries')),
+            'authorization_refs': [select(item, ('change_id', 'status', 'authenticated'))
+                                   for item in handover.get('authorization_refs', [])],
+            'formal_acceptance_references': handover.get('formal_acceptance_references', []),
+        },
+        'historical_evidence': select(historical, ('status', 'snapshot_sha', 'current_run',
+                                                    'formal_acceptance', 'issues')),
+        'actual_development_progress': [select(item, ('name', 'commit', 'upstream', 'sync_state',
+                                                       'commits_not_in_mainline_ref', 'integration_state',
+                                                       'pull_requests'))
+                                       for item in result.get('actual_development_progress', [])],
+        'formal_acceptance': result.get('formal_acceptance'),
+        'warnings': result.get('warnings', []),
+        'revalidation_required': result.get('revalidation_required'),
+        'ready_to_resume': result.get('ready_to_resume'),
+        'next_action': result.get('next_action'),
+        'notice': result.get('notice'),
+        'omitted_detail_sections': ['historical_evidence.entries', 'remote_sync.pr_commit_history',
+                                    'remote_sync.tracking_refs', 'remote_sync.live_refs',
+                                    'remote_sync.full pull request records', 'remote_sync.full branch comparisons',
+                                    'mainline_integration.branches', 'handover.source document contents',
+                                    'handover.project_status_sources', 'test command and raw artifact contents'],
+    }
 
 
 def main():
