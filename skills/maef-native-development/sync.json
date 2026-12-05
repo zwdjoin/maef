@@ -61,7 +61,7 @@
     "src/maef/tasks.py": "4b46beef9b207bc4c4e2f6a7896ee3935f61e4a96210af340a2b32bf7e2498f1"
   },
   "skill_files": {
-    "skills/maef-native-development/SKILL.md": "1ea65992b4ca8fe5b8a8a0d1b9d3a91c67b32cce03c82cf7082b476537257331",
+    "skills/maef-native-development/SKILL.md": "34c3efcaf90aa2d4b61c089a0bd84ef540c8d9fd4a67050111d45b05f0df76e0",
     "skills/maef-native-development/agents/openai.yaml": "2c1ab4a9f70c0efd3bc15b9e39f482bf8d9219738b3065d4dee86ccec4a99a9f",
     "skills/maef-native-development/references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
     "skills/maef-native-development/references/maef-tools.md": "8c8190a82650ea9dd85d64c505b3e000e9bc80a9e7fb919b358a35dfe4fbd171",
@@ -69,5 +69,5 @@
     "skills/maef-native-development/references/project-bootstrap.md": "1040f2c4ea8598cbdaaea5c0371479913256c9f9cc6cff6bfa3d2f250e04ba8f",
     "skills/maef-native-development/references/startup.md": "d65d76db2d3ea45c7743d498d0b87b1d69acfb905fb0aaaafc2c55bbd655db89"
   },
-  "review_note": "Issues #54 #56 #57: 类型化分支、GitHub Issue 状态及 MAEF Merge Commit 规则"
+  "review_note": "Issues #58/#59: 阶段授权边界、需求进度表达及功能PR同批回写"
 }
