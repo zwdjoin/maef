@@ -38,8 +38,10 @@ ChatGPT负责把产品意图、需求变更、建议/确认和架构决策按项
 
 ## 显式命令
 
-- `maef progress init --project ROOT --project-id ID`：只在项目选用账本后显式初始化，不覆盖现有记录，不建SQLite。
-- `maef progress record --project ROOT --input SNAPSHOT.json --expected-revision N --note '本次核对与变化'`：保存完整关联快照并保留历史。先读取最新revision；遇冲突重读协调，不盲目覆盖。输入结构按框架PROJECT_PROGRESS契约填写，不用假SHA或伪造审批来通过检查。
+- `maef progress init --project ROOT --project-id ID`：只在项目选用账本后显式初始化v2当前状态，不覆盖现有记录，不建SQLite。
+- `maef progress record --project ROOT --input SNAPSHOT.json --expected-revision N --note '本次核对与变化'`：v2保存当前关联快照，v1沿用追加历史行为。先读取最新revision；遇冲突重读协调，不盲目覆盖。输入结构按框架PROJECT_PROGRESS契约填写，不用假SHA或伪造审批来通过检查。
+- `maef progress migrate --project ROOT --to 2 --expected-revision N`：仅项目所有者明确选择迁移时使用；先原子备份原v1文件，迁移后核对当前状态，不会自动转换消费项目。
+- `maef progress rollback --project ROOT`：只在迁移后当前状态未变化时恢复精确v1原件；有新状态时拒绝可能丢失数据的回退。
 - `maef progress check --project ROOT`：只读核对引用、依赖、提交与证据。
 - `maef progress recover --project ROOT`：统一只读恢复入口。列出当前工作区、同一 Git common-dir 的登记 worktree、本地分支、缓存跟踪引用、账本和验证证据。经授权加 `--remote` 查看各配置远端实际公开给当前访问身份的全部分支，同时查询 GitHub origin 的 PR、目标分支、合并提交和按 head 报告的检查结果。缺失 Git 对象只在临时仓库读取，不更新项目引用、对象库、FETCH_HEAD 或工作区。远端不可访问、对象缺失、PR 截断及其他设备未同步时显式保留未知。已请求实时引用但仍缺引用或对象时，要求重新核验。使用固定提交比对祖先、整树、patch 或目标主线中的已核实 PR merge SHA，分开记录 Git 历史、PR 与 CI 证据。
 - 初始恢复优先使用`maef progress recover --project ROOT --summary`，读取状态、当前任务与检查点、测试证据引用、失效项、阻塞、分支/worktree、已知主线及交接摘要。遇到冲突、需判定的远程记录或需核对的工件时，再运行完整输出并按路径读取证据。摘要不跳过校验、不改变完整输出的退出码，也不代表正式验收；其省略字段清单由CLI一并返回。
@@ -48,7 +50,7 @@ ChatGPT负责把产品意图、需求变更、建议/确认和架构决策按项
 
 创建PR后、进入评审前，将准确PR编号及“待评审/待合并”状态写入现有当前交接/状态摘要；这样PR合并后实时恢复能将该记录与具体PR绑定。合并后无需为重复记录结果另开PR；下一次正常状态更新再校准。只在记录能改善恢复、验收或协作时更新关键进展；不要为每次普通测试或小提交重复写日志。需要证据绑定时按项目要求记录。不要要求证据提交包含自身SHA。
 
-若项目已有STATUS/WORKLOG/HANDOVER或等价记录，沿用并只写必要恢复摘要；不得为了MAEF格式覆盖项目文件。没有账本时可不创建。若项目选择启用账本，保持它是项目数据，保留历史revision，并在阶段收尾记录当前任务、分支/worktree、提交、真实验证、授权来源、未推送成果、阻塞及下一步；`progress record`只校验协调记录，不替代正式任务状态、租约或验收。
+若项目已有STATUS/WORKLOG/HANDOVER或等价记录，沿用并只写必要恢复摘要；不得为了MAEF格式覆盖项目文件。没有账本时可不创建。v2只保留当前状态和单调revision；历史详情按需从Git/PR/CI/项目记录读取。项目选用账本后，在阶段收尾记录当前任务、分支/worktree、提交、真实验证、授权来源、未推送成果、阻塞及下一步；`progress record`只校验协调记录，不替代正式任务状态、租约或验收。
 
 ## 新会话恢复
 

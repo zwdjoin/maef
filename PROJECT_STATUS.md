@@ -1,3 +1,20 @@
+## 当前状态（2026-12-05：Issue #60/#64 已提交PR，当前head重新验收中）
+
+- 实现分支 `codex/feature/60-64-current-state-ledger` 基于 main `35e2940bb276bcc53edfc6f0c6927bd53bc4d021`；核心实现提交为 `43ffa07049d2ceb657991ceae68dc9c158bf53eb`。单一PR为 [#69](https://github.com/zwdjoin/maef/pull/69)，目标main。初始head `15485ef42dec76357346c698685068bb5c6e5559` 的7项必需CI成功，独立只读评审无阻断，评审范围和结论已记入PR评论；随后将本次CI、包构建证据和交接更新纳入新提交，故合并必须重新核对最新head的CI及文档增量评审。
+- 版本由0.2.1升至0.2.2，Skill同步清单检查、插件包构建、wheel构建及相关测试均已通过；完整命令/数据见 `quality/reports/issue-60-64/validation.md`。
+- 功能边界：新账本只保存当前快照；v1兼容读取，迁移必须显式执行并备份，可在状态未变化且备份摘要匹配时精确回退。历史旧测试只有被当前有效PASS替代时才不再阻断。没有迁移正式MAEF账本或消费项目账本。
+- 当前状态：实现和验证证据已推送，PR开放；还未合并或关闭Issue。#60/#64仍处理中，不将本地测试等同于交付验收。
+- 下一步：提交当前交接/验证增量并推送，针对最终PR head复核七项必需CI及非作者评审，无未解决阻断后按授权使用Merge Commit。随后核验PR head进入main并关闭Issue。
+
+## 当前状态（2026-12-05：Issue #60/#64 当前状态账本与证据恢复修复）
+
+- 当前基线为 GitHub `main` `35e2940bb276bcc53edfc6f0c6927bd53bc4d021`；本地功能分支 `codex/feature/60-64-current-state-ledger` 从该基线创建。Issue #60、#64 均已按用户最新批次授权转为 `status:in-progress`。
+- 授权允许本批采用 v2 单一当前状态快照、旧 v1 可读和显式迁移/安全回退；不自动迁移消费项目。#64 的旧测试可保留为历史证据，但只有被新当前 PASS 覆盖且不再是任务当前必需项时才标记 `SUPERSEDED`；未替代的失败/过期证据继续阻塞。
+- 当前实现修改集中于 `src/maef/progress.py`、`src/maef/cli.py`、`tests/test_progress.py`、`docs/contracts/PROJECT_PROGRESS.md`、Skill进度指南及版本同步文件；MAEF 版本候选为 0.2.2。真实账本只在隔离副本上测试迁移和回退，仓库 `.maef/progress.json` 未改。
+- 基线复现：v1 对每次 revision 深拷贝完整快照；80 次同快照记录达到 137,200 bytes。#64 隔离重现为 `NEEDS_REVALIDATION`、`stale_tasks=[]`、`stale_tests=["TEST-1"]`，尽管 `TEST-2` PASS 且匹配当前实现。
+- 真实 MAEF revision 11 基线文件 79,739 bytes、SHA-256 `3ee8eecc…f2de322`；隔离迁移保留 8 条缺少本地 Git 对象的无效问题，check/recover关键字段相同，rollback恢复精确原件。首次基线检查见 `quality/reports/issue-60/validation.md`，本轮补充见 `quality/reports/issue-60-64/validation.md`。
+- 最新本地验证：`test_progress.py` 61项通过（33.212秒）；`test_skill_sync.py` 16项通过（最终manifest上1.766秒）；Skill同步PASS/0；MAEF editable安装为0.2.2，CLI输出`maef 0.2.2`，环境检查PASS/0；`git diff --check`通过。完整命令与合成性能记录见`quality/reports/issue-60-64/validation.md`。尚未创建提交/PR，版本转换校验、独立评审和CI待PR head执行；满足最终质量门禁后才合并/关闭Issue。
+
 ## 当前状态（2026-12-05：Issue #66 验证中 Issue 状态）
 
 - 最新主线基线：`38fa116bfa7619fd1deda0520ed3e244781aa6cc`；功能分支 `codex/feature/66-verifying-issue-state`，从该主线创建。Issue #66 已获授权并标记 `status:in-progress`。

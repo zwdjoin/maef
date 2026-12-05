@@ -1,3 +1,20 @@
+## 当前交接（2026-12-05：Issue #60/#64 PR已建立，最终head待复核）
+
+- 基线：main `35e2940bb276bcc53edfc6f0c6927bd53bc4d021`；开发分支 `codex/feature/60-64-current-state-ledger`；实现提交 `43ffa07049d2ceb657991ceae68dc9c158bf53eb`。请先检查实时GitHub与工作区，不能按旧交接假设PR/CI状态。
+- 已提交的实现涵盖schema v2单快照、v1兼容与显式备份迁移/受保护回退，以及旧测试证据替代判定。版本0.2.2；本地定向测试、Skill同步、环境、wheel和Skill包构建已验证。核心证据在 `quality/reports/issue-60-64/validation.md`。
+- 当前实际状态：[PR #69](https://github.com/zwdjoin/maef/pull/69) 已创建。初始head `15485ef42dec76357346c698685068bb5c6e5559` 的七项必需CI成功，独立只读评审无阻断；其结论已在PR评论中注明评审者、范围及精确head。评审不等同于GitHub账户批准。本状态/验证补充将形成更新head，必须重新确认检查和文档增量评审。
+- 继续步骤：提交并推送本次状态与证据更新，在最新head核验七项检查、独立评审和阻断意见；满足门禁后使用Merge Commit，确认双父、PR head进入main，再关闭两个Issue。合并结果在GitHub PR/Issue记录为实时权威，不再创建单纯记录合并结果的PR。
+- 不要自动迁移 `.maef/progress.json` 或消费项目账本；真实MAEF ledger仍保留8项缺失Git对象问题，迁移不改变INVALID结果。性能样本主要显示存储减少，写入时间差异小且受噪声影响。Token使用量未知。
+
+## 当前交接（2026-12-05：Issue #60/#64 当前账本及证据恢复）
+
+- 恢复基线：`main` / `origin/main` 实际最新提交 `35e2940bb276bcc53edfc6f0c6927bd53bc4d021`；功能分支 `codex/feature/60-64-current-state-ledger`。最新 GitHub Issue #60/#64 用户评论已授权一个批次实现 v2 单一当前快照、v1兼容/显式迁移与回退、旧测试证据替代判定；消费项目不自动迁移。
+- 已完成代码：`src/maef/progress.py` 支持v1/v2读写、显式`progress migrate --to 2`与状态未变化时精确`progress rollback`，并安全绑定原v1备份摘要；`src/maef/cli.py`摘要保留`evidence_status`、`required_by`与`superseded_by`。未替代的失败或过期当前证据继续阻塞。
+- 真实账本隔离迁移/回退等价验证通过：原件SHA `3ee8eecc…f2de322`恢复一致，原有缺对象问题仍保留；正式工作树 `.maef/progress.json` 未迁移。v1/v2合成80 revision文件分别约137,200/1,525 bytes，运行时间差异小且不据此宣称提速。
+- 已完成最终本地验证：进度专项61项通过（33.212秒），Skill同步16项通过（1.766秒），manifest默认检查PASS，editable安装/CLI/environment核对通过；实际性能、复现和迁移等价证据见`quality/reports/issue-60-64/validation.md`。工作区修改尚未提交。
+- 下一步：复核完整diff，使用中文提交说明提交同一分支；以提交SHA运行`verify_skill_sync.py --check-version-transition --base-ref 35e2940... --head-ref <commit>`确认0.2.1→0.2.2只增一次patch；构建Skill包并推送创建单一PR。随后进行独立评审及最终head七项CI；符合门禁后Merge Commit合并，核对双父和head祖先，再按Issue验收关闭#60/#64。不可依赖旧分支或合并摘要推断。
+- 限制：当前历史MAEF账本检查仍因8个历史Git对象缺失为INVALID，正式项目验收未知；迁移仅证明格式/当前状态等价，不补齐Git历史或提升状态。用户Token不可由现有工具读取时记录未知。
+
 ## 当前交接（2026-12-05：Issue #66）
 
 - 当前分支 `codex/feature/66-verifying-issue-state`，基线 `38fa116bfa7619fd1deda0520ed3e244781aa6cc`，MAEF 版本由 0.2.0 升至 0.2.1。

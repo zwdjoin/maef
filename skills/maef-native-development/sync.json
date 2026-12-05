@@ -1,22 +1,22 @@
 {
   "schema_version": 1,
-  "framework_version": "0.2.1",
+  "framework_version": "0.2.2",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
     "docs/contracts/CONTRACTS.md": "f4e4c1eba6208d396ec5e4cb20933c1477450b2717a8c75885a96dc11e45f8fd",
     "docs/contracts/CONTRACT_VALIDATION.md": "4657b8aad4e07a4a9d4f2ced7f936baa930e835c3f965ea59bc9506d8178b029",
     "docs/contracts/PROJECT_DEPLOYMENT.md": "21f5beb823a866853f7debb940e768662c0d7f9f0efc468de706792d7bd72002",
-    "docs/contracts/PROJECT_PROGRESS.md": "3436caa2d744eae80c89ac30dac0fc085c9a16090d1903d6b478ff7890179295",
+    "docs/contracts/PROJECT_PROGRESS.md": "85449915b62128038f9e99834c7ff2a4eebdf39096ce4bc90c4c8e1c7492d8d2",
     "docs/contracts/PROJECT_REFERENCE_REVIEW.md": "64797282780bff30f31448f0ec82c6459333abb137aa81692f0e2446d0801f96",
     "docs/contracts/PROJECT_REFERENCE_REVIEW_GAP.md": "900ce15b1b9552a84bde0d475f0af083963f55da316d7f169515913207490a42",
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "34ee247cd2ef4515d73ccc4b06d33b84264d3bbacadd7975f51533b1d2e8320e",
-    "pyproject.toml": "acfcd437c6da1e789a33d8e8ea4f8fab9f1dc3e3308c4bfc12ecc398270e0c73",
+    "pyproject.toml": "599022e40027be17ecb41e7d00e4a6bcaa7abad9605ba7fffab0d8e8adfce33b",
     "scripts/verify_skill_sync.py": "ae854929e6f91405f083b50a310c3637fa5dee6e34fee5492ffc3ee8e12f6eaa",
-    "src/maef/__init__.py": "0bce4210bf3ec01ba79375d0afc4bf76be0082b3c65ab7776ee5ff08287746f5",
+    "src/maef/__init__.py": "1068e959b8862ed7c2d827d090f71e0a784d8f8428459d677d11a392e2e1a1a4",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
-    "src/maef/cli.py": "af5e5a62126ba5fbec5b476654a7ae1a02e6f82f761aac6196500dd932eda85a",
+    "src/maef/cli.py": "933efefe63b4362b9faa64efe7e32e925faaa088e3a6afd4e70b850a369bed4e",
     "src/maef/common.py": "142d6ea97019718ad2d941e718a4bf415bf464f4997ea01e874b13e51bd4b461",
     "src/maef/context.py": "c3a5a49f7478e60cc02ceeac67c36433390a054695670b92b1f6dfe9c3477408",
     "src/maef/contract_schemas/v1_1/agent-attempt.schema.json": "7708ba02e51f3ff1820a5a2fa67030f0b13d18ccb9ba0cf9bd20e8e30cf1aa17",
@@ -52,7 +52,7 @@
     "src/maef/deployment_templates/maef-coordinator.toml": "cb4215d7c10b96e772552cef8cbf2941854bba35c511cae4affffa14c00d410d",
     "src/maef/feedback.py": "00803ff98418773bd618aad21c90c00de5a33c059f4d8c6678c9d28d342e9e57",
     "src/maef/knowledge.py": "efa5a911b8db19b6dc5e558e23e0370558e864795cea3ea403c0c0ab963d965c",
-    "src/maef/progress.py": "7cd2dd10925f1e061e714cfb5bf34a724a3da0d16dac4d563dd39c985fd41484",
+    "src/maef/progress.py": "d0767bce5b7fff29112cf6af2cca883513eaa7375f26b3d3b81bbd1ee9855f98",
     "src/maef/projects.py": "260f2da9e57b15818cb9730e96eecb25d96bf54f1bebbf189cb95d40c83f60f4",
     "src/maef/reference_review.py": "4138f48a2197125db0390e93acde7abd318ccea714b8286d46e67cb96d8b5288",
     "src/maef/requirements.py": "4f959d38f21f3376abd523acae8ba11b84ae098a46c49f733d313e240b38c5e6",
@@ -65,9 +65,9 @@
     "skills/maef-native-development/agents/openai.yaml": "2c1ab4a9f70c0efd3bc15b9e39f482bf8d9219738b3065d4dee86ccec4a99a9f",
     "skills/maef-native-development/references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
     "skills/maef-native-development/references/maef-tools.md": "8c8190a82650ea9dd85d64c505b3e000e9bc80a9e7fb919b358a35dfe4fbd171",
-    "skills/maef-native-development/references/progress.md": "35d01b1bc62e7f29c65268684bc00816f7261dd573c72fb1f7ef31fd5f6c437b",
+    "skills/maef-native-development/references/progress.md": "6077ea36030c7f4b6ed69ee14107ef7087ef88690a6c8633f9b1a81cd7754f33",
     "skills/maef-native-development/references/project-bootstrap.md": "1040f2c4ea8598cbdaaea5c0371479913256c9f9cc6cff6bfa3d2f250e04ba8f",
     "skills/maef-native-development/references/startup.md": "d65d76db2d3ea45c7743d498d0b87b1d69acfb905fb0aaaafc2c55bbd655db89"
   },
-  "review_note": "Issue #66 review fix: 统一 blocked 解除状态、限定 verifying 为存在可执行验证，并记录 #59 实际外部依赖为 blocked。"
+  "review_note": "Issue #60/#64：v2当前快照、v1显式备份迁移/安全回退及按required_tests区分历史替代证据；同步实现契约摘要。"
 }

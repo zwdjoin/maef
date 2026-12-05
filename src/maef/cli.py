@@ -58,6 +58,10 @@ def make_parser():
             v.add_argument('--evidence-commit', help='指定归档快照的完整 Git SHA')
             v.add_argument('--pr', type=int, action='append', default=[], help='与 --remote 一起指定需恢复提交列表的 PR')
             v.add_argument('--summary', action='store_true', help='只输出恢复决策所需摘要；详细证据仍可不加此选项读取')
+    v = gs.add_parser('migrate'); v.add_argument('--project', required=True)
+    v.add_argument('--to', type=int, choices=[2], required=True)
+    v.add_argument('--expected-revision', type=int, required=True)
+    v = gs.add_parser('rollback'); v.add_argument('--project', required=True)
 
     contract = sub.add_parser('contract'); cs = contract.add_subparsers(dest='cmd', required=True)
     v = cs.add_parser('validate'); v.add_argument('--path'); v.add_argument('--schema-version')
@@ -118,6 +122,8 @@ def execute(a):
         if a.cmd == 'init': return progress.initialize(a.project, a.project_id)
         if a.cmd == 'record': return progress.record(a.project, a.input, a.expected_revision, a.note)
         if a.cmd == 'check': return progress.check(a.project)
+        if a.cmd == 'migrate': return progress.migrate(a.project, a.to, a.expected_revision)
+        if a.cmd == 'rollback': return progress.rollback(a.project)
         result = progress.recover(a.project, remote=a.remote, evidence_paths=a.evidence_path, pr_numbers=a.pr,
                                   evidence_commit=a.evidence_commit)
         return _progress_recovery_summary(result) if a.summary else result
@@ -264,7 +270,8 @@ def _progress_recovery_summary(result):
         'task_stages': result.get('task_stages', {}),
         'test_results': result.get('test_results', {}),
         'test_evidence': [select(item, ('test_id', 'task_ids', 'result', 'commit', 'artifact',
-                                          'matches_implementation', 'task_comparisons'))
+                                          'matches_implementation', 'task_comparisons', 'required_by',
+                                          'evidence_status', 'superseded_by'))
                           for item in result.get('test_evidence', [])],
         'stale_tests': result.get('stale_tests', []),
         'stale_tasks': result.get('stale_tasks', []),

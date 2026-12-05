@@ -23,6 +23,7 @@ htmlcov/
 *.db-wal
 *.db-shm
 .maef/runtime/
+.maef/progress.v1.backup.json
 .env
 .env.*
 !.env.example
