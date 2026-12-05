@@ -61,3 +61,14 @@
 - `tools/history/verify.py`：退出码 0，`PASS_ORIGINALS_AND_BOUNDARIES`；389 source members、248 physical files、141 bridge aliases；历史运行时未激活。
 - `scripts/verify_environment.py`：退出码 0；TOML、通用项目集成记录、会话捕获、SQLite integrity、feedback import 检查通过；其输出指出 Core v0.1.0 没有正式 JSON Schema validator，亦未验证消费项目或真实 Runner。
 - `git diff --check`：退出码 0。
+
+
+## 合并后发现与修复（Issue #48 follow-up）
+
+PR #51 已按 squash 合并至 main，merge SHA `f6cd840daf8bffe5ee5ac6ab3139c657c740e262`，Issue #46/#48 随 PR 自动关闭。合并后立即以 `maef progress recover --project /private/tmp/maef-p0-46-48 --remote --pr 51` 执行只读探针，退出码1，`mainline_integration` 已确认 PR #51 的 merge SHA 在 main，但选定 HANDOVER/PROJECT_STATUS 的当前一致性仍为 `REFERENCES_MATCH_OR_RESOLVE`，`stale_current_summaries=[]`；这暴露了 squash 合并时文件最新修改 SHA 恰等于 merge SHA 的漏检。该探针未推导正式验收（仍 `UNKNOWN_NOT_INFERRED`）。
+
+因此已重新打开 Issue #48。复核指出，推断未编号的“本PR”有误报风险；不增加这种模糊推断。采用最小流程修复：PR创建后、评审/合并前，在现有交接摘要写明准确PR编号和待评审状态。现有 `_active_summary_pr_status` 逐条将摘要中的具体PR编号与实时GitHub状态及mainline merge SHA匹配。新增真实Git squash回归：同一merge commit修改交接文件，正文明确`PR #51: 待评审与合并`，远端状态为MERGED时，输出`CURRENT_SUMMARY_PR_ALREADY_MERGED`及已核实merge SHA，正式验收仍为未知；不依赖提交祖先是否保留，也不会把“PR #50已合并；本PR待评审”混为同一PR。
+
+同时在现有进度Skill中加入PR编号前置记录规则，在HANDOVER/PROJECT_STATUS记录PR #51实际合入及Issue #48 follow-up状态。没有改变核心对账算法；依靠明确编号将当前摘要绑定到准确PR，避免“本PR”歧义。这样是本轮必要工作流补缺与真实回归，不是为合并结果另开记录PR。
+
+已知本分支针对性命令：`PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src /private/tmp/maef-p0-venv/bin/python -m unittest tests.test_progress.ProgressTests.test_squash_merged_pr_number_in_pending_summary_is_reconciled tests.test_progress.ProgressTests.test_current_summary_older_than_unmentioned_mainline_merge_is_reported tests.test_progress.ProgressTests.test_merged_pr_in_current_summary_is_reconciled_without_inventing_acceptance -v`，退出码0，5项通过；后续完整回归退出码0：`237 passed, 38 subtests passed in 48.62s`；Skill同步检查PASS、同步套件11项通过，历史完整性检查PASS。最终PR/评审/CI仍待执行。
