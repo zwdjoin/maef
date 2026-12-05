@@ -51,7 +51,7 @@
 | `.venv/bin/python scripts/package_skill_plugin.py --output-dir /tmp/maef-issue60-64-skill-package` | 退出0；Skill插件包构建成功，包元数据包含MAEF 0.2.2、实现提交及同步摘要 |
 | `.venv/bin/python -m pip wheel --no-deps --no-build-isolation . -w /tmp/maef-issue60-64-wheel` | 退出0；生成`maef_core-0.2.2-py3-none-any.whl`，142,595 bytes，SHA-256 `b95b6c0765f2254e398456abf8c9715d14b619df6c9127ed062ff5d06fdd973c` |
 
-不运行本地无关全量套件；PR现有7项CI按门禁运行。独立评审、最终head CI、PR与合并数据尚待补充。
+不运行本地无关全量套件。PR #69 已创建，基线为 `35e2940bb276bcc53edfc6f0c6927bd53bc4d021`。初始head `15485ef42dec76357346c698685068bb5c6e5559` 的六个Python矩阵检查（base/contracts × Python 3.11/3.12/3.13）及 `document-contract` 全部成功；独立只读评审无阻断，评审范围和精确SHA见PR评论。由于本次将上述信息补入状态文档，会产生后续head；合并前需对最终head重新确认七项CI并做文档增量复评。PR Merge Commit和Issue关闭状态尚未发生，不据此宣称完成。
 
 ## 效率记录
 

@@ -1,9 +1,9 @@
-## 当前交接（2026-12-05：Issue #60/#64 实现已提交，待PR验收）
+## 当前交接（2026-12-05：Issue #60/#64 PR已建立，最终head待复核）
 
 - 基线：main `35e2940bb276bcc53edfc6f0c6927bd53bc4d021`；开发分支 `codex/feature/60-64-current-state-ledger`；实现提交 `43ffa07049d2ceb657991ceae68dc9c158bf53eb`。请先检查实时GitHub与工作区，不能按旧交接假设PR/CI状态。
 - 已提交的实现涵盖schema v2单快照、v1兼容与显式备份迁移/受保护回退，以及旧测试证据替代判定。版本0.2.2；本地定向测试、Skill同步、环境、wheel和Skill包构建已验证。核心证据在 `quality/reports/issue-60-64/validation.md`。
-- 当前实际状态：实现提交在本地；验证报告还有提交后构建/版本转换记录待提交。尚无已核实的PR、独立评审、GitHub CI、合并或Issue关闭结果。
-- 继续步骤：核对工作区并提交本报告更新；推送分支，创建一个关联#60/#64的PR；基于PR最终head复核独立评审和七项强制CI。满足门禁后使用Merge Commit，确认双父、PR head进入main，再关闭两个Issue并更新交接。
+- 当前实际状态：[PR #69](https://github.com/zwdjoin/maef/pull/69) 已创建。初始head `15485ef42dec76357346c698685068bb5c6e5559` 的七项必需CI成功，独立只读评审无阻断；其结论已在PR评论中注明评审者、范围及精确head。评审不等同于GitHub账户批准。本状态/验证补充将形成更新head，必须重新确认检查和文档增量评审。
+- 继续步骤：提交并推送本次状态与证据更新，在最新head核验七项检查、独立评审和阻断意见；满足门禁后使用Merge Commit，确认双父、PR head进入main，再关闭两个Issue。合并结果在GitHub PR/Issue记录为实时权威，不再创建单纯记录合并结果的PR。
 - 不要自动迁移 `.maef/progress.json` 或消费项目账本；真实MAEF ledger仍保留8项缺失Git对象问题，迁移不改变INVALID结果。性能样本主要显示存储减少，写入时间差异小且受噪声影响。Token使用量未知。
 
 ## 当前交接（2026-12-05：Issue #60/#64 当前账本及证据恢复）
