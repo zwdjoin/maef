@@ -12,7 +12,7 @@
 
 | 命令/检查 | 退出码 | 实际结果 |
 |---|---:|---|
-| `/Users/zwd/work/project/maef/.venv/bin/python -m pytest -q tests/test_progress.py tests/test_maef.py` | 0 | 87 passed，10 subtests passed，37.89 秒。仅运行相关模块，不是全量维护测试。 |
+| `/Users/zwd/work/project/maef/.venv/bin/python -m pytest -q tests/test_progress.py tests/test_maef.py` | 0 | 87 passed，10 subtests passed，32.50 秒。仅运行相关模块，不是全量维护测试；最终文档提交后再次执行，结果相同。 |
 | `scripts/verify_skill_sync.py` | 0 | PASS；包/Skill 版本一致，为 0.2.3。 |
 | `tools/history/verify.py` | 0 | `PASS_ORIGINALS_AND_BOUNDARIES`；历史原件摘要和边界通过。 |
 | `git diff --check`（审计文档落盘前及提交前） | 0 | 无空白错误。最终工作区检查退出 0。 |
