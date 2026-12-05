@@ -1,5 +1,12 @@
 # MAEF 当前交接检查点
 
+## 2026-12-05 独立 ChatGPT 宿主恢复检查点（独立 PR 待审）
+
+实际执行宿主为普通 ChatGPT 聊天，GitHub 连接器对 `zwdjoin/maef` 已读写验证，不是 Codex 会话。固定 main `acacf2a116080f38267d52a9ff43f9bb2ad44878`；#43 为另一独立 Codex 恢复证据的 OPEN PR，不冒称其已合并。本次使用根四入口、REQ-001、FA-T06、既有闭环报告和实时 GitHub PR/CI，完成最新工程/授权/测试历史/验收决策依据恢复；没有重新运行产品测试，也未验证本机其他 Worktree 或未推送提交。
+
+ChatGPT 本次独立核验及限制追加到 `quality/reports/requirement-management-20261205/independent-recovery.md`，需求状态记录追加在 `docs/requirements/README.md` 的 REQ-001；复用原证据，不新设需求/任务编号。FA-T06 已闭环，REQ-001 整体保持 PROPOSED；跨宿主 Skill 自动加载与消费项目端到端验收尚未知。分支 `docs/chatgpt-host-recovery-20261205` 的 PR 尚需审查和核对 CI，未修改产品代码或 main。恢复时优先以本次 GitHub main/PR 实际状态修正下方历史阶段描述，且不得覆盖 #43 未合并成果。
+
+
 ## 2026-12-05 独立 Codex 会话恢复核验（最新）
 
 以 GitHub main `8dd2c85e5e745728d472487e642fab3f27b654e2`（PR #41）为本轮基线，按最小恢复入口独立核对授权、实现、失败/修复、评审、集成和未完成项；未重跑产品测试。FA-T06最小子范围已经实现、验证并集成，历史“尚未修复/未启动/待CI”不再是当前状态；`9689fc6`仅为#39历史合并点。实时核实#41已合并，当前基线Python/Docs CI成功。
