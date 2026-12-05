@@ -1,4 +1,11 @@
-## 当前状态（2026-12-05：Issue #49 提交、评审与 CI 效率改进）
+## 当前状态（2026-12-05：首批 Git 历史、分支和 Issue 状态管理）
+
+- 当前主线为 PR #55 的 Merge Commit `c5180555d1fd233576dd921f258b9a132f379036`，本地与 `origin/main` 同步。PR #55 已关闭 Issue #49；PR body 含合并后 CI 与实际效率数据，未另建记录型 PR。
+- 首批分支 `codex/feature/57-54-56-git-issue-workflow` 整合 #57、#54、#56：为 MAEF 自身仓库规定 Merge Commit 并保留消费项目独立策略；补充类型化短分支命名；采用互斥 GitHub `status:*` Issue 标签。#54/#56/#57 已标记 `in-progress`，#58/#59 标记 `ready`，#60 仍是 `proposed`，第三批开始时仅按用户批准的子范围转为处理中。
+- GitHub 已允许 Merge Commit；本批不更改仓库设置。验收须在 PR 后检查双父合并提交、PR 原始 head 为 main 祖先；Issue 标签要在真实 review/close 流程中检查互斥、保留分类标签及关闭状态。
+- 本地 Skill 同步、文档及实际 Issue 状态验证待执行。详细范围与命令入口见 `quality/reports/issue-54-56-57/validation.md`；本批必须用 Merge Commit 集成后再进入 #58/#59。
+
+## 历史快照（2026-12-05：Issue #49 提交、评审与 CI 效率改进，PR #55 合并前）
 
 - Issue #46 与 #48 均已由 PR #51—#53 的已合入成果关闭；本轮不重复实施。PR #53 已合入 main，当前主线为 `6b4f7ce833e6b0544328530b6c6883592bd2f333`。
 - revision 11 账本未修改。当前克隆非浅克隆；其本地对象库含 `6cb4144`、`b95ce19`，缺少主线外的 `865e79a`、`928af9e`、`ccd649d`。按远端已核实 SHA 在隔离仓库精确获取后，将对象作为临时 alternate 提供给隔离主线副本：`progress check` 为 `VALID`、退出码0；`progress recover` 仍为 `NEEDS_REVALIDATION`、退出码1，原因是多项历史证据提交相对当前 main 已过期，且保留的 `TEST-MAEF-PHASE1-CONSUMER-NEUTRALITY` 原始结果为 `FAIL`。这不是账本格式错误，也不证明产品验收；正式账本与历史 SHA 保持不变。

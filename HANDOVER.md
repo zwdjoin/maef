@@ -1,4 +1,12 @@
-## 当前状态（2026-12-05：Issue #49 效率改进）
+## 当前状态（2026-12-05：首批 Issue #57/#54/#56）
+
+- 主线基线：`c5180555d1fd233576dd921f258b9a132f379036`，本地 `main` 与 `origin/main` 一致且干净。PR #55 Merge Commit 已合入；Issue #49 CLOSED，合并后 Python CI/Docs CI 均成功，PR body 保存最终证据。
+- 当前分支：`codex/feature/57-54-56-git-issue-workflow`，基于上述 main，工作目录 `/Users/zwd/work/project/maef`。临时旧 worktree `/private/tmp/maef-takeover-sidecar-20261129` 指向不存在 gitdir，未动。
+- 开放任务状态：首批 #57/#54/#56 为 `status:in-progress`；第二批 #58/#59 为 `status:ready`；第三批 #60 保持 `status:proposed`，开始时再明确只读/非 schema 变更的获批子范围。五种 `status:*` 标签按 #56 创建，既有分类标签保留。
+- 本批已修改 MAEF 根仓库合并约定、通用 Skill 及状态/验证记录；明确 MAEF PR 使用 Merge Commit，消费项目规则不变；增加分支类型命名及 GitHub Issue 标签使用规则。Skill 同步检查通过，相关 11 项测试通过，docs 约定 9 项文件检查及 diff 检查通过；未重复运行无关产品测试。
+- 下一步：独立复核最终提交，更新 #54/#56/#57 为 review，一个 PR 关联三项；按 Merge Commit 合入后在新克隆验证原始 PR head 的历史可达性、验证 issue 状态转移并关闭三项，再进入已授权 #58/#59。不得重写历史、迁移账本、改分支保护或修改消费项目正式数据。
+
+## 历史快照（2026-12-05：Issue #49 效率改进，PR #55 合并前）
 
 - 基线：分支 `codex/issue-49-ci-review-efficiency`，从 `main` `6b4f7ce833e6b0544328530b6c6883592bd2f333` 创建。PR #51—#53 已合入，Issue #46/#48 均关闭；本轮只处理 #49。
 - 历史账本复核已完成且保持只读：在本地非浅克隆上，revision 11 的两个主线祖先对象可用，三个主线外提交对象本地缺失。用远端已确认的完整 SHA 在 `/private/tmp/maef-ledger-objects.OFfEIS` 精确获取，并在隔离副本 `/private/tmp/maef-ledger-check.nerFPt` 临时挂接对象后，`maef progress check` 返回 `VALID`/0；`progress recover` 返回 `NEEDS_REVALIDATION`/1，因历史测试证据相对当前 head 过期且原始消费者中立性测试记录为 FAIL。未改写账本、SHA 或证据；未执行远端全量历史查询及产品测试。
