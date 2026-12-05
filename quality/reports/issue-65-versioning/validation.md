@@ -28,6 +28,9 @@
 | `scripts/package_skill_plugin.py --commit 44e0a4181a300ff25e97f44b5ba756e51d9352a5 --output-dir /private/tmp/maef-issue65.itJ72o/plugin` | 插件和 Skill 包生成成功，退出码 0 | MAEF/Skill 版本均为 0.2.0；来源提交为该 commit；插件版本包含 commit 与清单摘要。Skill zip 含 9 个文件。产物仅留在临时目录，没有发布。 |
 | 对 wheel 与 Skill zip 作独立元数据读取 | 22 个 wheel Schema；Skill 清单与 `MAEF_VERSION.json` 均为 0.2.0 | 插件 `plugin.json`、来源文件、wheel 元数据、运行时与 CLI 版本相符。 |
 | `git diff --check` | 退出码 0 | 初始代码提交前及验证结果文档更新后均执行通过。 |
+| `gh pr checks 67` | 7/7 必需检查通过 | 结果绑定 PR head `42e83e703e09783ebbd8434e9a327a5363057b19`：base 3.11/3.12/3.13，contracts 3.11/3.12/3.13，document-contract。CI 日志实际显示版本转换任务 PASS，识别 #65 授权的首次升版。 |
+| `gh api repos/zwdjoin/maef/branches/main/protection/required_status_checks` | 退出码 0 | 核实严格保护的七项上下文与上述必需检查一致；本轮未改仓库保护。 |
+| PR #67 独立技术评审评论 | 无阻断意见 | Codex 原生非作者 Reviewer 对 SHA `42e83e703e09783ebbd8434e9a327a5363057b19` 评审；结论与边界已记录在 [PR #67](https://github.com/zwdjoin/maef/pull/67#issuecomment-7435647094)。该评论不是 GitHub 账户正式 Approve。 |
 
 ## 修正的验证调用问题
 
@@ -36,12 +39,11 @@
 - 第一次 wheel 安装探针在 zsh 命令中错误拼接 wheel extras，临时环境没有安装 `maef-core`，分发探针退出码 1。改为明确的 `"${WHEEL_FILE}[contracts]"` 后重新安装，并从源码目录外验证通过。之后一次独立 Schema 计数命令的绝对路径多了 `./`，退出码 127；改正后确认 22 个资源。构建本身、wheel 同步验证及最终分发探针均通过。
 - 已在验证器中把旧的“当前运行时 0.1.0”历史描述改成“历史 Core 基线 0.1.0、当前包元数据版本 0.2.0”，避免版本升级后误报。
 
-## 尚待完成
+## 交付检查点
 
 - [x] 已构建 wheel 并在源码目录外安装验证；具体来源 commit 为 `44e0a4181a300ff25e97f44b5ba756e51d9352a5`。
 - [x] 已从同一提交生成插件与 Skill 包并核对版本/来源元数据；仅为临时验证产物。
 - [x] 验证结果文档更新后 `git diff --check` 退出码 0。
-- [ ] 精确 PR head 的独立评审和七项必需 CI。
-- [ ] 以 Merge Commit 合入后核验原始 PR head 可达，更新本记录、项目状态/交接并关闭 Issue #65。
+- [ ] 评审检查点时 PR #67 尚未合入。合入前必须核验最新 head 的检查和评审；完成后按 GitHub 上的 PR #67 合并记录确认 Merge Commit、原 PR head 可达并关闭 Issue #65。PR 实时状态优先于此检查点。
 
-以上待完成项没有通过以前，不得将 Issue #65 标为完成。
+此处保留的是评审检查点事实；它本身不代表正式版本发布或生产批准。
