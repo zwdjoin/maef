@@ -8,6 +8,8 @@
 `maef progress record --project ROOT --input SNAPSHOT.json --expected-revision N --note TEXT`显式写完整snapshot；原子替换一个文件，旧history完整保留，新修订追加，需非空note和匹配revision。主Agent单点写，合作进程用.maef目录inode flock避免派生锁文件占数据路径；无框架数据库。拒绝时账本不变。
 `maef progress check --project ROOT`和`recover --project ROOT`只读，不初始化目录/数据库，不执行记录中的测试命令或重放外部操作。JSON含exit_code：有效0、证据/关联不一致1、读取/结构错误2。record无效输入抛MAEFError由CLI映射exit2。
 
+`maef progress recover --project ROOT --summary`提供同一次恢复结果的精简JSON展示，保留退出码、记录状态、检查点、任务阶段、测试结果及证据引用、失效项、错误、分支/worktree、可见的远端/主线信息、交接摘要和正式验收未知状态；省略字段由`omitted_detail_sections`列出。该选项不跳过校验、不改变恢复结果或退出码，也不表示证据已被人工复核。遇到未决冲突或需要历史提交/工件细节时，去掉`--summary`读取完整结果，并按需读取对应文件。
+
 `maef progress recover --project ROOT`是跨会话的统一只读恢复入口。即使没有`.maef/progress.json`，也会返回当前仓库、分支/HEAD、脏文件、本地分支、worktree、已缓存远程跟踪分支及其本地 ahead/behind、最近交接/状态记录和项目验收入口；此时状态为`RECOVERY_INFO_ONLY`，不会把“没有账本”解释为“没有成果”。本地 refs 仅是本机缓存，不是实时远程状态；`FETCH_HEAD`时间是仓库级最近fetch时间，无法确定对应remote，也不能证明远端当前值。无 upstream 的提交以已知remote refs为比较基准，字段会明确标注该边界。所有本地和缓存远程开发分支均参与候选扫描；worktree路径需确认属于同一Git common-dir。
 
 只有显式加`--remote`才尝试通过已安装且已认证的`gh`读取 GitHub PR（只读列表查询）。网络、权限或CLI不可用时，本地恢复照常返回，PR状态标为未知；工具不会主动fetch、切分支、改文件、推送、合并、删除或更改账本。远程分支及其他设备上尚未同步的 worktree/提交无法凭空发现，交接引用找不到时也只提示待核对，不证明成果不存在。

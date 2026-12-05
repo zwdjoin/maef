@@ -1,3 +1,11 @@
+## 当前状态（2026-12-05：第一、二批已合入；#60只读恢复摘要实施中）
+
+- 最新 main：PR #62 Merge Commit `0657ca77dec973e3c08b3a55f796fdde02eda157`，两个父提交；PR head `ff781f55ea9201edaad816ff06945a85bb1f1457` 已验证为 main 祖先。PR #61/#62 各七项必需检查通过。PR #62 独立评审无阻断。
+- 第一批 #57/#54/#56 已随 PR #61 合入并关闭。第二批规则已随 PR #62 合入，但 #58/#59 仍 OPEN + `status:blocked`：#58 缺授权撤销/过期/冲突及独立新会话验证；#59 缺两个真实消费项目功能 PR 和新会话验证。消费项目未改。
+- 当前 #60 分支：`codex/feature/60-progress-summary`，基于上述 main；实现提交 `b41e04aacd0c7a1c2dc5b44ec4b5d389d35230ef`、`e7a1a7f23d1488999ec5afdade21ec04c800c077`。仅新增可选 `maef progress recover --summary`，供 Agent 首轮读取恢复摘要；完整恢复检查、状态和退出码保持一致，默认完整输出不变。不改进度账本 Schema、历史记录、业务需求或任务状态。
+- 实际账本 baseline：79,739 bytes、revision 11；账本哈希在测量前后不变。恢复摘要输出由 51,205 bytes 降至 20,804 bytes（59.4%），状态与关键恢复字段一致。`progress check` 实际为 INVALID/1，`recover` 为 NEEDS_REVALIDATION/1；原因是 3 个历史提交对象在非浅克隆对象库中缺失，保留 8 条引用错误，ready_to_resume=false、正式验收未知。详见 `quality/reports/issue-60/validation.md`。
+- #60 的 Schema/迁移/历史重写并未获授权，本轮仅做基线、只读摘要和方案评估。若未来确需改存储格式，须先单独获得决定；当前建议先维持 v1、观察真实使用，不能据本次小样本推导长期增长。
+
 ## 当前状态（2026-12-05：第二批阶段授权与需求追溯）
 
 - 最新 main 是首批 PR #61 的 Merge Commit `65e58ef6a7220240e0430978fdf6f9cf7c3a6417`，原 PR head `c94fb70eb27d37e0ccdf7f8e6cb6d2ffd81e8f22` 已验证为其祖先；主线 CI 成功。

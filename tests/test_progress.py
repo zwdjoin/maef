@@ -11,6 +11,7 @@ import unittest
 from unittest.mock import patch
 
 from maef import progress
+from maef.cli import _progress_recovery_summary
 from maef.common import MAEFError
 
 SOURCE = Path(__file__).resolve().parents[1] / 'src'
@@ -98,6 +99,60 @@ class ProgressTests(unittest.TestCase):
         self.assertTrue(data['ready_to_resume'])
         self.assertIn('Independent review', p.stdout)
         self.assertFalse(list(self.root.rglob('*.sqlite3')))
+
+    def test_recover_summary_preserves_decision_facts_and_is_read_only(self):
+        self.initialize()
+        self.assertEqual(self.record(self.snapshot())['exit_code'], 0)
+        self.write('HANDOVER.md', '## 当前交接摘要\n<!-- maef:current -->\n\n下一步：继续验证。\n')
+        before = self.filesystem()
+        env = dict(os.environ, PYTHONPATH=str(SOURCE), PYTHONDONTWRITEBYTECODE='1')
+        command = [sys.executable, '-m', 'maef', 'progress', 'recover', '--project', str(self.root)]
+        full = subprocess.run(command, env=env, text=True, capture_output=True, timeout=15)
+        summary = subprocess.run(command + ['--summary'], env=env, text=True, capture_output=True, timeout=15)
+        self.assertEqual(full.returncode, 0, (full.stdout, full.stderr))
+        self.assertEqual(summary.returncode, full.returncode, (summary.stdout, summary.stderr))
+        full_data, summary_data = json.loads(full.stdout), json.loads(summary.stdout)
+        for field in ('status', 'exit_code', 'revision', 'current_head', 'checkpoint', 'task_stages',
+                      'test_results', 'test_evidence', 'issues', 'progress_ledger', 'stale_tasks',
+                      'formal_acceptance', 'revalidation_required', 'ready_to_resume', 'next_action'):
+            self.assertEqual(summary_data[field], full_data[field], field)
+        self.assertEqual(summary_data['detail_level'], 'summary')
+        self.assertEqual(summary_data['handover']['latest']['path'], 'HANDOVER.md')
+        self.assertEqual(summary_data['handover']['latest']['section'], '当前交接摘要')
+        self.assertIn('remote_sync.pr_commit_history', summary_data['omitted_detail_sections'])
+        self.assertNotIn('pr_commit_history', summary_data['remote_sync'])
+        self.assertLess(len(summary.stdout.encode()), len(full.stdout.encode()))
+        self.assertEqual(self.filesystem(), before)
+
+    def test_recovery_summary_keeps_pr_head_bound_check_statuses(self):
+        result = {
+            'remote_sync': {
+                'pull_requests': [{
+                    'number': 7, 'title': 'Feature', 'state': 'OPEN', 'headRefOid': 'a' * 40,
+                    'baseRefName': 'main', 'mergeCommit': None, 'mergedAt': None,
+                    'statusCheckRollup': [{'__typename': 'CheckRun', 'name': 'base (3.11)',
+                                           'status': 'COMPLETED', 'conclusion': 'SUCCESS',
+                                           'detailsUrl': 'https://example.invalid/check'}],
+                    'ci_evidence': {'head_commit': 'a' * 40, 'status': 'REPORTED',
+                                    'checks': [{'name': 'base (3.11)'}]},
+                }, {
+                    'number': 8, 'title': 'Waiting', 'state': 'OPEN', 'headRefOid': 'b' * 40,
+                    'baseRefName': 'main', 'mergeCommit': None, 'mergedAt': None,
+                    'statusCheckRollup': [],
+                    'ci_evidence': {'head_commit': 'b' * 40, 'status': 'UNKNOWN', 'checks': []},
+                }],
+            },
+            'handover': {'latest': None},
+        }
+        summary = _progress_recovery_summary(result)
+        pr = summary['remote_sync']['pull_requests'][0]
+        self.assertEqual(pr['headRefOid'], 'a' * 40)
+        self.assertEqual(pr['ci_evidence'], {'head_commit': 'a' * 40, 'status': 'REPORTED', 'check_count': 1})
+        self.assertEqual(pr['checks'][0]['conclusion'], 'SUCCESS')
+        no_checks = summary['remote_sync']['pull_requests'][1]
+        self.assertEqual(no_checks['headRefOid'], 'b' * 40)
+        self.assertEqual(no_checks['ci_evidence'], {'head_commit': 'b' * 40, 'status': 'UNKNOWN', 'check_count': 0})
+        self.assertEqual(no_checks['checks'], [])
 
     def test_not_run_and_old_commit_cannot_complete_new_implementation(self):
         self.initialize()
