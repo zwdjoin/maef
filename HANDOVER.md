@@ -1,4 +1,12 @@
-## 当前状态（2026-12-05：Issue #46/#48 修复与恢复检查）
+## 当前状态（2026-12-05：Issue #49 效率改进）
+
+- 基线：分支 `codex/issue-49-ci-review-efficiency`，从 `main` `6b4f7ce833e6b0544328530b6c6883592bd2f333` 创建。PR #51—#53 已合入，Issue #46/#48 均关闭；本轮只处理 #49。
+- 历史账本复核已完成且保持只读：在本地非浅克隆上，revision 11 的两个主线祖先对象可用，三个主线外提交对象本地缺失。用远端已确认的完整 SHA 在 `/private/tmp/maef-ledger-objects.OFfEIS` 精确获取，并在隔离副本 `/private/tmp/maef-ledger-check.nerFPt` 临时挂接对象后，`maef progress check` 返回 `VALID`/0；`progress recover` 返回 `NEEDS_REVALIDATION`/1，因历史测试证据相对当前 head 过期且原始消费者中立性测试记录为 FAIL。未改写账本、SHA 或证据；未执行远端全量历史查询及产品测试。
+- #49 实施范围：避免 feature push 与 PR 对同一变更重复跑 CI；保留 main push 集成验证、pull_request 检查和七项必需状态；为新提交启用同一 PR 内旧工作流运行的取消；补充 Skill 的文档自检、普通代码针对性评审、Skill/依赖/核心变更验证深度、head 增量复评和证据/轮询节制规则。本地 YAML/触发/并发/检查矩阵断言通过，Skill 同步 11 项通过，文档必需文件检查及 diff 检查通过；Reviewer 对基线工作树首轮只读检查无阻断。提交后仍须绑定最终 SHA 复评，并等待 PR 的七项 CI 实际结果。
+- 效率基线来自 PR #51—#53：3个PR、4次独立评审、18次工作流运行、63项必需检查、约65分钟证据跨度、0次额外用户介入；Token 未知。工作流与状态检查配置、实际命令及结果统一记录在 `quality/reports/issue-49-efficiency/validation.md`。
+- 下一步：更新准确验证记录并提交；推送分支并创建单一 PR；在最终 head 上完成独立评审、等待七项 CI 通过，按既有授权合并并关闭 #49。不得改分支保护或 `.maef/progress.json`。
+
+## 历史快照（2026-12-05：Issue #46/#48 修复与恢复检查，PR #53 合并前）
 
 - PR #51 已合入 `main`（2026-12-05 squash；merge SHA `f6cd840daf8bffe5ee5ac6ab3139c657c740e262`），完成 #46 过期 VERIFYING 任务安全恢复，并首次补充 #48 实时 PR/主线/验收状态分离。PR #52 已合入 `main`（2026-12-05 squash；merge SHA `ae4cd0f5afe4db94ce282c9a4ba5da1926621917`），补充评审前记录准确 PR 编号和真实 squash 场景验证。#46 已关闭；#48 因合并后发现 HANDOVER 重复当前标题造成恢复不确定而重新打开。
 - 两批的最终 head 均通过仓库7项必需检查，独立复核无阻断。合并后主线 MAEF Python CI 与 Docs CI均成功。当前完整维护测试为237 passed、38 subtests；Skill同步检查及11项同步测试通过；历史资产完整性检查通过。
