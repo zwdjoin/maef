@@ -1,5 +1,12 @@
 # MAEF 项目状态
 
+## 2026-12-05 独立 Codex 会话恢复核验（最新）
+
+以 GitHub main `8dd2c85e5e745728d472487e642fab3f27b654e2`（PR #41）为本轮基线，按最小恢复入口独立核对授权、实现、失败/修复、评审、集成和未完成项；未重跑产品测试。FA-T06最小子范围已经实现、验证并集成，历史“尚未修复/未启动/待CI”不再是当前状态；`9689fc6`仅为#39历史合并点。实时核实#41已合并，当前基线Python/Docs CI成功。
+
+本次仅完成独立Codex工程状态与证据恢复，不能冒称独立ChatGPT宿主试验或需求验收。REQ-001整体保持PROPOSED；独立ChatGPT最新工程闭环核验、验收决策恢复、跨宿主/真实项目应用仍未证明。详情、命令/退出码、状态冲突及下一步见 `quality/reports/requirement-management-20261205/independent-recovery.md`。本次在 `codex/independent-recovery-20261205` 经独立PR保存，主线集成待PR审查；历史段落保留为阶段记录。
+
+
 ## 2026-12-05 FA-T06 Worktree 恢复闭环（主线已集成，新会话核验待做）
 
 PR #39 复用用户批准的 FA-T06 并已合入 main。原失败在基线复现；最小修改仅规范化测试路径比较，覆盖 clean/dirty 链接 worktree、分支/HEAD/路径/ahead=1 和恢复前后状态不变。最终实现提交 `026a25fdd9dd87813ddb458640915c6c4ff956bb` 的定向、进度和全量测试均通过；独立Reviewer复核实现及最终PR head `605613e91e22c3f7ebda489f2f4c7cc2fd3040fc`，无阻断。PR七项检查和合并后主线 Python/Docs CI全部成功。PR合并提交及当前main均为 `9689fc60bc71778252fecabd9a401ef37e66ae43`。本次未改运行时代码、Skill、Schema、消费项目或产品数据。命令、失败和修复输出见 `quality/reports/requirement-management-20261205/fa-t06-closure.md`、`final-validation.txt`；GitHub检查快照见 `github-integration.json`。待独立ChatGPT新会话仅按恢复入口核对工程/授权/证据，REQ-001整体仍PROPOSED。

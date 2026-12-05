@@ -122,3 +122,7 @@
 ### REQ-001 真实研发闭环试点授权
 
 用户已明确批准既有 FA-T06 的最小 Worktree 测试路径规范化修复及直接回归、持续记录与集成验证。具体授权和验收见 [FA-T06](../../management/tasks/DEVLOOP-001-实施与验收计划.md)。PR #39 head `605613e91e22c3f7ebda489f2f4c7cc2fd3040fc` 已合入 main，merge commit `9689fc60bc71778252fecabd9a401ef37e66ae43`；PR必需检查、合并后CI及独立技术复核均通过。最终实现的定向和全量本地测试通过。验证证据见[报告](../../quality/reports/requirement-management-20261205/fa-t06-closure.md)与GitHub快照。独立新ChatGPT会话恢复核验仍待执行；REQ-001整体保持PROPOSED，不扩展至运行时重构或消费项目。
+
+### REQ-001 独立Codex工程恢复核验（2026-12-05）
+
+本轮仅按GitHub仓库完成最新工程状态、FA-T06授权及失败/修复/评审/集成证据恢复，未重跑产品测试。FA-T06最小子范围已闭环；上文“worktree仍有基线失败/Codex闭环待验证”等历史快照由此局部更新，不扩大到完整需求。独立ChatGPT宿主最新工程核验、验收决策及跨宿主真实应用仍未证明；REQ-001整体仍PROPOSED。报告：[独立恢复核验](../../quality/reports/requirement-management-20261205/independent-recovery.md)。本次仅记录验证事实，不新增需求、任务或批准。
