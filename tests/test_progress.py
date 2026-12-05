@@ -135,6 +135,11 @@ class ProgressTests(unittest.TestCase):
                                            'detailsUrl': 'https://example.invalid/check'}],
                     'ci_evidence': {'head_commit': 'a' * 40, 'status': 'REPORTED',
                                     'checks': [{'name': 'base (3.11)'}]},
+                }, {
+                    'number': 8, 'title': 'Waiting', 'state': 'OPEN', 'headRefOid': 'b' * 40,
+                    'baseRefName': 'main', 'mergeCommit': None, 'mergedAt': None,
+                    'statusCheckRollup': [],
+                    'ci_evidence': {'head_commit': 'b' * 40, 'status': 'UNKNOWN', 'checks': []},
                 }],
             },
             'handover': {'latest': None},
@@ -144,6 +149,10 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(pr['headRefOid'], 'a' * 40)
         self.assertEqual(pr['ci_evidence'], {'head_commit': 'a' * 40, 'status': 'REPORTED', 'check_count': 1})
         self.assertEqual(pr['checks'][0]['conclusion'], 'SUCCESS')
+        no_checks = summary['remote_sync']['pull_requests'][1]
+        self.assertEqual(no_checks['headRefOid'], 'b' * 40)
+        self.assertEqual(no_checks['ci_evidence'], {'head_commit': 'b' * 40, 'status': 'UNKNOWN', 'check_count': 0})
+        self.assertEqual(no_checks['checks'], [])
 
     def test_not_run_and_old_commit_cannot_complete_new_implementation(self):
         self.initialize()
