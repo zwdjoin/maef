@@ -29,29 +29,30 @@ Progress Recovery 审计的 13 个隔离场景发现：缺少 `verification_inpu
 
 Task Record 增加由 MAEF 写入路径维护的 `verification_revision` 非负整数，作为证据适用性相关任务内容的单调修订号。新任务从 0 开始；v1/v2/v3 旧任务缺字段时读取为 legacy 修订 0，不改写其历史文件。通过受支持写入命令改变以下验证基准时，修订号递增且不得回退：任务标题、需求关联、依赖、实现提交、所需测试、`verification_inputs` 的存在状态或内容。仅阶段、负责人、运行标识或允许写入路径等非验证基准字段变化不递增该号。
 
-写入命令根据前一份受信任记录与新值计算修订号，不接受调用方降低或伪造计数。v1 保留旧 history；v2/v3 保留现有当前状态布局。没有修订历史的旧记录不能被补造为“过去从未变更”。
+写入命令在现有本地锁内读取当前权威记录、比较当前值与候选值，并由工具覆盖调用方提交的计数：新任务从0开始；验证基准未变则保留当前号，变化则当前号加1。v1 保留旧 history；v2/v3 保留现有当前状态布局。此保证限于 MAEF 支持的写入路径；手工编辑、直接改文件或跨 worktree/设备并发不受保护。没有修订历史的旧记录按当前已读内容建立新的 legacy 基线，不能声称证明了功能上线前从未发生过修改。新测试只绑定此后实际读取的当前记录。
 
 ### 3. 不可变 Test Record 快照
 
-每条通过受支持写入命令新建的 Test Record 都包含 `test_contract_version: 1` 和 create-only 的 `evidence_snapshot`。对每个关联任务记录：
+每条通过受支持写入命令新建的 Test Record 都包含 `test_contract_version: 1` 和 create-only 的 `evidence_snapshot`。完整结构为：
 
-- `task_revision`：v3 的实际 Task Record revision；v1/v2 的实际 ledger revision 与任务内容 SHA-256 组成的 legacy 引用，不伪称旧格式原生具有任务级 revision。
-- `verification_revision`。
-- 派生的 `verification_inputs_state`、精确声明值（未声明时为 null）及包含状态的规范化 SHA-256。
-- 证据适用性基准摘要：由标题、需求关联、依赖、实现提交、所需测试和输入声明状态/内容按固定 JSON 编码计算。
+- 顶层 `schema_version: 1`、`source_commit`（必须等于 Test Record 的 `commit`）及 `tasks` 映射。
+- 每个 task 项包含 task ID、`task_revision`（v3 的实际任务文件 revision；v1/v2 的 `ledger_revision` 与该 task 规范化内容 SHA-256 的 legacy 引用）、`verification_revision`、`verification_inputs_state`、`verification_inputs`（NOT_DECLARED/UNKNOWN 为 null，显式空声明为 `[]`）、`verification_inputs_sha256`、`verification_basis_sha256` 及 `dependencies` 映射。
+- `dependencies` 对每个直接上游任务记录当时的 task revision token、verification revision、实现提交与摘要；这仅绑定账本显式声明的任务依赖，不声称是完整代码依赖图。
+- `verification_basis_sha256`按固定 JSON 编码对 title、change_ids、dependencies、implementation_commit、required_tests 及输入声明状态/内容计算；阶段、owner、run_id、allowed_paths不在摘要内。
+- `test_contract_version`使用 MAEF 定义的整数常量；外层 Test Record 的 `commit` 是运行代码提交的权威字段，快照中的 `source_commit` 仅冗余绑定并必须相等。
 
 已有 Test Record 的 `result`、被测 `commit`、artifact 引用和内容保持不变。历史记录缺快照时不合成快照；原始 PASS 仍是 PASS，但适用性为 `UNKNOWN_NEEDS_REVIEW`。同一测试重新执行必须使用新的 Test ID，旧记录不可替换。
 
-测试记录入口在保存时从当前权威任务记录生成快照，拒绝输入方提供或覆盖 `evidence_snapshot`。v3 保存到现有独立 Test Record；v1/v2 在现有完整快照中添加字段，不改变其显式迁移要求。
+测试记录入口在保存时从当前权威任务记录及其直接依赖生成快照，拒绝输入方提供或覆盖 `evidence_snapshot`。v3 保存到现有独立 Test Record；v1/v2 在现有完整快照中添加字段，不改变其显式迁移要求。`verification_inputs: []` 是向后兼容的新增合法值；所有 schema 的读取及写入校验统一允许空数组，字段缺失仍保持 NOT_DECLARED。旧记录不会被重写。
 
 ### 4. 恢复时的适用性
 
 - Test Record 的 PASS/FAIL/NOT_RUN 是原始执行事实；`CURRENT`、`STALE`、`UNKNOWN_NEEDS_REVIEW`、`NEEDS_REVALIDATION` 是派生适用性，二者不得混写。
-- 新证据只有在执行提交仍匹配任务实现、快照版本/验证修订仍匹配、输入声明可确认、且从测试提交到当前 HEAD/工作区的变化不命中**快照中的原始输入模式**时，才可判为 `CURRENT`。
-- 验证修订变化使旧证据保持 `STALE`；后续将声明改回原值也不能使旧修订 PASS 重新有效。
-- 输入声明缺失或来源不可核实时为 `UNKNOWN_NEEDS_REVIEW`；明确空声明与未声明不同。
-- 无关文档变化按被测证据快照中的声明范围判断，不自动使所有测试失效。
-- 源提交、测试契约版本或上游依赖发生变化时，相关证据按已知影响标为 `STALE`；若关系或对象无法确认则为 `UNKNOWN_NEEDS_REVIEW`。上游变化沿现有依赖图传播，不引入新数据库或完整代码依赖分析。
+- 适用性按以下确定顺序判定：记录/快照/测试契约版本不可读或不支持、Git差异不可读、快照缺失 → `UNKNOWN_NEEDS_REVIEW`；测试提交与任务快照提交不匹配、当前实现提交变化、验证修订变化、可确认的直接依赖修订变化、或变化命中快照输入 → `STALE`；输入状态为 `NOT_DECLARED` 或 `UNKNOWN` → `UNKNOWN_NEEDS_REVIEW`；输入为 `DECLARED_EMPTY` 或 `DECLARED` 且前述条件均未命中 → `CURRENT`。
+- 验证修订变化使旧证据保持 `STALE`；后续将声明改回原值也不能使旧修订 PASS 重新有效。task 普通阶段更新不改变验证修订，不造成循环要求重跑。
+- 明确空声明与未声明不同；`DECLARED_EMPTY` 允许新记录但不把 Git 不可读解释为无变化。
+- 无关文档变化按被测证据快照中的声明范围判断，不自动使所有测试失效；声明完整性未经项目维护者确认时，不得把该派生状态视为需求或产品验收。
+- 测试契约版本变化、当前任务实现提交变化或已记录的直接上游任务修订变化时，相关证据为 `STALE`；依赖记录/对象无法读取时为 `UNKNOWN_NEEDS_REVIEW`。现有依赖 DAG 只传播明确 task dependency，不提供代码级传递依赖分析。
 - 历史 PASS 不改成 FAIL。证据失效只改变适用性状态，并要求复核/重新运行。
 
 ### 5. 兼容与迁移

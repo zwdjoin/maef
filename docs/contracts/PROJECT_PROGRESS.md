@@ -40,7 +40,9 @@ changes/tasks/tests不可删除旧ID；v1修改状态时保留旧完整快照，
 
 测试记录保留原始 result、commit 和 artifact 引用。`allowed_paths`只表达任务可写范围，不参与测试适用性判断。`verification_inputs`表达任务直接依赖的验证输入，不是代码依赖图；状态由字段唯一派生：缺字段为`NOT_DECLARED`、`[]`为`DECLARED_EMPTY`、非空安全路径模式列表为`DECLARED`，无法读取/解析/确认来源为`UNKNOWN`。`NOT_DECLARED`和`UNKNOWN`不能直接判为`CURRENT`。明确空声明只表示没有外部输入声明，仍须检查测试提交、结果及其他适用性依据。MAEF不证明声明完整，也不认证审批主体；任务设计者及项目评审须确认它覆盖批准需求、接口和验收的直接输入。
 
-每条新建 Test Record 由写入工具生成不可变`evidence_snapshot`并记录`test_contract_version`。快照绑定每个关联任务的实际 Task Revision（v3）或 legacy ledger revision 与任务内容摘要（v1/v2）、单调`verification_revision`、输入声明状态/原值/摘要及验证基准摘要。后续验证基准变化会递增该修订号；旧证据保持失效，即使声明后来改回旧值也不能重新 CURRENT。恢复依据快照中的原始输入模式检查测试提交之后的变化，不以当前任务缩窄后的声明追溯扩大旧测试范围。
+每条新建 Test Record 由写入工具生成不可变`evidence_snapshot`并记录`test_contract_version: 1`。结构为`{schema_version:1, source_commit, tasks:{TASK-ID:{task_revision, verification_revision, verification_inputs_state, verification_inputs, verification_inputs_sha256, verification_basis_sha256, dependencies}}}`。`source_commit`必须等于原始Test Record的`commit`。`task_revision`在v3是实际task文件revision；v1/v2是实际ledger revision与该task规范化SHA-256的legacy引用，不伪称旧格式具有任务级revision。`dependencies`逐个绑定账本直接依赖任务当时的revision token、verification revision、实现SHA和内容摘要；只表示显式任务依赖，不是代码依赖图。输入摘要包括状态和值，故缺字段、空数组和非空数组摘要不同。验证基准摘要由title、change_ids、dependencies、implementation_commit、required_tests及输入声明构成。v3 task普通阶段更新可增加Task Revision但不递增`verification_revision`。
+
+后续验证基准变化会递增`verification_revision`；旧证据保持失效，即使声明后来改回旧值也不能重新 CURRENT。v1/v2/v3受支持写入路径在锁内读取当前权威记录、按当前值计算修订号并覆盖调用方提供的计数；v1/v2旧记录缺字段按0建立当前legacy基线，不声称证明上线前历史。此保证不覆盖手工改文件或跨worktree/设备并发。恢复依据快照中的原始输入模式检查测试提交之后的变化，不以当前任务缩窄后的声明追溯扩大旧测试范围。
 
 历史 Test Record 无快照时保留原始 PASS/FAIL/NOT_RUN、提交及 artifact，不合成历史快照；适用性为`UNKNOWN_NEEDS_REVIEW`，PASS不得改写为FAIL。重跑必须创建新的 Test ID。`STALE`、`UNKNOWN_NEEDS_REVIEW`和`NEEDS_REVALIDATION`是适用性结论，不覆盖原始执行结果。代码、测试契约或上游依赖变化按快照及现有依赖图传播；无关文档变化不自动使全部证据失效。Git差异不可读取或关系来源无法确认时为UNKNOWN。任务阶段（包括DONE）、测试原始结果、测试适用性、PR集成和正式验收分别输出，recover不改写这些事实。
 
@@ -48,15 +50,17 @@ recover按`task.required_tests`判断当前要求的测试：原始FAIL始终列
 
 ## 输入声明修订与测试快照 v1
 
-`verification_revision`由受支持的写入入口维护。验证基准由任务title、change_ids、dependencies、implementation_commit、required_tests及`verification_inputs`的存在状态和值构成。新建任务缺字段时按0初始化；基准变化时递增，基准未变时保持；用户输入的值不得使它回退或绕过递增。阶段、owner、run_id、allowed_paths等非基准变化不递增。v1追加、v2整体快照更新及v3 task-record均遵循相同语义。
+`verification_revision`由受支持的写入入口维护。验证基准由任务title、change_ids、dependencies、implementation_commit、required_tests及`verification_inputs`的存在状态和值构成。新建任务缺字段时按0初始化；基准变化时递增，基准未变时保持；用户输入的值由工具重新计算覆盖，不得使它回退或绕过递增。阶段、owner、run_id、allowed_paths等非基准变化不递增。v1追加、v2整体快照更新及v3 task-record均遵循相同语义。手工改账本及跨worktree/设备并发不在单调保证范围内。
 
-新Test Record包含`test_contract_version: 1`及`evidence_snapshot: {schema_version: 1, tasks: {...}}`。每个关联task的快照记录`task_revision`（v3 task文件revision；v1/v2 ledger revision与该task规范化SHA-256）、`verification_revision`、`verification_inputs_state`、声明值、声明摘要及验证基准摘要。摘要使用MAEF固定JSON编码和SHA-256。`test-record`从当时读取的权威Task Record生成快照；调用方不得提交或替换该快照。重复执行必须创建新test ID。
+新Test Record包含`test_contract_version: 1`及`evidence_snapshot: {schema_version:1, source_commit, tasks:{TASK-ID:{task_revision, verification_revision, verification_inputs_state, verification_inputs, verification_inputs_sha256, verification_basis_sha256, dependencies}}}`。`source_commit`必须等于外层Test Record的`commit`。每个关联task的`task_revision`为v3实际task文件revision，或v1/v2实际ledger revision与该task规范化SHA-256组成的legacy引用；不声称旧格式有任务级revision。`dependencies`逐个绑定当前账本显式上游任务的revision token、verification revision、实现SHA和内容摘要，不是代码依赖图。输入摘要将状态和值一起计算，确保缺字段、空数组和非空数组不同。验证基准摘要由title、change_ids、dependencies、implementation_commit、required_tests和输入声明状态/值组成。摘要使用固定JSON编码及SHA-256。`test-record`从当时读取的权威Task Record及直接依赖生成快照；调用方不得提交或替换快照。重复执行必须创建新test ID。
 
-历史Test Record没有快照时保持原始内容，recover只将其适用性标为`UNKNOWN_NEEDS_REVIEW`；不得推导缺失revision/输入摘要。对新快照，recover用快照而非当前声明判断测试commit至HEAD/工作区的变化；验证修订不同则`STALE`，输入状态为`NOT_DECLARED`或`UNKNOWN`则`UNKNOWN_NEEDS_REVIEW`。因此将声明缩窄或改回旧值都不能复活旧PASS。`DECLARED_EMPTY`与`NOT_DECLARED`保持不同语义；空声明仍要求测试commit与实现commit相符。失败及历史PASS的原始结果不改写。
+历史Test Record没有快照时保持原始内容，recover只将其适用性标为`UNKNOWN_NEEDS_REVIEW`；不得推导缺失revision/输入摘要。适用性判断固定顺序：快照/记录不可读或缺少、测试契约版本未知、Git差异不可读、依赖无法读取 → `UNKNOWN_NEEDS_REVIEW`；测试commit不等于快照source commit、当前任务实现commit变化、验证修订变化、已绑定依赖修订变化或快照模式命中路径 → `STALE`；输入状态为`NOT_DECLARED`或`UNKNOWN` → `UNKNOWN_NEEDS_REVIEW`；状态为`DECLARED_EMPTY`或`DECLARED`且以上均未命中 → `CURRENT`。因此将声明缩窄或改回旧值都不能复活旧PASS。空声明仍要求测试commit、任务实现commit和快照source commit相符。失败及历史PASS的原始结果不改写。
 
 该快照是确定性适用性元数据，不是密码学签名或测试执行的远程证明；它不改变项目授权或正式验收规则。
 
 ## 恢复与主Agent约定
+
+适用性决策顺序：缺少声明（`NOT_DECLARED`）或来源未知（`UNKNOWN`）一律`UNKNOWN_NEEDS_REVIEW`，即使工作区无变化；无快照历史测试同样UNKNOWN。快照、证据、受支持测试契约版本、Git差异或依赖无法读取时UNKNOWN。测试commit与快照source commit不匹配、当前任务实现commit变化、verification revision变化、直接依赖修订变化或快照输入模式命中路径时`STALE`。只有声明状态为`DECLARED_EMPTY`或`DECLARED`且上述不确定/失效条件均未发生，才能为`CURRENT`。空声明与字段缺失不能合并；任何适用性判断都不改写原始PASS/FAIL。
 
 check核对当前snapshot结构、引用、提交和证据；v1还校验整段旧history和保留关系。recover额外读取当前HEAD/工作区，不写入；输出任务阶段、任务验证状态、原始测试结果、证据适用性、checkpoint下一步和blockers。对每个已有implementation_commit的task，用git diff --name-only实现SHA→当前HEAD及工作区变动，与可选`verification_inputs`模式匹配；命中已声明输入则标`STALE`，未命中则为`CURRENT`，存在变化但缺少声明或Git差异不可读则为`UNKNOWN_NEEDS_REVIEW`。`allowed_paths`不参与此判定。元数据单独提交不自动作废有效证据；无checkpoint必须标明不能恢复，不假造下一步。recover的所有错误响应（含结构或读取错误2）都须显式ready_to_resume=false、revalidation_required=true。任何缺失/篡改证据或未解决stale/unknown均不应报告可直接继续；ready_to_resume仅表示记录/工作区一致，不构成执行授权。
 
