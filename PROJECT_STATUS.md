@@ -1,12 +1,12 @@
 ## 当前状态（2026-12-06：v0.3.0 状态架构审计待评审）
 <!-- maef:current -->
 
-- 基线 `main` / `origin/main`：`e760a89e274a881ca820599bb57a066dc2cb0ce4`，MAEF 0.2.3；审计分支 `codex/audit-v03-state-architecture`。审计 Issue #73：<https://github.com/zwdjoin/maef/issues/73>。
+- 审计基线 `main` / `origin/main`：`e760a89e274a881ca820599bb57a066dc2cb0ce4`，MAEF 0.2.3；PR #76 分支按授权更新至 0.2.4，待集成。审计分支 `codex/audit-v03-state-architecture`。审计 Issue #73：<https://github.com/zwdjoin/maef/issues/73>。
 - 已完成源码与契约审计、IMU revision 60 隔离只读重放、整份 JSON / 分任务 JSON / SQLite 对照、进程中断/fencing 和 Git worktree/ref 探针。审计与实验报告、候选 ADR、实施计划及机器结果见 `docs/research/V0.3.0-状态管理架构审计.md` 和 `quality/reports/v0.3.0-state-audit/`。
-- 相关 MAEF 测试 87 passed、10 subtests；Skill 同步、历史原件边界检查及隔离环境版本检查通过。没有改运行时代码、Schema、正式版本或 IMU 正式数据。完整命令、失败夹具和边界见 `quality/reports/v0.3.0-state-audit/validation.md`。
+- 相关 MAEF 测试 87 passed、10 subtests；Skill 同步、历史原件边界检查及隔离 wheel 版本检查通过。没有改运行时代码、Schema或 IMU 正式数据。PR #76 按用户授权将补丁版本从 0.2.3 升至 0.2.4，不发布标签或软件包。完整命令、失败夹具和边界见 `quality/reports/v0.3.0-state-audit/validation.md`。
 - `ADR-STATE-003` 仍为 `PROPOSED`。未批准 v0.3.0 存储选择、迁移、代码实施或发布。
-- 当前已知门禁冲突：任务禁止改正式版本号，但 MAEF PR 版本策略要求每个有变更 PR 递增 patch。保持两条原规则，不绕过版本检查；PR 检查若因此失败须保持待处理并请用户裁决。
-- PR #76 为 draft 且未合并；独立技术复核意见无阻断，但没有 GitHub review。当前 head `b13eeb0582e3ad7c5ef992fc79dff973b169d31f` 的文档检查及 contracts 三个版本通过；base 3.12 的“Changed PR increments patch version”失败，base 3.11/3.13 因矩阵 fail-fast 取消。原因是本任务要求保持 0.2.3，而仓库规则要求每个变更 PR 补丁递增。保持当前 draft，不绕过、不合并；下一步需用户决定是否放宽本轮版本限制并授权0.2.4，或保留冲突并关闭/搁置评审。
+- 版本转换须在提交后以 `origin/main` 与 PR head 实测；用户已在 PR #76 授权由 0.2.3 升至 0.2.4，以满足每个变更 PR 增递一次 patch 的规则。
+- PR #76 中已按 Issue #73 最新用户授权将版本由 0.2.3 提升至 0.2.4；版本清单已同步，隔离 wheel 元数据/Skill/CLI 校验通过。待提交后重跑版本转换检查、最终 head CI 和独立复核；未发布标签或软件包。
 
 ## 当前状态（2026-12-05：Issue #60/#64 已提交PR，当前head重新验收中）
 

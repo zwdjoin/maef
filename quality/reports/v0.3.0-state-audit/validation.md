@@ -4,7 +4,7 @@
 
 - MAEF 审计分支：`codex/audit-v03-state-architecture`
 - 基线：`main` / `origin/main` `e760a89e274a881ca820599bb57a066dc2cb0ce4`
-- 正式包版本：`0.2.3`
+- 审计运行时基线版本：`0.2.3`；PR #76 按后续用户授权更新为 `0.2.4`。
 - 本记录只覆盖审计材料及隔离实验；MAEF runtime、Schema、正式版本和 IMU 正式工作区均未改。
 - 真实 IMU 样本为完整隔离克隆，源账本/PR 证据的 SHA 与摘要见 `imu-r60-replay-summary.json`；无真实硬件测试。
 
@@ -13,12 +13,13 @@
 | 命令/检查 | 退出码 | 实际结果 |
 |---|---:|---|
 | `/Users/zwd/work/project/maef/.venv/bin/python -m pytest -q tests/test_progress.py tests/test_maef.py` | 0 | 87 passed，10 subtests passed，32.50 秒。仅运行相关模块，不是全量维护测试；最终文档提交后再次执行，结果相同。 |
-| `scripts/verify_skill_sync.py` | 0 | PASS；包/Skill 版本一致，为 0.2.3。 |
+| `scripts/verify_skill_sync.py --refresh --review-note ...`；随后 `scripts/verify_skill_sync.py` | 0 | PASS；pyproject、运行时版本和同步清单一致，为 0.2.4。 |
 | `tools/history/verify.py` | 0 | `PASS_ORIGINALS_AND_BOUNDARIES`；历史原件摘要和边界通过。 |
 | `git diff --check`（审计文档落盘前及提交前） | 0 | 无空白错误。最终工作区检查退出 0。 |
 | 必需文档 `test -s` 检查 + `.github/workflows/doc-check.yml` 三个必需文档检查 | 0 | 审计报告、实验报告、ADR、路线图及主架构/契约/路线图文件存在且非空。 |
 | 原持久环境 `.venv/bin/python scripts/verify_environment.py` | 1 | 发现环境安装元数据为 `maef-core 0.2.2`，源码与项目元数据为 `0.2.3`。这是原有虚拟环境的陈旧安装，不是源码测试失败。 |
-| `python -m pip install --no-deps -e /Users/zwd/work/project/maef`（隔离环境 `/private/tmp/maef-v03-audit-venv`）后运行 `scripts/verify_environment.py` | 0 | PASS；隔离环境安装元数据与源码版本均为 0.2.3。工具同时说明当前没有正式 JSON Schema validator，且未验证消费项目/真实 Runner。 |
+| `python -m pip install --no-deps -e ...`（原审计隔离环境）后运行 `scripts/verify_environment.py` | 0 | PASS；审计时源码与安装元数据均为 0.2.3。工具同时说明当前没有正式 JSON Schema validator，且未验证消费项目/真实 Runner。 |
+| `pip wheel --no-deps .`；源码外 `verify_skill_sync.py --wheel <wheel>`；临时 venv 安装后从 `/private/tmp` 执行 `python -c ...` 和 `maef --version` | 0 | wheel 为 `maef_core-0.2.4-py3-none-any.whl`，SHA-256 `2895893a6136d44b0d9facd693e97c37a6c81fadcc5cbb5384239aa0b733af0d`；wheel Skill 校验 PASS，导入版本与 CLI 均输出 0.2.4。
 
 ### 隔离实验
 
@@ -48,10 +49,10 @@ python3 quality/reports/v0.3.0-state-audit/git-boundary.py
 
 ## 未执行及门禁状态
 
-- 未运行完整 `pytest`，因为未改运行代码；相关 progress/task 测试已运行，最终 PR CI 应运行项目要求的完整检查。
+- 未运行完整 `pytest`，因为未改运行代码；相关 progress/task 与版本同步套件已运行，最终 PR CI 应运行项目要求的完整检查。
 - 未执行真实 IMU 硬件、真正两台设备、GitHub CAS、分支保护或网络文件系统验证。
-- 草稿 PR #76 已创建，目标 `main`，最终记录 head `b13eeb0582e3ad7c5ef992fc79dff973b169d31f`。该 head 的 MAEF Docs 和 contracts Python 3.11/3.12/3.13 检查通过；base 3.12 的 `Changed PR increments patch version` 失败，base 3.11/3.13 由矩阵 fail-fast 取消。直接执行 `verify_skill_sync.py --check-version-transition --base-ref origin/main --head-ref HEAD` 也退出 1，base/head 均为 0.2.3。此为明确保留版本号产生的真实门禁阻塞，未绕过检查。PR 保持 draft，未合并；没有 GitHub review 记录。独立技术复核无阻断意见，见 `independent-review.md`。
-- 仓库版本策略要求有文件变更的 PR 按规则递增 patch；本轮任务明确禁止修改正式版本号。不得绕过检查或改保护规则。创建 PR 后若该检查失败，应保持 draft/待处理状态并报告该具体冲突，除非用户另行授权版本递增。
+- 初次 draft PR #76 head `fb71e57caedad912ee985c4cbcb9dfef8e71e01d` 的版本检查失败，原因 base/head 均为 0.2.3，base Python 3.11/3.13 被矩阵 fail-fast 取消；该历史失败已由用户随后授权版本补丁递增解决。当前 0.2.4 尚未提交，本地版本转换应在提交后以 `origin/main` 和新 HEAD 再执行。
+- 仓库版本策略要求有文件变更的 PR 按规则递增 patch；用户已在 PR #76 评论中授权本 PR 从 0.2.3 升至 0.2.4。该版本变更仅为 PR 合规补丁，不构成 v0.3.0 发布或标签授权。
 
 ## 本轮记录解释
 

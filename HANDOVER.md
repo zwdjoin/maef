@@ -1,12 +1,12 @@
 ## 最新检查点（2026-12-06：v0.3.0 状态管理审计）
 <!-- maef:current -->
 
-- 分支 `codex/audit-v03-state-architecture`，基于 MAEF `main` / `origin/main` `e760a89e274a881ca820599bb57a066dc2cb0ce4`，版本 0.2.3。Issue #73 为本轮跟踪入口。
+- 分支 `codex/audit-v03-state-architecture`，基于 MAEF `main` / `origin/main` `e760a89e274a881ca820599bb57a066dc2cb0ce4`，审计基线版本 0.2.3；PR #76 内按最新授权升至 0.2.4。Issue #73 为本轮跟踪入口。
 - 交付草案：`docs/research/V0.3.0-状态管理架构审计.md`、`docs/research/V0.3.0-状态存储与并发实验.md`、`docs/decisions/ADR-STATE-003-v0.3.0-任务级状态权威与恢复.md`、`docs/roadmap/V0.3.0-状态管理实施与验收计划.md`。实际命令和退出码见 `quality/reports/v0.3.0-state-audit/validation.md`；可复现实验和去标识结果在同目录。
 - 主要结果：IMU revision 60 在隔离完整克隆中 check=VALID/0、recover=NEEDS_REVALIDATION/1；119 条历史记录结果均 PASS，115 条被标为适用性过期，不能称为测试失败。简化存储模型 72 组/216 次重复无丢失更新；15 项故障/fencing 检查通过。实验边界与限制见两份研究报告。
 - 审计建议 Git 任务文件作为候选持久权威，先修复验证影响语义；这是建议而非批准。ADR 保持 `PROPOSED`，未改源码、Schema、正式版本、IMU 数据或发布状态。
 - 版本策略有待裁决：本任务禁止改正式版本号，而仓库要求每个文件变更 PR 增递 patch。不得改门禁或版本校验绕过；PR 若版本转换检查失败，保持 draft/待处理并向用户报告冲突。
-- PR #76 已创建，目标 `main`，保持 draft；最新 head `b13eeb0582e3ad7c5ef992fc79dff973b169d31f`：文档检查和 contracts 3.11/3.12/3.13 成功；base 3.12 的“Changed PR increments patch version”失败，base 3.11/3.13 被矩阵 fail-fast 取消。本地版本转换检查同样因 base/head 都是 0.2.3 退出1；任务禁止改版本而仓库规则要求变更 PR 补丁递增。不绕过、不合并。独立技术复核记录在 `quality/reports/v0.3.0-state-audit/independent-review.md`，没有 GitHub 账号 review。恢复后先检查 PR 最新 Actions 和评论；继续保持 ADR `PROPOSED`，除非用户明确批准版本处理方式，不改版本、不合并。
+- PR #76 已创建，目标 `main`，当前版本修复尚未提交。隔离 wheel 为 `maef-core 0.2.4`，`verify_skill_sync.py`、Skill 同步测试通过；下一步提交版本同步与精简 ADR，再对最终 head 完成版本检查、独立复核和 CI。通过后按用户授权使用 Merge Commit 合并 PR #76；ADR 继续 `PROPOSED`，不发布。
 
 ## 当前交接（2026-12-05：Issue #60/#64 PR已建立，最终head待复核）
 
