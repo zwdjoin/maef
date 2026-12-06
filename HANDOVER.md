@@ -1,3 +1,14 @@
+## 最新交接（2026-12-06：MAEF Backlog #74/#58/#59/#71 统一验证）
+
+- 工作目录：`/private/tmp/maef-backlog-validation-202612`；分支 `codex/backlog-validation-202612`；起点 MAEF main `3fbfdb5d886ff7e814f0c698c700e564f563e733`。这是因原工作区 `.git` 只读而建立的临时共享克隆；原 `/Users/zwd/work/project/maef` 保持干净 main。
+- 主要交付：`docs/reports/MAEF_BACKLOG_VALIDATION_2026-12.md`。其中包含四项 Issue 对账、七个 #74 隔离 CLI 场景、IMU M4 PR/CI/需求追溯、真实 recovery 结果及效率统计。
+- IMU 使用只读临时副本 `/private/tmp/imu-analyzer-backlog-audit`，GitHub main `12d473bea9c6ac7598e4fae0e3ec3e4900304522`；账本 SHA `10c72ab280c4ece2af50c77f454e7ca38c13d8761b1b488a13c2e0adfe8da9d0` 未变。为验证历史提交可用性，仅在临时 clone 获取账本引用的 PR refs。
+- 结果摘要：#74 七场景全部符合预期；#58撤销/过期/冲突与独立会话仍缺验证且Issue标签/评论不一致；#59 需求证据随#32–34同批，状态在#35才更新，当前M4正式验收未完成且交接陈旧；#71 #72单样本避免状态专用提交，但真实M4批次仍有明显记录/CI成本，不能严格因果比较。Issue均未改动。
+- 恢复证据：IMU `progress check` VALID，不等于执行完成；任务状态 INCOMPLETE、验收 NOT_ASSESSED。`progress recover --remote --pr 32 --pr 33 --pr 34 --summary` exit 1 / NEEDS_REVALIDATION，ready false。MAEF自身 check exit 1 / INVALID（缺少历史对象），recover exit 1 / NEEDS_REVALIDATION。详见统一报告。
+- `tests/test_progress.py` 在 MAEF 基线 SHA `3fbfdb5...` 实际运行：85 passed、14 subtests passed。未重跑IMU产品测试、未运行全量MAEF测试；本轮未改代码。
+- 独立评审尚未完成；不要报告四项Issue均验收或已关闭。持久化文档提交前完成 `git diff --check`，然后提交当前临时分支；不合并、不修改Issue。
+- 本轮没有更改 MAEF `.maef/progress.json` 或 IMU `.maef/progress.json`，没有改变需求批准/正式验收，也没有创建PR。
+
 ## 最新检查点（2026-12-06：v0.3.0 最终交付实施）
 <!-- maef:current -->
 

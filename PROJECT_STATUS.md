@@ -1,3 +1,15 @@
+## 当前状态（2026-12-06：Backlog #74/#58/#59/#71 统一验证报告已形成，待独立评审）
+<!-- maef:current -->
+
+- 验证基线：MAEF 0.3.1，GitHub main `3fbfdb5d886ff7e814f0c698c700e564f563e733`；源工作区保持干净。本轮所有持久化文档在临时验证分支 `codex/backlog-validation-202612`（`/private/tmp/maef-backlog-validation-202612`），基于该 main。
+- 统一报告：`docs/reports/MAEF_BACKLOG_VALIDATION_2026-12.md`。使用 MAEF 当前 progress 实现做七个隔离 #74 CLI 场景；七项符合预期（允许普通文档变更不失效，声明输入变化失效，缺输入/依赖不明 fail-closed）。
+- IMU Analyzer 只读副本在 `/private/tmp/imu-analyzer-backlog-audit`，main `12d473bea9c6ac7598e4fae0e3ec3e4900304522`。获取账本所引用的精确历史 PR 对象后原账本 SHA 不变；progress check `VALID`，但任务执行 `INCOMPLETE`、正式验收 `NOT_ASSESSED`。recover 返回 `NEEDS_REVALIDATION`，存在23项任务 UNKNOWN、79项测试 stale、40项 UNKNOWN，且 next_action 和 HANDOVER 落后于 PR #36 已合并事实。未修改正式 IMU。
+- #32–#34 已同批保存需求/实现追溯证据，但 REQ-025–027 状态直到 #35 才改为 IMPLEMENTED；REQ-024–027 当前均未 VERIFIED，REQ-028仍 APPROVED。PR #37开放。本轮未改变需求或验收状态。
+- #58 授权规则可表达但撤销/过期/冲突/独立新会话缺实证；Issue 标签与最新评论状态不一致。#59 恢复入口仍陈旧；#71 的 #72 样本未产生状态专用提交，但 IMU M4 尚不足以证明整体重复劳动下降。四项均未由本轮关闭或改标签。
+- MAEF `progress check` 仍因历史提交对象缺失为 INVALID；recover 对 MAEF 当前摘要为 NEEDS_REVALIDATION。原始数据和解释见报告；revision 11 未修改。
+- 当前交付是报告和恢复检查点；独立评审待完成。报告中的临时原始输出路径仅在当前主机有效，复核所需摘要、命令、SHA、退出码和计数已写入报告。
+- 下一步：完成文档差异检查并提交本分支；安排非作者独立评审。若评审发现事实问题，在本分支修正报告，不触碰 MAEF/IMU 权威账本或 GitHub Issue。
+
 ## 当前状态（2026-12-06：v0.3.0 最终交付实施中）
 <!-- maef:current -->
 
