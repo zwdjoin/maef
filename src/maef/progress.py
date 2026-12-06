@@ -392,6 +392,13 @@ def _scoped_snapshot(snapshot, seed_tasks, extra_tests=()):
             test = snapshot['tests'].get(test_id)
             if isinstance(test, dict):
                 task_ids.update(test.get('task_ids', ()))
+        # A task update must also validate every downstream task whose dependency
+        # state could become invalid as a result. Without this reverse closure,
+        # downgrading a completed parent could be accepted while leaving a DONE
+        # child that immediately makes the full ledger invalid.
+        for dependent_id, dependent in snapshot['tasks'].items():
+            if isinstance(dependent, dict) and task_ids.intersection(dependent.get('dependencies', ())):
+                task_ids.add(dependent_id)
         if previous == (len(task_ids), len(test_ids)):
             break
     tasks = {key: value for key, value in snapshot['tasks'].items() if key in task_ids}

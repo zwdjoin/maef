@@ -1341,6 +1341,36 @@ Branch feature/actual merge_sha: `{merge}`
         self.assertEqual(self.filesystem(), before)
         self.assertEqual(progress.check(str(self.root))['task_revisions'], {'TASK-A': 1, 'TASK-B': 1})
 
+    def test_v3_task_update_cannot_invalidate_done_dependent(self):
+        self.initialize_v3()
+        project_update = self.v3_project_update()
+        progress.project_record(str(self.root), str(project_update), 0, 'Add authorized change')
+        parent = self.json_input('parent-initial', self.v3_task(stage='IN_PROGRESS'))
+        progress.task_record(str(self.root), 'TASK-A', str(parent), 0)
+        parent_test = self.json_input('parent-test', self.v3_test(('TASK-A',)))
+        progress.test_record(str(self.root), 'TEST-A', str(parent_test))
+        parent_done = self.v3_task(stage='DONE', required_tests=('TEST-A',))
+        progress.task_record(str(self.root), 'TASK-A', str(self.json_input('parent-done', parent_done)), 1)
+
+        child = self.v3_task(stage='PLANNED')
+        child['dependencies'] = ['TASK-A']
+        progress.task_record(str(self.root), 'TASK-B', str(self.json_input('child-initial', child)), 0)
+        child_test = self.json_input('child-test', self.v3_test(('TASK-B',)))
+        progress.test_record(str(self.root), 'TEST-B', str(child_test))
+        child_done = self.v3_task(stage='DONE', required_tests=('TEST-B',))
+        child_done['dependencies'] = ['TASK-A']
+        progress.task_record(str(self.root), 'TASK-B', str(self.json_input('child-done', child_done)), 1)
+        self.assertEqual(progress.check(str(self.root))['status'], 'VALID')
+
+        parent_path = self.root / progress.V3_TASKS / 'TASK-A.json'
+        before = parent_path.read_bytes()
+        parent_blocked = self.v3_task(stage='BLOCKED', required_tests=('TEST-A',))
+        with self.assertRaises(MAEFError):
+            progress.task_record(str(self.root), 'TASK-A',
+                                 str(self.json_input('parent-blocked', parent_blocked)), 2)
+        self.assertEqual(parent_path.read_bytes(), before)
+        self.assertEqual(progress.check(str(self.root))['status'], 'VALID')
+
     def test_v3_cli_initialization_and_task_file_update_are_atomic(self):
         env = dict(os.environ, PYTHONPATH=str(SOURCE), PYTHONDONTWRITEBYTECODE='1')
         init = subprocess.run([sys.executable, '-m', 'maef', 'progress', 'init', '--project', str(self.root),
