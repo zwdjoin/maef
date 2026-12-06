@@ -11,6 +11,8 @@ import os
 from pathlib import Path
 import re
 import subprocess
+from datetime import datetime, timezone
+import stat
 import tomllib
 import zipfile
 
@@ -240,11 +242,13 @@ def _verify_skill_files(directory, recorded):
     hashes = {}
     issues = []
     root = directory.resolve()
+    expected = set()
     for name, digest in recorded.items():
         relative = Path(name.removeprefix(SKILL.as_posix() + '/'))
         if relative.is_absolute() or '..' in relative.parts or not relative.parts:
             raise ValueError(f'Invalid Skill manifest entry: {name}')
         target = directory / relative
+        expected.add(relative.as_posix())
         if (not target.resolve().is_relative_to(root) or relative.as_posix() in hashes):
             raise ValueError(f'Invalid or duplicate Skill path: {name}')
         try:
@@ -254,8 +258,24 @@ def _verify_skill_files(directory, recorded):
         hashes[relative.as_posix()] = current
         if current != digest or current is None:
             issues.append(relative.as_posix())
+    actual = set()
+    for path in directory.rglob('*'):
+        rel = path.relative_to(directory).as_posix()
+        if '__pycache__' in path.parts:
+            continue
+        if path.is_symlink():
+            issues.append('linked:' + rel)
+            continue
+        # These two files are distribution metadata: sync.json cannot hash itself,
+        # and MAEF_VERSION.json binds the sync digest, so hashing either from
+        # inside sync.json would create a recursive manifest.
+        if path.is_file() and rel not in {'sync.json', 'MAEF_VERSION.json'}:
+            actual.add(rel)
+            if rel not in expected:
+                issues.append('unlisted:' + rel)
     return dict(skill_files_status='MISMATCH' if issues else 'MATCH',
-                skill_file_sha256=hashes, skill_file_issues=issues)
+                skill_file_sha256=hashes, skill_file_issues=sorted(set(issues)),
+                skill_file_count=len(actual))
 
 
 def _skill_identity(path):
@@ -310,6 +330,295 @@ def inspect_sources(root, *, project_skill=None, installed_skill=None, explicit_
                 sources=sources, notice=NOTICE)
 
 
+def _package_audit(root, target, package, display_path):
+    path = Path(package).expanduser()
+    result = dict(path=display_path(path), package_sha256=None, package_type='UNKNOWN', built='UNKNOWN',
+                  version=None, source_commit=None, files={}, issues=[])
+    try:
+        result['package_sha256'] = _digest(path)
+        with zipfile.ZipFile(path) as archive:
+            names = archive.namelist()
+            prefixes = ('maef-native-development/', 'skills/maef-native-development/')
+            matching_prefixes = [p for p in prefixes if any(n.startswith(p) for n in names)]
+            if len(matching_prefixes) > 1: raise ValueError('ambiguous Skill package layout')
+            prefix = matching_prefixes[0] if matching_prefixes else None
+            if prefix is None: raise ValueError('Skill resources not found in package')
+            result['package_type'] = 'skill-zip' if prefix.startswith('maef-native') else 'plugin-zip'
+            actual = {}
+            for info in archive.infolist():
+                if info.is_dir(): continue
+                archive_path = Path(info.filename)
+                if not info.filename or '..' in archive_path.parts or archive_path.is_absolute():
+                    raise ValueError('unsafe package path')
+                mode = info.external_attr >> 16
+                if stat.S_ISLNK(mode): raise ValueError('symlink resource in package')
+                if info.filename in actual: raise ValueError('duplicate package path: ' + info.filename)
+                raw = archive.read(info)
+                actual[info.filename] = dict(size=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+            expected = dict((name,
+                             dict(size=(root / SKILL / name).stat().st_size, sha256=digest))
+                            for name, digest in target['skill_files'].items())
+            expected = {prefix + name: record for name, record in expected.items()}
+            expected[prefix + 'sync.json'] = dict(size=(root / MANIFEST).stat().st_size,
+                                                  sha256=target['sync_manifest_sha256'])
+            version_file_name = prefix + 'MAEF_VERSION.json'
+            version_raw = archive.read(version_file_name)
+            version_file_digest = dict(size=len(version_raw), sha256=hashlib.sha256(version_raw).hexdigest())
+            version_entry = json.loads(version_raw, object_pairs_hook=_object)
+            result['version'] = version_entry.get('maef_version')
+            result['source_commit'] = version_entry.get('git_commit')
+            result['version_metadata'] = version_entry
+            result['metadata_files'] = {version_file_name: version_file_digest}
+            # MAEF_VERSION.json is generated for each build (source commit and
+            # package metadata), so validate its fields below rather than
+            # comparing it byte-for-byte with the source checkout.
+            expected[version_file_name] = version_file_digest
+            plugin_issue = False
+            plugin_manifest = next((n for n in ('plugin.json', '.codex-plugin/plugin.json') if n in names), None)
+            if result['package_type'] == 'plugin-zip' and plugin_manifest is None:
+                plugin_issue = True
+                result['issues'].append('plugin.json: required manifest missing')
+            if plugin_manifest:
+                info = archive.getinfo(plugin_manifest)
+                raw = archive.read(info)
+                result['metadata_files'][plugin_manifest] = dict(size=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+                plugin_data = json.loads(raw, object_pairs_hook=_object)
+                if (not isinstance(plugin_data, dict) or plugin_data.get('name') != 'maef'
+                        or not isinstance(plugin_data.get('version'), str)
+                        or plugin_data.get('version') != version_entry.get('plugin_version')):
+                    plugin_issue = True
+                expected[plugin_manifest] = result['metadata_files'][plugin_manifest]
+            metadata_ok = (version_entry.get('sync_json_sha256') == target['sync_manifest_sha256'] and
+                           version_entry.get('maef_version') == target['maef_version'] and
+                           isinstance(version_entry.get('git_commit'), str) and
+                           re.fullmatch(r'(?:[0-9a-f]{40}|[0-9a-f]{64})', version_entry['git_commit']) is not None)
+            result['files'] = actual
+            result['issues'].extend(sorted(set(expected) ^ set(actual)) + [
+                name for name in set(expected) & set(actual) if expected[name] != actual[name]])
+            if not metadata_ok: result['issues'].append(version_file_name)
+            if plugin_issue: result['issues'].append(plugin_manifest)
+            if metadata_ok and not result['issues']:
+                commit = version_entry['git_commit']
+                source_files_match = all(_matches_blob(root, commit, SKILL / name,
+                    hashlib.sha256(archive.read(prefix + name)).hexdigest())
+                    for name in target['skill_files'])
+                sync_matches = _matches_blob(root, commit, MANIFEST, target['sync_manifest_sha256'])
+                result['provenance_status'] = 'SOURCE_COMMIT_VERIFIED' if source_files_match and sync_matches else 'UNVERIFIED'
+            else:
+                result['provenance_status'] = 'UNVERIFIED'
+            result['built'] = 'BUILT' if not result['issues'] else 'STALE'
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, zipfile.BadZipFile) as exc:
+        result['issues'].append(f'{type(exc).__name__}: {exc}')
+        result['built'] = 'STALE'
+    return result
+
+
+def distribution_audit(root, scan_dirs=(), *, packages=(), loaded_path=None, loaded_evidence=None,
+                       discovered_paths=(), discovery_evidence=None, registry_file=None, redact_paths=True):
+    """Read-only inventory. Filesystem observations never imply host lifecycle state."""
+    root = Path(root).resolve()
+    target = _skill_identity(root / SKILL / 'SKILL.md')
+    target_commit = _git_text(root, 'rev-parse', 'HEAD')
+    scans, copies, issues = [], [], []
+    seen_paths = set()
+    home = Path.home().resolve()
+
+    def display(path):
+        value = str(path)
+        if redact_paths:
+            try: value = '~/' + str(path.resolve().relative_to(home))
+            except (ValueError, OSError): pass
+        return value
+
+    def add_copy(skill_file, host, channel, scope_root):
+        full = skill_file.parent.resolve()
+        if scope_root and not full.is_relative_to(scope_root.resolve()):
+            issues.append(dict(path=display(skill_file), reason='path escaped scan root'))
+            return
+        resolved_skill = skill_file.resolve()
+        if resolved_skill in seen_paths: return
+        seen_paths.add(resolved_skill)
+        identity = _skill_identity(skill_file)
+        version_file = skill_file.parent / 'MAEF_VERSION.json'
+        version_meta = {}
+        version_metadata_valid = True
+        if version_file.is_file() and not version_file.is_symlink():
+            try:
+                version_meta = json.loads(version_file.read_text(encoding='utf-8'), object_pairs_hook=_object)
+                if not isinstance(version_meta, dict):
+                    raise ValueError('version metadata must be a JSON object')
+            except (OSError, ValueError) as exc:
+                version_metadata_valid = False
+                version_meta = {}
+                issues.append(dict(path=display(version_file), reason=f'version metadata invalid: {exc}'))
+        version = ((version_meta.get('maef_version') or identity.get('framework_version'))
+                   if version_metadata_valid else None)
+        source_commit = identity.get('source_commit') or version_meta.get('git_commit') or identity.get('git_commit')
+        files = identity.get('skill_file_sha256') or {}
+        matches = (version == target.get('framework_version') and
+                   identity.get('skill_files_status') == 'MATCH' and
+                   files == target.get('skill_file_sha256'))
+        loaded_match = bool(loaded_path and Path(loaded_path).resolve() in (skill_file.resolve(), skill_file.parent.resolve()))
+        loaded = loaded_match and bool(loaded_evidence)
+        discovered_match = any(Path(p).expanduser().resolve() in (skill_file.resolve(), skill_file.parent.resolve())
+                         for p in discovered_paths)
+        discovered = discovered_match and bool(discovery_evidence)
+        metadata_files = {}
+        for metadata_name in ('sync.json', 'MAEF_VERSION.json'):
+            metadata_path = skill_file.parent / metadata_name
+            try:
+                metadata_files[metadata_name] = dict(size=metadata_path.stat().st_size,
+                    sha256=_digest(metadata_path)) if metadata_path.is_file() else None
+            except (OSError, ValueError): metadata_files[metadata_name] = None
+        file_sizes = {}
+        for name in files:
+            try:
+                target_file = skill_file.parent / name
+                file_sizes[name] = target_file.stat().st_size if target_file.is_file() and not target_file.is_symlink() else None
+            except OSError as exc:
+                file_sizes[name] = None
+                issues.append(dict(path=display(skill_file.parent / name), reason=f'{type(exc).__name__}: {exc}'))
+        copies.append(dict(host=host, channel=channel, path=display(skill_file.parent),
+            built='UNKNOWN', installation='UNKNOWN',
+            presence='PRESENT', version=version, source_commit=source_commit,
+            declared_source_commit=version_meta.get('git_commit'),
+            provenance_status=identity.get('provenance_status', 'UNVERIFIED'),
+            source_commit_matches_target=(source_commit == target_commit if source_commit and target_commit else None),
+            files=files, file_sizes=file_sizes,
+            metadata_files=metadata_files,
+            file_count=identity.get('skill_file_count', len(files)),
+            integrity=identity.get('skill_files_status', 'UNKNOWN'),
+            version_consistency=('UNKNOWN' if not version_metadata_valid else
+                'MATCH' if matches else ('STALE' if identity.get('status') != 'UNKNOWN' else 'UNKNOWN')),
+            registration='UNKNOWN', enabled='UNKNOWN',
+            discovery='DISCOVERED' if discovered else 'UNKNOWN',
+            loaded=('LOADED' if loaded else ('NOT_VERIFIED' if loaded_match or loaded_path else 'UNKNOWN')),
+            evidence=dict(filesystem='read-only scan', registration='no supported registry observation',
+                          enabled='no supported registry observation', discovery=('explicit host discovery observation' if discovered else 'filesystem path is only a candidate; host discovery not proven'),
+                          discovery_evidence=discovery_evidence if discovered else None,
+                          loaded=(loaded_evidence if loaded else ('path supplied without evidence' if loaded_path else 'no host load observation'))),
+            diagnostics=[], _path=str(skill_file.parent)))
+
+    for scan in scan_dirs:
+        path = Path(scan).expanduser()
+        entry = dict(path=display(path), status='SCANNED', reason=None)
+        if path.is_symlink():
+            entry.update(status='ERROR', reason='scan root is a symlink'); scans.append(entry)
+            issues.append(dict(path=display(path), reason=entry['reason'])); continue
+        if not path.exists():
+            entry.update(status='MISSING', reason='directory does not exist'); scans.append(entry); continue
+        if not path.is_dir():
+            entry.update(status='ERROR', reason='scan path is not a directory'); scans.append(entry); continue
+        scope = path.resolve()
+        found = 0
+        try:
+            def walk_error(exc):
+                issues.append(dict(path=display(getattr(exc, 'filename', path)),
+                                   reason=f'{type(exc).__name__}: {exc}'))
+                entry.update(status='INCOMPLETE', reason='one or more directories were unreadable')
+            for current, dirs, files in os.walk(path, followlinks=False, onerror=walk_error):
+                current_path = Path(current)
+                linked_dirs = [d for d in dirs if (current_path / d).is_symlink()]
+                for name in linked_dirs:
+                    issues.append(dict(path=display(current_path / name), reason='linked directory not followed'))
+                dirs[:] = sorted(d for d in dirs if d not in linked_dirs)
+                for name in files:
+                    if name != 'SKILL.md': continue
+                    candidate = current_path / name
+                    if candidate.parent.name != 'maef-native-development': continue
+                    if candidate.is_symlink() or not candidate.resolve().is_relative_to(scope):
+                        issues.append(dict(path=display(candidate), reason='symlink or path escape rejected')); continue
+                    if candidate.is_file():
+                        found += 1
+                        rel = candidate.relative_to(path).parts
+                        absolute_parts = candidate.resolve().parts
+                        channel = 'plugin-cache' if 'plugins' in absolute_parts and 'cache' in absolute_parts else ('project-skill' if '.agents' in rel or '.codex' in rel else 'user-skill')
+                        add_copy(candidate, 'Codex', channel, scope)
+        except OSError as exc:
+            entry.update(status='INCOMPLETE', reason=f'{type(exc).__name__}: {exc}')
+        entry['candidates_found'] = found
+        scans.append(entry)
+    by_host = {}
+    for copy in copies: by_host.setdefault(copy['host'], []).append(copy)
+    for items in by_host.values():
+        duplicate = len(items) > 1
+        behavior_sets = {json.dumps(c['files'], sort_keys=True) for c in items}
+        for item in items:
+            if duplicate: item['diagnostics'].append('DUPLICATE')
+            if duplicate and len(behavior_sets) > 1: item['diagnostics'].append('CONFLICT')
+            if item['version_consistency'] == 'STALE': item['diagnostics'].append('STALE')
+            if item['version_consistency'] == 'UNKNOWN': item['diagnostics'].append('UNKNOWN')
+            if item['version_consistency'] == 'MATCH' and item['integrity'] == 'MATCH': item['diagnostics'].append('CONFIRMED')
+    for item in copies:
+        if item['integrity'] == 'MISMATCH': item['diagnostics'].append('CONFLICT')
+    if issues or any(s['status'] in ('MISSING','ERROR','INCOMPLETE') for s in scans):
+        issues.append(dict(reason='one or more scan roots were incomplete or contained rejected paths'))
+    registry_observation = dict(status='UNKNOWN', source=None, reason='no registry file supplied')
+    if registry_file:
+        registry_path = Path(registry_file).expanduser()
+        try:
+            if registry_path.is_symlink(): raise ValueError('registry file must not be a symlink')
+            registry = json.loads(registry_path.read_text(encoding='utf-8'), object_pairs_hook=_object)
+            installed = registry.get('installed') if isinstance(registry, dict) else None
+            if not isinstance(installed, list): raise ValueError('registry must contain an installed array')
+            registry_observation = dict(status='READ', source=display(registry_path), reason=None,
+                                        scope='Only entries present in this supplied snapshot are observable; absence does not prove unregistered.')
+            for copy in copies:
+                if copy['channel'] != 'plugin-cache': continue
+                version_root = (Path(copy['_path']).resolve()) if '_path' in copy else None
+                match = next((entry for entry in installed if isinstance(entry, dict) and
+                              entry.get('name') == 'maef' and entry.get('source', {}).get('path') and
+                              version_root and Path(entry['source']['path']).resolve() == version_root.parents[1]), None)
+                if match:
+                    copy['registration'] = 'REGISTERED'
+                    copy['enabled'] = ('ENABLED' if match.get('enabled') is True else
+                                       'DISABLED' if match.get('enabled') is False else 'UNKNOWN')
+                    copy['evidence']['registration'] = display(registry_path)
+                    copy['evidence']['enabled'] = display(registry_path)
+                else:
+                    copy['evidence']['registration'] = 'No matching entry in supplied snapshot; broader/other-host registration remains UNKNOWN.'
+        except (OSError, ValueError, TypeError, AttributeError) as exc:
+            registry_observation = dict(status='UNKNOWN', source=display(registry_path), reason=f'{type(exc).__name__}: {exc}')
+    for copy in copies: copy.pop('_path', None)
+    target_report=dict(maef_version=target.get('framework_version'), source_commit=target_commit,
+                       sync_manifest_sha256=target.get('manifest_sha256'), skill_files=target.get('skill_file_sha256',{}))
+    target_report['packages'] = [_package_audit(root, target_report, p, display) for p in packages]
+    target_report['built'] = 'BUILT' if any(p['built'] == 'BUILT' for p in target_report['packages']) else ('STALE' if packages else 'UNKNOWN')
+    return dict(schema_version=1, scanned_at=datetime.now(timezone.utc).isoformat(),
+        target=target_report,
+        registry=registry_observation,
+        scans=scans, copies=copies, diagnostics=sorted({d for c in copies for d in c['diagnostics']} | ({'UNKNOWN'} if issues else set())),
+    unknowns=issues + ([dict(reason='built package state was not supplied to this audit')] if not packages else [] ) + [
+                           dict(reason='installation state is not proven by filesystem presence'),
+                           dict(reason='ChatGPT managed plugin state is not observable from local Codex files'),
+                           dict(reason=registry_observation['reason'] or 'registry state observed only from supplied snapshot; host freshness not verified'),
+                           dict(reason='actual host selection priority is not observable')],
+        status='INCOMPLETE' if issues else 'INSPECTED', exit_code=0,
+        notice='Filesystem presence, discovery candidate and explicit loaded observation are separate facts; no install or host setting is changed.')
+
+
+def _format_audit(report, output_format):
+    if output_format == 'json': return json.dumps(report, ensure_ascii=False, indent=2)
+    lines = [f"MAEF Skill 分发诊断：{report['status']}",
+             f"目标版本：{report['target']['maef_version']}；源码提交：{report['target']['source_commit'] or 'UNKNOWN'}；构建={report['target']['built']}"]
+    lines.extend(f"目标文件 {name}: {digest}" for name, digest in sorted(report['target']['skill_files'].items()))
+    for package in report['target']['packages']:
+        lines.append(f"包 {package['path']}: {package['package_type']} {package['version'] or 'UNKNOWN'}, built={package['built']}, sha256={package['package_sha256'] or 'UNKNOWN'}, source={package['source_commit'] or 'UNKNOWN'}")
+    for scan in report['scans']:
+        lines.append(f"扫描 {scan['path']}: {scan['status']}（候选 {scan.get('candidates_found', 0)}）{': ' + scan['reason'] if scan.get('reason') else ''}")
+    for copy in report['copies']:
+        lines.append(f"副本 {copy['path']}: v{copy['version'] or 'UNKNOWN'}, source={copy['source_commit'] or 'UNKNOWN'}, provenance={copy['provenance_status']}, files={copy['file_count']}, integrity={copy['integrity']}, version={copy['version_consistency']}, installed={copy['installation']}, registered={copy['registration']}, enabled={copy['enabled']}, discovered={copy['discovery']}, loaded={copy['loaded']}, diagnostics={','.join(copy['diagnostics']) or 'CONFIRMED'}")
+        lines.append(f"  状态证据: registration={copy['evidence']['registration']}; enabled={copy['evidence']['enabled']}; discovery={copy['evidence']['discovery']}; loaded={copy['evidence']['loaded']}")
+        for name, metadata in sorted(copy['metadata_files'].items()):
+            lines.append(f"  元数据 {name}: {metadata['size'] if metadata else 'MISSING'} bytes; {metadata['sha256'] if metadata else 'MISSING'}")
+        for name, digest in sorted(copy['files'].items()):
+            lines.append(f"  {name} ({copy['file_sizes'].get(name, 'UNKNOWN')} bytes): {digest or 'MISSING'}")
+    for item in report['unknowns']: lines.append('UNKNOWN: ' + item['reason'])
+    lines.append('注册快照: ' + report['registry']['status'] + (f" ({report['registry']['source']})" if report['registry'].get('source') else ''))
+    if report['registry'].get('scope'): lines.append('注册快照范围: ' + report['registry']['scope'])
+    return '\n'.join(lines)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[1])
@@ -323,11 +632,26 @@ def main(argv=None):
     parser.add_argument('--project-skill', type=Path)
     parser.add_argument('--installed-skill', type=Path)
     parser.add_argument('--explicit-skill', type=Path, help='File containing the explicitly read Skill text')
+    parser.add_argument('--distribution-audit', action='store_true', help='Read-only scan explicit Skill directories')
+    parser.add_argument('--scan-dir', action='append', type=Path, default=[])
+    parser.add_argument('--package', action='append', type=Path, default=[], help='Skill or Plugin ZIP to compare with source')
+    parser.add_argument('--loaded-path', type=Path, help='Path reported by an actual host session; omit when unobserved')
+    parser.add_argument('--loaded-evidence', help='Session/provenance evidence for --loaded-path')
+    parser.add_argument('--discovered-path', action='append', type=Path, default=[], help='Path explicitly reported as discovered by host')
+    parser.add_argument('--discovery-evidence', help='Host observation supporting --discovered-path')
+    parser.add_argument('--registry-file', type=Path, help='Read-only JSON snapshot from a supported plugin registry query')
+    parser.add_argument('--format', choices=['json','text'], default='json')
     args = parser.parse_args(argv)
     try:
         source_paths = dict(project_skill=args.project_skill, installed_skill=args.installed_skill,
                             explicit_skill=args.explicit_skill)
-        if args.check_version_transition:
+        if args.distribution_audit:
+            if args.refresh or args.wheel or args.inspect or args.check_version_transition or args.review_note is not None or any(source_paths.values()):
+                raise ValueError('--distribution-audit is a separate read-only operation')
+            result = distribution_audit(args.root, args.scan_dir, packages=args.package, loaded_path=args.loaded_path,
+                                        loaded_evidence=args.loaded_evidence, discovered_paths=args.discovered_path,
+                                        discovery_evidence=args.discovery_evidence, registry_file=args.registry_file)
+        elif args.check_version_transition:
             if (not args.base_ref or not args.head_ref or args.refresh or args.wheel or args.inspect
                     or args.review_note is not None or any(source_paths.values())):
                 raise ValueError('--check-version-transition requires --base-ref and --head-ref only')
@@ -350,7 +674,7 @@ def main(argv=None):
             result = verify(args.root, args.wheel)
     except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile) as exc:
         result = dict(status='ERROR', exit_code=2, error=str(exc), notice=NOTICE)
-    print(json.dumps(result, ensure_ascii=False, indent=2))
+    print(_format_audit(result, args.format) if args.distribution_audit else json.dumps(result, ensure_ascii=False, indent=2))
     return result['exit_code']
 
 

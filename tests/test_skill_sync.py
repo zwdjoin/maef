@@ -230,6 +230,145 @@ class SkillSyncTests(unittest.TestCase):
         p = self.root / 'docs/contracts/EXISTING.md'; p.unlink()
         self.assertEqual(guard.verify(self.root)['status'], 'FAIL')
 
+    def test_manifest_detects_unlisted_resource_and_reports_expected_file_set(self):
+        extra = self.root / guard.SKILL / 'references' / 'unlisted.md'
+        extra.write_text('not in sync manifest')
+        recorded = json.loads((self.root / guard.MANIFEST).read_text())['skill_files']
+        result = guard._verify_skill_files(self.root / guard.SKILL,
+                                          recorded)
+        self.assertEqual(result['skill_files_status'], 'MISMATCH')
+        self.assertIn('unlisted:references/unlisted.md', result['skill_file_issues'])
+
+    @unittest.skipUnless(hasattr(Path, 'symlink_to'), 'symlinks unavailable')
+    def test_manifest_scan_rejects_symlink_without_following_it(self):
+        target = self.root / 'outside.txt'
+        target.write_text('outside')
+        link = self.root / guard.SKILL / 'references' / 'linked.md'
+        try:
+            link.symlink_to(target)
+        except OSError:
+            self.skipTest('symlink creation denied by platform')
+        recorded = json.loads((self.root / guard.MANIFEST).read_text())['skill_files']
+        result = guard._verify_skill_files(self.root / guard.SKILL,
+                                          recorded)
+        self.assertEqual(result['skill_files_status'], 'MISMATCH')
+        self.assertIn('linked:references/linked.md', result['skill_file_issues'])
+
+    def test_distribution_audit_detects_duplicate_old_version_and_reference_conflict_read_only(self):
+        scan = self.root / 'scan'; user = scan / 'users/maef-native-development'
+        plugin = scan / 'plugins/cache/maef/0.2.3/skills/maef-native-development'
+        for dest in (user, plugin):
+            for source in (self.root / guard.SKILL).rglob('*'):
+                if source.is_file():
+                    target = dest / source.relative_to(self.root / guard.SKILL)
+                    target.parent.mkdir(parents=True, exist_ok=True); target.write_bytes(source.read_bytes())
+            (dest / 'MAEF_VERSION.json').write_text(json.dumps({'maef_version':'0.3.0' if dest == user else '0.2.3',
+                'git_commit':'a'*40 if dest == user else 'b'*40}))
+        (plugin / 'MAEF_VERSION.json').write_text(json.dumps({'maef_version':'0.2.3','git_commit':'b'*40}))
+        (plugin / 'references/entry.md').write_text('old behavior')
+        before = {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in scan.rglob('*') if p.is_file()}
+        result = guard.distribution_audit(self.root, [scan])
+        after = {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in scan.rglob('*') if p.is_file()}
+        self.assertEqual(before, after)
+        self.assertEqual(len(result['copies']), 2)
+        self.assertEqual({c['version'] for c in result['copies']}, {'0.3.0','0.2.3'})
+        self.assertIn('DUPLICATE', result['diagnostics'])
+        self.assertIn('CONFLICT', result['diagnostics'])
+        old = next(c for c in result['copies'] if c['version'] == '0.2.3')
+        self.assertEqual(old['version_consistency'], 'STALE')
+        self.assertEqual(old['registration'], 'UNKNOWN')
+        self.assertEqual(old['enabled'], 'UNKNOWN')
+        self.assertEqual(old['loaded'], 'UNKNOWN')
+        self.assertNotEqual(old['files']['references/entry.md'], result['target']['skill_files']['references/entry.md'])
+
+    def test_distribution_audit_missing_root_and_actual_load_require_explicit_evidence(self):
+        scan = self.root / 'scan'; copy = scan / 'x/maef-native-development'
+        for source in (self.root / guard.SKILL).rglob('*'):
+            if source.is_file():
+                target = copy / source.relative_to(self.root / guard.SKILL)
+                target.parent.mkdir(parents=True, exist_ok=True); target.write_bytes(source.read_bytes())
+        missing = self.root / 'does-not-exist'
+        result = guard.distribution_audit(self.root, [scan, missing])
+        self.assertEqual(result['status'], 'INCOMPLETE')
+        self.assertEqual(result['scans'][1]['status'], 'MISSING')
+        self.assertEqual(result['copies'][0]['loaded'], 'UNKNOWN')
+        loaded = guard.distribution_audit(self.root, [scan], loaded_path=copy,
+                                         loaded_evidence='new-session observation')
+        self.assertEqual(loaded['copies'][0]['loaded'], 'LOADED')
+
+    def test_distribution_audit_keeps_scanning_when_version_metadata_is_not_an_object(self):
+        scan = self.root / 'scan'
+        copy = scan / 'broken/maef-native-development'
+        for source in (self.root / guard.SKILL).rglob('*'):
+            if source.is_file():
+                target = copy / source.relative_to(self.root / guard.SKILL)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(source.read_bytes())
+        (copy / 'MAEF_VERSION.json').write_text('[]')
+        report = guard.distribution_audit(self.root, [scan])
+        self.assertEqual(report['status'], 'INCOMPLETE')
+        self.assertEqual(report['copies'][0]['version'], None)
+        self.assertEqual(report['copies'][0]['version_consistency'], 'UNKNOWN')
+        self.assertTrue(any('version metadata invalid' in item['reason'] for item in report['unknowns']))
+
+    def test_distribution_json_and_text_share_observed_state_and_redact_home(self):
+        report = guard.distribution_audit(self.root, [self.root])
+        machine = json.loads(guard._format_audit(report, 'json'))
+        human = guard._format_audit(report, 'text')
+        self.assertEqual(machine['copies'][0]['registration'], 'UNKNOWN')
+        self.assertIn('registered=UNKNOWN', human)
+        self.assertIn('loaded=UNKNOWN', human)
+        self.assertNotIn(str(Path.home()), human)
+
+    def test_distribution_audit_package_checks_version_and_plugin_manifest(self):
+        commit = self.commit_fixture()
+        sync_sha = guard._digest(self.root / guard.MANIFEST)
+        version = {'maef_version':'0.1.0','git_commit':commit,'sync_json_sha256':sync_sha,
+                   'plugin_version':'0.1.0+test'}
+        package = self.root / 'plugin.zip'
+        prefix = 'skills/maef-native-development/'
+        with zipfile.ZipFile(package, 'w') as archive:
+            archive.writestr('plugin.json', json.dumps({'name':'maef','version':'0.1.0+test'}))
+            archive.writestr(prefix + 'MAEF_VERSION.json', json.dumps(version))
+            archive.writestr(prefix + 'sync.json', (self.root / guard.MANIFEST).read_bytes())
+            for name in json.loads((self.root / guard.MANIFEST).read_text())['skill_files']:
+                relative = name.removeprefix(guard.SKILL.as_posix() + '/')
+                archive.write(self.root / name, prefix + relative)
+        target = guard._skill_identity(self.root / guard.SKILL / 'SKILL.md')
+        target_report = {'maef_version':'0.1.0','sync_manifest_sha256':sync_sha,
+                         'skill_files':target['skill_file_sha256']}
+        result = guard._package_audit(self.root, target_report, package, lambda p: str(p))
+        self.assertEqual(result['built'], 'BUILT')
+        self.assertEqual(result['provenance_status'], 'SOURCE_COMMIT_VERIFIED')
+        tampered = self.root / 'tampered.zip'
+        with zipfile.ZipFile(package) as source, zipfile.ZipFile(tampered, 'w') as archive:
+            for entry in source.infolist():
+                content = (json.dumps({'name':'maef','version':'tampered'}).encode()
+                           if entry.filename == 'plugin.json' else source.read(entry))
+                archive.writestr(entry, content)
+        package = tampered
+        result = guard._package_audit(self.root, target_report, package, lambda p: str(p))
+        self.assertEqual(result['built'], 'STALE')
+        self.assertIn('plugin.json', result['issues'])
+
+        malformed = self.root / 'malformed.zip'
+        with zipfile.ZipFile(package) as source, zipfile.ZipFile(malformed, 'w') as archive:
+            for entry in source.infolist():
+                content = b'[]' if entry.filename == 'plugin.json' else source.read(entry)
+                archive.writestr(entry, content)
+        result = guard._package_audit(self.root, target_report, malformed, lambda p: str(p))
+        self.assertEqual(result['built'], 'STALE')
+        self.assertIn('plugin.json', result['issues'])
+
+        missing_manifest = self.root / 'missing-manifest.zip'
+        with zipfile.ZipFile(package) as source, zipfile.ZipFile(missing_manifest, 'w') as archive:
+            for entry in source.infolist():
+                if entry.filename != 'plugin.json':
+                    archive.writestr(entry, source.read(entry))
+        result = guard._package_audit(self.root, target_report, missing_manifest, lambda p: str(p))
+        self.assertEqual(result['built'], 'STALE')
+        self.assertTrue(any('required manifest missing' in issue for issue in result['issues']))
+
     def test_explicit_refresh_reconciles_changes(self):
         (self.root / 'src/maef/new.py').write_text('new')
         self.assertEqual(guard.verify(self.root)['exit_code'], 1)
