@@ -5,11 +5,11 @@
 - 初始审查基线：`a8d507302800689b035e33b24efce3ef3d316901`，已推送到该分支并由独立评审者检查；初评发现需修订项。当前正在同一分支按评审结果补充证据和修正恢复入口；以 Git 实时分支状态确认最新 SHA、推送及 PR。
 - 主要交付：`docs/reports/MAEF_BACKLOG_VALIDATION_2026-12.md`。其中包含四项 Issue 对账、七个 #74 隔离 CLI 场景、IMU M4 PR/CI/需求追溯、真实 recovery 结果及效率统计。
 - IMU 使用只读临时副本，GitHub main `12d473bea9c6ac7598e4fae0e3ec3e4900304522`；账本 SHA `10c72ab280c4ece2af50c77f454e7ca38c13d8761b1b488a13c2e0adfe8da9d0` 未变。为验证历史提交可用性，仅在临时 clone 获取账本引用的 PR refs。
-- 初评审查SHA `a8d507302800689b035e33b24efce3ef3d316901`发现原始场景输出未持久归档、scenario2配置误写、旧恢复标记冲突、#58状态口径和#74关闭结论过强等问题；修订后复评仍待做。
+- 初评审查SHA `a8d507302800689b035e33b24efce3ef3d316901`发现原始场景输出未持久归档、scenario2配置误写、旧恢复标记冲突、#58状态口径和#74关闭结论过强等问题，已修订。候选 `b0f15ee69b1c8933b8874f0ebf6f5468763991f8`复评又发现恢复输出的current_head落后一提交；已在b0上重跑并保存，选择的Handover为本批最新段。最终新提交复评待做。
 - 结果摘要：#74 七场景按纠正后的配置重跑并归档，全部符合预期；#58撤销/过期/冲突与独立会话仍缺验证且Issue标签/评论不一致；#59 需求证据随#32–34同批，状态在#35才更新，当前M4正式验收未完成且交接陈旧；#71 #72单样本避免状态专用提交，但真实M4批次仍有明显记录/CI成本，不能严格因果比较。Issue均未改动。
 - 恢复证据：IMU `progress check` VALID，不等于执行完成；任务状态 INCOMPLETE、验收 NOT_ASSESSED。`progress recover --remote --pr 32 --pr 33 --pr 34 --summary` exit 1 / NEEDS_REVALIDATION，ready false。MAEF自身 check exit 1 / INVALID（缺少历史对象），recover exit 1 / NEEDS_REVALIDATION。详见统一报告。
 - `tests/test_progress.py` 在 MAEF 基线 SHA `3fbfdb5...` 实际运行：85 passed、14 subtests passed；版本/Skill定向回归28 passed、7 subtests passed；0.3.2 wheel摘要、安装环境及 CLI smoke 通过。未重跑IMU产品测试或全量MAEF测试；未改运行时代码。
-- 独立初评已完成，最终修订head复评尚未完成；不要报告四项Issue均验收或已关闭。此次只更新文档/验证证据，不改产品代码；不修改Issue。
+- 独立初评已完成；候选b0复评发现的问题已修复，最终新head复评尚未完成；不要报告四项Issue均验收或已关闭。此次只更新文档/验证证据，不改产品代码；不修改Issue。
 - 本轮没有更改 MAEF `.maef/progress.json` 或 IMU `.maef/progress.json`，没有改变需求批准/正式验收。GitHub自动审查拒绝了更新 #58 Issue 正文/标签的请求，理由为历史指令限制 Issue 写入；未使用替代接口绕过，四个Issue维持原状态。
 
 ## 最新检查点（2026-12-06：v0.3.0 最终交付实施）

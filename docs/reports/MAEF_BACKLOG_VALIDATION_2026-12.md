@@ -20,7 +20,7 @@
 | `maef progress check --project .` | 1 | `INVALID`：快照引用的一些历史 Git 提交对象在当前 MAEF 对象库不可用 |
 | `maef progress recover --project . --remote --summary` | 1 | `NEEDS_REVALIDATION`；revision 11/schema 1；4 tasks UNKNOWN、3 tests stale、6 tests UNKNOWN；formal acceptance `UNKNOWN_NOT_INFERRED`；`ready_to_resume=false` |
 
-恢复原始 JSON 在本机临时目录捕获；本报告保留对决策相关字段的摘要，避免提交完整历史账本诊断载荷。当前检查点的 `next_action` 仍要求推送/验证 PR #36；GitHub 实时状态显示 PR #36 已合并，说明摘要落后于实际集成状态。MAEF 账本 revision 11 未修改。 本次修订后再次实际执行恢复器：它已选择本报告批次的 HANDOVER 最新段（`EXPLICIT_CURRENT`），`stale_current_summaries=[]`；总体仍为 `NEEDS_REVALIDATION`/1，历史引用/远端对象差异保留。精简输出见 `quality/reports/MAEF_BACKLOG_VALIDATION_2026-12/recovery-selection.json`。
+恢复原始 JSON 在本机临时目录捕获；本报告保留对决策相关字段的摘要，避免提交完整历史账本诊断载荷。当前检查点的 `next_action` 仍要求推送/验证 PR #36；GitHub 实时状态显示 PR #36 已合并，说明摘要落后于实际集成状态。MAEF 账本 revision 11 未修改。 本次在候选提交 `b0f15ee69b1c8933b8874f0ebf6f5468763991f8` 上再次实际执行恢复器：输出 `current_head` 与该 SHA 一致；选择本批 HANDOVER 最新段（`EXPLICIT_CURRENT`），`stale_current_summaries=[]`；总体仍为 `NEEDS_REVALIDATION`/1，历史引用/远端对象差异保留。精简输出见 `quality/reports/MAEF_BACKLOG_VALIDATION_2026-12/recovery-selection.json`。该证据运行时 Git HEAD 为 `b0f15ee...`，工作树的 `HANDOVER.md`/`PROJECT_STATUS.md` 已是最终候选内容但尚未提交；其精确 SHA-256 随 JSON 归档。随后提交仅提交了这些状态文件及输出，需在提交后核对 Git blob SHA 与记录相同；恢复器最终还会在干净的最终 SHA 上由独立评审者复跑。
 
 ## 2. 统一验证计划与证据复用
 
@@ -200,12 +200,12 @@ IMU 计数来自 GitHub PR/Actions：#32 8 runs、#33 4、#34 3、#35 2、#36 3�
 |---|---|
 | #74 逐场景原始结果未入仓，且输入内/外场景配置有误 | 评审后重新执行七个隔离场景；修正场景2；完整 JSON/stdout/stderr/退出码写入 `quality/reports/MAEF_BACKLOG_VALIDATION_2026-12/issue74-probes.jsonl` |
 | HANDOVER 对推送状态及提交检查点描述不准确 | 改为记录审查基线和后续恢复线索，不把旧提交误写为尚未推送 |
-| 两个状态文件残留多个 `maef:current` 标记 | 对照 `src/maef/progress.py::_record`：多标记可能返回 `AMBIGUOUS`；修订为每文件仅一个当前标记，放在本轮最新入口 |
+| 两个状态文件残留多个 `maef:current` 标记 | 对照 `src/maef/progress.py::_record`：多标记可能返回 `AMBIGUOUS`；修订为每文件仅一个当前标记，放在本轮最新入口；在候选 `b0f15ee` 实际恢复并确认 `current_head` 一致、Handover 选择 `EXPLICIT_CURRENT` |
 | #58 差异未归档评论链接且像在裁定状态 | 记录标签、正文与最新评论差异及评论 permalink；API 未提供评论时间，明确不推断，不代替维护者裁定正式状态 |
 | #74 关闭建议过于确定 | 明确 Issue 正文无单独验收清单，将结论限定为建议修复已有合成证据支持，关闭建议留给维护者确认是否需要真实项目证据 |
 | #59 HANDOVER 陈旧证据不够精确 | 增加根 `HANDOVER.md` 的“当前恢复入口（M4）”第18–21行及旧/实时 SHA |
 
-整改后最终 SHA 的独立复评仍待执行；不得据此声称最终审查已通过。
+独立复评在 `b0f15ee69b1c8933b8874f0ebf6f5468763991f8` 发现恢复输出绑定 SHA 过旧；已在该 SHA 的候选工作树内容上重新运行并保存输出及状态文件摘要。随后会在干净的最终提交上由评审者复跑。
 
 ### 评审整改后的本地验证
 
