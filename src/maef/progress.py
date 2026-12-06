@@ -21,6 +21,8 @@ from .common import MAEFError
 
 LIMIT = 16 * 1024 * 1024
 MAX_REVISIONS = 1024
+TEST_CONTRACT_VERSION = 1
+SUPPORTED_TEST_CONTRACT_VERSIONS = frozenset({1})
 V1_BACKUP = '.maef/progress.v1.backup.json'
 V3_BACKUP = '.maef/progress.pre-v3.backup.json'
 V3_MIGRATION = '.maef/progress.migration.json'
@@ -202,6 +204,237 @@ def _json_bytes(value):
     return (json.dumps(value, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
 
 
+def _canonical_digest(value):
+    raw = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf-8')
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _verification_inputs_state(task):
+    if not isinstance(task, dict):
+        return 'UNKNOWN'
+    if 'verification_inputs' not in task:
+        return 'NOT_DECLARED'
+    inputs = task['verification_inputs']
+    if not isinstance(inputs, list):
+        return 'UNKNOWN'
+    if not inputs:
+        return 'DECLARED_EMPTY'
+    if not all(isinstance(path, str) for path in inputs):
+        return 'UNKNOWN'
+    try:
+        for path in inputs:
+            _relative(path)
+    except _Malformed:
+        return 'UNKNOWN'
+    return 'DECLARED'
+
+
+def _verification_inputs_value(task):
+    if _verification_inputs_state(task) == 'NOT_DECLARED':
+        return None
+    return copy.deepcopy(task.get('verification_inputs'))
+
+
+def _verification_basis(task):
+    state = _verification_inputs_state(task)
+    return dict(title=task.get('title'),
+                change_ids=task.get('change_ids'),
+                dependencies=task.get('dependencies'),
+                implementation_commit=task.get('implementation_commit'),
+                verification_inputs_state=state,
+                verification_inputs=_verification_inputs_value(task))
+
+
+def _set_verification_revision(previous, candidate):
+    old_revision = previous.get('verification_revision', 0) if previous else 0
+    _require(type(old_revision) is int and old_revision >= 0, 'Invalid stored verification revision')
+    if previous is None:
+        candidate['verification_revision'] = 0
+    else:
+        changed = _canonical_digest(_verification_basis(previous)) != _canonical_digest(_verification_basis(candidate))
+        candidate['verification_revision'] = old_revision + int(changed)
+
+
+def _verification_snapshot(task):
+    state = _verification_inputs_state(task)
+    value = _verification_inputs_value(task)
+    basis = _verification_basis(task)
+    return dict(verification_revision=task.get('verification_revision', 0),
+                implementation_commit=task.get('implementation_commit'),
+                verification_inputs_state=state,
+                verification_inputs=value,
+                verification_inputs_sha256=_canonical_digest(dict(state=state, value=value)),
+                verification_basis=basis,
+                verification_basis_sha256=_canonical_digest(basis))
+
+
+def _dependency_closure(tasks, task_id):
+    """Return the deterministic transitive dependency set for a task."""
+    found = set()
+    pending = list(tasks[task_id].get('dependencies', ()))
+    while pending:
+        dependency_id = pending.pop()
+        if dependency_id in found:
+            continue
+        dependency = tasks.get(dependency_id)
+        _require(isinstance(dependency, dict), f'{task_id}: dependency {dependency_id} is unavailable')
+        found.add(dependency_id)
+        pending.extend(dependency.get('dependencies', ()))
+    return found
+
+
+def _task_revision_reference(task_id, task, ledger, task_revisions):
+    digest = _canonical_digest(task)
+    if ledger['schema_version'] == 3:
+        revision = task_revisions.get(task_id)
+        _require(type(revision) is int and revision > 0, f'{task_id}: task revision unavailable')
+        return dict(kind='task', revision=revision, task_sha256=digest)
+    return dict(kind='legacy_ledger', revision=ledger['revision'], task_sha256=digest)
+
+
+def _build_evidence_snapshot(test, snapshot, ledger, task_revisions):
+    _require(test.get('result') in ('PASS', 'FAIL'), 'Only executed tests can have an evidence snapshot')
+    source_commit = test.get('commit')
+    _require(isinstance(source_commit, str) and SHA.fullmatch(source_commit),
+             'Executed test requires a source commit')
+    task_entries = {}
+    for task_id in test.get('task_ids', ()):
+        task = snapshot['tasks'].get(task_id)
+        _require(isinstance(task, dict), f'{task_id}: task record unavailable for test snapshot')
+        _require(task.get('implementation_commit') == source_commit,
+                 f'{task_id}: test commit must match task implementation commit')
+        state = _verification_inputs_state(task)
+        _require(state != 'UNKNOWN', f'{task_id}: verification inputs cannot be read for test snapshot')
+        dependencies = {}
+        for dependency_id in _dependency_closure(snapshot['tasks'], task_id):
+            dependency = snapshot['tasks'].get(dependency_id)
+            _require(isinstance(dependency, dict), f'{task_id}: dependency {dependency_id} is unavailable')
+            dep_snapshot = _verification_snapshot(dependency)
+            dependencies[dependency_id] = dict(
+                task_revision=_task_revision_reference(dependency_id, dependency, ledger, task_revisions),
+                verification_revision=dep_snapshot['verification_revision'],
+                implementation_commit=dep_snapshot['implementation_commit'],
+                task_sha256=_canonical_digest(dependency),
+                verification_basis_sha256=dep_snapshot['verification_basis_sha256'],
+                dependencies=list(dependency.get('dependencies', ())))
+        entry = _verification_snapshot(task)
+        entry.update(task_revision=_task_revision_reference(task_id, task, ledger, task_revisions),
+                     dependencies=dependencies)
+        task_entries[task_id] = entry
+    _require(set(task_entries) == set(test.get('task_ids', ())), 'Test snapshot task set mismatch')
+    return dict(schema_version=1, source_commit=source_commit, tasks=task_entries)
+
+
+def _prepare_task_verification_revisions(previous_tasks, candidate_tasks):
+    _require(isinstance(candidate_tasks, dict), 'tasks: expected object')
+    for task_id, candidate in candidate_tasks.items():
+        _require(isinstance(candidate, dict), f'{task_id}: expected task object')
+        previous = previous_tasks.get(task_id)
+        _set_verification_revision(previous, candidate)
+
+
+def _validate_task_revision_reference(value, label):
+    _require(isinstance(value, dict), f'{label}: invalid task revision reference')
+    kind = value.get('kind')
+    if kind == 'task':
+        _fields(value, ('kind', 'revision', 'task_sha256'), label)
+        _require(type(value['revision']) is int and value['revision'] > 0, f'{label}: invalid task revision')
+    elif kind == 'legacy_ledger':
+        _fields(value, ('kind', 'revision', 'task_sha256'), label)
+        _require(type(value['revision']) is int and value['revision'] >= 0, f'{label}: invalid ledger revision')
+    else:
+        raise _Malformed(f'{label}: unsupported revision reference')
+    _require(isinstance(value['task_sha256'], str) and DIGEST.fullmatch(value['task_sha256']),
+             f'{label}: invalid task digest')
+
+
+def _validate_evidence_snapshot(test, tasks, label):
+    present = ('test_contract_version' in test, 'evidence_snapshot' in test)
+    _require(present[0] == present[1], f'{label}: incomplete test evidence snapshot')
+    if not present[0]:
+        return
+    version = test['test_contract_version']
+    _require(type(version) is int and version > 0, f'{label}: invalid test contract version')
+    evidence = test['evidence_snapshot']
+    _fields(evidence, ('schema_version', 'source_commit', 'tasks'), label + '.evidence_snapshot')
+    _require(evidence['schema_version'] == 1, f'{label}: unsupported evidence snapshot schema')
+    _require(isinstance(evidence['source_commit'], str) and SHA.fullmatch(evidence['source_commit']) and
+             evidence['source_commit'] == test.get('commit'), f'{label}: evidence source commit mismatch')
+    entries = evidence['tasks']
+    _require(isinstance(entries, dict) and set(entries) == set(test.get('task_ids', ())),
+             f'{label}: evidence snapshot task set mismatch')
+    for task_id, entry in entries.items():
+        entry_label = f'{label}.evidence_snapshot.tasks.{task_id}'
+        _fields(entry, ('task_revision', 'verification_revision', 'implementation_commit',
+                        'verification_inputs_state', 'verification_inputs', 'verification_inputs_sha256',
+                        'verification_basis', 'verification_basis_sha256', 'dependencies'), entry_label)
+        _validate_task_revision_reference(entry['task_revision'], entry_label + '.task_revision')
+        _require(type(entry['verification_revision']) is int and entry['verification_revision'] >= 0,
+                 f'{entry_label}: invalid verification revision')
+        _require(entry['implementation_commit'] == evidence['source_commit'],
+                 f'{entry_label}: implementation commit differs from test source')
+        state, inputs = entry['verification_inputs_state'], entry['verification_inputs']
+        _require(state in ('NOT_DECLARED', 'DECLARED_EMPTY', 'DECLARED'), f'{entry_label}: invalid input state')
+        _require((state == 'NOT_DECLARED' and inputs is None) or
+                 (state == 'DECLARED_EMPTY' and inputs == []) or
+                 (state == 'DECLARED' and isinstance(inputs, list) and bool(inputs)),
+                 f'{entry_label}: input state/value mismatch')
+        if state == 'DECLARED':
+            for path in inputs:
+                _relative(path)
+        input_digest = _canonical_digest(dict(state=state, value=inputs))
+        _require(entry['verification_inputs_sha256'] == input_digest,
+                 f'{entry_label}: verification input digest mismatch')
+        basis = entry['verification_basis']
+        _fields(basis, ('title', 'change_ids', 'dependencies', 'implementation_commit',
+                        'verification_inputs_state', 'verification_inputs'), entry_label + '.verification_basis')
+        _require(basis['verification_inputs_state'] == state and basis['verification_inputs'] == inputs and
+                 basis['implementation_commit'] == entry['implementation_commit'] and
+                 entry['verification_basis_sha256'] == _canonical_digest(basis),
+                 f'{entry_label}: verification basis digest mismatch')
+        _require(isinstance(entry['dependencies'], dict), f'{entry_label}: invalid dependencies')
+        for dependency_id, dependency in entry['dependencies'].items():
+            dependency_label = f'{entry_label}.dependencies.{dependency_id}'
+            _fields(dependency, ('task_revision', 'verification_revision', 'implementation_commit',
+                                 'task_sha256', 'verification_basis_sha256', 'dependencies'), dependency_label)
+            _validate_task_revision_reference(dependency['task_revision'], dependency_label + '.task_revision')
+            _require(type(dependency['verification_revision']) is int and dependency['verification_revision'] >= 0,
+                     f'{dependency_label}: invalid verification revision')
+            _require(dependency['implementation_commit'] is None or
+                     (isinstance(dependency['implementation_commit'], str) and SHA.fullmatch(dependency['implementation_commit'])),
+                     f'{dependency_label}: invalid implementation commit')
+            for digest_key in ('task_sha256', 'verification_basis_sha256'):
+                _require(isinstance(dependency[digest_key], str) and DIGEST.fullmatch(dependency[digest_key]),
+                         f'{dependency_label}: invalid {digest_key}')
+            _require(isinstance(dependency['dependencies'], list) and
+                     all(isinstance(item, str) for item in dependency['dependencies']) and
+                     len(set(dependency['dependencies'])) == len(dependency['dependencies']),
+                     f'{dependency_label}: invalid captured dependency list')
+        current_task = tasks.get(task_id)
+        _require(isinstance(current_task, dict), f'{entry_label}: current task unavailable')
+        _require(isinstance(basis['dependencies'], list) and
+                 all(isinstance(dependency_id, str) for dependency_id in basis['dependencies']),
+                 f'{entry_label}: invalid captured dependency set')
+        captured_closure, visiting = set(), set()
+        def visit_captured_dependency(dependency_id):
+            _require(dependency_id not in visiting,
+                     f'{entry_label}: captured dependency graph contains a cycle')
+            if dependency_id in captured_closure:
+                return
+            dependency_snapshot = entry['dependencies'].get(dependency_id)
+            _require(isinstance(dependency_snapshot, dict),
+                     f'{entry_label}: captured dependency is missing: {dependency_id}')
+            visiting.add(dependency_id)
+            for upstream_id in dependency_snapshot['dependencies']:
+                visit_captured_dependency(upstream_id)
+            visiting.remove(dependency_id)
+            captured_closure.add(dependency_id)
+        for dependency_id in basis['dependencies']:
+            visit_captured_dependency(dependency_id)
+        _require(captured_closure == set(entry['dependencies']),
+                 f'{entry_label}: captured dependency closure is inconsistent')
+
+
 def _v3_dir(root, relative, create=False):
     base = root / '.maef'
     _require(not base.is_symlink(), 'Linked .maef rejected')
@@ -300,6 +533,18 @@ def _retained(previous, current):
         _require(test == current['tests'][ident], f'tests: immutable run changed: {ident}')
 
 
+def _restore_generated_test_fields(previous, candidate):
+    for test_id, existing in previous['tests'].items():
+        incoming = candidate['tests'].get(test_id)
+        if not isinstance(incoming, dict):
+            continue
+        generated = {'test_contract_version', 'evidence_snapshot'}
+        if not (generated & set(incoming)) and generated & set(existing):
+            original = {key: value for key, value in existing.items() if key not in generated}
+            _require(incoming == original, f'tests: immutable run changed: {test_id}')
+            candidate['tests'][test_id] = copy.deepcopy(existing)
+
+
 def _validate(root, snapshot):
     _fields(snapshot, ('changes', 'tasks', 'tests', 'checkpoint'), 'snapshot')
     changes, tasks, tests = (snapshot[g] for g in ('changes', 'tasks', 'tests'))
@@ -327,7 +572,10 @@ def _validate(root, snapshot):
     stages = {'PLANNED', 'READY', 'IN_PROGRESS', 'VERIFYING', 'DONE', 'BLOCKED', 'CANCELLED'}
     for ident, item in tasks.items():
         _fields(item, ('title', 'change_ids', 'dependencies', 'allowed_paths', 'owner', 'run_id', 'stage', 'implementation_commit', 'required_tests'), ident,
-                optional=('verification_inputs',))
+                optional=('verification_inputs', 'verification_revision'))
+        if 'verification_revision' in item:
+            _require(type(item['verification_revision']) is int and item['verification_revision'] >= 0,
+                     f'{ident}: invalid verification revision')
         _require(all(_text(item[k]) for k in ('title', 'owner', 'run_id')) and item['stage'] in stages, f'{ident}: invalid task')
         for key in ('change_ids', 'dependencies', 'required_tests'):
             _ids(item[key], f'{ident}.{key}', nonempty=key == 'change_ids')
@@ -335,8 +583,8 @@ def _validate(root, snapshot):
         for path in item['allowed_paths']:
             _relative(path)
         if 'verification_inputs' in item:
-            _require(isinstance(item['verification_inputs'], list) and bool(item['verification_inputs']),
-                     f'{ident}: verification inputs must be a nonempty path list')
+            _require(isinstance(item['verification_inputs'], list),
+                     f'{ident}: verification inputs must be a path list')
             for path in item['verification_inputs']:
                 _relative(path)
         commit(item['implementation_commit'], ident, nullable=True)
@@ -354,7 +602,8 @@ def _validate(root, snapshot):
     except graphlib.CycleError:
         issues.append('tasks: dependency cycle')
     for ident, item in tests.items():
-        _fields(item, ('task_ids', 'commit', 'command', 'result', 'exit_code', 'artifact'), ident)
+        _fields(item, ('task_ids', 'commit', 'command', 'result', 'exit_code', 'artifact'), ident,
+                optional=('test_contract_version', 'evidence_snapshot'))
         _ids(item['task_ids'], ident, nonempty=True)
         _require(isinstance(item['command'], list) and bool(item['command']) and all(_text(a) for a in item['command']), f'{ident}: missing command vector')
         if any(task not in tasks for task in item['task_ids']):
@@ -362,6 +611,8 @@ def _validate(root, snapshot):
         _require(item['result'] in ('PASS', 'FAIL', 'NOT_RUN'), f'{ident}: invalid test result')
         if item['result'] == 'NOT_RUN':
             _require(all(item[k] is None for k in ('commit', 'exit_code', 'artifact')), f'{ident}: NOT_RUN has execution evidence')
+            _require('evidence_snapshot' not in item and 'test_contract_version' not in item,
+                     f'{ident}: NOT_RUN cannot have an execution snapshot')
             continue
         _require(type(item['exit_code']) is int and ((item['result'] == 'PASS') == (item['exit_code'] == 0)), f'{ident}: result/exit mismatch')
         commit(item['commit'], ident)
@@ -375,6 +626,7 @@ def _validate(root, snapshot):
                 issues.append(f'{ident}: artifact digest mismatch')
         except (OSError, _Malformed):
             issues.append(f'{ident}: artifact missing, linked or unsafe')
+        _validate_evidence_snapshot(item, tasks, ident)
     for ident, item in tasks.items():
         if item['stage'] == 'DONE':
             if not item['implementation_commit'] or not item['required_tests']:
@@ -742,7 +994,7 @@ def record(project, input_path, expected_revision, note):
     try:
         _require(type(expected_revision) is int and expected_revision >= 0 and _text(note), 'Expected revision and nonempty note required')
         root = _root(project)
-        snapshot = _read(Path(input_path))
+        snapshot = copy.deepcopy(_read(Path(input_path)))
         with _lock(root):
             ledger = _ledger(root)
             _require(ledger['schema_version'] in (1, 2),
@@ -752,10 +1004,22 @@ def record(project, input_path, expected_revision, note):
             if ledger['schema_version'] == 1:
                 _require(ledger['revision'] < MAX_REVISIONS, 'Journal revision limit reached')
             if ledger['revision']:
+                _restore_generated_test_fields(current, snapshot)
                 _retained(current, snapshot)
+            _prepare_task_verification_revisions(current['tasks'], snapshot['tasks'])
+            revision = ledger['revision'] + 1
+            task_revisions = {}
+            for test_id in set(snapshot['tests']) - set(current['tests']):
+                test = snapshot['tests'][test_id]
+                _require('evidence_snapshot' not in test and 'test_contract_version' not in test,
+                         f'{test_id}: evidence snapshot is generated by MAEF')
+                if test.get('result') in ('PASS', 'FAIL'):
+                    legacy_ledger = dict(ledger, revision=revision)
+                    test['test_contract_version'] = TEST_CONTRACT_VERSION
+                    test['evidence_snapshot'] = _build_evidence_snapshot(
+                        test, snapshot, legacy_ledger, task_revisions)
             issues = _validate(root, snapshot)
             _require(not issues, '; '.join(issues))
-            revision = ledger['revision'] + 1
             if ledger['schema_version'] == 1:
                 ledger['history'].append(dict(revision=revision, note=note, snapshot=copy.deepcopy(snapshot)))
                 ledger['revision'] = revision
@@ -810,6 +1074,7 @@ def task_record(project, task_id, input_path, expected_revision):
                 current_revision = 0
             _require(type(current_revision) is int and current_revision == expected_revision,
                      'Task revision conflict; reread task file before retrying')
+            _set_verification_revision(snapshot['tasks'].get(task_id), task)
             snapshot['tasks'][task_id] = task
             scoped = _scoped_snapshot(snapshot, [task_id])
             issues = _validate(root, scoped)
@@ -842,6 +1107,8 @@ def test_record(project, test_id, input_path):
     try:
         _require(isinstance(test_id, str) and ID.fullmatch(test_id), 'Invalid test ID')
         test = _read_input_object(input_path, 'test')
+        _require('evidence_snapshot' not in test and 'test_contract_version' not in test,
+                 'Test evidence snapshot is generated by MAEF and cannot be supplied by callers')
         root = _root(project)
         with _lock(root):
             ledger = _ledger(root)
@@ -854,6 +1121,10 @@ def test_record(project, test_id, input_path):
             ledger, snapshot = _load_v3(
                 root, allow_pending_tests=(test_id,) if index_path.exists() and not path.exists() else ())
             _require(not path.exists(), 'Test run ID already exists; immutable test evidence cannot be replaced')
+            if test.get('result') in ('PASS', 'FAIL'):
+                test['test_contract_version'] = TEST_CONTRACT_VERSION
+                test['evidence_snapshot'] = _build_evidence_snapshot(
+                    test, snapshot, ledger, _task_revisions(root, ledger))
             snapshot['tests'][test_id] = test
             scoped = _scoped_snapshot(snapshot, test.get('task_ids', ()), [test_id])
             issues = _validate(root, scoped)
@@ -1614,23 +1885,88 @@ def _task_verification(root, snapshot, head, dirty_paths):
                        '.maef/progress.pre-v3.backup.json', '.maef/progress.migration.json')
         changed = sorted({path for path in committed + list(dirty_paths)
                           if path and not any(path == item or path.startswith(item) for item in state_paths)})
-        if not changed:
-            details[ident] = dict(status='CURRENT', changed_paths=[], matched_inputs=[], reason='NO_INPUT_CHANGES')
-            continue
-        inputs = task.get('verification_inputs')
-        if inputs is None:
+        state = _verification_inputs_state(task)
+        if state in ('NOT_DECLARED', 'UNKNOWN'):
             details[ident] = dict(status='UNKNOWN_NEEDS_REVIEW', changed_paths=changed, matched_inputs=[],
-                                  reason='LEGACY_TASK_HAS_NO_VERIFICATION_INPUTS')
+                                  reason='VERIFICATION_INPUTS_NOT_DECLARED' if state == 'NOT_DECLARED'
+                                  else 'VERIFICATION_INPUTS_UNKNOWN',
+                                  verification_inputs_state=state)
             continue
+        inputs = task.get('verification_inputs', [])
         matched = sorted({pattern for pattern in inputs
                           if any(fnmatch.fnmatchcase(path, pattern) for path in changed)})
         details[ident] = dict(status='STALE' if matched else 'CURRENT', changed_paths=changed,
                               matched_inputs=matched,
-                              reason='DECLARED_VERIFICATION_INPUT_CHANGED' if matched else 'DECLARED_INPUTS_UNCHANGED')
+                              reason='DECLARED_VERIFICATION_INPUT_CHANGED' if matched else 'DECLARED_INPUTS_UNCHANGED',
+                              verification_inputs_state=state)
     return details
 
 
-def _test_evidence(snapshot, task_verification):
+def _test_task_applicability(root, test, task_id, task, snapshot, head, dirty_paths):
+    evidence = test.get('evidence_snapshot')
+    if not isinstance(evidence, dict):
+        return 'UNKNOWN_NEEDS_REVIEW', 'LEGACY_TEST_HAS_NO_EXECUTION_SNAPSHOT'
+    contract = test.get('test_contract_version')
+    if type(contract) is not int or contract not in SUPPORTED_TEST_CONTRACT_VERSIONS:
+        return 'UNKNOWN_NEEDS_REVIEW', 'TEST_CONTRACT_VERSION_UNKNOWN'
+    if contract != TEST_CONTRACT_VERSION:
+        return 'STALE', 'TEST_CONTRACT_VERSION_CHANGED'
+    entries = evidence.get('tasks')
+    entry = entries.get(task_id) if isinstance(entries, dict) else None
+    if not isinstance(entry, dict):
+        return 'UNKNOWN_NEEDS_REVIEW', 'TASK_EXECUTION_SNAPSHOT_MISSING'
+    state = _verification_inputs_state(task)
+    if state in ('NOT_DECLARED', 'UNKNOWN'):
+        return 'UNKNOWN_NEEDS_REVIEW', 'CURRENT_VERIFICATION_INPUTS_UNKNOWN'
+    captured_state = entry.get('verification_inputs_state')
+    if captured_state in ('NOT_DECLARED', 'UNKNOWN'):
+        return 'UNKNOWN_NEEDS_REVIEW', 'SNAPSHOT_VERIFICATION_INPUTS_UNKNOWN'
+    if state != captured_state or _verification_inputs_value(task) != entry.get('verification_inputs'):
+        return 'STALE', 'VERIFICATION_INPUT_DECLARATION_CHANGED'
+    if task.get('implementation_commit') != evidence.get('source_commit') or test.get('commit') != evidence.get('source_commit'):
+        return 'STALE', 'TEST_SOURCE_COMMIT_CHANGED'
+    if task.get('implementation_commit') != entry.get('implementation_commit'):
+        return 'STALE', 'TASK_IMPLEMENTATION_COMMIT_CHANGED'
+    if task.get('verification_revision', 0) != entry.get('verification_revision'):
+        return 'STALE', 'VERIFICATION_REVISION_CHANGED'
+    if _canonical_digest(_verification_basis(task)) != entry.get('verification_basis_sha256'):
+        return 'STALE', 'VERIFICATION_BASIS_CHANGED'
+    try:
+        current_dependencies = _dependency_closure(snapshot['tasks'], task_id)
+    except (KeyError, _Malformed):
+        return 'UNKNOWN_NEEDS_REVIEW', 'DEPENDENCY_UNAVAILABLE'
+    captured_dependencies = entry.get('dependencies')
+    if not isinstance(captured_dependencies, dict) or set(captured_dependencies) != set(current_dependencies):
+        return 'STALE', 'TASK_DEPENDENCIES_CHANGED'
+    for dependency_id in current_dependencies:
+        current_dependency = snapshot['tasks'].get(dependency_id)
+        captured_dependency = captured_dependencies.get(dependency_id)
+        if not isinstance(current_dependency, dict) or not isinstance(captured_dependency, dict):
+            return 'UNKNOWN_NEEDS_REVIEW', f'DEPENDENCY_UNAVAILABLE:{dependency_id}'
+        if _verification_inputs_state(current_dependency) in ('NOT_DECLARED', 'UNKNOWN'):
+            return 'UNKNOWN_NEEDS_REVIEW', f'DEPENDENCY_INPUTS_UNKNOWN:{dependency_id}'
+        current_basis = _verification_basis(current_dependency)
+        if (current_dependency.get('verification_revision', 0) != captured_dependency.get('verification_revision') or
+                current_dependency.get('implementation_commit') != captured_dependency.get('implementation_commit') or
+                _canonical_digest(current_basis) != captured_dependency.get('verification_basis_sha256')):
+            return 'STALE', f'DEPENDENCY_REVISION_CHANGED:{dependency_id}'
+    try:
+        committed = _git(root, 'diff', '--no-ext-diff', '--no-textconv', '--no-renames',
+                         '--name-only', '-z', test['commit'], head).split('\x00')
+    except _Malformed:
+        return 'UNKNOWN_NEEDS_REVIEW', 'GIT_DIFF_UNAVAILABLE'
+    state_paths = ('.maef/progress.json', '.maef/progress/', '.maef/progress.v1.backup.json',
+                   '.maef/progress.pre-v3.backup.json', '.maef/progress.migration.json')
+    changed = {path for path in committed + list(dirty_paths)
+               if path and not any(path == item or path.startswith(item) for item in state_paths)}
+    inputs = entry.get('verification_inputs')
+    matched = any(fnmatch.fnmatchcase(path, pattern) for path in changed for pattern in inputs or ())
+    if matched:
+        return 'STALE', 'SNAPSHOT_VERIFICATION_INPUT_CHANGED'
+    return 'CURRENT', 'SNAPSHOT_INPUTS_UNCHANGED'
+
+
+def _test_evidence(root, snapshot, task_verification, head, dirty_paths):
     evidence = []
     stale = []
     unknown = []
@@ -1640,26 +1976,41 @@ def _test_evidence(snapshot, task_verification):
     for task_id, task in snapshot['tasks'].items():
         for test_id in task['required_tests']:
             required_by.setdefault(test_id, set()).add(task_id)
+    applicability_by_test = {}
+    reason_by_test = {}
+    comparisons_by_test = {}
     passing_current = {}
     for test_id, test in snapshot['tests'].items():
-        if test['result'] != 'PASS' or not test['commit']:
-            continue
-        if all(task_id in snapshot['tasks'] and
-               snapshot['tasks'][task_id]['implementation_commit'] == test['commit'] and
-               task_verification.get(task_id, {}).get('status') == 'CURRENT' for task_id in test['task_ids']):
+        task_results = []
+        comparisons = []
+        for task_id in test['task_ids']:
+            task = snapshot['tasks'].get(task_id)
+            if not isinstance(task, dict):
+                state, reason = 'UNKNOWN_NEEDS_REVIEW', 'TASK_RECORD_UNAVAILABLE'
+            elif test.get('result') == 'NOT_RUN':
+                state, reason = 'UNKNOWN_NEEDS_REVIEW', 'TEST_NOT_RUN'
+            else:
+                state, reason = _test_task_applicability(root, test, task_id, task, snapshot, head, dirty_paths)
+            task_results.append((state, reason))
+            comparisons.append(dict(task_id=task_id,
+                                    implementation_commit=task.get('implementation_commit') if task else None,
+                                    test_commit=test.get('commit'),
+                                    matches=bool(task and test.get('commit') and
+                                                 task.get('implementation_commit') == test.get('commit')),
+                                    applicability_status=state, reason=reason))
+        states = [item[0] for item in task_results]
+        applicability_by_test[test_id] = ('STALE' if 'STALE' in states else
+                                          'UNKNOWN_NEEDS_REVIEW' if 'UNKNOWN_NEEDS_REVIEW' in states else
+                                          'CURRENT')
+        reason_by_test[test_id] = ';'.join(sorted({item[1] for item in task_results}))
+        comparisons_by_test[test_id] = comparisons
+        if test['result'] == 'PASS' and applicability_by_test[test_id] == 'CURRENT':
             for task_id in test['task_ids']:
                 passing_current.setdefault(task_id, set()).add(test_id)
     for ident, test in snapshot['tests'].items():
-        tasks = [snapshot['tasks'].get(task) for task in test['task_ids']]
-        comparisons = [{'task_id': task_id, 'implementation_commit': task.get('implementation_commit') if task else None,
-                        'matches': bool(task and test['commit'] and task.get('implementation_commit') == test['commit'])}
-                       for task_id, task in zip(test['task_ids'], tasks)]
-        task_states = [task_verification.get(task, {}).get('status', 'UNKNOWN_NEEDS_REVIEW') for task in test['task_ids']]
+        comparisons = comparisons_by_test[ident]
         commit_matches = bool(comparisons) and all(item['matches'] for item in comparisons)
-        applicability = ('STALE' if not commit_matches or 'STALE' in task_states else
-                         'UNKNOWN_NEEDS_REVIEW' if 'UNKNOWN_NEEDS_REVIEW' in task_states else
-                         'CURRENT' if all(state in ('CURRENT', 'NOT_STARTED') for state in task_states) else
-                         'UNKNOWN_NEEDS_REVIEW')
+        applicability = applicability_by_test[ident]
         current = commit_matches and applicability == 'CURRENT'
         required_tasks = sorted(required_by.get(ident, set()))
         superseded_by = {
@@ -1702,7 +2053,11 @@ def _test_evidence(snapshot, task_verification):
             unresolved.append(ident)
         evidence.append(dict(test_id=ident, task_ids=test['task_ids'], result=test['result'], commit=test['commit'],
                              artifact=test['artifact'], matches_implementation=commit_matches, task_comparisons=comparisons,
-                             applicability_status=applicability, required_by=required_tasks,
+                             applicability_status=applicability, applicability_reason=reason_by_test[ident],
+                             test_contract_version=test.get('test_contract_version'),
+                             evidence_snapshot_sha256=(_canonical_digest(test['evidence_snapshot'])
+                                                       if isinstance(test.get('evidence_snapshot'), dict) else None),
+                             required_by=required_tasks,
                              evidence_status=state, superseded_by=superseded_by))
     return evidence, sorted(set(stale)), sorted(set(unknown)), sorted(set(failed)), sorted(set(unresolved))
 
@@ -2170,7 +2525,7 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
         unknown_tasks = sorted(ident for ident, item in task_verification.items()
                                if item['status'] == 'UNKNOWN_NEEDS_REVIEW')
         test_evidence, stale_tests, unknown_tests, failed_tests, unresolved_tests = _test_evidence(
-            snapshot, task_verification)
+            root, snapshot, task_verification, head, dirty_paths)
         task_recovery = _local_task_recovery(snapshot, task_verification, test_evidence)
         point = snapshot['checkpoint']
         blocked = bool(issues or stale or unknown_tasks or stale_tests or unknown_tests or unresolved_tests or

@@ -38,6 +38,13 @@ ChatGPT负责把产品意图、需求变更、建议/确认和架构决策按项
 
 ## 显式命令
 
+### 验证声明与不可变测试快照
+
+- `verification_inputs` 缺失表示 `NOT_DECLARED`，任务验证及关联测试适用性都必须为 `UNKNOWN_NEEDS_REVIEW`，不能因工作区干净而成为 `CURRENT`；显式 `[]` 表示 `DECLARED_EMPTY`，与缺失不同。
+- 受支持写入命令为每条新 PASS/FAIL Test Record 生成不可变快照，绑定测试提交、任务 revision、verification revision、输入声明摘要、测试契约版本及显式任务依赖 DAG 的传递上游。普通任务更新不得编辑该快照；重测使用新 Test ID。
+- 后续验证基准或任一传递上游变化使旧证据 `STALE`；即使输入模式后来改回，也不能使旧 PASS 重新 `CURRENT`。原始 PASS/FAIL 保持不变。旧 Test Record 缺快照时不伪造历史信息，适用性为 `UNKNOWN_NEEDS_REVIEW`。
+- 当前适用性只说明该记录与可观察任务/代码输入基准相符，不证明测试陈述真实、声明完整、身份可信或产品验收完成。手工编辑账本及跨 worktree/设备并发不在本地 revision 保证范围内。
+
 - `maef progress init --project ROOT --project-id ID [--schema-version 2|3]`：显式初始化新账本，不覆盖现有记录、不建SQLite。新项目默认使用任务级文件格式v3；需要旧格式时显式传 `--schema-version 2`。已有v1/v2账本不会自动迁移，迁移须由项目所有者明确执行并保留备份/受保护回退。
 - v1/v2继续使用`maef progress record --project ROOT --input SNAPSHOT.json --expected-revision N --note TEXT`；v3改用`progress task-record`（按单任务revision更新）、`progress test-record`（按新ID创建不可变测试事实）及`progress project-record`（更新项目变更/checkpoint）。不要将项目级revision用作任务revision。
 - Git worktree 不保留空目录；首次 `test-record` 会在测试数据与索引目录均不存在且 Git 确认没有已跟踪测试记录时重建空目录。若目录布局不完整或 Git 中已有记录而目录缺失，则停止并检查，不手动删除或重建记录文件。

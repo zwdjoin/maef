@@ -204,31 +204,27 @@ class ProgressTests(unittest.TestCase):
 
     def test_done_stage_is_separate_from_test_result_and_applicability(self):
         self.initialize()
-        not_run = self.snapshot(result='NOT_RUN')
-        not_run['tests']['TEST-1'].update(commit=None, exit_code=None, artifact=None)
-        self.assertEqual(self.record(not_run)['exit_code'], 0)
+        initial = self.snapshot()
+        self.assertEqual(self.record(initial)['exit_code'], 0)
         self.assertEqual(progress.check(str(self.root))['execution']['status'], 'COMPLETE')
         recovered = progress.recover(str(self.root))
         self.assertEqual(recovered['task_stages']['TASK-1'], 'DONE')
-        self.assertEqual(recovered['unresolved_tests'], ['TEST-1'])
-        self.assertFalse(recovered['ready_to_resume'])
+        self.assertEqual(recovered['test_results']['TEST-1'], 'PASS')
+        self.assertTrue(recovered['ready_to_resume'])
 
-        old = self.commit
         self.write('src/app.py', 'value = 2\n')
         self.commit = self.make_commit('new implementation')
-        data = self.snapshot()
-        data['tests']['TEST-1'] = not_run['tests']['TEST-1']
-        data['tests']['TEST-2'] = copy.deepcopy(self.snapshot()['tests']['TEST-1'])
-        data['tests']['TEST-2']['commit'] = old
-        data['tasks']['TASK-1']['required_tests'] = ['TEST-2']
+        data = copy.deepcopy(initial)
+        data['tasks']['TASK-1']['implementation_commit'] = self.commit
+        data['tasks']['TASK-1']['required_tests'] = ['TEST-1']
         self.assertEqual(self.record(data, revision=1)['exit_code'], 0)
         self.assertEqual(progress.check(str(self.root))['status'], 'VALID')
         recovered = progress.recover(str(self.root))
-        evidence = next(item for item in recovered['test_evidence'] if item['test_id'] == 'TEST-2')
+        evidence = next(item for item in recovered['test_evidence'] if item['test_id'] == 'TEST-1')
         self.assertEqual(recovered['task_stages']['TASK-1'], 'DONE')
         self.assertFalse(evidence['matches_implementation'])
         self.assertEqual(evidence['applicability_status'], 'STALE')
-        self.assertEqual(recovered['stale_tests'], ['TEST-2'])
+        self.assertEqual(recovered['stale_tests'], ['TEST-1'])
         self.assertFalse(recovered['ready_to_resume'])
 
     def test_missing_references_and_dependency_cycle_rejected(self):
@@ -918,14 +914,18 @@ Branch feature/actual merge_sha: `{merge}`
         data = self.snapshot()
         data['tests']['TEST-1']['commit'] = old
         data['tasks']['TASK-1']['stage'] = 'VERIFYING'
-        data['tasks']['TASK-1']['implementation_commit'] = self.commit
-        self.record(data)
+        legacy = dict(schema_version=2, project_id='fixture-project', revision=1, snapshot=data,
+                      last_note='legacy test record without execution snapshot', migration_backup_sha256=None)
+        progress._write(self.root, legacy)
         pr = dict(number=7, title='sensor demo', state='OPEN', url='https://github.com/fixture/project/pull/7',
                   headRefName='feature/sensor-cli', headRefOid=self.commit, baseRefName='main', mergedAt=None, updatedAt=None)
         with patch.object(progress, '_pull_requests', return_value=dict(requested=True, status='AVAILABLE',
                repository='fixture/project', items=[pr], message='fixture')):
             recovered = progress.recover(str(self.root), remote=True)
-        self.assertIn('TEST-1', recovered['stale_tests'])
+        self.assertIn('TEST-1', recovered['unknown_tests'])
+        evidence = next(item for item in recovered['test_evidence'] if item['test_id'] == 'TEST-1')
+        self.assertEqual(evidence['result'], 'PASS')
+        self.assertEqual(evidence['applicability_status'], 'UNKNOWN_NEEDS_REVIEW')
         feature = next(item for item in recovered['mainline_integration']['branches'] if item['name'] == 'feature/sensor-cli')
         self.assertEqual(feature['integration_state'], 'IN_KNOWN_MAINLINE_REF')
         self.assertEqual(feature['pull_requests'][0]['state'], 'OPEN')
@@ -1015,9 +1015,185 @@ Branch feature/actual merge_sha: `{merge}`
         self.assertEqual(next(item for item in result['test_evidence'] if item['test_id'] == 'TEST-1')['evidence_status'], 'REQUIRED_UNKNOWN')
         self.assertFalse(result['ready_to_resume'])
 
-    def test_verification_inputs_reject_empty_and_escaping_paths(self):
+    def test_missing_verification_inputs_is_unknown_without_changes_in_v1(self):
         self.initialize()
-        for inputs in ([], ['../outside/*'], ['/absolute/path'], ['safe/*', '../escape']):
+        progress._write(self.root, dict(schema_version=1, project_id='fixture-project', revision=0, history=[]))
+        data = self.snapshot()
+        del data['tasks']['TASK-1']['verification_inputs']
+        self.assertEqual(self.record(data)['exit_code'], 0)
+        recovered = progress.recover(str(self.root))
+        self.assertEqual(recovered['task_verification']['TASK-1']['status'], 'UNKNOWN_NEEDS_REVIEW')
+        self.assertEqual(recovered['test_results']['TEST-1'], 'PASS')
+        self.assertEqual(recovered['unknown_tests'], ['TEST-1'])
+        self.assertFalse(recovered['ready_to_resume'])
+
+    def test_missing_verification_inputs_is_unknown_without_changes_in_v2(self):
+        self.initialize()
+        data = self.snapshot()
+        del data['tasks']['TASK-1']['verification_inputs']
+        self.assertEqual(self.record(data)['exit_code'], 0)
+        recovered = progress.recover(str(self.root))
+        self.assertEqual(recovered['task_verification']['TASK-1']['status'], 'UNKNOWN_NEEDS_REVIEW')
+        self.assertEqual(recovered['test_results']['TEST-1'], 'PASS')
+        self.assertEqual(recovered['unknown_tests'], ['TEST-1'])
+        self.assertFalse(recovered['ready_to_resume'])
+
+    def test_missing_verification_inputs_is_unknown_without_changes_in_v3(self):
+        self.initialize_v3()
+        progress.project_record(str(self.root), str(self.v3_project_update()), 0, 'Add authorized change')
+        task = self.v3_task(stage='VERIFYING')
+        del task['verification_inputs']
+        progress.task_record(str(self.root), 'TASK-1', str(self.json_input('missing-input-task', task)), 0)
+        progress.test_record(str(self.root), 'TEST-1', str(self.json_input('missing-input-test', self.v3_test())))
+        task['stage'] = 'DONE'
+        task['required_tests'] = ['TEST-1']
+        progress.task_record(str(self.root), 'TASK-1', str(self.json_input('missing-input-done', task)), 1)
+        recovered = progress.recover(str(self.root))
+        self.assertEqual(recovered['task_verification']['TASK-1']['status'], 'UNKNOWN_NEEDS_REVIEW')
+        self.assertEqual(recovered['test_results']['TEST-1'], 'PASS')
+        self.assertEqual(recovered['unknown_tests'], ['TEST-1'])
+        self.assertFalse(recovered['ready_to_resume'])
+
+    def test_verification_revision_prevents_old_pass_reactivation_after_narrowing_and_reversal(self):
+        self.initialize()
+        data = self.snapshot()
+        data['tasks']['TASK-1']['verification_inputs'] = ['docs/**']
+        self.record(data)
+        original_snapshot = copy.deepcopy(progress._ledger(self.root)['snapshot']['tests']['TEST-1']['evidence_snapshot'])
+        self.write('docs/requirements.md', 'changed requirement\n')
+        self.make_commit('change original test input', 'docs/requirements.md')
+
+        narrowed = self.snapshot()
+        narrowed['tasks']['TASK-1']['verification_inputs'] = ['src/**']
+        self.record(narrowed, revision=1)
+        revision_after_narrowing = progress._ledger(self.root)['snapshot']['tasks']['TASK-1']['verification_revision']
+        evidence = next(item for item in progress.recover(str(self.root))['test_evidence'] if item['test_id'] == 'TEST-1')
+        self.assertEqual(evidence['result'], 'PASS')
+        self.assertEqual(evidence['applicability_status'], 'STALE')
+        restored = self.snapshot()
+        restored['tasks']['TASK-1']['verification_inputs'] = ['docs/**']
+        self.record(restored, revision=2)
+        current_ledger = progress._ledger(self.root)
+        self.assertGreater(current_ledger['snapshot']['tasks']['TASK-1']['verification_revision'], revision_after_narrowing)
+        self.assertEqual(current_ledger['snapshot']['tests']['TEST-1']['evidence_snapshot'], original_snapshot)
+        evidence = next(item for item in progress.recover(str(self.root))['test_evidence'] if item['test_id'] == 'TEST-1')
+        self.assertEqual(evidence['result'], 'PASS')
+        self.assertEqual(evidence['applicability_status'], 'STALE')
+
+    def test_v3_verification_revision_prevents_old_pass_reactivation_after_narrowing(self):
+        self.initialize_v3()
+        progress.project_record(str(self.root), str(self.v3_project_update()), 0, 'Add authorized change')
+        task = self.v3_task(stage='VERIFYING')
+        progress.task_record(str(self.root), 'TASK-1', str(self.json_input('v3-snapshot-task', task)), 0)
+        progress.test_record(str(self.root), 'TEST-1', str(self.json_input('v3-snapshot-test', self.v3_test())))
+        original_path = self.root / progress.V3_TESTS / 'TEST-1.json'
+        original_bytes = original_path.read_bytes()
+
+        self.write('src/app.py', 'value = 2\n')
+        self.make_commit('change declared v3 input', 'src/app.py')
+        narrowed = self.v3_task(inputs=('docs/**',), stage='VERIFYING')
+        progress.task_record(str(self.root), 'TASK-1', str(self.json_input('v3-narrowed-task', narrowed)), 1)
+        first = progress.recover(str(self.root))
+        self.assertEqual(first['test_results']['TEST-1'], 'PASS')
+        self.assertIn('TEST-1', first['stale_tests'])
+
+        restored = self.v3_task(stage='VERIFYING')
+        progress.task_record(str(self.root), 'TASK-1', str(self.json_input('v3-restored-task', restored)), 2)
+        second = progress.recover(str(self.root))
+        self.assertEqual(second['test_results']['TEST-1'], 'PASS')
+        self.assertIn('TEST-1', second['stale_tests'])
+        self.assertEqual(original_path.read_bytes(), original_bytes)
+
+    def test_transitive_dependency_change_stales_downstream_test_evidence(self):
+        self.initialize()
+        data = self.snapshot(stage='PLANNED')
+        data['tasks']['TASK-1'].update(dependencies=['TASK-2'], required_tests=[])
+        data['tasks']['TASK-2'] = dict(
+            title='Intermediate task', change_ids=['CHG-1'], dependencies=['TASK-3'],
+            allowed_paths=['src/*'], owner='developer', run_id='run-2', stage='PLANNED',
+            implementation_commit=self.commit, verification_inputs=['src/**'], required_tests=[])
+        data['tasks']['TASK-3'] = dict(
+            title='Upstream task', change_ids=['CHG-1'], dependencies=[],
+            allowed_paths=['src/*'], owner='developer', run_id='run-3', stage='PLANNED',
+            implementation_commit=self.commit, verification_inputs=['src/**'], required_tests=[])
+        data['tests']['TEST-1']['task_ids'] = ['TASK-1']
+        self.assertEqual(self.record(data)['exit_code'], 0)
+        snapshot = progress._ledger(self.root)['snapshot']['tests']['TEST-1']['evidence_snapshot']
+        self.assertEqual(set(snapshot['tasks']['TASK-1']['dependencies']), {'TASK-2', 'TASK-3'})
+
+        changed = copy.deepcopy(data)
+        changed['tasks']['TASK-1'].update(dependencies=['TASK-2'], required_tests=[])
+        changed['tasks']['TASK-2'] = copy.deepcopy(data['tasks']['TASK-2'])
+        changed['tasks']['TASK-3'] = copy.deepcopy(data['tasks']['TASK-3'])
+        changed['tasks']['TASK-3']['title'] = 'Upstream task revised'
+        changed['tests']['TEST-1']['task_ids'] = ['TASK-1']
+        self.assertEqual(self.record(changed, revision=1)['exit_code'], 0)
+        recovered = progress.recover(str(self.root))
+        self.assertEqual(recovered['test_results']['TEST-1'], 'PASS')
+        self.assertIn('TEST-1', recovered['stale_tests'])
+
+    def test_dependency_graph_change_keeps_ledger_readable_and_stales_evidence(self):
+        self.initialize()
+        data = self.snapshot(stage='PLANNED')
+        data['tasks']['TASK-1']['required_tests'] = []
+        data['tasks']['TASK-1']['dependencies'] = ['TASK-2']
+        data['tasks']['TASK-2'] = dict(
+            title='Dependency task', change_ids=['CHG-1'], dependencies=[],
+            allowed_paths=['src/*'], owner='developer', run_id='run-2', stage='PLANNED',
+            implementation_commit=self.commit, verification_inputs=['src/**'], required_tests=[])
+        self.assertEqual(self.record(data)['exit_code'], 0)
+
+        changed = copy.deepcopy(data)
+        changed['tasks']['TASK-1']['required_tests'] = []
+        changed['tasks']['TASK-1']['dependencies'] = []
+        changed['tests']['TEST-1']['task_ids'] = ['TASK-1']
+        self.assertEqual(self.record(changed, revision=1)['exit_code'], 0)
+        self.assertEqual(progress.check(str(self.root))['status'], 'VALID')
+        recovered = progress.recover(str(self.root))
+        self.assertEqual(recovered['test_results']['TEST-1'], 'PASS')
+        self.assertIn('TEST-1', recovered['stale_tests'])
+
+    def test_explicit_empty_verification_inputs_is_distinct_and_usable(self):
+        self.initialize()
+        data = self.snapshot()
+        data['tasks']['TASK-1']['verification_inputs'] = []
+        self.assertEqual(self.record(data)['exit_code'], 0)
+        ledger = progress._ledger(self.root)
+        task = ledger['snapshot']['tasks']['TASK-1']
+        evidence_snapshot = ledger['snapshot']['tests']['TEST-1']['evidence_snapshot']
+        self.assertEqual(task['verification_inputs'], [])
+        self.assertEqual(evidence_snapshot['tasks']['TASK-1']['verification_inputs_state'], 'DECLARED_EMPTY')
+        recovered = progress.recover(str(self.root))
+        self.assertEqual(recovered['task_verification']['TASK-1']['status'], 'CURRENT')
+        self.assertEqual(next(item for item in recovered['test_evidence'] if item['test_id'] == 'TEST-1')['applicability_status'], 'CURRENT')
+
+    def test_v3_explicit_empty_inputs_and_repeat_test_create_distinct_snapshots(self):
+        self.initialize_v3()
+        progress.project_record(str(self.root), str(self.v3_project_update()), 0, 'Add authorized change')
+        task = self.v3_task(inputs=(), stage='VERIFYING')
+        progress.task_record(str(self.root), 'TASK-1', str(self.json_input('empty-v3-task', task)), 0)
+        first = self.json_input('empty-v3-test-a', self.v3_test())
+        progress.test_record(str(self.root), 'TEST-1', str(first))
+        first_path = self.root / progress.V3_TESTS / 'TEST-1.json'
+        first_bytes = first_path.read_bytes()
+        progress.test_record(str(self.root), 'TEST-2', str(self.json_input('empty-v3-test-b', self.v3_test())))
+        self.assertEqual(first_path.read_bytes(), first_bytes)
+        records = progress._snapshot(self.root, progress._ledger(self.root))['tests']
+        self.assertEqual(records['TEST-1']['evidence_snapshot']['tasks']['TASK-1']['verification_inputs_state'],
+                         'DECLARED_EMPTY')
+        self.assertEqual(records['TEST-2']['evidence_snapshot']['tasks']['TASK-1']['verification_inputs_state'],
+                         'DECLARED_EMPTY')
+        task['stage'] = 'DONE'
+        task['required_tests'] = ['TEST-1', 'TEST-2']
+        progress.task_record(str(self.root), 'TASK-1', str(self.json_input('empty-v3-done', task)), 1)
+        recovered = progress.recover(str(self.root))
+        self.assertEqual(recovered['stale_tests'], [])
+        self.assertEqual(recovered['unknown_tests'], [])
+        self.assertEqual(recovered['task_verification']['TASK-1']['status'], 'CURRENT')
+
+    def test_verification_inputs_reject_escaping_paths(self):
+        self.initialize()
+        for inputs in (['../outside/*'], ['/absolute/path'], ['safe/*', '../escape']):
             with self.subTest(inputs=inputs):
                 data = self.snapshot()
                 data['tasks']['TASK-1']['verification_inputs'] = inputs

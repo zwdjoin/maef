@@ -1,11 +1,10 @@
-## 当前状态（2026-12-06：P0 规则按需加载与普通 Bug 短路径）
+## 当前状态（2026-12-07：验证证据不可变快照修复）
 <!-- maef:current -->
 
-- 本批基线：MAEF GitHub `main` `16c30ba06eaa52a9b589fbda7a1ae3bbfcc7c125`，版本 `0.3.2`。实施工作区为 `/Users/zwd/.codex/worktrees/maef/p0-skill-loading`，分支 `codex/p0-skill-loading`；候选版本 `0.3.3`。
-- 已完成的静态改进：Skill 主入口从 29,334 字节精简到 3,575 字节；新增规则来源索引和按任务短路径，把需求、Git/质量、沟通及 Agent 委派细则移入按需参考。根 `AGENTS.md` 只维护 MAEF 仓库边界与本仓库授权/合并约定。没有更改运行时功能或消费项目。
-- 本地验证：Skill 同步检查 PASS；`test_skill_sync.py` 25 项 PASS；`test_skill_plugin_package.py` 4 项 PASS；Issue #74 已有范围/验证输入回归 1 项 PASS；CLI 源码入口显示 `maef 0.3.3`；`git diff --check` 与 19 个规则文件的相对链接检查 PASS。详情见 `quality/reports/p0-rule-loading/validation.md`。
-- 宿主扫描仍发现用户级 Skill `0.3.0` 和插件缓存 `0.2.3` 两个副本。二者注册、启用、实际加载路径和优先级均 UNKNOWN；本批未改用户安装、插件缓存或宿主配置，不能声称 Desktop 冲突已修复。
-- 主线集成和当前 PR/CI 状态属于 GitHub 实时事实；按分支 `codex/p0-skill-loading` 查询，不把此文件当实时 PR 摘要。待独立评审、必需 CI 及仓库门禁完成后才报告集成。
+- 基线：MAEF 0.3.3，`main`/`origin/main` `cddf49d56004bd4a4a8d522dfbded2a3fc1361e0`。实施 worktree `/Users/zwd/.codex/worktrees/maef/progress-evidence-snapshots`，分支 `codex/progress-evidence-snapshots`；候选版本 0.3.4。ADR-STATE-004 已通过设计评审，代码尚待最终评审及集成。
+- 已实现候选：未声明 `verification_inputs` 在 v1/v2/v3 保守报告 UNKNOWN；显式空数组与缺失区分；新测试记录保存绑定任务/验证修订、输入声明、提交、测试契约及传递依赖的快照；更新声明不能让旧 PASS 复活；原始 PASS 不改写。
+- Progress 专项 92 项通过，13 个历史隔离探针在候选实现上复现；整仓首次运行因缺少可选依赖和 Skill 清单未刷新未通过。最终全量回归和打包结果见 `quality/reports/verification-evidence-snapshots/validation.md`，不得将候选视为主线能力。
+- 未修改 IMU/UIM 正式账本，未迁移消费项目，未创建 Tag/Release。下一步完成回归、源码外 wheel/CLI 验证、Skill 同步、最终独立评审及 PR CI；满足门禁后按 Merge Commit 集成并核验 PR head 进入 main。
 
 ## 历史快照（2026-12-06：Backlog #74/#58/#59/#71 统一验证报告初评有发现，修订后复评待完成）
 

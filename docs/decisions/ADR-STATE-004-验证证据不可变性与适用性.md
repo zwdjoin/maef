@@ -27,18 +27,20 @@ Progress Recovery 审计的 13 个隔离场景发现：缺少 `verification_inpu
 
 ### 2. 单调验证修订
 
-Task Record 增加由 MAEF 写入路径维护的 `verification_revision` 非负整数，作为证据适用性相关任务内容的单调修订号。新任务从 0 开始；v1/v2/v3 旧任务缺字段时读取为 legacy 修订 0，不改写其历史文件。通过受支持写入命令改变以下验证基准时，修订号递增且不得回退：任务标题、需求关联、依赖、实现提交、所需测试、`verification_inputs` 的存在状态或内容。仅阶段、负责人、运行标识或允许写入路径等非验证基准字段变化不递增该号。
+修订号只跟踪证据适用性基准：任务标题、需求关联、依赖、实现提交和 `verification_inputs`。`required_tests` 是测试记录关联，不纳入基准，避免测试执行后补关联时使新证据立即失效。
 
-写入命令在现有本地锁内读取当前权威记录、比较当前值与候选值，并由工具覆盖调用方提交的计数：新任务从0开始；验证基准未变则保留当前号，变化则当前号加1。v1 保留旧 history；v2/v3 保留现有当前状态布局。此保证限于 MAEF 支持的写入路径；手工编辑、直接改文件或跨 worktree/设备并发不受保护。没有修订历史的旧记录按当前已读内容建立新的 legacy 基线，不能声称证明了功能上线前从未发生过修改。新测试只绑定此后实际读取的当前记录。
+Task Record 增加由 MAEF 写入路径维护的 `verification_revision` 非负整数，作为证据适用性相关任务内容的单调修订号。新任务从 0 开始；v1/v2/v3 旧任务缺字段时读取为 legacy 修订 0，不改写其历史文件。通过受支持写入命令改变以下验证基准时，修订号递增且不得回退：任务标题、需求关联、依赖、实现提交、`verification_inputs` 的存在状态或内容。仅阶段、负责人、运行标识、允许写入路径或测试关联变化不递增该号。
+
+验证基准由任务标题、需求关联、依赖、实现提交及`verification_inputs`声明构成；`required_tests`仅关联测试记录，不纳入此基准，避免测试记录后补写任务关联时令刚生成的证据立即失效。写入命令在现有本地锁内读取当前权威记录、比较当前值与候选值，并由工具覆盖调用方提交的计数：新任务从0开始；验证基准未变则保留当前号，变化则当前号加1。v1 保留旧 history；v2/v3 保留现有当前状态布局。此保证限于 MAEF 支持的写入路径；手工编辑、直接改文件或跨 worktree/设备并发不受保护。没有修订历史的旧记录按当前已读内容建立新的 legacy 基线，不能声称证明了功能上线前从未发生过修改。新测试只绑定此后实际读取的当前记录。
 
 ### 3. 不可变 Test Record 快照
 
 每条通过受支持写入命令新建的 Test Record 都包含 `test_contract_version: 1` 和 create-only 的 `evidence_snapshot`。快照只允许记录从有效 Task Record 推导的 `NOT_DECLARED`、`DECLARED_EMPTY` 或 `DECLARED`；若对象不可读、结构无效或不能确认来源，测试记录写入失败，恢复侧给出 `UNKNOWN`，不得保存一个由调用方提供的 UNKNOWN 快照。完整结构为：
 
 - 顶层 `schema_version: 1`、`source_commit`（必须等于 Test Record 的 `commit`）及 `tasks` 映射。
-- 每个 task 项包含 task ID、`task_revision`（v3 的实际任务文件 revision；v1/v2 的 `ledger_revision` 与该 task 规范化内容 SHA-256 的 legacy 引用）、`verification_revision`、`verification_inputs_state`、`verification_inputs`（NOT_DECLARED/UNKNOWN 为 null，显式空声明为 `[]`）、`verification_inputs_sha256`、`verification_basis_sha256` 及 `dependencies` 映射。
+- 每个 task 项包含 task ID、`task_revision`（v3 的实际任务文件 revision；v1/v2 的 `ledger_revision` 与该 task 规范化内容 SHA-256 的 legacy 引用）、`verification_revision`、当时的`implementation_commit`、`verification_inputs_state`、`verification_inputs`（NOT_DECLARED 为 null，显式空声明为 `[]`）、`verification_inputs_sha256`、`verification_basis`、`verification_basis_sha256` 及 `dependencies` 映射。
 - `dependencies` 对每个直接上游任务记录当时的 task revision token、verification revision、实现提交与摘要；这仅绑定账本显式声明的任务依赖，不声称是完整代码依赖图。
-- `verification_basis_sha256`按固定 JSON 编码对 title、change_ids、dependencies、implementation_commit、required_tests 及输入声明状态/内容计算；阶段、owner、run_id、allowed_paths不在摘要内。
+- `verification_basis`含摘要所需的规范化字段；`verification_basis_sha256`按固定 JSON 编码对 title、change_ids、dependencies、implementation_commit 及输入声明状态/内容计算；required_tests是测试关联而非被测范围，不纳入摘要；阶段、owner、run_id、allowed_paths也不在摘要内。
 - `test_contract_version`等于 MAEF 当前受支持的整数常量`1`；新记录只能由工具写入当前值。恢复能识别但已知不兼容的历史版本时判`STALE`；不认识的版本或版本字段不可读时判`UNKNOWN_NEEDS_REVIEW`。
 - 外层 Test Record 的 `commit` 是实际测试所用代码提交的权威字段；快照中的 `source_commit` 必须与其相同，并且测试记录时须等于每个关联任务当时的非空`implementation_commit`。不匹配则拒绝新记录；历史不匹配证据为`STALE`。
 
@@ -64,6 +66,10 @@ Task Record 增加由 MAEF 写入路径维护的 `verification_revision` 非负�
 - 若历史任务缺少输入声明，不能因格式兼容而推定声明为空；需项目维护者显式复核/补充后再运行新测试。
 
 ## 影响、风险与未覆盖保证
+
+#### 评审补充：传递依赖传播
+
+证据快照中的 `dependencies` 保存该测试关联任务在账本依赖 DAG 中的完整传递上游集合，并为每个上游保存其当时的直接上游 ID。任一传递上游的验证修订、实现提交或验证基准发生变化，关联证据均为 `STALE`。依赖图变化本身也使旧证据 `STALE`，但不得使账本结构检查失败。该规则只覆盖账本显式声明的依赖关系，不推断代码级依赖。
 
 此决策在现有任务和测试文件中增加少量可选/生成字段，不新增平行状态权威。历史测试会更常见地显示待复核，旧 PASS 不会因此被判为失败。`verification_revision` 的单调性由 MAEF 受支持写入路径保证；手工编辑账本或跨 worktree/设备的并发写入不属于该保证范围，现有 Git 审查和本地锁边界保持不变。MAEF 不执行记录的测试命令，也不证明 Agent 的测试陈述真实；artifact 只提供可检查的结果文件摘要，不等同于远程签名或身份认证。
 

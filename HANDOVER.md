@@ -1,5 +1,13 @@
-## 最新交接（2026-12-06：P0 规则按需加载）
+## 最新交接（2026-12-07：验证证据不可变快照）
 <!-- maef:current -->
+
+- 基线 MAEF 0.3.3、main/origin/main `cddf49d56004bd4a4a8d522dfbded2a3fc1361e0`。继续 worktree `/Users/zwd/.codex/worktrees/maef/progress-evidence-snapshots`、分支 `codex/progress-evidence-snapshots`；保留现有未提交实现，不从 main 重建。
+- 用户批准 ADR-STATE-004 的保守输入声明及不可变快照方向。ADR 设计评审已通过；最终代码独立评审发现传递依赖没有传播，已改为绑定 DAG 传递闭包并增加回归，需对最终 SHA 复评。
+- 候选版本 0.3.4；改动涵盖 Progress runtime/CLI/tests、Progress contract、Skill progress reference、ADR、版本与同步元数据、项目状态和交接。详细证据在 `quality/reports/verification-evidence-snapshots/validation.md`。
+- Progress 专项 92 项通过；旧 13 探针的新运行中，v1/v2/v3 缺字段均 UNKNOWN，修改输入声明后旧 PASS 仍 STALE，无关文档仍 CURRENT。原探针对空数组“拒绝”的旧预期现已由批准的 `DECLARED_EMPTY` 语义取代。
+- 当前还没有 PR。完成最终全量回归、版本/Skill/wheel/CLI 检查、评审复评、推送和 PR CI；满足门禁后使用 Merge Commit 合并，确认双父提交及 PR 原始 head 是 main 祖先，再更新实时状态。无消费项目迁移、Tag 或 Release。
+
+## 历史交接快照（2026-12-06：P0 规则按需加载）
 
 - 恢复入口：从 MAEF 最新 `main` 检查分支 `codex/p0-skill-loading`，本机 worktree `/Users/zwd/.codex/worktrees/maef/p0-skill-loading`；本批起点 `16c30ba06eaa52a9b589fbda7a1ae3bbfcc7c125`，版本从 `0.3.2` 调至候选 `0.3.3`。
 - 范围：压缩 Skill 入口、按任务路由、建立规则来源索引、移除重复描述，明确普通 Bug 修复最小读取/命令/质量门槛；调整 Coordinator/Knowledge/Reviewer 角色提示。没有修改 Core 运行逻辑、宿主配置、用户级 Skill、插件缓存或消费项目。

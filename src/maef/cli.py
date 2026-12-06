@@ -288,7 +288,8 @@ def _progress_recovery_summary(result):
         'test_results': result.get('test_results', {}),
         'test_evidence': [select(item, ('test_id', 'task_ids', 'result', 'commit', 'artifact',
                                           'matches_implementation', 'task_comparisons', 'required_by',
-                                          'applicability_status', 'evidence_status', 'superseded_by'))
+                                          'applicability_status', 'applicability_reason', 'test_contract_version',
+                                          'evidence_snapshot_sha256', 'evidence_status', 'superseded_by'))
                           for item in result.get('test_evidence', [])],
         'stale_tests': result.get('stale_tests', []),
         'unknown_tests': result.get('unknown_tests', []),
