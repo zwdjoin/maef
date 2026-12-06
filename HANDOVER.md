@@ -1,5 +1,15 @@
-## 最新交接（2026-12-06：MAEF Backlog #74/#58/#59/#71 统一验证）
+## 最新交接（2026-12-06：P0 规则按需加载）
 <!-- maef:current -->
+
+- 恢复入口：从 MAEF 最新 `main` 检查分支 `codex/p0-skill-loading`，本机 worktree `/Users/zwd/.codex/worktrees/maef/p0-skill-loading`；本批起点 `16c30ba06eaa52a9b589fbda7a1ae3bbfcc7c125`，版本从 `0.3.2` 调至候选 `0.3.3`。
+- 范围：压缩 Skill 入口、按任务路由、建立规则来源索引、移除重复描述，明确普通 Bug 修复最小读取/命令/质量门槛；调整 Coordinator/Knowledge/Reviewer 角色提示。没有修改 Core 运行逻辑、宿主配置、用户级 Skill、插件缓存或消费项目。
+- 关键文件：`skills/maef-native-development/SKILL.md`、其 `references/` 规则入口、`.agents/` 角色说明、`AGENTS.md`、版本与同步元数据、`tests/test_skill_sync.py`。验证报告：`quality/reports/p0-rule-loading/validation.md`。
+- 已执行结果：同步清单 PASS；Skill 同步单测 25/25；Skill/Plugin 打包测试 4/4；Issue #74 已有回归单测 1/1；CLI 源码入口显示 0.3.3；链接检查和 `git diff --check` PASS。没有运行无关的全量产品套件；最终 head 的 PR 必需 CI 仍须完整通过。
+- Codex 扫描显示两个旧副本：用户级 `0.3.0`、插件缓存 `0.2.3`，均为过期副本；当前宿主加载选择 UNKNOWN。本批没有安装/清理/禁用副本，不能以源仓库更新代替 Desktop/CLI 实际加载验证。
+- 接手时先看该分支的实时 GitHub PR/CI/评审和当前 head。若未完成，继续此分支，先完成独立复核，再完成版本转换检查、推送及 PR 门禁；满足质量门禁后按 MAEF `Merge Commit` 规则集成。若 GitHub 已显示合并，先验证 main 中的原始 PR head，不重做已完成工作，也不为单纯状态补记另开 PR。
+
+## 历史交接快照（2026-12-06：MAEF Backlog #74/#58/#59/#71 统一验证）
+
 
 - 工作目录：本机临时克隆（具体路径不作为持久入口）；分支 `codex/backlog-validation-202612`；起点 MAEF main `3fbfdb5d886ff7e814f0c698c700e564f563e733`、基线版本0.3.1；为满足含文件变更PR的补丁版本规则，本分支候选版本同步至0.3.2（无运行时行为改变）。这是因原工作区 `.git` 只读而建立的临时共享克隆；原 MAEF 工作区保持干净 main。
 - 初始审查基线：`a8d507302800689b035e33b24efce3ef3d316901`，已推送到该分支并由独立评审者检查；初评发现需修订项。当前正在同一分支按评审结果补充证据和修正恢复入口；以 Git 实时分支状态确认最新 SHA、推送及 PR。

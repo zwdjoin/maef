@@ -112,16 +112,33 @@ class SkillSyncTests(unittest.TestCase):
         self.assertEqual(before, after)
 
     def test_issue_status_lifecycle_defines_verifying_recovery_and_blockers(self):
-        skill = (SCRIPT.parents[1] / 'skills/maef-native-development/SKILL.md').read_text()
-        self.assertIn('status:verifying', skill)
-        self.assertIn('status:blocked', skill)
-        self.assertIn('status:proposed', skill)
-        self.assertIn('开放 Issue 同时只保留其中一个状态标签', skill)
-        self.assertIn('恢复时优先检查 `status:verifying` 项', skill)
-        self.assertIn('记录阻塞原因、影响和解除条件', skill)
-        self.assertIn('仍有待做验证/验收则回到 `status:verifying`', skill)
-        self.assertIn('需新批准的剩余范围则为 `status:proposed`', skill)
-        self.assertNotIn('阻塞解除后按仍需工作或已可执行的事实改为 `in-progress` 或 `ready`', skill)
+        rules = (SCRIPT.parents[1] / 'skills/maef-native-development/references/git-and-quality.md').read_text()
+        self.assertIn('status:verifying', rules)
+        self.assertIn('status:blocked', rules)
+        self.assertIn('status:proposed', rules)
+        self.assertIn('开放 Issue 同时只保留其中一个状态标签', rules)
+        self.assertIn('恢复时优先检查 `status:verifying` 项', rules)
+        self.assertIn('记录阻塞原因、影响和解除条件', rules)
+        self.assertIn('仍有待做验证/验收则回到 `status:verifying`', rules)
+        self.assertIn('需新批准的剩余范围则为 `status:proposed`', rules)
+        self.assertNotIn('阻塞解除后按仍需工作或已可执行的事实改为 `in-progress` 或 `ready`', rules)
+
+    def test_short_skill_router_points_to_authoritative_bugfix_path(self):
+        root = SCRIPT.parents[1] / 'skills/maef-native-development'
+        skill = (root / 'SKILL.md').read_text()
+        index = (root / 'references/rule-sources.md').read_text()
+        path = (root / 'references/task-routing.md').read_text()
+        self.assertIn('references/rule-sources.md', skill)
+        self.assertIn('references/task-routing.md', skill)
+        self.assertIn('git status --short --branch', path)
+        self.assertIn('git rev-parse HEAD', path)
+        self.assertIn('受影响测试', path)
+        self.assertIn('references/git-and-quality.md', skill)
+        self.assertIn('pyproject.toml', index)
+        self.assertIn('.agents/policies/approval.md', index)
+        self.assertIn('simple-standard-strict.md', index)
+        self.assertIn('无法观察的状态标为 UNKNOWN', index)
+        self.assertLess(len(skill.encode('utf-8')), 6000)
 
     def test_runtime_skill_contract_and_version_changes_fail(self):
         for path, text in [('src/maef/__init__.py', '# changed'),

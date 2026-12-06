@@ -118,7 +118,7 @@ IMU 临时副本在只含 main 对象时 `progress check` 为 `INVALID`，原因
 
 本轮同时核对到 GitHub #59 正文首行仍写 `PROPOSED/待实施授权`，而当前标签及最后评论 [7436063404](https://github.com/zwdjoin/maef/issues/59#issuecomment-7436063404) 记录为 `status:blocked`，原因是缺消费项目的真实 PR 与独立新会话恢复证据。#71 正文也保留 `PROPOSED`，其当前标签和最后评论 [7437722645](https://github.com/zwdjoin/maef/issues/71#issuecomment-7437722645) 则说明保持 `status:verifying`。这些摘要字段不一致已记为维护事项；本轮没有通过其它途径更新 Issue。
 
-原因与最小防复发办法：PR #32–#34 已经在功能批次写入需求实现证据，但该阶段需求状态仍为 APPROVED；状态对账被留到 PR #35 的 M4 回顾/验收差距整理。这表现为“证据写了、阶段状态没同步”，不能推断当时 Agent 的主观原因。当前 MAEF Skill 已明确需求驱动的产品改动须在同一功能 PR 更新受影响需求、实现子范围、当前测试、剩余工作与当前 PR/head（`skills/maef-native-development/SKILL.md` 第28行），并规定每项实质活动写入权威记录（第30行）。因此框架规则已有防线，无充分证据支持再造工具。最小做法是 PR 前逐项核对需求状态与该PR实现范围；未能更新时将原因和依赖留在该 PR，而不是把状态补记推迟到下一份汇总 PR。PR/merge/CI 事实仍从 GitHub 实时读取，不预填将来 SHA，也不另开状态 PR。
+原因与最小防复发办法：PR #32–#34 已经在功能批次写入需求实现证据，但该阶段需求状态仍为 APPROVED；状态对账被留到 PR #35 的 M4 回顾/验收差距整理。这表现为“证据写了、阶段状态没同步”，不能推断当时 Agent 的主观原因。MAEF Skill 的需求权威规则见 `skills/maef-native-development/references/requirements.md`“需求记录与状态维护”；每项实质活动的记录责任见 `skills/maef-native-development/references/progress.md`“每项实质成果的持续记录”。因此框架规则已有防线，无充分证据支持再造工具。最小做法是 PR 前逐项核对需求状态与该PR实现范围；未能更新时将原因和依赖留在该 PR，而不是把状态补记推迟到下一份汇总 PR。PR/merge/CI 事实仍从 GitHub 实时读取，不预填将来 SHA，也不另开状态 PR。
 
 恢复摘要分工：GitHub PR、Actions、review 和目标分支祖先关系属于实时事实；项目快照保留任务阶段、已完成/未完成范围、阻塞和下一步等 GitHub 不提供的内容。Skill 的 `references/progress.md` 第50–52行已明确这一区分，并要求下一次正常授权记录时校准 stale 摘要，不为复制实时状态制造 commit。独立新会话应读该摘要并执行 `progress recover --remote --pr ...`；若远端不可达则保留 UNKNOWN。当前恢复命令识别了 #36 已合并，但仍提示 NEEDS_REVALIDATION，因此要把账本的旧 next_action 在下一次正常状态写入机会更新，而不能把实时 GitHub 状态覆盖成“正式验收”。
 
