@@ -56,7 +56,8 @@ class ProgressTests(unittest.TestCase):
         return dict(changes={'CHG-1': dict(title='Initial scoped change', source_ref='user-request-1', status='AUTHORIZED')},
                     tasks={'TASK-1': dict(title='Implement app', change_ids=['CHG-1'], dependencies=[],
                                          allowed_paths=['src/*'], owner='developer', run_id='native-run-1', stage=stage,
-                                         implementation_commit=self.commit, required_tests=['TEST-1'])},
+                                         implementation_commit=self.commit, verification_inputs=['src/**'],
+                                         required_tests=['TEST-1'])},
                     tests={'TEST-1': test},
                     checkpoint=dict(coordinator='parent', run_id='native-parent-1', head_commit=self.commit,
                                     current_task='TASK-1', next_action='Independent review before integration', blockers=[]))
@@ -113,8 +114,10 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(summary.returncode, full.returncode, (summary.stdout, summary.stderr))
         full_data, summary_data = json.loads(full.stdout), json.loads(summary.stdout)
         for field in ('status', 'exit_code', 'revision', 'current_head', 'checkpoint', 'task_stages',
-                      'test_results', 'test_evidence', 'issues', 'progress_ledger', 'stale_tasks',
-                      'formal_acceptance', 'revalidation_required', 'ready_to_resume', 'next_action'):
+                      'task_verification', 'unknown_tasks', 'test_results', 'test_evidence', 'issues',
+                      'progress_ledger', 'stale_tasks', 'stale_tests', 'unknown_tests', 'failed_tests',
+                      'unresolved_tests', 'formal_acceptance', 'revalidation_required',
+                      'ready_to_resume', 'next_action'):
             self.assertEqual(summary_data[field], full_data[field], field)
         self.assertEqual(summary_data['detail_level'], 'summary')
         self.assertEqual(summary_data['handover']['latest']['path'], 'HANDOVER.md')
@@ -154,15 +157,34 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(no_checks['ci_evidence'], {'head_commit': 'b' * 40, 'status': 'UNKNOWN', 'check_count': 0})
         self.assertEqual(no_checks['checks'], [])
 
-    def test_not_run_and_old_commit_cannot_complete_new_implementation(self):
+    def test_done_stage_is_separate_from_test_result_and_applicability(self):
         self.initialize()
-        self.reject(self.snapshot(result='NOT_RUN'))
+        not_run = self.snapshot(result='NOT_RUN')
+        not_run['tests']['TEST-1'].update(commit=None, exit_code=None, artifact=None)
+        self.assertEqual(self.record(not_run)['exit_code'], 0)
+        self.assertEqual(progress.check(str(self.root))['execution']['status'], 'COMPLETE')
+        recovered = progress.recover(str(self.root))
+        self.assertEqual(recovered['task_stages']['TASK-1'], 'DONE')
+        self.assertEqual(recovered['unresolved_tests'], ['TEST-1'])
+        self.assertFalse(recovered['ready_to_resume'])
+
         old = self.commit
         self.write('src/app.py', 'value = 2\n')
         self.commit = self.make_commit('new implementation')
         data = self.snapshot()
-        data['tests']['TEST-1']['commit'] = old
-        self.reject(data)
+        data['tests']['TEST-1'] = not_run['tests']['TEST-1']
+        data['tests']['TEST-2'] = copy.deepcopy(self.snapshot()['tests']['TEST-1'])
+        data['tests']['TEST-2']['commit'] = old
+        data['tasks']['TASK-1']['required_tests'] = ['TEST-2']
+        self.assertEqual(self.record(data, revision=1)['exit_code'], 0)
+        self.assertEqual(progress.check(str(self.root))['status'], 'VALID')
+        recovered = progress.recover(str(self.root))
+        evidence = next(item for item in recovered['test_evidence'] if item['test_id'] == 'TEST-2')
+        self.assertEqual(recovered['task_stages']['TASK-1'], 'DONE')
+        self.assertFalse(evidence['matches_implementation'])
+        self.assertEqual(evidence['applicability_status'], 'STALE')
+        self.assertEqual(recovered['stale_tests'], ['TEST-2'])
+        self.assertFalse(recovered['ready_to_resume'])
 
     def test_missing_references_and_dependency_cycle_rejected(self):
         self.initialize()
@@ -217,6 +239,8 @@ class ProgressTests(unittest.TestCase):
         recovered = progress.recover(str(self.root))
         old_evidence = next(item for item in recovered['test_evidence'] if item['test_id'] == 'TEST-1')
         self.assertEqual(old_evidence['evidence_status'], 'SUPERSEDED')
+        self.assertEqual(recovered['failed_tests'], ['TEST-1'])
+        self.assertNotIn('TEST-1', recovered['unresolved_tests'])
         self.assertNotIn('TEST-1', recovered['stale_tests'])
         self.assertTrue(recovered['ready_to_resume'], recovered)
         changed = copy.deepcopy(second)
@@ -227,6 +251,35 @@ class ProgressTests(unittest.TestCase):
         self.reject(removed, revision=2)
         removed = copy.deepcopy(second); del removed['tasks']['TASK-1']
         self.reject(removed, revision=2)
+
+    def test_required_failure_is_reported_separately_from_stale_evidence(self):
+        self.initialize()
+        self.record(self.snapshot(stage='DONE', result='FAIL'))
+        checked = progress.check(str(self.root))
+        self.assertEqual(checked['status'], 'VALID')
+        self.assertEqual(checked['execution']['status'], 'COMPLETE')
+        self.assertEqual(checked['acceptance']['status'], 'NOT_ASSESSED')
+        result = progress.recover(str(self.root))
+        item = next(item for item in result['test_evidence'] if item['test_id'] == 'TEST-1')
+        self.assertEqual(result['test_results']['TEST-1'], 'FAIL')
+        self.assertEqual(item['applicability_status'], 'CURRENT')
+        self.assertEqual(item['evidence_status'], 'REQUIRED_FAILED')
+        self.assertEqual(result['failed_tests'], ['TEST-1'])
+        self.assertEqual(result['unresolved_tests'], ['TEST-1'])
+        self.assertEqual(result['stale_tests'], [])
+        self.assertFalse(result['ready_to_resume'])
+
+    def test_required_not_run_evidence_blocks_recovery(self):
+        self.initialize()
+        data = self.snapshot(stage='VERIFYING')
+        data['tests']['TEST-1'].update(result='NOT_RUN', commit=None, exit_code=None, artifact=None)
+        self.record(data)
+        result = progress.recover(str(self.root))
+        item = next(item for item in result['test_evidence'] if item['test_id'] == 'TEST-1')
+        self.assertEqual(item['result'], 'NOT_RUN')
+        self.assertEqual(item['evidence_status'], 'REQUIRED_NOT_RUN')
+        self.assertEqual(result['unresolved_tests'], ['TEST-1'])
+        self.assertFalse(result['ready_to_resume'])
 
 
     def test_old_passing_evidence_is_superseded_by_new_commit_test_for_done_task(self):
@@ -872,6 +925,58 @@ Branch feature/actual merge_sha: `{merge}`
         self.assertTrue(recovered['revalidation_required'], recovered)
         self.assertFalse(recovered['ready_to_resume'], recovered)
         self.assertIn('TASK-1', recovered['stale_tasks'])
+        self.assertEqual(recovered['task_stages']['TASK-1'], 'DONE')
+        self.assertEqual(recovered['task_verification']['TASK-1']['status'], 'STALE')
+
+    def test_allowed_paths_do_not_determine_verification_applicability(self):
+        self.initialize()
+        data = self.snapshot()
+        data['tasks']['TASK-1']['allowed_paths'] = ['src/*']
+        data['tasks']['TASK-1']['verification_inputs'] = ['docs/requirements.md']
+        self.record(data)
+        self.write('src/app.py', 'value = 2\n')
+        self.make_commit('write-scope-only source edit', 'src/app.py')
+        result = progress.recover(str(self.root))
+        self.assertEqual(result['task_verification']['TASK-1']['status'], 'CURRENT')
+        self.assertEqual(result['stale_tasks'], [])
+        self.assertEqual(result['test_results']['TEST-1'], 'PASS')
+        self.assertEqual(next(item for item in result['test_evidence'] if item['test_id'] == 'TEST-1')['applicability_status'], 'CURRENT')
+        self.write('docs/requirements.md', 'changed acceptance input\n')
+        self.make_commit('change declared requirement input', 'docs/requirements.md')
+        self.assertEqual(progress.check(str(self.root))['status'], 'VALID')
+        result = progress.recover(str(self.root))
+        self.assertEqual(result['task_verification']['TASK-1']['status'], 'STALE')
+        self.assertIn('TASK-1', result['stale_tasks'])
+        evidence = next(item for item in result['test_evidence'] if item['test_id'] == 'TEST-1')
+        self.assertTrue(evidence['matches_implementation'])
+        self.assertEqual(evidence['applicability_status'], 'STALE')
+
+    def test_legacy_task_without_verification_inputs_is_unknown_not_stale(self):
+        self.initialize()
+        data = self.snapshot()
+        del data['tasks']['TASK-1']['verification_inputs']
+        self.record(data)
+        self.write('src/app.py', 'value = 2\n')
+        self.make_commit('legacy task input changed', 'src/app.py')
+        result = progress.recover(str(self.root))
+        self.assertEqual(progress.check(str(self.root))['exit_code'], 0)
+        self.assertEqual(result['task_stages']['TASK-1'], 'DONE')
+        self.assertEqual(result['test_results']['TEST-1'], 'PASS')
+        self.assertEqual(result['task_verification']['TASK-1']['status'], 'UNKNOWN_NEEDS_REVIEW')
+        self.assertEqual(result['stale_tasks'], [])
+        self.assertEqual(result['unknown_tasks'], ['TASK-1'])
+        self.assertEqual(result['stale_tests'], [])
+        self.assertEqual(result['unknown_tests'], ['TEST-1'])
+        self.assertEqual(next(item for item in result['test_evidence'] if item['test_id'] == 'TEST-1')['evidence_status'], 'REQUIRED_UNKNOWN')
+        self.assertFalse(result['ready_to_resume'])
+
+    def test_verification_inputs_reject_empty_and_escaping_paths(self):
+        self.initialize()
+        for inputs in ([], ['../outside/*'], ['/absolute/path'], ['safe/*', '../escape']):
+            with self.subTest(inputs=inputs):
+                data = self.snapshot()
+                data['tasks']['TASK-1']['verification_inputs'] = inputs
+                self.reject(data)
 
     def test_dirty_code_and_untracked_code_are_stale(self):
         self.initialize(); self.record(self.snapshot())
@@ -1147,7 +1252,8 @@ Branch feature/actual merge_sha: `{merge}`
         self.record(current, revision=1, note='unresolved failure retained')
         recovered = progress.recover(str(self.root))
         evidence = next(item for item in recovered['test_evidence'] if item['test_id'] == 'TEST-1')
-        self.assertEqual(evidence['evidence_status'], 'HISTORICAL_UNRESOLVED')
+        self.assertEqual(evidence['result'], 'FAIL')
+        self.assertEqual(evidence['evidence_status'], 'HISTORICAL_STALE')
         self.assertIn('TEST-1', recovered['stale_tests'])
         self.assertFalse(recovered['ready_to_resume'])
 

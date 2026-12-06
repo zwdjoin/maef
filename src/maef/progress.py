@@ -47,8 +47,10 @@ def _text(value):
     return True
 
 
-def _fields(obj, names, label):
-    _require(isinstance(obj, dict) and set(obj) == set(names), f'{label}: invalid fields')
+def _fields(obj, names, label, optional=()):
+    keys = set(obj) if isinstance(obj, dict) else set()
+    _require(isinstance(obj, dict) and set(names).issubset(keys) and
+             keys.issubset(set(names) | set(optional)), f'{label}: invalid fields')
 
 
 def _ids(value, label, nonempty=False):
@@ -213,13 +215,19 @@ def _validate(root, snapshot):
     graph = {}
     stages = {'PLANNED', 'READY', 'IN_PROGRESS', 'VERIFYING', 'DONE', 'BLOCKED', 'CANCELLED'}
     for ident, item in tasks.items():
-        _fields(item, ('title', 'change_ids', 'dependencies', 'allowed_paths', 'owner', 'run_id', 'stage', 'implementation_commit', 'required_tests'), ident)
+        _fields(item, ('title', 'change_ids', 'dependencies', 'allowed_paths', 'owner', 'run_id', 'stage', 'implementation_commit', 'required_tests'), ident,
+                optional=('verification_inputs',))
         _require(all(_text(item[k]) for k in ('title', 'owner', 'run_id')) and item['stage'] in stages, f'{ident}: invalid task')
         for key in ('change_ids', 'dependencies', 'required_tests'):
             _ids(item[key], f'{ident}.{key}', nonempty=key == 'change_ids')
         _require(isinstance(item['allowed_paths'], list) and bool(item['allowed_paths']), f'{ident}: missing allowed paths')
         for path in item['allowed_paths']:
             _relative(path)
+        if 'verification_inputs' in item:
+            _require(isinstance(item['verification_inputs'], list) and bool(item['verification_inputs']),
+                     f'{ident}: verification inputs must be a nonempty path list')
+            for path in item['verification_inputs']:
+                _relative(path)
         commit(item['implementation_commit'], ident, nullable=True)
         graph[ident] = set(item['dependencies']) & tasks.keys()
         for group, refs in [(changes, item['change_ids']), (tasks, item['dependencies']), (tests, item['required_tests'])]:
@@ -262,8 +270,8 @@ def _validate(root, snapshot):
                 issues.append(f'{ident}: DONE requires implementation and tests')
             for test in item['required_tests']:
                 t = tests.get(test, {})
-                if t.get('result') != 'PASS' or t.get('commit') != item['implementation_commit'] or ident not in t.get('task_ids', []):
-                    issues.append(f'{ident}: required PASS does not match implementation/task')
+                if ident not in t.get('task_ids', []):
+                    issues.append(f'{ident}: required test is not associated with task')
     point = snapshot['checkpoint']
     if point is not None:
         _fields(point, ('coordinator', 'run_id', 'head_commit', 'current_task', 'next_action', 'blockers'), 'checkpoint')
@@ -1093,9 +1101,44 @@ def _progress_state(root):
         return None, dict(available=True, status='UNREADABLE', path='.maef/progress.json', error=str(exc))
 
 
-def _test_evidence(snapshot, stale_tasks=()):
+def _task_verification(root, snapshot, head, dirty_paths):
+    details = {}
+    for ident, task in snapshot['tasks'].items():
+        implementation = task['implementation_commit']
+        if implementation is None:
+            details[ident] = dict(status='NOT_STARTED', changed_paths=[], matched_inputs=[], reason='NO_IMPLEMENTATION_COMMIT')
+            continue
+        try:
+            committed = _git(root, 'diff', '--no-ext-diff', '--no-textconv', '--no-renames',
+                             '--name-only', '-z', implementation, head).split('\x00')
+        except _Malformed:
+            details[ident] = dict(status='UNKNOWN_NEEDS_REVIEW', changed_paths=[], matched_inputs=[],
+                                  reason='GIT_DIFF_UNAVAILABLE')
+            continue
+        changed = sorted({path for path in committed + list(dirty_paths)
+                          if path and path != '.maef/progress.json'})
+        if not changed:
+            details[ident] = dict(status='CURRENT', changed_paths=[], matched_inputs=[], reason='NO_INPUT_CHANGES')
+            continue
+        inputs = task.get('verification_inputs')
+        if inputs is None:
+            details[ident] = dict(status='UNKNOWN_NEEDS_REVIEW', changed_paths=changed, matched_inputs=[],
+                                  reason='LEGACY_TASK_HAS_NO_VERIFICATION_INPUTS')
+            continue
+        matched = sorted({pattern for pattern in inputs
+                          if any(fnmatch.fnmatchcase(path, pattern) for path in changed)})
+        details[ident] = dict(status='STALE' if matched else 'CURRENT', changed_paths=changed,
+                              matched_inputs=matched,
+                              reason='DECLARED_VERIFICATION_INPUT_CHANGED' if matched else 'DECLARED_INPUTS_UNCHANGED')
+    return details
+
+
+def _test_evidence(snapshot, task_verification):
     evidence = []
     stale = []
+    unknown = []
+    failed = sorted(ident for ident, test in snapshot['tests'].items() if test['result'] == 'FAIL')
+    unresolved = []
     required_by = {}
     for task_id, task in snapshot['tasks'].items():
         for test_id in task['required_tests']:
@@ -1106,7 +1149,7 @@ def _test_evidence(snapshot, stale_tasks=()):
             continue
         if all(task_id in snapshot['tasks'] and
                snapshot['tasks'][task_id]['implementation_commit'] == test['commit'] and
-               task_id not in stale_tasks for task_id in test['task_ids']):
+               task_verification.get(task_id, {}).get('status') == 'CURRENT' for task_id in test['task_ids']):
             for task_id in test['task_ids']:
                 passing_current.setdefault(task_id, set()).add(test_id)
     for ident, test in snapshot['tests'].items():
@@ -1114,29 +1157,57 @@ def _test_evidence(snapshot, stale_tasks=()):
         comparisons = [{'task_id': task_id, 'implementation_commit': task.get('implementation_commit') if task else None,
                         'matches': bool(task and test['commit'] and task.get('implementation_commit') == test['commit'])}
                        for task_id, task in zip(test['task_ids'], tasks)]
-        current = bool(comparisons) and all(item['matches'] for item in comparisons) and not any(task in stale_tasks for task in test['task_ids'])
+        task_states = [task_verification.get(task, {}).get('status', 'UNKNOWN_NEEDS_REVIEW') for task in test['task_ids']]
+        commit_matches = bool(comparisons) and all(item['matches'] for item in comparisons)
+        applicability = ('STALE' if not commit_matches or 'STALE' in task_states else
+                         'UNKNOWN_NEEDS_REVIEW' if 'UNKNOWN_NEEDS_REVIEW' in task_states else
+                         'CURRENT' if all(state in ('CURRENT', 'NOT_STARTED') for state in task_states) else
+                         'UNKNOWN_NEEDS_REVIEW')
+        current = commit_matches and applicability == 'CURRENT'
         required_tasks = sorted(required_by.get(ident, set()))
         superseded_by = {
             task_id: sorted(passing_current.get(task_id, set()))
             for task_id in test['task_ids'] if task_id not in required_tasks and passing_current.get(task_id)
         }
         if required_tasks:
-            state = 'REQUIRED_CURRENT' if current and test['result'] == 'PASS' else 'REQUIRED_NOT_RUN' if test['result'] == 'NOT_RUN' else 'REQUIRED_STALE'
+            state = ('REQUIRED_NOT_RUN' if test['result'] == 'NOT_RUN' else
+                     'REQUIRED_FAILED' if test['result'] == 'FAIL' and applicability == 'CURRENT' else
+                     'REQUIRED_STALE' if applicability == 'STALE' else
+                     'REQUIRED_UNKNOWN' if applicability == 'UNKNOWN_NEEDS_REVIEW' else
+                     'REQUIRED_CURRENT')
             if state == 'REQUIRED_STALE':
                 stale.append(ident)
+            elif state == 'REQUIRED_UNKNOWN':
+                unknown.append(ident)
+            elif state == 'REQUIRED_NOT_RUN':
+                unresolved.append(ident)
+            elif state == 'REQUIRED_FAILED':
+                unresolved.append(ident)
         elif len(superseded_by) == len(test['task_ids']):
             state = 'SUPERSEDED'
         elif test['result'] == 'NOT_RUN':
             state = 'HISTORICAL_NOT_RUN'
         elif current and test['result'] == 'PASS':
             state = 'HISTORICAL_CURRENT'
+        elif applicability == 'STALE':
+            state = 'HISTORICAL_STALE'
+            stale.append(ident)
+            unresolved.append(ident)
+        elif applicability == 'UNKNOWN_NEEDS_REVIEW':
+            state = 'HISTORICAL_UNKNOWN'
+            unknown.append(ident)
+            unresolved.append(ident)
+        elif test['result'] == 'FAIL':
+            state = 'HISTORICAL_UNRESOLVED'
+            unresolved.append(ident)
         else:
             state = 'HISTORICAL_UNRESOLVED'
-            stale.append(ident)
+            unresolved.append(ident)
         evidence.append(dict(test_id=ident, task_ids=test['task_ids'], result=test['result'], commit=test['commit'],
-                             artifact=test['artifact'], matches_implementation=current, task_comparisons=comparisons,
-                             required_by=required_tasks, evidence_status=state, superseded_by=superseded_by))
-    return evidence, sorted(stale)
+                             artifact=test['artifact'], matches_implementation=commit_matches, task_comparisons=comparisons,
+                             applicability_status=applicability, required_by=required_tasks,
+                             evidence_status=state, superseded_by=superseded_by))
+    return evidence, sorted(set(stale)), sorted(set(unknown)), sorted(set(failed)), sorted(set(unresolved))
 
 
 _SHA_ROLES = (
@@ -1498,20 +1569,15 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
                                                          pull_request_data['items'], objects=objects, histories=histories)
             archive = _recover_archive(objects, evidence_commit or live_main or head, evidence_paths,
                                        pull_request_data['items'], histories)
-        stale = []
-        for ident, task in snapshot['tasks'].items():
-            commit = task['implementation_commit']
-            if commit is None:
-                continue
-            try:
-                changed = _git(root, 'diff', '--no-ext-diff', '--no-textconv', '--no-renames', '--name-only', '-z', commit, head).split('\x00')
-            except _Malformed:
-                stale.append(ident); continue
-            if any(p and any(fnmatch.fnmatchcase(p, pattern) for pattern in task['allowed_paths']) for p in changed + dirty_paths if p != '.maef/progress.json'):
-                stale.append(ident)
-        test_evidence, stale_tests = _test_evidence(snapshot, stale)
+        task_verification = _task_verification(root, snapshot, head, dirty_paths)
+        stale = sorted(ident for ident, item in task_verification.items() if item['status'] == 'STALE')
+        unknown_tasks = sorted(ident for ident, item in task_verification.items()
+                               if item['status'] == 'UNKNOWN_NEEDS_REVIEW')
+        test_evidence, stale_tests, unknown_tests, failed_tests, unresolved_tests = _test_evidence(
+            snapshot, task_verification)
         point = snapshot['checkpoint']
-        blocked = bool(issues or stale or stale_tests or point is None or (point and point['blockers']))
+        blocked = bool(issues or stale or unknown_tasks or stale_tests or unknown_tests or unresolved_tests or
+                       point is None or (point and point['blockers']))
         no_ledger = ledger is None and progress_info['status'] == 'NOT_INITIALIZED'
         worktree_paths = {item.get('path') for item in worktrees}
         integrated = {'MAINLINE', 'IN_KNOWN_MAINLINE_REF', 'MERGED_PULL_REQUEST',
@@ -1583,8 +1649,10 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
                     revision=ledger['revision'] if ledger else None, current_head=head, current_branch=current_branch,
                     repository_root=str(root), checkpoint=point,
                     task_stages={k: v['stage'] for k, v in snapshot['tasks'].items()},
+                    task_verification=task_verification, unknown_tasks=unknown_tasks,
                     test_results={k: v['result'] for k, v in snapshot['tests'].items()},
                     test_evidence=test_evidence, historical_evidence=archive, stale_tests=stale_tests,
+                    unknown_tests=unknown_tests, failed_tests=failed_tests, unresolved_tests=unresolved_tests,
                     stale_tasks=sorted(stale), dirty_paths=dirty_paths, issues=issues,
                     progress_ledger=progress_info,
                     actual_development=dict(current_branch=current_branch, head=head, dirty_paths=dirty_paths,
