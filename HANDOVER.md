@@ -1,11 +1,11 @@
-## 最新检查点（2026-12-06：v0.3.0 S0 状态语义实现）
+## 最新检查点（2026-12-06：v0.3.0 S1 任务级状态实现）
 <!-- maef:current -->
 
-- 最新 main 为 `3d0a56bbb3f0f519ce46c24d270deab24f194f35`（MAEF 0.2.4），PR #76 已使用 Merge Commit 合入；PR head进入main历史，七项必需检查成功。用户通过 Issue #73 / PR #76 评论授权先做状态语义解耦，再做任务级文件与局部恢复。远端CAS、新SQLite权威、消费项目自动迁移和正式发布不在范围内。
-- 当前分支 `codex/feature/v03-state-semantics`；源代码提交`eb7986be0af4a0b2fa06bf2e250ac93381f0cab9`（0.2.5），验证及交接补充已提交到同一分支。工作目录 `/Users/zwd/work/project/maef`。PR [#77](https://github.com/zwdjoin/maef/pull/77) 已创建、目标`main`；恢复时读取其实时head、CI及评审，不依赖这份摘要中的旧head。独立评审未发现代码阻断项，提示`verification_inputs`声明完整性无法由MAEF认证；已将责任人复核边界写入契约、Skill和验证记录。PR最新head的CI和增量复核仍待完成；ADR保持 `PROPOSED`。
-- 已验证：`PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src .venv/bin/python -m pytest -q tests/test_progress.py tests/test_maef.py` 退出0，92 passed、14 subtests passed。Skill同步与补丁版本转换检查通过。0.2.5 wheel源码外校验、Python 3.11.17安装和CLI输出通过；wheel SHA及真实隔离账本重放见 `quality/reports/v0.3.0-state-audit/validation.md`。
-- IMU revision 60来自临时完整克隆（源提交`2b5a9565c94c3ecb8050c09bd13491825f1929ad`，账本SHA `b527c716…005485`）。当前实现check=VALID/0、recover=NEEDS_REVALIDATION/1；24任务中23 UNKNOWN、1未开始；119条测试原始结果皆PASS，79条过期、40条UNKNOWN；没有运行产品测试。账本摘要与克隆工作区前后未变，正式IMU工作区未修改。119条仍需核验/维持未知，不得报为已验证。
-- 下一步：对PR最新head完成必需CI和独立增量复核，按 MAEF 规则使用 Merge Commit 集成。集成后继续S1任务级JSON与局部恢复，不自动迁移任何消费项目。审核/测试结果仅绑定精确head，不意味着ADR最终批准、消费项目验收或v0.3.0发布。
+- PR #76、#77已合入；当前main基线 `c10bdfbcad528c29e8ac869a1afb340ed6652531`，MAEF 0.2.5。用户在 Issue #73 最新交接中授权沿已批准方向实施任务级JSON和局部恢复；ADR-STATE-003仍为 `PROPOSED`。
+- 当前开发分支 `codex/feature/v03-task-local-state`，工作区 `/Users/zwd/work/project/maef`；实现/Skill提交 `d722f728417d66085d7503e35e8c9110a99b2273`、核心代码head `d31996a495207b9d5a72b7db47af7156b174483c`，版本0.2.6。单一PR [#78](https://github.com/zwdjoin/maef/pull/78) 已推送，目标main；PR实时head、CI、评审和合并状态需在线读取。Issue #73的真实状态也以GitHub为准。
+- 修复后全量测试276 passed、41 subtests；Skill同步/插件打包专项20 passed、7 subtests。独立Reviewer已复核d319代码增量：下游依赖阻断已修复，无新阻断；非阻断提醒深依赖链可能因逐轮扫描增加开销。0.2.6源码外wheel/CLI/wheel同步校验及Skill插件包通过。详细命令和修复前失败见 `quality/reports/v0.3.0-state-audit/validation.md`。
+- v3须显式选择；默认`progress init`仍创建v2。v1/v2迁移仅用户/项目显式调用；迁移和回退基于原字节、摘要和生成清单，遇后续变更拒绝回退。文件锁仅覆盖本地同一`.maef`目录的短写入区间，不承诺跨worktree/设备互斥，不实现远端CAS。未改消费项目、SQLite权威或正式发布状态。
+- 0.2.5→0.2.6补丁版本规则已通过。独立评审已审查代码提交d319并确认后续manifest/文档增量不改变结论。下一位Agent先读取PR #78和Issue #73最新状态：PR开放时核对最新head七项必需CI及阻断意见，满足门禁后以Merge Commit合并；PR已合并时核验merge SHA、双父及PR head可达性，再继续已授权范围。Issue #73仍不代表v0.3.0整体验收或发布。
 
 ## 当前交接（2026-12-05：Issue #60/#64 PR已建立，最终head待复核）
 

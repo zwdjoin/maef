@@ -22,6 +22,12 @@ from .common import MAEFError
 LIMIT = 16 * 1024 * 1024
 MAX_REVISIONS = 1024
 V1_BACKUP = '.maef/progress.v1.backup.json'
+V3_BACKUP = '.maef/progress.pre-v3.backup.json'
+V3_MIGRATION = '.maef/progress.migration.json'
+V3_TASKS = '.maef/progress/tasks'
+V3_TESTS = '.maef/progress/test-runs'
+V3_TASK_INDEX = '.maef/progress/task-index'
+V3_TEST_INDEX = '.maef/progress/test-index'
 ID = re.compile(r'[A-Za-z0-9_-]{1,128}')
 SHA = re.compile(r'[0-9a-f]{40}')
 DIGEST = re.compile(r'[0-9a-f]{64}')
@@ -166,6 +172,16 @@ def _decode_ledger(raw):
                  (isinstance(value['migration_backup_sha256'], str) and
                   DIGEST.fullmatch(value['migration_backup_sha256'])), 'Invalid migration backup digest')
         _snapshot_shape(value['snapshot'])
+    elif value['schema_version'] == 3:
+        _fields(value, ('schema_version', 'project_id', 'revision', 'changes', 'checkpoint',
+                        'migration_backup_sha256', 'migration_manifest_sha256'), 'ledger')
+        _require(isinstance(value['changes'], dict), 'changes: expected object')
+        _require(value['migration_backup_sha256'] is None or
+                 (isinstance(value['migration_backup_sha256'], str) and
+                  DIGEST.fullmatch(value['migration_backup_sha256'])), 'Invalid migration backup digest')
+        _require(value['migration_manifest_sha256'] is None or
+                 (isinstance(value['migration_manifest_sha256'], str) and
+                  DIGEST.fullmatch(value['migration_manifest_sha256'])), 'Invalid migration manifest digest')
     else:
         raise _Malformed('Unsupported schema version')
     return value
@@ -180,6 +196,84 @@ def _ledger_snapshot(ledger):
         return ledger['snapshot']
     return ledger['history'][-1]['snapshot'] if ledger['history'] else dict(
         changes={}, tasks={}, tests={}, checkpoint=None)
+
+
+def _json_bytes(value):
+    return (json.dumps(value, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
+
+
+def _v3_dir(root, relative, create=False):
+    base = root / '.maef'
+    _require(not base.is_symlink(), 'Linked .maef rejected')
+    path = root
+    for part in relative.split('/'):
+        path = path / part
+        _require(not path.is_symlink(), f'Linked path rejected: {relative}')
+    if create:
+        path.mkdir(parents=True, exist_ok=True)
+    _require(path.is_dir(), f'Missing progress directory: {relative}')
+    return path
+
+
+def _v3_index(root, relative, project_id, key):
+    directory = _v3_dir(root, relative)
+    result = {}
+    for path in directory.iterdir():
+        _require(not path.is_symlink() and path.is_file() and path.name.endswith('.json') and
+                 ID.fullmatch(path.stem), f'Unexpected progress index entry: {path.name}')
+        _require(path.stat().st_size <= LIMIT, f'{path.name}: progress index exceeds 16 MiB')
+        value = json.loads(path.read_text(encoding='utf-8'), object_pairs_hook=_object)
+        _fields(value, ('schema_version', 'project_id', key, 'initial_sha256'), path.name)
+        _require(value['schema_version'] == 1 and value['project_id'] == project_id and
+                 value[key] == path.stem and isinstance(value['initial_sha256'], str) and
+                 DIGEST.fullmatch(value['initial_sha256']), f'{path.name}: invalid progress index record')
+        result[path.stem] = value['initial_sha256']
+    return result
+
+
+def _v3_records(root, relative, index_relative, project_id, key, payload_key, allow_pending=()):
+    index = _v3_index(root, index_relative, project_id, key)
+    directory = _v3_dir(root, relative)
+    records = {}
+    for path in directory.iterdir():
+        _require(not path.is_symlink() and path.is_file(), f'Unexpected progress entry: {path.name}')
+        _require(path.name.endswith('.json') and ID.fullmatch(path.name[:-5]),
+                 f'Unexpected progress filename: {path.name}')
+        _require(path.stat().st_size <= LIMIT, f'{path.name}: progress input exceeds 16 MiB')
+        raw = path.read_bytes()
+        value = json.loads(raw.decode('utf-8'), object_pairs_hook=_object,
+                           parse_constant=lambda item: (_ for _ in ()).throw(_Malformed('Nonfinite JSON number')))
+        optional = ('revision',) if key == 'task_id' else ()
+        _fields(value, ('schema_version', 'project_id', key, payload_key), path.name, optional=optional)
+        _require(value['schema_version'] == 1 and value['project_id'] == project_id and
+                 value[key] == path.stem, f'{path.name}: invalid identity/version')
+        if key == 'task_id':
+            _require(type(value.get('revision')) is int and value['revision'] > 0,
+                     f'{path.name}: invalid task revision')
+        if key == 'test_id' or value.get('revision') == 1:
+            _require(hashlib.sha256(raw).hexdigest() == index.get(path.stem),
+                     f'{path.name}: immutable initial record digest differs from index')
+        _require(path.stem not in records, f'{path.name}: duplicate ID')
+        records[path.stem] = value[payload_key]
+    missing = set(index) - set(records)
+    extra = set(records) - set(index)
+    _require(missing.issubset(set(allow_pending)),
+             f'Managed {key} file missing: {sorted(missing - set(allow_pending))}')
+    _require(not extra, f'Unindexed {key} file: {sorted(extra)}')
+    return records
+
+
+def _v3_snapshot(root, ledger, *, allow_pending_tasks=(), allow_pending_tests=()):
+    return dict(changes=ledger['changes'],
+                tasks=_v3_records(root, V3_TASKS, V3_TASK_INDEX, ledger['project_id'],
+                                  'task_id', 'task', allow_pending_tasks),
+                tests=_v3_records(root, V3_TESTS, V3_TEST_INDEX, ledger['project_id'],
+                                  'test_id', 'test', allow_pending_tests),
+                checkpoint=ledger['checkpoint'])
+
+
+def _snapshot(root, ledger):
+    return _v3_snapshot(root, ledger) if ledger['schema_version'] == 3 else _ledger_snapshot(ledger)
 
 
 def _retained(previous, current):
@@ -283,6 +377,57 @@ def _validate(root, snapshot):
     return issues
 
 
+def _scoped_snapshot(snapshot, seed_tasks, extra_tests=()):
+    """Return the connected task/test slice needed to validate one local write."""
+    task_ids = set(seed_tasks)
+    test_ids = set(extra_tests)
+    while True:
+        previous = (len(task_ids), len(test_ids))
+        for task_id in tuple(task_ids):
+            task = snapshot['tasks'].get(task_id)
+            if isinstance(task, dict):
+                task_ids.update(task.get('dependencies', ()))
+                test_ids.update(task.get('required_tests', ()))
+        for test_id in tuple(test_ids):
+            test = snapshot['tests'].get(test_id)
+            if isinstance(test, dict):
+                task_ids.update(test.get('task_ids', ()))
+        # A task update must also validate every downstream task whose dependency
+        # state could become invalid as a result. Without this reverse closure,
+        # downgrading a completed parent could be accepted while leaving a DONE
+        # child that immediately makes the full ledger invalid.
+        for dependent_id, dependent in snapshot['tasks'].items():
+            if isinstance(dependent, dict) and task_ids.intersection(dependent.get('dependencies', ())):
+                task_ids.add(dependent_id)
+        if previous == (len(task_ids), len(test_ids)):
+            break
+    tasks = {key: value for key, value in snapshot['tasks'].items() if key in task_ids}
+    tests = {key: value for key, value in snapshot['tests'].items() if key in test_ids}
+    change_ids = {change for task in tasks.values() if isinstance(task, dict)
+                  for change in task.get('change_ids', ())}
+    changes = {key: value for key, value in snapshot['changes'].items() if key in change_ids}
+    return dict(changes=changes, tasks=tasks, tests=tests, checkpoint=None)
+
+
+def _v3_task_payload(project_id, task_id, task, revision=1):
+    return dict(schema_version=1, project_id=project_id, task_id=task_id,
+                revision=revision, task=task)
+
+
+def _v3_test_payload(project_id, test_id, test):
+    return dict(schema_version=1, project_id=project_id, test_id=test_id, test=test)
+
+
+def _v3_index_payload(project_id, ident_key, ident, initial_sha256):
+    return dict(schema_version=1, project_id=project_id, **{ident_key: ident},
+                initial_sha256=initial_sha256)
+
+
+def _v3_inventory(root, relative):
+    directory = _v3_dir(root, relative, create=True)
+    return {path.name: path for path in directory.iterdir()}
+
+
 @contextmanager
 def _lock(root, create=False):
     directory = root / '.maef'
@@ -328,23 +473,40 @@ def _error(exc):
                 revalidation_required=True, notice=NOTICE)
 
 
-def initialize(project, project_id):
+def initialize(project, project_id, schema_version=2):
     try:
         _require(_text(project_id), 'Project ID required')
+        _require(schema_version in (2, 3), 'Only progress schema versions 2 and 3 can be initialized')
         root = _root(project)
         with _lock(root, create=True):
-            _write(root, dict(schema_version=2, project_id=project_id, revision=0,
-                               snapshot=dict(changes={}, tasks={}, tests={}, checkpoint=None),
-                               last_note='Initialized', migration_backup_sha256=None), initial=True)
-        return dict(status='INITIALIZED', exit_code=0, revision=0, notice=NOTICE)
+            current_path = root / '.maef' / 'progress.json'
+            _require(not current_path.exists() and not current_path.is_symlink(),
+                     'Progress journal already exists')
+            if schema_version == 2:
+                ledger = dict(schema_version=2, project_id=project_id, revision=0,
+                              snapshot=dict(changes={}, tasks={}, tests={}, checkpoint=None),
+                              last_note='Initialized', migration_backup_sha256=None)
+            else:
+                task_dir = _v3_dir(root, V3_TASKS, create=True)
+                test_dir = _v3_dir(root, V3_TESTS, create=True)
+                task_index_dir = _v3_dir(root, V3_TASK_INDEX, create=True)
+                test_index_dir = _v3_dir(root, V3_TEST_INDEX, create=True)
+                _require(not any(task_dir.iterdir()) and not any(test_dir.iterdir()) and
+                         not any(task_index_dir.iterdir()) and not any(test_index_dir.iterdir()),
+                         'Existing task/test files prevent initialization')
+                ledger = dict(schema_version=3, project_id=project_id, revision=0,
+                              changes={}, checkpoint=None, migration_backup_sha256=None,
+                              migration_manifest_sha256=None)
+            _write(root, ledger, initial=True)
+        return dict(status='INITIALIZED', exit_code=0, schema_version=schema_version, revision=0, notice=NOTICE)
     except (OSError, ValueError, TypeError, RecursionError, subprocess.SubprocessError) as exc:
         raise MAEFError(str(exc)) from exc
 
 
 def migrate(project, to_version, expected_revision):
-    """Explicitly migrate a validated v1 ledger to the current-state v2 format."""
+    """Explicitly migrate a legacy ledger; v3 splits task/test files under a manifest-last protocol."""
     try:
-        _require(to_version == 2, 'Only explicit migration to schema version 2 is supported')
+        _require(to_version in (2, 3), 'Only explicit migration to schema version 2 or 3 is supported')
         _require(type(expected_revision) is int and expected_revision >= 0,
                  'Expected revision is required')
         root = _root(project)
@@ -352,10 +514,77 @@ def migrate(project, to_version, expected_revision):
             ledger_path = _path(root, '.maef/progress.json')
             original = ledger_path.read_bytes()
             ledger = _decode_ledger(original)
-            _require(ledger['schema_version'] == 1, 'Migration requires a schema v1 ledger')
+            _require(ledger['schema_version'] in (1, 2) and to_version == 3 or
+                     ledger['schema_version'] == 1 and to_version == 2,
+                     'Migration requires v1 to v2 or v1/v2 to v3')
             _require(ledger['revision'] == expected_revision, 'Revision conflict; reread journal')
             snapshot = _ledger_snapshot(ledger)
             issues = _validate(root, snapshot)
+            if to_version == 3:
+                backup_rel = V3_BACKUP
+                backup_path = _path(root, backup_rel, exists=False)
+                if backup_path.exists() or backup_path.is_symlink():
+                    backup_path = _path(root, backup_rel)
+                    _require(backup_path.read_bytes() == original,
+                             'Existing v3 backup differs; preserve it and resolve manually')
+                else:
+                    _atomic_write(backup_path, original, create_only=True)
+
+                expected_files = {}
+                directories = [V3_TASKS, V3_TESTS, V3_TASK_INDEX, V3_TEST_INDEX]
+                directory_paths = {relative: _v3_dir(root, relative, create=True) for relative in directories}
+                for ident, task in snapshot['tasks'].items():
+                    data_rel = f'{V3_TASKS}/{ident}.json'
+                    data = _json_bytes(_v3_task_payload(ledger['project_id'], ident, task))
+                    index_rel = f'{V3_TASK_INDEX}/{ident}.json'
+                    expected_files[index_rel] = _json_bytes(_v3_index_payload(
+                        ledger['project_id'], 'task_id', ident, hashlib.sha256(data).hexdigest()))
+                    expected_files[data_rel] = data
+                for ident, test in snapshot['tests'].items():
+                    data_rel = f'{V3_TESTS}/{ident}.json'
+                    data = _json_bytes(_v3_test_payload(ledger['project_id'], ident, test))
+                    index_rel = f'{V3_TEST_INDEX}/{ident}.json'
+                    expected_files[index_rel] = _json_bytes(_v3_index_payload(
+                        ledger['project_id'], 'test_id', ident, hashlib.sha256(data).hexdigest()))
+                    expected_files[data_rel] = data
+                for prefix, directory in directory_paths.items():
+                    allowed = {Path(name).name for name in expected_files if name.startswith(prefix + '/')}
+                    for existing in directory.iterdir():
+                        _require(not existing.is_symlink() and existing.is_file() and existing.name in allowed,
+                                 f'Unexpected existing task/test file: {existing.name}')
+                        rel = f'{prefix}/{existing.name}'
+                        _require(existing.read_bytes() == expected_files[rel],
+                                 f'Existing task/test file differs: {rel}')
+                inventory = {}
+                for rel, raw in expected_files.items():
+                    target = _path(root, rel, exists=False)
+                    if target.exists():
+                        _require(target.read_bytes() == raw, f'Existing task/test file differs: {rel}')
+                    else:
+                        _atomic_write(target, raw, create_only=True)
+                    inventory[rel] = hashlib.sha256(raw).hexdigest()
+                migration = dict(schema_version=1, project_id=ledger['project_id'],
+                                 source_schema_version=ledger['schema_version'],
+                                 source_revision=ledger['revision'], backup_path=backup_rel,
+                                 backup_sha256=hashlib.sha256(original).hexdigest(), generated_files=inventory)
+                migration_raw = _json_bytes(migration)
+                migration_path = _path(root, V3_MIGRATION, exists=False)
+                if migration_path.exists():
+                    _require(migration_path.read_bytes() == migration_raw,
+                             'Existing migration manifest differs; preserve it and resolve manually')
+                else:
+                    _atomic_write(migration_path, migration_raw, create_only=True)
+                migrated = dict(schema_version=3, project_id=ledger['project_id'],
+                                revision=ledger['revision'], changes=copy.deepcopy(snapshot['changes']),
+                                checkpoint=copy.deepcopy(snapshot['checkpoint']),
+                                migration_backup_sha256=hashlib.sha256(original).hexdigest(),
+                                migration_manifest_sha256=hashlib.sha256(migration_raw).hexdigest())
+                _write(root, migrated)
+                return dict(status='MIGRATED', exit_code=0, from_version=ledger['schema_version'],
+                            to_version=3, revision=expected_revision, backup=backup_rel,
+                            backup_sha256=hashlib.sha256(original).hexdigest(),
+                            source_state_status='VALID' if not issues else 'INVALID_PRESERVED',
+                            preserved_issues=issues, generated_files=len(inventory), notice=NOTICE)
             raw_backup_path = root / V1_BACKUP
             if raw_backup_path.exists() or raw_backup_path.is_symlink():
                 backup_path = _path(root, V1_BACKUP)
@@ -379,11 +608,98 @@ def migrate(project, to_version, expected_revision):
 
 
 def rollback(project):
-    """Restore the exact v1 backup only while migrated state is still unchanged."""
+    """Restore an exact legacy source only while migrated state remains unchanged."""
     try:
         root = _root(project)
         with _lock(root):
             current = _ledger(root)
+            if current['schema_version'] == 3:
+                _require(current['migration_backup_sha256'] is not None and
+                         current['migration_manifest_sha256'] is not None,
+                         'This v3 ledger has no legacy migration to roll back')
+                manifest_path = _path(root, V3_MIGRATION)
+                _require(manifest_path.stat().st_size <= LIMIT, 'Migration manifest exceeds 16 MiB')
+                manifest_raw = manifest_path.read_bytes()
+                _require(hashlib.sha256(manifest_raw).hexdigest() == current['migration_manifest_sha256'],
+                         'Migration manifest digest mismatch; preserve current data')
+                migration = json.loads(manifest_raw.decode('utf-8'), object_pairs_hook=_object)
+                _fields(migration, ('schema_version', 'project_id', 'source_schema_version', 'source_revision',
+                                   'backup_path', 'backup_sha256', 'generated_files'), 'migration manifest')
+                backup_path = _path(root, migration['backup_path'])
+                _require(backup_path.stat().st_size <= LIMIT, 'Migration backup exceeds 16 MiB')
+                original = backup_path.read_bytes()
+                _require(hashlib.sha256(original).hexdigest() == current['migration_backup_sha256'] ==
+                         migration['backup_sha256'], 'Migration backup digest mismatch; preserve current data')
+                _require(current['project_id'] == migration['project_id'] and
+                         current['revision'] == migration['source_revision'],
+                         'Project-level progress changed after migration; rollback refused')
+                generated = migration['generated_files']
+                _require(isinstance(generated, dict), 'Invalid migration inventory')
+                expected_by_dir = {
+                    relative: {Path(path).name for path in generated if path.startswith(relative + '/')}
+                    for relative in (V3_TASKS, V3_TESTS, V3_TASK_INDEX, V3_TEST_INDEX)
+                }
+                for directory_rel, expected_names in expected_by_dir.items():
+                    directory = _v3_dir(root, directory_rel)
+                    _require({item.name for item in directory.iterdir()} == expected_names,
+                             'Task/test inventory changed after migration; rollback refused')
+                for relative, digest in generated.items():
+                    path = _path(root, relative)
+                    _require(path.stat().st_size <= LIMIT, f'Migrated file exceeds 16 MiB: {relative}')
+                    _require(hashlib.sha256(path.read_bytes()).hexdigest() == digest,
+                             f'Migrated file changed; rollback refused: {relative}')
+                _decode_ledger(original)
+                _atomic_write(_path(root, '.maef/progress.json'), original)
+                for relative in generated:
+                    path = _path(root, relative)
+                    _require(path.stat().st_size <= LIMIT, f'Migrated file exceeds 16 MiB: {relative}')
+                    _require(hashlib.sha256(path.read_bytes()).hexdigest() == generated[relative],
+                             f'Migrated file changed during rollback; left in place: {relative}')
+                    path.unlink()
+                for relative in (V3_TASKS, V3_TESTS, V3_TASK_INDEX, V3_TEST_INDEX):
+                    directory = root / relative
+                    if directory.exists():
+                        _require(not any(directory.iterdir()),
+                                 f'Unexpected progress files remain; cleanup refused: {relative}')
+                        directory.rmdir()
+                manifest_path.unlink()
+                return dict(status='ROLLED_BACK', exit_code=0,
+                            to_version=migration['source_schema_version'],
+                            revision=migration['source_revision'], backup=migration['backup_path'],
+                            restored_sha256=hashlib.sha256(original).hexdigest(), notice=NOTICE)
+            migration_path = root / V3_MIGRATION
+            if current['schema_version'] in (1, 2) and migration_path.exists() and not migration_path.is_symlink():
+                manifest_file = _path(root, V3_MIGRATION)
+                _require(manifest_file.stat().st_size <= LIMIT, 'Migration manifest exceeds 16 MiB')
+                manifest_raw = manifest_file.read_bytes()
+                migration = json.loads(manifest_raw.decode('utf-8'), object_pairs_hook=_object)
+                _fields(migration, ('schema_version', 'project_id', 'source_schema_version', 'source_revision',
+                                   'backup_path', 'backup_sha256', 'generated_files'), 'migration manifest')
+                backup_path = _path(root, migration['backup_path'])
+                _require(backup_path.stat().st_size <= LIMIT, 'Migration backup exceeds 16 MiB')
+                original = backup_path.read_bytes()
+                _require(original == _path(root, '.maef/progress.json').read_bytes() and
+                         hashlib.sha256(original).hexdigest() == migration['backup_sha256'],
+                         'Restored legacy ledger differs from migration source; cleanup refused')
+                generated = migration['generated_files']
+                _require(isinstance(generated, dict), 'Invalid migration inventory')
+                for relative, digest in generated.items():
+                    path = _path(root, relative, exists=False)
+                    if path.exists():
+                        _require(path.stat().st_size <= LIMIT, f'Migrated file exceeds 16 MiB: {relative}')
+                        _require(hashlib.sha256(path.read_bytes()).hexdigest() == digest,
+                                 f'Migrated file changed; cleanup refused: {relative}')
+                        path.unlink()
+                for relative in (V3_TASKS, V3_TESTS, V3_TASK_INDEX, V3_TEST_INDEX):
+                    directory = root / relative
+                    if directory.exists():
+                        _require(not any(directory.iterdir()),
+                                 f'Unexpected progress files remain; cleanup refused: {relative}')
+                        directory.rmdir()
+                _path(root, V3_MIGRATION).unlink()
+                return dict(status='ROLLBACK_CLEANED', exit_code=0,
+                            to_version=current['schema_version'], revision=current['revision'],
+                            backup=migration['backup_path'], notice=NOTICE)
             _require(current['schema_version'] == 2, 'Rollback requires a schema v2 ledger')
             backup_path = _path(root, V1_BACKUP)
             original = backup_path.read_bytes()
@@ -412,6 +728,8 @@ def record(project, input_path, expected_revision, note):
         snapshot = _read(Path(input_path))
         with _lock(root):
             ledger = _ledger(root)
+            _require(ledger['schema_version'] in (1, 2),
+                     'Legacy full-snapshot record is unavailable in schema v3; use task-record, test-record, or project-record')
             _require(ledger['revision'] == expected_revision, 'Revision conflict; reread journal')
             current = _ledger_snapshot(ledger)
             if ledger['schema_version'] == 1:
@@ -435,22 +753,180 @@ def record(project, input_path, expected_revision, note):
         raise MAEFError(str(exc)) from exc
 
 
+def _load_v3(root, *, allow_pending_tasks=(), allow_pending_tests=()):
+    ledger = _ledger(root)
+    _require(ledger['schema_version'] == 3, 'Task-local writes require progress schema v3')
+    return ledger, _v3_snapshot(root, ledger, allow_pending_tasks=allow_pending_tasks,
+                                allow_pending_tests=allow_pending_tests)
+
+
+def _read_input_object(path, label):
+    value = _read(Path(path))
+    _require(isinstance(value, dict), f'{label}: expected JSON object')
+    return value
+
+
+def task_record(project, task_id, input_path, expected_revision):
+    try:
+        _require(isinstance(task_id, str) and ID.fullmatch(task_id), 'Invalid task ID')
+        _require(type(expected_revision) is int and expected_revision >= 0, 'Expected task revision is required')
+        task = _read_input_object(input_path, 'task')
+        root = _root(project)
+        with _lock(root):
+            ledger = _ledger(root)
+            _require(ledger['schema_version'] == 3, 'Task-local writes require progress schema v3')
+            relative = f'{V3_TASKS}/{task_id}.json'
+            path = _path(root, relative, exists=False)
+            index_relative = f'{V3_TASK_INDEX}/{task_id}.json'
+            index_path = _path(root, index_relative, exists=False)
+            ledger, snapshot = _load_v3(
+                root, allow_pending_tasks=(task_id,) if index_path.exists() and not path.exists() else ())
+            if path.exists():
+                _require(path.stat().st_size <= LIMIT, f'{relative}: task record exceeds 16 MiB')
+                current_raw = path.read_bytes()
+                wrapper = json.loads(current_raw.decode('utf-8'), object_pairs_hook=_object)
+                _fields(wrapper, ('schema_version', 'project_id', 'task_id', 'revision', 'task'), relative)
+                _require(wrapper['schema_version'] == 1 and wrapper['project_id'] == ledger['project_id'] and
+                         wrapper['task_id'] == task_id, f'{relative}: invalid identity')
+                current_revision = wrapper['revision']
+            else:
+                current_revision = 0
+            _require(type(current_revision) is int and current_revision == expected_revision,
+                     'Task revision conflict; reread task file before retrying')
+            snapshot['tasks'][task_id] = task
+            scoped = _scoped_snapshot(snapshot, [task_id])
+            issues = _validate(root, scoped)
+            _require(not issues, '; '.join(issues))
+            payload = _v3_task_payload(ledger['project_id'], task_id, task, expected_revision + 1)
+            payload_raw = _json_bytes(payload)
+            if index_path.exists():
+                _require(index_path.stat().st_size <= LIMIT, f'{index_relative}: task index exceeds 16 MiB')
+                marker = json.loads(index_path.read_text(encoding='utf-8'), object_pairs_hook=_object)
+                _fields(marker, ('schema_version', 'project_id', 'task_id', 'initial_sha256'), index_relative)
+                _require(marker['schema_version'] == 1 and marker['project_id'] == ledger['project_id'] and
+                         marker['task_id'] == task_id, f'{index_relative}: invalid identity')
+                if not path.exists():
+                    _require(expected_revision == 0 and
+                             marker['initial_sha256'] == hashlib.sha256(payload_raw).hexdigest(),
+                             'Interrupted task creation input differs; preserve and review')
+            else:
+                _require(not path.exists(), f'{relative} has no task identity marker')
+                marker_raw = _json_bytes(_v3_index_payload(
+                    ledger['project_id'], 'task_id', task_id, hashlib.sha256(payload_raw).hexdigest()))
+                _atomic_write(index_path, marker_raw, create_only=True)
+            _atomic_write(path, payload_raw, create_only=not path.exists())
+        return dict(status='RECORDED', exit_code=0, task_id=task_id,
+                    task_revision=expected_revision + 1, notice=NOTICE)
+    except (OSError, ValueError, TypeError, KeyError, RecursionError, subprocess.SubprocessError) as exc:
+        raise MAEFError(str(exc)) from exc
+
+
+def test_record(project, test_id, input_path):
+    try:
+        _require(isinstance(test_id, str) and ID.fullmatch(test_id), 'Invalid test ID')
+        test = _read_input_object(input_path, 'test')
+        root = _root(project)
+        with _lock(root):
+            ledger = _ledger(root)
+            _require(ledger['schema_version'] == 3, 'Task-local writes require progress schema v3')
+            relative = f'{V3_TESTS}/{test_id}.json'
+            path = _path(root, relative, exists=False)
+            index_relative = f'{V3_TEST_INDEX}/{test_id}.json'
+            index_path = _path(root, index_relative, exists=False)
+            ledger, snapshot = _load_v3(
+                root, allow_pending_tests=(test_id,) if index_path.exists() and not path.exists() else ())
+            _require(not path.exists(), 'Test run ID already exists; immutable test evidence cannot be replaced')
+            snapshot['tests'][test_id] = test
+            scoped = _scoped_snapshot(snapshot, test.get('task_ids', ()), [test_id])
+            issues = _validate(root, scoped)
+            _require(not issues, '; '.join(issues))
+            payload_raw = _json_bytes(_v3_test_payload(ledger['project_id'], test_id, test))
+            if index_path.exists():
+                _require(index_path.stat().st_size <= LIMIT, f'{index_relative}: test index exceeds 16 MiB')
+                marker = json.loads(index_path.read_text(encoding='utf-8'), object_pairs_hook=_object)
+                _fields(marker, ('schema_version', 'project_id', 'test_id', 'initial_sha256'), index_relative)
+                _require(marker['schema_version'] == 1 and marker['project_id'] == ledger['project_id'] and
+                         marker['test_id'] == test_id and
+                         marker['initial_sha256'] == hashlib.sha256(payload_raw).hexdigest(),
+                         'Interrupted test recording input differs or ID already exists; preserve and review')
+            else:
+                marker_raw = _json_bytes(_v3_index_payload(
+                    ledger['project_id'], 'test_id', test_id, hashlib.sha256(payload_raw).hexdigest()))
+                _atomic_write(index_path, marker_raw, create_only=True)
+            _atomic_write(path, payload_raw, create_only=True)
+        return dict(status='RECORDED_IMMUTABLE', exit_code=0, test_id=test_id, notice=NOTICE)
+    except (OSError, ValueError, TypeError, KeyError, RecursionError, subprocess.SubprocessError) as exc:
+        raise MAEFError(str(exc)) from exc
+
+
+def project_record(project, input_path, expected_revision, note):
+    try:
+        _require(type(expected_revision) is int and expected_revision >= 0 and _text(note),
+                 'Expected project revision and nonempty note required')
+        update = _read_input_object(input_path, 'project progress')
+        _fields(update, ('changes', 'checkpoint'), 'project progress')
+        root = _root(project)
+        with _lock(root):
+            ledger, snapshot = _load_v3(root)
+            _require(ledger['revision'] == expected_revision, 'Project revision conflict; reread project state')
+            _require(isinstance(update['changes'], dict), 'changes: expected object')
+            _require(set(snapshot['changes']).issubset(update['changes']), 'Historical change IDs may not be deleted')
+            candidate = dict(changes=update['changes'], tasks=snapshot['tasks'],
+                             tests=snapshot['tests'], checkpoint=update['checkpoint'])
+            affected = [task_id for task_id, task in candidate['tasks'].items()
+                        if set(task.get('change_ids', ())) & set(update['changes'])]
+            scoped = _scoped_snapshot(candidate, affected)
+            scoped['changes'] = update['changes']
+            point = copy.deepcopy(update['checkpoint'])
+            if point is not None:
+                _require(isinstance(point, dict), 'Invalid checkpoint')
+                current_task = point.get('current_task')
+                _require(current_task is None or current_task in snapshot['tasks'],
+                         'Checkpoint references unknown task')
+                point['current_task'] = None
+                scoped['checkpoint'] = point
+            issues = _validate(root, scoped)
+            _require(not issues, '; '.join(issues))
+            updated = dict(schema_version=3, project_id=ledger['project_id'], revision=expected_revision + 1,
+                           changes=update['changes'], checkpoint=update['checkpoint'],
+                           migration_backup_sha256=ledger['migration_backup_sha256'],
+                           migration_manifest_sha256=ledger['migration_manifest_sha256'])
+            _atomic_write(_path(root, '.maef/progress.json'), _json_bytes(updated))
+        return dict(status='RECORDED', exit_code=0, project_revision=expected_revision + 1, note=note, notice=NOTICE)
+    except (OSError, ValueError, TypeError, KeyError, RecursionError, subprocess.SubprocessError) as exc:
+        raise MAEFError(str(exc)) from exc
+
+
 def _checked(project):
     root = _root(project)
     ledger = _ledger(root)
-    snapshot = _ledger_snapshot(ledger)
+    snapshot = _snapshot(root, ledger)
     issues = _validate(root, snapshot)
     return root, ledger, snapshot, issues
 
 
+def _task_revisions(root, ledger):
+    if ledger['schema_version'] != 3:
+        return {}
+    directory = _v3_dir(root, V3_TASKS)
+    revisions = {}
+    for path in directory.iterdir():
+        if path.name.endswith('.json') and ID.fullmatch(path.stem) and not path.is_symlink():
+            _require(path.stat().st_size <= LIMIT, f'{path.name}: task record exceeds 16 MiB')
+            value = json.loads(path.read_text(encoding='utf-8'), object_pairs_hook=_object)
+            revisions[path.stem] = value.get('revision')
+    return revisions
+
+
 def check(project):
     try:
-        _, ledger, snapshot, issues = _checked(project)
+        root, ledger, snapshot, issues = _checked(project)
         incomplete = [ident for ident, task in snapshot['tasks'].items()
                       if task.get('stage') != 'DONE']
         return dict(status='INVALID' if issues else 'VALID', exit_code=1 if issues else 0,
-                    revision=ledger['revision'], issues=issues,
+                    schema_version=ledger['schema_version'], revision=ledger['revision'], issues=issues,
                     counts={k: len(snapshot[k]) for k in ('changes', 'tasks', 'tests')},
+                    task_revisions=_task_revisions(root, ledger),
                     execution=dict(status='INCOMPLETE' if incomplete else 'COMPLETE',
                                    incomplete_tasks=incomplete),
                     acceptance=dict(status='NOT_ASSESSED', reason='进度检查只验证记录一致性，不代表产品验收'),
@@ -1093,10 +1569,11 @@ def _progress_state(root):
         return None, dict(available=False, status='NOT_INITIALIZED', path='.maef/progress.json')
     try:
         ledger = _ledger(root)
-        snapshot = _ledger_snapshot(ledger)
+        snapshot = _snapshot(root, ledger)
         issues = _validate(root, snapshot)
         return (ledger, snapshot, issues), dict(available=True, status='VALID' if not issues else 'INVALID',
-                                                path='.maef/progress.json', revision=ledger['revision'])
+                                                path='.maef/progress.json', revision=ledger['revision'],
+                                                schema_version=ledger['schema_version'])
     except (OSError, ValueError, TypeError, KeyError, RecursionError, subprocess.SubprocessError) as exc:
         return None, dict(available=True, status='UNREADABLE', path='.maef/progress.json', error=str(exc))
 
@@ -1115,8 +1592,10 @@ def _task_verification(root, snapshot, head, dirty_paths):
             details[ident] = dict(status='UNKNOWN_NEEDS_REVIEW', changed_paths=[], matched_inputs=[],
                                   reason='GIT_DIFF_UNAVAILABLE')
             continue
+        state_paths = ('.maef/progress.json', '.maef/progress/', '.maef/progress.v1.backup.json',
+                       '.maef/progress.pre-v3.backup.json', '.maef/progress.migration.json')
         changed = sorted({path for path in committed + list(dirty_paths)
-                          if path and path != '.maef/progress.json'})
+                          if path and not any(path == item or path.startswith(item) for item in state_paths)})
         if not changed:
             details[ident] = dict(status='CURRENT', changed_paths=[], matched_inputs=[], reason='NO_INPUT_CHANGES')
             continue
@@ -1208,6 +1687,53 @@ def _test_evidence(snapshot, task_verification):
                              applicability_status=applicability, required_by=required_tasks,
                              evidence_status=state, superseded_by=superseded_by))
     return evidence, sorted(set(stale)), sorted(set(unknown)), sorted(set(failed)), sorted(set(unresolved))
+
+
+def _local_task_recovery(snapshot, task_verification, test_evidence):
+    evidence_by_id = {item['test_id']: item for item in test_evidence}
+    result = {}
+    for task_id, task in snapshot['tasks'].items():
+        input_status = task_verification.get(task_id, {}).get('status', 'UNKNOWN_NEEDS_REVIEW')
+        blockers = []
+        if input_status == 'STALE':
+            blockers.append('VERIFICATION_INPUT_CHANGED')
+        elif input_status == 'UNKNOWN_NEEDS_REVIEW':
+            blockers.append('VERIFICATION_INPUTS_UNKNOWN')
+        for dependency in task.get('dependencies', ()):
+            parent = snapshot['tasks'].get(dependency)
+            if not parent or parent.get('stage') != 'DONE':
+                blockers.append(f'DEPENDENCY_NOT_DONE:{dependency}')
+        for test_id in task.get('required_tests', ()):
+            item = evidence_by_id.get(test_id)
+            if item is None:
+                blockers.append(f'REQUIRED_TEST_MISSING:{test_id}')
+            elif item.get('evidence_status') != 'REQUIRED_CURRENT':
+                blockers.append(f'REQUIRED_TEST_UNRESOLVED:{test_id}:{item.get("evidence_status")}')
+        if task.get('stage') == 'BLOCKED':
+            blockers.append('TASK_STAGE_BLOCKED')
+        result[task_id] = dict(stage=task.get('stage'), input_applicability=input_status,
+                               required_tests=[dict(test_id=test_id,
+                                                    status=evidence_by_id.get(test_id, {}).get('evidence_status', 'MISSING'))
+                                               for test_id in task.get('required_tests', ())],
+                               local_status='LOCAL_EVIDENCE_UNRESOLVED' if blockers else 'LOCAL_EVIDENCE_CLEAR',
+                               blockers=sorted(set(blockers)),
+                               authority_note='Informational recovery assessment only; does not grant execution or acceptance authority.')
+    changed = True
+    while changed:
+        changed = False
+        for task_id, task in snapshot['tasks'].items():
+            item = result[task_id]
+            for dependency in task.get('dependencies', ()):
+                parent = result.get(dependency)
+                if parent and parent['local_status'] != 'LOCAL_EVIDENCE_CLEAR':
+                    reason = f'DEPENDENCY_EVIDENCE_UNRESOLVED:{dependency}'
+                    if reason not in item['blockers']:
+                        item['blockers'].append(reason)
+                        changed = True
+            if item['blockers']:
+                item['blockers'] = sorted(set(item['blockers']))
+                item['local_status'] = 'LOCAL_EVIDENCE_UNRESOLVED'
+    return result
 
 
 _SHA_ROLES = (
@@ -1357,6 +1883,52 @@ def _archive_path(name, directory, tracked):
     return next(iter(candidates)) if len(candidates) == 1 else None
 
 
+def _archived_v3_tests(root, commit):
+    code, listing, _ = _git_optional(root, 'ls-tree', '-r', '-z', commit, '--', V3_TESTS)
+    if code:
+        raise _Malformed('Archived v3 test-run tree is unavailable')
+    records = {}
+    record_digests = {}
+    for line in listing.split('\0'):
+        header, _, path = line.partition('\t')
+        if not header.startswith(('100644 blob ', '100755 blob ')) or not path.startswith(V3_TESTS + '/'):
+            continue
+        ident = Path(path).stem
+        if Path(path).parent.as_posix() != V3_TESTS or not ID.fullmatch(ident) or not path.endswith('.json'):
+            raise _Malformed('Invalid archived v3 test-run path')
+        raw = _archive_blob(root, commit, path)
+        if raw is None:
+            raise _Malformed(f'Archived v3 test-run blob is unavailable: {path}')
+        value = json.loads(raw.decode('utf-8'), object_pairs_hook=_object)
+        _fields(value, ('schema_version', 'project_id', 'test_id', 'test'), path)
+        _require(value['schema_version'] == 1 and value['test_id'] == ident,
+                 f'Invalid archived v3 test-run identity: {path}')
+        records[ident] = value['test']
+        record_digests[ident] = hashlib.sha256(raw).hexdigest()
+    index_code, index_listing, _ = _git_optional(root, 'ls-tree', '-r', '-z', commit, '--', V3_TEST_INDEX)
+    if index_code:
+        raise _Malformed('Archived v3 test index is unavailable')
+    indexed = set()
+    for line in index_listing.split('\0'):
+        header, _, path = line.partition('\t')
+        if not header.startswith(('100644 blob ', '100755 blob ')) or not path.startswith(V3_TEST_INDEX + '/'):
+            continue
+        ident = Path(path).stem
+        if Path(path).parent.as_posix() != V3_TEST_INDEX or not ID.fullmatch(ident) or not path.endswith('.json'):
+            raise _Malformed('Invalid archived v3 test index path')
+        raw = _archive_blob(root, commit, path)
+        if raw is None:
+            raise _Malformed(f'Archived v3 test index is unavailable: {path}')
+        value = json.loads(raw.decode('utf-8'), object_pairs_hook=_object)
+        _fields(value, ('schema_version', 'project_id', 'test_id', 'initial_sha256'), path)
+        _require(value['schema_version'] == 1 and value['test_id'] == ident and
+                 value['initial_sha256'] == record_digests.get(ident),
+                 f'Archived v3 test/index mismatch: {ident}')
+        indexed.add(ident)
+    _require(indexed == set(records), 'Archived v3 test/index inventory mismatch')
+    return records
+
+
 def _recover_archive(root, commit, scopes, prs, histories):
     result = dict(status='NOT_REQUESTED', snapshot_sha=commit, entries=[], issues=[],
                   current_run='NOT_RUN', formal_acceptance='UNKNOWN_NOT_INFERRED')
@@ -1382,7 +1954,10 @@ def _recover_archive(root, commit, scopes, prs, histories):
     # Project manifests can sit above a selected archive directory.
     for path in paths:
         manifests.update((parent / 'SHA256SUMS').as_posix() for parent in Path(path).parents)
-    selected = sorted(item for item in tracked if _archive_format(item))
+    progress_state_paths = ('.maef/progress.json', '.maef/progress/', '.maef/progress.v1.backup.json',
+                            '.maef/progress.pre-v3.backup.json', '.maef/progress.migration.json')
+    selected = sorted(item for item in tracked if _archive_format(item) and
+                      not any(item == path or item.startswith(path) for path in progress_state_paths))
     if len(selected) > 400:
         issues.append(dict(kind='EVIDENCE_LIST_TRUNCATED', total=len(selected), limit=400))
     selected = selected[:400]
@@ -1472,7 +2047,10 @@ def _recover_archive(root, commit, scopes, prs, histories):
     journal = _archive_blob(root, commit, '.maef/progress.json')
     try:
         archived = _decode_ledger(journal) if journal else None
-        tests = _ledger_snapshot(archived)['tests'] if archived else {}
+        if archived and archived['schema_version'] == 3:
+            tests = _archived_v3_tests(root, commit)
+        else:
+            tests = _ledger_snapshot(archived)['tests'] if archived else {}
         if not isinstance(tests, dict):
             raise ValueError('Archived tests is not an object')
     except (ValueError, TypeError, KeyError, AttributeError, RecursionError):
@@ -1575,6 +2153,7 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
                                if item['status'] == 'UNKNOWN_NEEDS_REVIEW')
         test_evidence, stale_tests, unknown_tests, failed_tests, unresolved_tests = _test_evidence(
             snapshot, task_verification)
+        task_recovery = _local_task_recovery(snapshot, task_verification, test_evidence)
         point = snapshot['checkpoint']
         blocked = bool(issues or stale or unknown_tasks or stale_tests or unknown_tests or unresolved_tests or
                        point is None or (point and point['blockers']))
@@ -1647,9 +2226,12 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
         exit_code = 0 if no_ledger else (2 if progress_info['status'] == 'UNREADABLE' else (1 if blocked else 0))
         return dict(status=status, exit_code=exit_code,
                     revision=ledger['revision'] if ledger else None, current_head=head, current_branch=current_branch,
+                    schema_version=ledger['schema_version'] if ledger else None,
+                    task_revisions=_task_revisions(root, ledger) if ledger else {},
                     repository_root=str(root), checkpoint=point,
                     task_stages={k: v['stage'] for k, v in snapshot['tasks'].items()},
                     task_verification=task_verification, unknown_tasks=unknown_tasks,
+                    task_recovery=task_recovery,
                     test_results={k: v['result'] for k, v in snapshot['tests'].items()},
                     test_evidence=test_evidence, historical_evidence=archive, stale_tests=stale_tests,
                     unknown_tests=unknown_tests, failed_tests=failed_tests, unresolved_tests=unresolved_tests,

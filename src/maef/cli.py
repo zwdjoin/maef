@@ -47,7 +47,9 @@ def make_parser():
     progress = sub.add_parser('progress'); gs = progress.add_subparsers(dest='cmd', required=True)
     for cmd in ('init', 'record', 'check', 'recover'):
         v = gs.add_parser(cmd); v.add_argument('--project', required=True)
-        if cmd == 'init': v.add_argument('--project-id', required=True)
+        if cmd == 'init':
+            v.add_argument('--project-id', required=True)
+            v.add_argument('--schema-version', type=int, choices=[2, 3], default=2)
         if cmd == 'record':
             v.add_argument('--input', required=True)
             v.add_argument('--expected-revision', type=int, required=True)
@@ -58,8 +60,14 @@ def make_parser():
             v.add_argument('--evidence-commit', help='指定归档快照的完整 Git SHA')
             v.add_argument('--pr', type=int, action='append', default=[], help='与 --remote 一起指定需恢复提交列表的 PR')
             v.add_argument('--summary', action='store_true', help='只输出恢复决策所需摘要；详细证据仍可不加此选项读取')
+    v = gs.add_parser('task-record'); v.add_argument('--project', required=True); v.add_argument('--task-id', required=True)
+    v.add_argument('--input', required=True); v.add_argument('--expected-revision', type=int, required=True)
+    v = gs.add_parser('test-record'); v.add_argument('--project', required=True); v.add_argument('--test-id', required=True)
+    v.add_argument('--input', required=True)
+    v = gs.add_parser('project-record'); v.add_argument('--project', required=True); v.add_argument('--input', required=True)
+    v.add_argument('--expected-revision', type=int, required=True); v.add_argument('--note', required=True)
     v = gs.add_parser('migrate'); v.add_argument('--project', required=True)
-    v.add_argument('--to', type=int, choices=[2], required=True)
+    v.add_argument('--to', type=int, choices=[2, 3], required=True)
     v.add_argument('--expected-revision', type=int, required=True)
     v = gs.add_parser('rollback'); v.add_argument('--project', required=True)
 
@@ -119,8 +127,11 @@ def make_parser():
 def execute(a):
     if a.area == 'progress':
         from . import progress
-        if a.cmd == 'init': return progress.initialize(a.project, a.project_id)
+        if a.cmd == 'init': return progress.initialize(a.project, a.project_id, a.schema_version)
         if a.cmd == 'record': return progress.record(a.project, a.input, a.expected_revision, a.note)
+        if a.cmd == 'task-record': return progress.task_record(a.project, a.task_id, a.input, a.expected_revision)
+        if a.cmd == 'test-record': return progress.test_record(a.project, a.test_id, a.input)
+        if a.cmd == 'project-record': return progress.project_record(a.project, a.input, a.expected_revision, a.note)
         if a.cmd == 'check': return progress.check(a.project)
         if a.cmd == 'migrate': return progress.migrate(a.project, a.to, a.expected_revision)
         if a.cmd == 'rollback': return progress.rollback(a.project)
@@ -263,12 +274,15 @@ def _progress_recovery_summary(result):
         'status': result.get('status'),
         'exit_code': result.get('exit_code'),
         'revision': result.get('revision'),
+        'schema_version': result.get('schema_version'),
+        'task_revisions': result.get('task_revisions', {}),
         'current_head': result.get('current_head'),
         'current_branch': result.get('current_branch'),
         'repository_root': result.get('repository_root'),
         'checkpoint': result.get('checkpoint'),
         'task_stages': result.get('task_stages', {}),
         'task_verification': result.get('task_verification', {}),
+        'task_recovery': result.get('task_recovery', {}),
         'unknown_tasks': result.get('unknown_tasks', []),
         'test_results': result.get('test_results', {}),
         'test_evidence': [select(item, ('test_id', 'task_ids', 'result', 'commit', 'artifact',

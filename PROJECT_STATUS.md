@@ -1,11 +1,12 @@
-## 当前状态（2026-12-06：v0.3.0 首批状态语义实现待PR集成）
+## 当前状态（2026-12-06：v0.3.0 S1 任务级状态实现与验证）
 <!-- maef:current -->
 
-- 审计资料已基于旧基线 `e760a89e274a881ca820599bb57a066dc2cb0ce4` 完成；PR #76 已以 Merge Commit `3d0a56bbb3f0f519ce46c24d270deab24f194f35` 合入当前主线，原PR head 已保留，七项必需检查均成功。main 版本为0.2.4。活动跟踪为 [Issue #73](https://github.com/zwdjoin/maef/issues/73)。
-- 当前功能分支 `codex/feature/v03-state-semantics`，首批实现提交 `eb7986be0af4a0b2fa06bf2e250ac93381f0cab9`，将 MAEF 补丁升至0.2.5。`ADR-STATE-003` 已精简，仍为 `PROPOSED`；本次只落实已授权的S0状态语义解耦，不改变 SQLite Task Engine、消费项目账本或正式架构批准状态。
-- 已完成 92 项定向测试、14个子用例；Skill同步和0.2.4→0.2.5版本转换检查通过。0.2.5 wheel源码外安装及CLI通过。真实 IMU revision 60 隔离只读重放：check为`VALID`/0，recover为`NEEDS_REVALIDATION`/1；119条原始结果都是PASS，其中79条仍需复核、40条因旧输入缺失保持UNKNOWN。未运行IMU产品测试，未改正式账本或工作区；原始结果及限制见 `quality/reports/v0.3.0-state-audit/s0-semantics-r60.json` 和同目录`validation.md`。
-- 独立评审未发现代码阻断项，提醒 `verification_inputs` 的完整性无法由MAEF认证；任务设计者和项目评审必须核实覆盖需求、接口及验收输入，未经核实时保留未知。该信任边界已补入契约、Skill及评审验证记录。
-- [PR #77](https://github.com/zwdjoin/maef/pull/77) 已创建并指向 `main`，实现与验证记录均在该PR。评审整改更新会改变head；恢复时从PR实时读取最新head、CI和独立增量复核状态。PR尚未集成。合入后继续S1任务级文件和局部恢复。远端CAS、新增SQLite权威、消费项目迁移和正式发布均不在授权内。
+- PR #76（架构审计与0.2.4合规升级）和 PR #77（S0状态语义解耦）已按 Merge Commit 合入；当前 S1 分支 `codex/feature/v03-task-local-state` 从最新主线 `c10bdfbcad528c29e8ac869a1afb340ed6652531` 创建。MAEF开发版本在本分支升至0.2.6；活动跟踪为 [Issue #73](https://github.com/zwdjoin/maef/issues/73)。
+- S1 将 v3 任务状态拆至每任务独立JSON/revision，测试运行按ID不可变保存，项目级文件不再复制任务状态；增加 `task-record`、`test-record`、`project-record`，恢复视图报告任务局部状态。v2仍为默认；v1/v2仅在显式迁移命令下转为v3，并保留精确备份、摘要校验及受保护回退。
+- 当前本地验证：修复后全量 `tests` 为276 passed、41 subtests；Skill同步/插件打包专项为20 passed、7 subtests。0.2.6 wheel源码外安装、CLI及Skill插件包通过；下游依赖写入阻断缺陷经独立复核修复。完整命令、SHA、失败修复和边界见 `quality/reports/v0.3.0-state-audit/validation.md`。PR #78 已开放；各必需检查状态以当前PR head为准。
+- 本地并发只依赖同一 `.maef` 目录的短期文件锁及任务revision；不同任务的更新不互相冲突，但写入仍串行。worktree/设备各有独立副本，不支持跨worktree/设备互斥或远端CAS。没有自动迁移消费项目或改SQLite Task Engine；ADR-STATE-003仍为 `PROPOSED`，不发布v0.3.0。
+- 核心实现为 `d31996a495207b9d5a72b7db47af7156b174483c`，Skill同步清单已提交于 `d722f728417d66085d7503e35e8c9110a99b2273`；补丁转换0.2.5→0.2.6通过。单一PR [#78](https://github.com/zwdjoin/maef/pull/78) 已推送至main目标分支，独立评审结论保存在PR评论中；PR当前head、CI和集成状态以GitHub实时记录为准。
+- 恢复时先核对PR #78实时状态；若仍开放，检查最新head七项必需CI与评审增量后按MAEF规则Merge Commit；若已合并，核实merge提交和PR head可达性后继续已授权工作。真实跨设备与消费项目迁移保持未验证/未执行。
 
 ## 当前状态（2026-12-05：Issue #60/#64 已提交PR，当前head重新验收中）
 
