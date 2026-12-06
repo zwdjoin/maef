@@ -1,11 +1,10 @@
-## 当前状态（2026-12-06：v0.3.0 审计及 0.2.4 补丁 PR 集成中）
+## 当前状态（2026-12-06：v0.3.0 首批状态语义实现待PR集成）
 <!-- maef:current -->
 
-- 审计基线：`main` / `origin/main` `e760a89e274a881ca820599bb57a066dc2cb0ce4`，版本0.2.3；PR #76 经用户授权升至0.2.4。版本提交 `9b9085bee509b816440bf0710d2de54fe943ec84` 已推送。审计跟踪入口为 [Issue #73](https://github.com/zwdjoin/maef/issues/73)，PR状态见 [PR #76](https://github.com/zwdjoin/maef/pull/76)。
-- 完成源码/契约审计、IMU revision 60 隔离只读重放、JSON与SQLite存储模型对照、进程中断/fencing与Git worktree/ref探针。资料入口为两份 `docs/research/V0.3.0-*` 报告、`docs/decisions/ADR-STATE-003-v0.3.0-任务级状态权威与恢复.md`、`docs/roadmap/V0.3.0-状态管理实施与验收计划.md` 和 `quality/reports/v0.3.0-state-audit/`。
-- MAEF进度/task相关测试87 passed、10 subtests；版本同步测试16 passed、7 subtests；Skill同步、历史原件边界、源码外wheel、CLI及隔离环境检查通过。没有改运行时状态逻辑、Schema或消费项目账本。版本转换检查 0.2.3→0.2.4 实际通过；最新head CI和独立复核以PR实时记录为准。
-- 审计建议仍是待实施设计；ADR保持 `PROPOSED`。用户已通过Issue #73评论授权先拆分状态语义，再实施任务级文件和局部恢复；远端CAS、第二套SQLite权威、消费项目迁移和v0.3.0发布不在授权内。
-- 下一步：完成PR #76最终head CI/独立评审，满足后以Merge Commit集成；随后按用户要求精简ADR并持续实施首批状态语义解耦，不暂停于普通阶段切换。
+- 审计资料已基于旧基线 `e760a89e274a881ca820599bb57a066dc2cb0ce4` 完成；PR #76 已以 Merge Commit `3d0a56bbb3f0f519ce46c24d270deab24f194f35` 合入当前主线，原PR head 已保留，七项必需检查均成功。main 版本为0.2.4。活动跟踪为 [Issue #73](https://github.com/zwdjoin/maef/issues/73)。
+- 当前功能分支 `codex/feature/v03-state-semantics`，首批实现提交 `eb7986be0af4a0b2fa06bf2e250ac93381f0cab9`，将 MAEF 补丁升至0.2.5。`ADR-STATE-003` 已精简，仍为 `PROPOSED`；本次只落实已授权的S0状态语义解耦，不改变 SQLite Task Engine、消费项目账本或正式架构批准状态。
+- 已完成 92 项定向测试、14个子用例；Skill同步和0.2.4→0.2.5版本转换检查通过。0.2.5 wheel源码外安装及CLI通过。真实 IMU revision 60 隔离只读重放：check为`VALID`/0，recover为`NEEDS_REVALIDATION`/1；119条原始结果都是PASS，其中79条仍需复核、40条因旧输入缺失保持UNKNOWN。未运行IMU产品测试，未改正式账本或工作区；原始结果及限制见 `quality/reports/v0.3.0-state-audit/s0-semantics-r60.json` 和同目录`validation.md`。
+- [PR #77](https://github.com/zwdjoin/maef/pull/77) 已创建并指向 `main`，首个head为 `eb7986be0af4a0b2fa06bf2e250ac93381f0cab9`；该head的 CI、独立复核和集成尚未完成。验证JSON、详细记录及本状态/交接更新目前在本地待提交；提交后按PR最新head重新核验。合入后继续S1任务级文件和局部恢复。远端CAS、新增SQLite权威、消费项目迁移和正式发布均不在授权内。
 
 ## 当前状态（2026-12-05：Issue #60/#64 已提交PR，当前head重新验收中）
 
