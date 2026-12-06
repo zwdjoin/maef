@@ -76,3 +76,17 @@ python3 quality/reports/v0.3.0-state-audit/git-boundary.py
   第一条退出0 / `VALID`；第二条退出1 / `NEEDS_REVALIDATION`。24项任务中23项为`UNKNOWN_NEEDS_REVIEW`、1项未开始。119条历史测试记录原始结果全为PASS、没有失败；恢复将79条标为STALE、40条标为UNKNOWN，未把未知项目自动放行。源账本摘要前后一致，Git工作区前后均干净。没有执行IMU产品测试或正式验收；产品验收仍为`UNKNOWN_NOT_INFERRED`。聚合结果及SHA见 `s0-semantics-r60.json`。
 - 解释限制：旧记录没有`verification_inputs`时，系统不能据`allowed_paths`猜测影响；相关变更全部保持未知。故此次分类不代表119条证据已重新适用，也不减少后续定向核验义务。摘要中的115条基线过期数来自此前0.2.3审计重放，本轮只读复用其结果，没有重跑基线。
 - 独立评审（首轮head `1c87f58065b3aa12017a24d2c3496398812c1468`）：未发现代码阻断项，指出工具不能证明显式`verification_inputs`声明完整。评审建议明确任务设计者/项目评审核实声明覆盖批准需求、接口与验收输入；来源或完整性未核实时，不应依赖`CURRENT`放行。已在进度契约和Skill中加入此信任边界。因后续文档提交会改变PR head，最终head需由Reviewer确认该增量且CI重新验证。
+
+## S1 任务级状态与局部恢复（2026-12-06）
+
+- 授权依据：Issue #73 最新交接评论 `https://github.com/zwdjoin/maef/issues/73#issuecomment-7449819774`，授权在S0后继续任务级JSON/局部恢复；保留 v1/v2 兼容和显式迁移/回退；不新增SQLite权威、不实现远端CAS、不自动迁移消费项目。`ADR-STATE-003`仍为`PROPOSED`。
+- 实施分支：`codex/feature/v03-task-local-state`，基于最新 `main` `c10bdfbcad528c29e8ac869a1afb340ed6652531`。代码与契约提交 `57fa1d2373e4d168d8b375811adec65701a18c5f`，版本0.2.6。该提交包含项目状态和交接摘要；本节将在后续同PR文档提交中补齐该SHA的验证结果。
+- 结构：显式 schema v3 的项目文件只保留项目级变更/检查点；任务各自以JSON和revision保存，测试事实按ID create-only 保存；小型身份索引用于发现删除、遗漏及两步创建中断。读取结果仍投影为既有恢复视图。`progress init`默认仍用v2；v1/v2到v3必须显式迁移。迁移先精确备份、按摘要重试生成文件、迁移清单先于最后的项目指针切换；回退要求原备份、revision、清单及所有迁移文件未变。此流程不是多文件原子事务。
+- 定向命令：`PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src .venv/bin/python -m pytest -q tests/test_progress.py tests/test_maef.py`，退出码0，106 passed、14 subtests passed，38.81秒。
+- 完整命令：`PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src .venv/bin/python -m pytest -q tests`，退出码0，275 passed、41 subtests passed，62.03秒。覆盖v1/v2兼容投影、显式迁移、内容等价/精确回滚、迁移与对象创建中断、已删除/无索引记录检测、幂等重试、同任务revision竞争（单一成功）、不同任务并发更新、不可变测试及任务级恢复/依赖阻塞。
+- `.venv/bin/python scripts/verify_skill_sync.py`退出0，0.2.6同步PASS；版本策略命令 `.venv/bin/python scripts/verify_skill_sync.py --check-version-transition --base-ref c10bdfbcad528c29e8ac869a1afb340ed6652531 --head-ref HEAD`退出0，主线0.2.5→本提交0.2.6，变更PR恰好递增一个patch。
+- Wheel：`.venv/bin/python -m pip wheel --no-deps --no-build-isolation --wheel-dir /private/tmp/maef-s1-wheel .`退出0；产物`maef_core-0.2.6-py3-none-any.whl` SHA-256 `7fcb7c00a435426839f3dbcf114ce177b2fa198053e3ba0b06b7f0d5f17bdaef`。安装到源码目录外`/private/tmp/maef-s1-installed`后，在`/private/tmp`执行`python -m maef --version`输出`maef 0.2.6`，`python -m maef progress --help`列出新旧命令；`verify_skill_sync.py --wheel <wheel>`退出0。Pip只报告本机缓存目录不可写并禁用缓存，构建/安装成功。
+- Skill分发包：`.venv/bin/python scripts/package_skill_plugin.py --root . --commit 57fa1d2373e4d168d8b375811adec65701a18c5f --output-dir /private/tmp/maef-s1-skill-package`退出0。插件ZIP SHA-256 `20c89cfc3b3b4c854b6bb723dcad0e68df8e0a7ddfe5552022f146e8a8875ae7`；Skill ZIP SHA-256 `ec4b4e1c0e1b1a367f6c3c8527990c2e2ef750b28250484077bda3bf35c6a94e`；包内MAEF版本0.2.6、源码提交与同步摘要均绑定该提交。
+- `git diff --check`退出0；`python -m py_compile src/maef/progress.py src/maef/cli.py tests/test_progress.py`退出0。Skill sync资源完整性检查通过。wheel包含`maef/progress.py`；Skill独立打包，不内嵌于Python wheel（与既有分发结构一致）。
+- 实施阶段一次测试断言仍按“两个迁移目录”计数，在加入独立ID索引后曾报告失败（实际迁移文件数增加为四组目录/索引）；修正测试预期后当前定向和全量回归均通过。该失败是测试断言滞后于已增加的持久化文件布局，不是通过跳过或删减测试处理。
+- 待验收：独立评审尚未完成最终head复核；GitHub七项必需检查、CI以及PR集成尚未发生。真实多设备/网络文件系统、断电事务、真实消费项目账本迁移和业务验收均未测试/未执行；本机flock只保护同一工作树 `.maef` 目录内的短写入临界区，不保证跨worktree/设备互斥。没有真实远端CAS。
