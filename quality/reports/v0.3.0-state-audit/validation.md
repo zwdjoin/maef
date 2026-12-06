@@ -158,3 +158,15 @@ python3 quality/reports/v0.3.0-state-audit/git-boundary.py
 ### 验收建议（不是批准）
 
 建议用户有条件接受ADR-STATE-003的S0/S1窄范围：状态语义分离、任务级本地JSON、独立revision、局部恢复、显式迁移/保护回退、以Git完成跨worktree集成。远端CAS、跨设备同任务独占、消费项目自动迁移仍明确不支持。暂不建议把v3设为新项目默认：虽然100任务本机探针正常，但缺少消费项目所有者对v3迁移和持续使用的正式验收；继续让v2作为默认，v3保持显式opt-in。由于ADR仍PROPOSED、PR评审/CI待完成、未进行正式消费项目迁移，本轮尚不具备宣布v0.3.0或生产批准的条件。
+
+## 最终批准与 v0.3.0 交付补充（2026-12-06）
+
+以下记录取代本报告早期“ADR仍待批、v2保持默认”的审计快照结论；历史实验数值和已完成验证继续有效。用户最终决策来源为 [Issue #73 comment 7451420533](https://github.com/zwdjoin/maef/issues/73#issuecomment-7451420533)。批准范围是状态语义分离、任务级JSON/独立revision、局部恢复、显式迁移及保护回退、本地文件锁与Git跨worktree交接；明确不含远端CAS、跨设备严格互斥、正式消费项目迁移、tag/Release。
+
+- 新项目默认格式：`src/maef/progress.py` API `initialize()` 默认值和 `maef progress init` CLI 默认均改为 schema v3；`--schema-version 2`仍显式可用。已有账本仍因“已存在拒绝覆盖”而保持原字节和 schema，不自动迁移。
+- 架构记录：ADR-STATE-003按批准范围修订为 `APPROVED`，包含准确批准来源及未纳入范围；实施计划、README、项目进度契约、Skill指引和版本规则同步。
+- 版本门禁：框架从0.2.7升级至0.3.0。`verify_skill_sync.py`仅增加精确 `0.2.7→0.3.0` 一次性授权转换（Issue #73 comment 7451420533）；既有 `0.1.0→0.2.0`例外及后续每PR恰增一个patch规则保留。测试覆盖获批转换通过和之后未经授权的minor转换失败。
+- 兼容性回归：API和真实CLI临时Git项目分别验证默认v3、显式v2、对已存在v2账本再次init失败且账本字节不变。既有全量套件仍验证v1/v2读取、显式迁移和受保护回退。
+- 本地验证：`PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src .venv/bin/python -m pytest -q tests/test_progress.py tests/test_skill_sync.py`，102 passed、21 subtests（含首次夹具缺少Git仓库初始化的失败；修复夹具后重跑通过）。完整测试：`PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src .venv/bin/python -m pytest -q tests`，281 passed、41 subtests。最终代码提交的测试和远端门禁状态须按Issue/PR实时结果继续补记。
+- Wheel：`.venv/bin/python -m pip wheel --no-deps --no-build-isolation --wheel-dir /private/tmp/maef-v030-delivery/wheels .`退出0；源码外 `verify_skill_sync.py --wheel`退出0；wheel SHA-256 `ee98fcc6ded33bc1454e5e0a0cace4bc2abaf4adac9c0c82820e8f726983c696`。Python 3.11.17隔离venv从源码目录外安装成功，`python -m maef --version`输出`maef 0.3.0`；实际CLI初始化临时项目分别生成schema 3（省略选项）和schema 2（显式选项）。
+- 约束：版本0.3.0为本次MAEF框架元数据和wheel版本；没有创建Git标签/GitHub Release，没有写入正式IMU项目，也未新增SQLite状态权威或远端CAS。跨设备互斥、消费项目正式验收仍未验证/未执行。

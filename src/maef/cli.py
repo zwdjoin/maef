@@ -49,7 +49,8 @@ def make_parser():
         v = gs.add_parser(cmd); v.add_argument('--project', required=True)
         if cmd == 'init':
             v.add_argument('--project-id', required=True)
-            v.add_argument('--schema-version', type=int, choices=[2, 3], default=2)
+            v.add_argument('--schema-version', type=int, choices=[2, 3], default=3,
+                           help='新账本格式（默认3；已有v1/v2账本不会被转换）')
         if cmd == 'record':
             v.add_argument('--input', required=True)
             v.add_argument('--expected-revision', type=int, required=True)

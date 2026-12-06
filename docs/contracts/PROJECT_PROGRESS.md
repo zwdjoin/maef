@@ -4,7 +4,7 @@
 
 ## CLI及持久化接口
 
-`maef progress init --project ROOT --project-id ID [--schema-version 2|3]`显式创建空账本，已有文件拒绝覆盖。默认仍为 schema v2，保持既有项目行为；schema v3 仅在项目主动选用时创建。v2 的 revision/snapshot 及既有迁移/回退语义不变。
+`maef progress init --project ROOT --project-id ID [--schema-version 2|3]`显式创建空账本，已有文件拒绝覆盖。新账本默认使用 schema v3；需要保留旧格式时可显式传入 `--schema-version 2`。已有 v1/v2 项目不会因 init、check 或 recover 自动转换；升级格式必须由项目所有者明确执行 `progress migrate`，并保留备份及受保护回退。v2 的 revision/snapshot 及既有迁移/回退语义不变。
 `maef progress record --project ROOT --input SNAPSHOT.json --expected-revision N --note TEXT`显式写完整当前snapshot；原子替换一个文件，需非空note和匹配revision。v2 只替换当前snapshot并递增revision；v1 保持原行为，完整历史追加不变，直到项目所有者显式迁移。两种格式均保留 changes/tasks/tests ID、不允许删除 test ID 或改写已有测试证据；v2 的旧记录仍以测试ID、提交和 artifact 摘要留在当前状态对象中，不复制每次状态变更的完整快照。主Agent单点写，合作进程用.maef目录inode flock避免派生锁文件占数据路径；无框架数据库。拒绝时账本不变。
 `maef progress migrate --project ROOT --to 2|3 --expected-revision N`是显式格式迁移，不会由 init/check/recover/record 自动触发。v1→v2 沿用原规则。v1/v2→v3 先保留 `.maef/progress.pre-v3.backup.json` 原始字节和摘要，再将任务与测试写入 `.maef/progress/tasks/<TASK-ID>.json`、`.maef/progress/test-runs/<TEST-ID>.json`；完成文件及迁移清单后，最后切换项目清单。中断时旧清单仍是权威，可对相同源重试；已有目标只在字节与预期完全一致时复用。`.maef/progress.migration.json`记录源摘要与迁移生成文件摘要。`rollback`仅在源备份、迁移清单、项目级revision和所有生成文件都与迁移时一致时恢复原账本并清理这些文件；检测到后续任务更新、额外文件、摘要不符或用户修改即拒绝，保留当前数据。该顺序不是多文件原子事务。消费项目不得自动迁移，需项目所有者显式执行。
 
@@ -50,4 +50,4 @@ check核对当前snapshot结构、引用、提交和证据；v1还校验整段�
 
 沿用现有TASK/STATUS/WORKLOG/HANDOVER：填写变更/任务/测试/实现SHA与progress revision引用，不维护第二套自动状态机。账本是原生协调记录；若项目已有数据库正式状态权威，继续遵循它，不能以本记录冒充已领取或验收。已有project-sidecar引用变化仍按原规则报告，不能手改部署锁消除漂移。
 
-边界：Unix本地合作文件锁，不宣称Windows、网络文件系统或断电事务保证。输入、v1历史和单文件大小有明确上限；超限应先保留归档再受控处理。检查不是可信安全审批或签名证明；`init`默认创建v2，显式`--schema-version 3`才创建v3，均不会自动迁移任何已有项目账本。v2/v3不提供逐revision完整历史；任务与测试历史需按需从Git/PR/CI/项目证据恢复。身份索引只记录ID及初次摘要，不可替代对象；对象缺失会使检查返回结构错误。v3同一目录进程使用本地文件锁，不保证跨worktree、跨设备互斥，不提供远端CAS。项目必须保留重要未解决失败和当前有效证据引用。
+边界：Unix本地合作文件锁，不宣称Windows、网络文件系统或断电事务保证。输入、v1历史和单文件大小有明确上限；超限应先保留归档再受控处理。检查不是可信安全审批或签名证明；`init`默认创建v3，显式`--schema-version 2`可创建v2，不会自动迁移任何已有项目账本。v2/v3不提供逐revision完整历史；任务与测试历史需按需从Git/PR/CI/项目证据恢复。身份索引只记录ID及初次摘要，不可替代对象；对象缺失会使检查返回结构错误。v3同一目录进程使用本地文件锁，不保证跨worktree、跨设备互斥，不提供远端CAS。项目必须保留重要未解决失败和当前有效证据引用。

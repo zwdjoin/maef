@@ -100,8 +100,8 @@ def version_transition(root, base_ref, head_ref):
                     base_commit=base, head_commit=head, base_version=base_version,
                     head_version=head_version, changed_files=[], rule='No repository file changes; no bump required.')
 
-    # Issue #65 authorizes this one-time baseline transition. Subsequent PRs use
-    # the ordinary patch rule; major/minor transitions require separate approval.
+    # One-time exact transitions explicitly authorized by project decisions.
+    # These tuples do not permit future minor bumps.
     if (base_version, head_version) == ('0.1.0', '0.2.0'):
         return dict(status='PASS', exit_code=0, mode='version_transition',
                     base_commit=base, head_commit=head, base_version=base_version,
@@ -115,6 +115,11 @@ def version_transition(root, base_ref, head_ref):
         raise ValueError('Automatic patch policy requires numeric MAJOR.MINOR.PATCH versions')
     base_numbers = tuple(map(int, base_parts.groups()))
     head_numbers = tuple(map(int, head_parts.groups()))
+    if base_numbers == (0, 2, 7) and head_numbers == (0, 3, 0):
+        return dict(status='PASS', exit_code=0, mode='version_transition',
+                    base_commit=base, head_commit=head, base_version=base_version,
+                    head_version=head_version, changed_files=files,
+                    rule='Authorized one-time 0.2.7 to 0.3.0 transition from Issue #73 comment 7451420533.')
     if head_numbers[:2] != base_numbers[:2] or head_numbers[2] != base_numbers[2] + 1:
         return dict(status='FAIL', exit_code=1, mode='version_transition',
                     base_commit=base, head_commit=head, base_version=base_version,
