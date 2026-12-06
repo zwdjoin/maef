@@ -2,10 +2,10 @@
 <!-- maef:current -->
 
 - PR #76、#77已合入；当前main基线 `c10bdfbcad528c29e8ac869a1afb340ed6652531`，MAEF 0.2.5。用户在 Issue #73 最新交接中授权沿已批准方向实施任务级JSON和局部恢复；ADR-STATE-003仍为 `PROPOSED`。
-- 当前开发分支 `codex/feature/v03-task-local-state`，工作区 `/Users/zwd/work/project/maef`；本地候选版本0.2.6。改动包含v3进度接口、兼容投影、显式迁移/回退、局部恢复及契约/Skill。尚未提交/推送/创建PR；恢复时先检查本分支和最新main/Issue #73，不要切换分支丢弃工作。
-- 已验证定向回归106 passed、14 subtests；全量测试275 passed、41 subtests；Skill同步检查、0.2.6 wheel源码外安装和CLI通过。当前验证结果见 `quality/reports/v0.3.0-state-audit/validation.md` 的S1章节；版本提交SHA校验、最终head CI和独立评审仍待完成。
+- 当前开发分支 `codex/feature/v03-task-local-state`，工作区 `/Users/zwd/work/project/maef`；实现/Skill提交 `d722f728417d66085d7503e35e8c9110a99b2273`、核心代码head `d31996a495207b9d5a72b7db47af7156b174483c`，版本0.2.6。包含v3进度接口、兼容投影、显式迁移/回退、局部恢复及契约/Skill；交接和最终验证结果正在本提交补记。
+- 修复后全量测试276 passed、41 subtests；Skill同步/插件打包专项20 passed、7 subtests。独立Reviewer已复核d319代码增量：下游依赖阻断已修复，无新阻断；非阻断提醒深依赖链可能因逐轮扫描增加开销。0.2.6源码外wheel/CLI/wheel同步校验及Skill插件包通过。详细命令和修复前失败见 `quality/reports/v0.3.0-state-audit/validation.md`。
 - v3须显式选择；默认`progress init`仍创建v2。v1/v2迁移仅用户/项目显式调用；迁移和回退基于原字节、摘要和生成清单，遇后续变更拒绝回退。文件锁仅覆盖本地同一`.maef`目录的短写入区间，不承诺跨worktree/设备互斥，不实现远端CAS。未改消费项目、SQLite权威或正式发布状态。
-- 下一步：提交功能/契约改动，按功能提交SHA实测0.2.5→0.2.6版本规则；将完整测试输出、源码外wheel结果、命令及退出码写进现有验证记录。随后推送单一PR，绑定最新head独立评审和CI；修复审查问题时复用同分支及同PR，门禁通过再Merge Commit。
+- 0.2.5→0.2.6补丁版本规则已在代码提交上通过。下一步提交验证/交接补记并推送单一PR；再按最终PR head确认七项必需CI与评审结论，满足门禁后Merge Commit。尚无远端PR/CI结果，未合并Issue #73或完成v0.3.0整体验收。
 
 ## 当前交接（2026-12-05：Issue #60/#64 PR已建立，最终head待复核）
 
