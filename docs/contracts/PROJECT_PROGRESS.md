@@ -32,15 +32,29 @@ Python模块`src/maef/progress.py`提供initialize、record、task_record、test
 ## snapshot字段（v1/v2共用，所有字段必需）
 
 - changes：按ID索引object；每项恰为title、source_ref（非空字符串）、status（PROPOSED/AUTHORIZED）。source_ref是用户消息/文档定位，不认证授权；不能把提案自动改批准。
-- tasks：按ID索引object；必需字段为title、change_ids、dependencies、allowed_paths、owner、run_id、stage、implementation_commit、required_tests；可选字段`verification_inputs`为非空安全相对fnmatch路径模式列表。ID为非空ASCII字母数字/下划线/短横线；change_ids/dependencies/required_tests为唯一ID列表；allowed_paths为非空安全相对fnmatch模式（禁止绝对/..），owner和run_id为非空；stage=PLANNED/READY/IN_PROGRESS/VERIFYING/DONE/BLOCKED/CANCELLED；implementation_commit可null或真实SHA。
-- tests：按ID索引object；每项恰为task_ids、commit、command（非空字符串数组）、result（PASS/FAIL/NOT_RUN）、exit_code、artifact。PASS必须exit0，FAIL必须非零整数，二者需要真实commit及artifact={path,sha256}匹配真实文件；NOT_RUN必须exit_code/commit/artifact均null。task_ids非空唯一且实际存在。历史test ID不可被改写，复跑使用新ID保留失败。
+- tasks：按ID索引object；必需字段为title、change_ids、dependencies、allowed_paths、owner、run_id、stage、implementation_commit、required_tests；`verification_inputs`可缺失、显式为空数组或为非空安全相对fnmatch路径模式列表，分别表示NOT_DECLARED、DECLARED_EMPTY、DECLARED；缺失不得按空数组处理。内部生成的`verification_revision`为非负整数，旧记录可缺失并按legacy 0读取，不由调用方设置或回退。ID为非空ASCII字母数字/下划线/短横线；change_ids/dependencies/required_tests为唯一ID列表；allowed_paths为非空安全相对fnmatch模式（禁止绝对/..），owner和run_id为非空；stage=PLANNED/READY/IN_PROGRESS/VERIFYING/DONE/BLOCKED/CANCELLED；implementation_commit可null或真实SHA。
+- tests：按ID索引object；原始字段为task_ids、commit、command（非空字符串数组）、result（PASS/FAIL/NOT_RUN）、exit_code、artifact。新记录由 MAEF 补充`test_contract_version: 1`及不可变`evidence_snapshot`；旧记录可缺少这两字段并保持原值。PASS必须exit0，FAIL必须非零整数，二者需要真实commit及artifact={path,sha256}匹配真实文件；NOT_RUN必须exit_code/commit/artifact均null。task_ids非空唯一且实际存在。历史test ID不可被改写，复跑使用新ID保留失败。
 - checkpoint：可null；非null时恰为coordinator、run_id、head_commit、current_task（可null）、next_action、blockers（字符串数组）。coordinator/run_id/next_action非空，head_commit真实SHA，current_task存在。
 
 changes/tasks/tests不可删除旧ID；v1修改状态时保留旧完整快照，v2仅覆盖当前快照但保留实体记录。所有引用必须存在，依赖无环。READY/IN_PROGRESS/VERIFYING/DONE的变更须AUTHORIZED且依赖任务DONE。DONE需非空implementation_commit和required_tests，且所需测试记录须关联该task；`check`不要求这些测试当前PASS或commit匹配，也不因此改写任务阶段。它只检查记录结构、引用和工件摘要，不证明测试真的被执行或需求已正式验收。`recover`另行判断原始测试事实及其对当前实现的适用性。
 
-测试记录保留原始 result、commit 和 artifact 引用。`allowed_paths`只表达任务可写范围，不参与测试适用性判断。`verification_inputs`表达任务直接依赖的验证输入，不是代码依赖图；有已声明输入时，recover在实现提交至当前HEAD或工作区的变化命中输入模式时标记`STALE`，未命中时的`CURRENT`仅表示“按该任务声明未发现匹配变化”。MAEF不证明声明完整，也不认证其审批主体；任务设计者及项目评审须确认它覆盖批准需求、接口和验收的直接输入。声明来源/完整性未经核实时，不能依赖`CURRENT`放行，应保留未知并做针对性影响复核。旧任务没有该声明且存在变化时标记`UNKNOWN_NEEDS_REVIEW`，不能推断为当前或过期。Git差异不可读取时同样为UNKNOWN。任务阶段（包括DONE）、测试原始结果、测试适用性、PR集成和正式验收分别输出，recover不改写这些事实。
+测试记录保留原始 result、commit 和 artifact 引用。`allowed_paths`只表达任务可写范围，不参与测试适用性判断。`verification_inputs`表达任务直接依赖的验证输入，不是代码依赖图；状态由字段唯一派生：缺字段为`NOT_DECLARED`、`[]`为`DECLARED_EMPTY`、非空安全路径模式列表为`DECLARED`，无法读取/解析/确认来源为`UNKNOWN`。`NOT_DECLARED`和`UNKNOWN`不能直接判为`CURRENT`。明确空声明只表示没有外部输入声明，仍须检查测试提交、结果及其他适用性依据。MAEF不证明声明完整，也不认证审批主体；任务设计者及项目评审须确认它覆盖批准需求、接口和验收的直接输入。
+
+每条新建 Test Record 由写入工具生成不可变`evidence_snapshot`并记录`test_contract_version`。快照绑定每个关联任务的实际 Task Revision（v3）或 legacy ledger revision 与任务内容摘要（v1/v2）、单调`verification_revision`、输入声明状态/原值/摘要及验证基准摘要。后续验证基准变化会递增该修订号；旧证据保持失效，即使声明后来改回旧值也不能重新 CURRENT。恢复依据快照中的原始输入模式检查测试提交之后的变化，不以当前任务缩窄后的声明追溯扩大旧测试范围。
+
+历史 Test Record 无快照时保留原始 PASS/FAIL/NOT_RUN、提交及 artifact，不合成历史快照；适用性为`UNKNOWN_NEEDS_REVIEW`，PASS不得改写为FAIL。重跑必须创建新的 Test ID。`STALE`、`UNKNOWN_NEEDS_REVIEW`和`NEEDS_REVALIDATION`是适用性结论，不覆盖原始执行结果。代码、测试契约或上游依赖变化按快照及现有依赖图传播；无关文档变化不自动使全部证据失效。Git差异不可读取或关系来源无法确认时为UNKNOWN。任务阶段（包括DONE）、测试原始结果、测试适用性、PR集成和正式验收分别输出，recover不改写这些事实。
 
 recover按`task.required_tests`判断当前要求的测试：原始FAIL始终列为`failed_tests`，不伪装成过期；未解决且仍影响当前恢复的测试列为`unresolved_tests`。结果为PASS但提交不匹配则适用性为`STALE`或`UNKNOWN_NEEDS_REVIEW`。所需测试缺少当前适用证据时继续阻断恢复。未被当前任务要求的旧测试，如果所有关联任务都有新的、匹配当前实现且当前适用的PASS测试，则标为`SUPERSEDED`，在test_evidence中继续展示旧结果/证据及`superseded_by`，但不作为当前阻塞；旧失败在有当前有效替代测试后也仅作为可追溯历史，仍保留在`failed_tests`中。旧证据没有有效替代且仍失败/过期时继续阻断。多任务共享测试必须对每个关联任务均有当前有效替代证据，才可标为已替代。摘要和完整恢复结果使用相同判定。
+
+## 输入声明修订与测试快照 v1
+
+`verification_revision`由受支持的写入入口维护。验证基准由任务title、change_ids、dependencies、implementation_commit、required_tests及`verification_inputs`的存在状态和值构成。新建任务缺字段时按0初始化；基准变化时递增，基准未变时保持；用户输入的值不得使它回退或绕过递增。阶段、owner、run_id、allowed_paths等非基准变化不递增。v1追加、v2整体快照更新及v3 task-record均遵循相同语义。
+
+新Test Record包含`test_contract_version: 1`及`evidence_snapshot: {schema_version: 1, tasks: {...}}`。每个关联task的快照记录`task_revision`（v3 task文件revision；v1/v2 ledger revision与该task规范化SHA-256）、`verification_revision`、`verification_inputs_state`、声明值、声明摘要及验证基准摘要。摘要使用MAEF固定JSON编码和SHA-256。`test-record`从当时读取的权威Task Record生成快照；调用方不得提交或替换该快照。重复执行必须创建新test ID。
+
+历史Test Record没有快照时保持原始内容，recover只将其适用性标为`UNKNOWN_NEEDS_REVIEW`；不得推导缺失revision/输入摘要。对新快照，recover用快照而非当前声明判断测试commit至HEAD/工作区的变化；验证修订不同则`STALE`，输入状态为`NOT_DECLARED`或`UNKNOWN`则`UNKNOWN_NEEDS_REVIEW`。因此将声明缩窄或改回旧值都不能复活旧PASS。`DECLARED_EMPTY`与`NOT_DECLARED`保持不同语义；空声明仍要求测试commit与实现commit相符。失败及历史PASS的原始结果不改写。
+
+该快照是确定性适用性元数据，不是密码学签名或测试执行的远程证明；它不改变项目授权或正式验收规则。
 
 ## 恢复与主Agent约定
 
