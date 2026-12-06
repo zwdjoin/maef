@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "framework_version": "0.3.2",
+  "framework_version": "0.3.3",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
     "docs/contracts/CONTRACTS.md": "f4e4c1eba6208d396ec5e4cb20933c1477450b2717a8c75885a96dc11e45f8fd",
@@ -11,9 +11,9 @@
     "docs/contracts/PROJECT_REFERENCE_REVIEW_GAP.md": "900ce15b1b9552a84bde0d475f0af083963f55da316d7f169515913207490a42",
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "b64a966e4946a8e5c4cbe5a5e2b96ef8c57f07dac98c48b5d8578dc016c38fed",
-    "pyproject.toml": "1d401b6136cc2d365e510dedd52e1d53ae494584860a3c4ce727ae1c3f3775dd",
+    "pyproject.toml": "cbf11268b93020f582ac6d933a83d24f4147743d78e5f7df78f5bd6e1d4e2382",
     "scripts/verify_skill_sync.py": "63aac3abbc6016cc11933dacf14f3c1f61bafcd5a1453ee8628822a511938614",
-    "src/maef/__init__.py": "e3cdd8278565b6ad719588584d069ef23537ad23bb4eff395f0fa20eff003940",
+    "src/maef/__init__.py": "8bc1c081aa440440179cd74de67763c86438014f5c96334e6c9dca25129d222e",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
     "src/maef/cli.py": "5711a202f399688143267180f9e458ccff9df12deddf29fa4f3e5f1d22a8c7d6",
@@ -61,13 +61,20 @@
     "src/maef/tasks.py": "4b46beef9b207bc4c4e2f6a7896ee3935f61e4a96210af340a2b32bf7e2498f1"
   },
   "skill_files": {
-    "skills/maef-native-development/SKILL.md": "c04ce8d6cf856c1c4f5dabb551dfbfc7f004b0eb08a83e7a8064d32b474acd6e",
-    "skills/maef-native-development/agents/openai.yaml": "2c1ab4a9f70c0efd3bc15b9e39f482bf8d9219738b3065d4dee86ccec4a99a9f",
+    "skills/maef-native-development/SKILL.md": "dc91fb3371b04a55ca7d6fea18652c60f719617fa41070c66fdba13d4cff78a7",
+    "skills/maef-native-development/agents/openai.yaml": "aecb3990ccffdba5413d6b0ea6cd169ddd4b76be355873e1837f81f17d0a3712",
+    "skills/maef-native-development/references/agent-contract.md": "19e279d024edf6f423ad656224a1bde8754667869ee4b03d6889fe2da8818000",
+    "skills/maef-native-development/references/communication.md": "d68225d4ef25c6c2ae81502301c63778d46895628fdd6f8cdb6c68fbaa884ee3",
+    "skills/maef-native-development/references/git-and-quality.md": "7073bf7645ddb92b7a21e925be9b3193f8c64a6c91d761908b5fddd59c7f0c26",
     "skills/maef-native-development/references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
     "skills/maef-native-development/references/maef-tools.md": "8c8190a82650ea9dd85d64c505b3e000e9bc80a9e7fb919b358a35dfe4fbd171",
+    "skills/maef-native-development/references/maintenance.md": "64c19008af8eec7ca6136ff6297a50e75b1ec249cafb5b4f5dd445b2108f06b6",
     "skills/maef-native-development/references/progress.md": "6c4e6bf44db25b9fb4977abb7f8c0d2798b92cd9df27e853c0280ae56577f0ec",
     "skills/maef-native-development/references/project-bootstrap.md": "1040f2c4ea8598cbdaaea5c0371479913256c9f9cc6cff6bfa3d2f250e04ba8f",
-    "skills/maef-native-development/references/startup.md": "d65d76db2d3ea45c7743d498d0b87b1d69acfb905fb0aaaafc2c55bbd655db89"
+    "skills/maef-native-development/references/requirements.md": "9d4d250b4715ae5f48346a98ce0c612e18adba0f8c3f007420b68b92ba40a187",
+    "skills/maef-native-development/references/rule-sources.md": "ba212b7c494427fcfc497bf74a5febce3e458c688d1e6dd2c20c3d6976f337e1",
+    "skills/maef-native-development/references/startup.md": "d65d76db2d3ea45c7743d498d0b87b1d69acfb905fb0aaaafc2c55bbd655db89",
+    "skills/maef-native-development/references/task-routing.md": "12834fd50d57454ae9cd1aba7a9b43427aae1b3fbe63e5e812042846b1fc8381"
   },
-  "review_note": "MAEF Backlog 统一验证报告与恢复证据纳入本PR；仅版本元数据同步，无运行时行为变化。"
+  "review_note": "最终路由表修订后校正实际文件字节测量，并刷新Skill清单。"
 }
