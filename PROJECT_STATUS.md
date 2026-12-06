@@ -1,5 +1,15 @@
-## 当前状态（2026-12-06：Issue #58 授权生命周期专项验证）
+## 当前状态（2026-12-06：Issue #58 分层混合授权架构评审提案）
 <!-- maef:current -->
+
+- MAEF 0.3.2 主线基线仍为 `16c30ba06eaa52a9b589fbda7a1ae3bbfcc7c125`；工作分支 `codex/issue-58-auth-lifecycle-validation`。用户已确认 C“分层混合型”作为架构评审方向；本轮只读分析及文档提案，不修改运行时代码、Schema、宿主配置或消费项目。
+- 评审报告：`docs/architecture/ISSUE-58-授权管理架构评审.md`；待批准 ADR 草案：`docs/decisions/ADR-AUTH-001-分层混合授权生命周期与工具门禁.md`；代码/Issue/宿主文档事实定位：`quality/reports/issue-58-auth-architecture/evidence.md`。
+- 推荐边界：消费项目授权来源仍为唯一权威，MAEF task 只引用来源；确定性 evaluator 输出 ALLOW/DENY/UNKNOWN；受支持 Codex 本地工具可由 PreToolUse hook 前置拒绝，OS sandbox 另管客观文件/网络限制。hook 覆盖、可关闭、错误时可能放行及 check/execute 竞态意味着不能无条件宣称强制授权。
+- Issue #58 当前仍 OPEN，标签 `status:verifying`，最新评论要求 blocked；不更改标签/关闭。ADR 状态仍 PROPOSED。需要项目授权权威/可信身份、撤销即时性、宿主保证等级和是否需 schema 扩展的明确决定。
+- 当前 MAEF 环境实际是否加载或强制 hooks 未检查，标记 UNKNOWN。官方文档支持有限本地 hook 能力；云端/受管工作流有差异，细节见评审报告。
+- 独立技术复核已完成并按意见修订：进一步区分 Hook 故障路径、管理员策略与实际强制证据，并将撤销/在途操作语义留作待裁决。未修改代码。
+- 下一步：提交、推送评审文档并将证据与建议写入 Issue #58；保持 Issue OPEN、ADR PROPOSED。实现、Schema、宿主配置或生产采用需后续明确批准。
+
+## 历史状态（2026-12-06：Issue #58 授权生命周期专项验证）
 
 - 验证基线为 MAEF 0.3.2 / main `16c30ba06eaa52a9b589fbda7a1ae3bbfcc7c125`；隔离分支 `codex/issue-58-auth-lifecycle-validation`。本轮只验证规则和进度恢复，没有修改运行代码、MAEF/消费项目正式账本、Issue 状态或验收结论。
 - Skill 已分离需求批准、实施授权、执行、集成与验收，并规定有效授权在明确范围内可跨同批任务继承、撤销/失效/冲突时停止。核心 progress CLI 仅展示 `AUTHORIZED` 来源引用且明确 `authenticated:false`，不执行授权撤销、到期或范围扩展判定。

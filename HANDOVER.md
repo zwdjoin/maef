@@ -1,14 +1,15 @@
-## 最新交接（2026-12-06：Issue #58 授权生命周期专项验证）
+## 最新交接（2026-12-06：Issue #58 分层混合授权架构评审）
 <!-- maef:current -->
 
-- 恢复基线：MAEF `0.3.2`，远端 main 与当前分支起点 `16c30ba06eaa52a9b589fbda7a1ae3bbfcc7c125`；隔离分支 `codex/issue-58-auth-lifecycle-validation`。报告和证据目录见 `docs/reports/ISSUE_58_AUTH_LIFECYCLE_2026-12.md`、`quality/reports/issue-58-auth-lifecycle/`。
-- 授权来源：当前用户消息仅授权 Issue #58 授权生命周期验证；历史批次授权/边界见 GitHub #58 评论 [7433382088](https://github.com/zwdjoin/maef/issues/58#issuecomment-7433382088) 与 [7433677583](https://github.com/zwdjoin/maef/issues/58#issuecomment-7433677583)。未授权修改消费项目、正式账本、需求批准/验收或关闭 Issue。
-- 本轮结果：规则明确区分需求批准、实施授权、任务执行、集成、正式验收；恢复规则要求核验当前授权。运行时只输出未认证授权引用，不强制撤销/到期/范围检查。A–F合成规则判断与G独立 Codex 子 Agent 的合成恢复结果均不能证明真实授权的强制执行。#58 验收未全满足，应开放。
-- 验证：`tests/test_progress.py` 85 passed、14 subtests，34.77s；`maef progress recover --project . --summary` exit 1 / `NEEDS_REVALIDATION`，原因是历史 Git 对象缺失；精确命令、SHA、JSON和解释见报告。恢复失败不等于授权无效或正式验收状态。
-- 独立只读评审针对基线与本轮差异完成，无阻断；已按意见将验收结论表述为“证据不足”，避免把未验证场景写成已证明失败。
-- GitHub 实时核对：Issue 正文/标签仍写 `OPEN / VERIFYING`，最新评论要求 `OPEN / blocked`；未作写入。PR #62 merge commit `0657ca77dec973e3c08b3a55f796fdde02eda157`，head `ff781f55ea9201edaad816ff06945a85bb1f1457` 已在 main 历史。
-- 新会话/后续 #59：可复用 G 场景做法——全新上下文只给项目入口、有效授权原文/可定位引用、项目任务/证据和撤销/期限权威来源；先判断需求批准、执行授权、实现、集成、验收各自状态，再报告剩余可执行范围。来源或实时状态不可读时标 UNKNOWN 并停止受影响写入。此次仅是 MAEF 合成 fixture，不是 IMU 实验。
-- 下一步：先取得授权权威来源和适用期限/撤销渠道，再执行真实隔离生命周期验证；若要求 CLI/工具层拦截，需另行批准契约和实现范围。在此之前不关闭 #58、不实施授权引擎、不更改消费项目。
+- 恢复基线：MAEF `0.3.2`，GitHub main `16c30ba06eaa52a9b589fbda7a1ae3bbfcc7c125`；分支 `codex/issue-58-auth-lifecycle-validation`。用户确认 C“分层混合型”作为评审方向，但没有批准 ADR 细节或实现。
+- 评审入口：`docs/architecture/ISSUE-58-授权管理架构评审.md`、`docs/decisions/ADR-AUTH-001-分层混合授权生命周期与工具门禁.md`、`quality/reports/issue-58-auth-architecture/evidence.md`。
+- 当前发现：Skill/项目规则写有授权边界；progress 账本只记录未认证 source_ref，Task SQLite lease/fencing 不等于用户授权，MAEF 无统一工具执行 gate。推荐项目权威授权源 + 任务来源引用 + 确定性三态 evaluator + 可用 Codex PreToolUse hook + OS sandbox 分层。
+- 宿主限制：本地 Codex PreToolUse 可对支持工具显式拒绝，但有覆盖例外、用户可关闭/需 trust、失败可能放行；managed hook 能提供更强策略；Cloud orchestration支持面不同。当前设备实际加载/强制状态 UNKNOWN。报告记录官方文档和未决边界。
+- Issue #58 仍 OPEN；标签 verifying 与最新评论 blocked 口径不一致；不改标签、不关闭。ADR 保持 PROPOSED。当前阶段只架构评审，不改运行代码/Schema/配置/IMU/UIM。
+- 授权细节待决：消费项目的唯一可信授权来源及身份验证方式；撤销是否仅阻止下一工具调用或要求中断在途操作；个人 hook guardrail vs 管理员强制；是否需要扩展持久化 Schema。独立技术复核已完成，确认源码边界陈述准确，并建议细化 Hook 故障路径、管理员策略与真实强制证据、撤销竞态的待决属性；相关文案已修订。
+- 下一步：提交并推送架构评审文档，再将证据与建议写入 Issue #58。保持 Issue OPEN、ADR PROPOSED；实现或宿主配置需后续明确批准。
+
+## 历史交接（2026-12-06：Issue #58 授权生命周期专项验证）
 
 ## 历史交接（2026-12-06：MAEF Backlog #74/#58/#59/#71 统一验证）
 
