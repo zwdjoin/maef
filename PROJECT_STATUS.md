@@ -1,3 +1,12 @@
+## 当前状态（2026-12-06：v0.3.0 审计及 0.2.4 补丁 PR 集成中）
+<!-- maef:current -->
+
+- 审计基线：`main` / `origin/main` `e760a89e274a881ca820599bb57a066dc2cb0ce4`，版本0.2.3；PR #76 经用户授权升至0.2.4。版本提交 `9b9085bee509b816440bf0710d2de54fe943ec84` 已推送。审计跟踪入口为 [Issue #73](https://github.com/zwdjoin/maef/issues/73)，PR状态见 [PR #76](https://github.com/zwdjoin/maef/pull/76)。
+- 完成源码/契约审计、IMU revision 60 隔离只读重放、JSON与SQLite存储模型对照、进程中断/fencing与Git worktree/ref探针。资料入口为两份 `docs/research/V0.3.0-*` 报告、`docs/decisions/ADR-STATE-003-v0.3.0-任务级状态权威与恢复.md`、`docs/roadmap/V0.3.0-状态管理实施与验收计划.md` 和 `quality/reports/v0.3.0-state-audit/`。
+- MAEF进度/task相关测试87 passed、10 subtests；版本同步测试16 passed、7 subtests；Skill同步、历史原件边界、源码外wheel、CLI及隔离环境检查通过。没有改运行时状态逻辑、Schema或消费项目账本。版本转换检查 0.2.3→0.2.4 实际通过；最新head CI和独立复核以PR实时记录为准。
+- 审计建议仍是待实施设计；ADR保持 `PROPOSED`。用户已通过Issue #73评论授权先拆分状态语义，再实施任务级文件和局部恢复；远端CAS、第二套SQLite权威、消费项目迁移和v0.3.0发布不在授权内。
+- 下一步：完成PR #76最终head CI/独立评审，满足后以Merge Commit集成；随后按用户要求精简ADR并持续实施首批状态语义解耦，不暂停于普通阶段切换。
+
 ## 当前状态（2026-12-05：Issue #60/#64 已提交PR，当前head重新验收中）
 
 - 实现分支 `codex/feature/60-64-current-state-ledger` 基于 main `35e2940bb276bcc53edfc6f0c6927bd53bc4d021`；核心实现提交为 `43ffa07049d2ceb657991ceae68dc9c158bf53eb`。单一PR为 [#69](https://github.com/zwdjoin/maef/pull/69)，目标main。初始head `15485ef42dec76357346c698685068bb5c6e5559` 的7项必需CI成功，独立只读评审无阻断，评审范围和结论已记入PR评论；随后将本次CI、包构建证据和交接更新纳入新提交，故合并必须重新核对最新head的CI及文档增量评审。
@@ -102,7 +111,6 @@ PR #51 已于 2026-12-05 合入 main（head `36a3347fee5bc09e29a2d09d30404b98335
 
 
 ## 2026-12-05 工程闭环与验收决策恢复（PR #43 集成前快照）
-<!-- maef:current -->
 
 本轮仅通过GitHub连接器，以main `acacf2a116080f38267d52a9ff43f9bb2ad44878`（#42）为固定基线恢复；#42已合并，下方“待PR审查”为历史状态。FA-T06最小子范围的授权、实现、历史失败/修复、测试、技术评审记录和#39主线集成链可恢复；当前基线七项检查全部成功，未重复运行产品测试。REQ-001整体仍PROPOSED，没有整体验收收据。执行宿主为Codex Desktop，不能冒称完成独立ChatGPT宿主实验。
 

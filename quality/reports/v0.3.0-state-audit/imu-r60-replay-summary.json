@@ -1,0 +1,38 @@
+{
+  "evidence_type": "sanitized_external_project_replay_summary",
+  "source_repository": "https://github.com/zwdjoin/imu-analyzer",
+  "source_checkpoint_commit": "2b5a9565c94c3ecb8050c09bd13491825f1929ad",
+  "source_archive_commit": "ed0e866ea72056fbcb35b587430e0953c32f1351",
+  "source_ledger_sha256": "b527c716e93cd0f163d4bfd62f38f11a636260cc3899433560658a0fd1005485",
+  "source_recovery_artifact": "quality/evidence/m4-iio-recovery-r60.json",
+  "source_recovery_artifact_sha256": "98ce053d6500eb4129ce18b18d88eb6202c1ec30b9ef42bb16100d4a2f1d2b1e",
+  "maef_version": "0.2.3",
+  "maef_audit_base": "e760a89e274a881ca820599bb57a066dc2cb0ce4",
+  "replay": {
+    "progress_check": {"exit_code": 0, "status": "VALID"},
+    "progress_recover": {"exit_code": 1, "status": "NEEDS_REVALIDATION", "ready_to_resume": false},
+    "revision": 60,
+    "task_count": 24,
+    "task_stale_count": 22,
+    "test_count": 119,
+    "recorded_test_result_counts": {"PASS": 119},
+    "stale_test_count": 115,
+    "test_evidence_states": {
+      "REQUIRED_STALE": 71,
+      "HISTORICAL_UNRESOLVED": 44,
+      "SUPERSEDED": 2,
+      "REQUIRED_CURRENT": 2
+    },
+    "blocker_issues": 0,
+    "formal_acceptance": "UNKNOWN_NOT_INFERRED"
+  },
+  "stale_test_cause_counts_primary_partition": {
+    "commit_mismatch_and_task_stale": 77,
+    "task_path_match_only_despite_commit_match": 38
+  },
+  "limitations": [
+    "The archived recovery output and isolated replay matched for task/test IDs, task stages, evidence-state counts, status and exit code; warnings differed because clone/reference availability differed.",
+    "The 115 stale records are revalidation classifications, not test failures; no archived product test was re-executed as part of this replay.",
+    "The summary contains no project source, task identifiers or raw ledger content."
+  ]
+}
