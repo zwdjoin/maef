@@ -1,0 +1,1259 @@
+{
+  "detail_level": "summary",
+  "status": "NEEDS_REVALIDATION",
+  "exit_code": 1,
+  "revision": 11,
+  "schema_version": 1,
+  "task_revisions": {},
+  "current_head": "16c30ba06eaa52a9b589fbda7a1ae3bbfcc7c125",
+  "current_branch": "codex/issue-58-auth-lifecycle-validation",
+  "repository_root": "/private/tmp/maef-backlog-validation-202612",
+  "checkpoint": {
+    "coordinator": "/root",
+    "run_id": "maef-autonomous-project-20261202",
+    "head_commit": "865e79a51522a69b976938bd199e9157a1c3b56b",
+    "current_task": null,
+    "next_action": "Skill规则、任务闭环及只读兼容核对已在本地完成；推送PR后核实最新CI与必要评审，再按既有授权集成",
+    "blockers": []
+  },
+  "task_stages": {
+    "TASK-PROGRESS-001": "DONE",
+    "TASK-REFERENCE-001": "DONE",
+    "TASK-MAEF-PHASE1": "DONE",
+    "TASK-CONSUMER-COMPAT-READONLY": "DONE"
+  },
+  "task_verification": {
+    "TASK-PROGRESS-001": {
+      "status": "UNKNOWN_NEEDS_REVIEW",
+      "changed_paths": [
+        ".agents/policies/approval.md",
+        ".agents/roles/coordinator.md",
+        ".agents/roles/reviewer.md",
+        ".agents/workflows/simple-standard-strict.md",
+        ".github/workflows/ci.yml",
+        ".github/workflows/doc-check.yml",
+        ".gitignore",
+        "AGENTS.md",
+        "CONTEXT.md",
+        "HANDOVER.md",
+        "PROJECT_STATUS.md",
+        "README.md",
+        "docs/architecture/ARCHITECTURE.md",
+        "docs/contracts/CANDIDATE_EVIDENCE.md",
+        "docs/contracts/CONTRACTS.md",
+        "docs/contracts/PROJECT_DEPLOYMENT.md",
+        "docs/contracts/PROJECT_PROGRESS.md",
+        "docs/contracts/PROJECT_REFERENCE_REVIEW.md",
+        "docs/contracts/SKILL_SYNC.md",
+        "docs/decisions/ADR-STATE-003-v0.3.0-任务级状态权威与恢复.md",
+        "docs/reports/MAEF_BACKLOG_VALIDATION_2026-12.md",
+        "docs/requirements/README.md",
+        "docs/requirements/REVIEW.md",
+        "docs/research/CONVERGENCE-001.md",
+        "docs/research/FULL-AUDIT-20261130-architecture.md",
+        "docs/research/FULL-AUDIT-20261130-current.md",
+        "docs/research/FULL-AUDIT-20261130-evidence.md",
+        "docs/research/FULL-AUDIT-20261130-history.md",
+        "docs/research/FULL-AUDIT-20261130.md",
+        "docs/research/V0.3.0-状态存储与并发实验.md",
+        "docs/research/V0.3.0-状态管理架构审计.md",
+        "docs/restoration/CAPABILITY_STATUS_AFTER_PR3.yaml",
+        "docs/restoration/M1-source-map.json",
+        "docs/restoration/REFERENCE_REVIEW_CAPABILITIES.yaml",
+        "docs/roadmap/RELEASE_PLAN.md",
+        "docs/roadmap/UIM_ACTION_MATRIX.md",
+        "docs/roadmap/V0.3.0-状态管理实施与验收计划.md",
+        "docs/verification/RECOVERY_TRACEABILITY_2026-12-02.md",
+        "docs/vision/VISION.md",
+        "docs/workflows/CHATGPT_CODEX_HANDOVER.md",
+        "examples/consumers/README.md",
+        "examples/consumers/uim/docs/roadmap/RELEASE_PLAN.md",
+        "examples/consumers/uim/docs/roadmap/UIM_ACTION_MATRIX.md",
+        "examples/consumers/uim/docs/workflows/CHATGPT_CODEX_HANDOVER.md",
+        "examples/consumers/uim/docs/workflows/UIM_MVP_USAGE.md",
+        "examples/consumers/uim/management/tasks/TAKEOVER_AND_BACKLOG.md",
+        "examples/consumers/uim/templates/CHATGPT_PROJECT_INSTRUCTIONS.md",
+        "examples/consumers/uim/templates/UIM_MAEF_REVIEW_CHECKLIST.md",
+        "examples/consumers/uim/templates/UIM_START_PROMPT.md",
+        "management/README.md",
+        "management/releases/README.md",
+        "management/tasks/DEVLOOP-001-实施与验收计划.md",
+        "management/tasks/REFERENCE-REVIEW-001.md",
+        "management/tasks/TAKEOVER_AND_BACKLOG.md",
+        "pyproject.toml",
+        "quality/reports/MAEF-PHASE1/UIM-check-final.json",
+        "quality/reports/MAEF-PHASE1/UIM-check.json",
+        "quality/reports/MAEF-PHASE1/UIM-readonly.md",
+        "quality/reports/MAEF-PHASE1/initial-failure.txt",
+        "quality/reports/MAEF-PHASE1/targeted-tests-final.txt",
+        "quality/reports/MAEF-PHASE1/targeted-tests.txt",
+        "quality/reports/MAEF-PHASE1/verification.json",
+        "quality/reports/MAEF_BACKLOG_VALIDATION_2026-12/README.md",
+        "quality/reports/MAEF_BACKLOG_VALIDATION_2026-12/issue74-probes.jsonl",
+        "quality/reports/MAEF_BACKLOG_VALIDATION_2026-12/recovery-selection.json",
+        "quality/reports/PROGRESS-001/NOTES.md",
+        "quality/reports/PROGRESS-001/README.md",
+        "quality/reports/PROGRESS-001/REVIEW.md",
+        "quality/reports/PROGRESS-001/check-revision-1.json",
+        "quality/reports/PROGRESS-001/ci-5727b66.json",
+        "quality/reports/PROGRESS-001/history.json",
+        "quality/reports/PROGRESS-001/independent-final.stderr",
+        "quality/reports/PROGRESS-001/independent-final.stdout",
+        "quality/reports/PROGRESS-001/independent-first.stderr",
+        "quality/reports/PROGRESS-001/independent-first.stdout",
+        "quality/reports/PROGRESS-001/init.json",
+        "quality/reports/PROGRESS-001/maintained-6cb4144.stderr",
+        "quality/reports/PROGRESS-001/maintained-6cb4144.stdout",
+        "quality/reports/PROGRESS-001/path-first.stderr",
+        "quality/reports/PROGRESS-001/path-first.stdout",
+        "quality/reports/PROGRESS-001/progress-6cb4144.stderr",
+        "quality/reports/PROGRESS-001/progress-6cb4144.stdout",
+        "quality/reports/PROGRESS-001/progress-tests.stderr",
+        "quality/reports/PROGRESS-001/progress-tests.stdout",
+        "quality/reports/PROGRESS-001/record-revision-1.json",
+        "quality/reports/PROGRESS-001/record-revision-2.json",
+        "quality/reports/PROGRESS-001/record-revision-3.json",
+        "quality/reports/PROGRESS-001/recover-postcommit.json",
+        "quality/reports/PROGRESS-001/recover-revision-1.json",
+        "quality/reports/PROGRESS-001/recover-revision-3.json",
+        "quality/reports/PROGRESS-001/sync-wheel.json",
+        "quality/reports/PROGRESS-001/wheel-build.stderr",
+        "quality/reports/PROGRESS-001/wheel-build.stdout",
+        "quality/reports/PROGRESS-001/wheel-install.stderr",
+        "quality/reports/PROGRESS-001/wheel-install.stdout",
+        "quality/reports/PROGRESS-001/wheel-outside-source.stderr",
+        "quality/reports/PROGRESS-001/wheel-outside-source.stdout",
+        "quality/reports/PROGRESS-001/wheel-progress-check.json",
+        "quality/reports/application-first-20261201/smoke.json",
+        "quality/reports/consumer-validation/UIM_PROJECT_KNOWLEDGE_2026-12-02.md",
+        "quality/reports/convergence-001/REVIEW.md",
+        "quality/reports/convergence-001/context-sha256.json",
+        "quality/reports/convergence-001/snapshot.json",
+        "quality/reports/convergence-001/verification.json",
+        "quality/reports/convergence-001/wheel-build.txt",
+        "quality/reports/convergence-001/wheel-check.txt",
+        "quality/reports/convergence-002/README.md",
+        "quality/reports/convergence-002/REVIEW.md",
+        "quality/reports/convergence-002/snapshot.json",
+        "quality/reports/convergence-002/verification.json",
+        "quality/reports/convergence-002/wheel-build.txt",
+        "quality/reports/convergence-002/wheel.json",
+        "quality/reports/full-audit-20261130/REVIEW.md",
+        "quality/reports/full-audit-20261130/SHA256SUMS",
+        "quality/reports/full-audit-20261130/current.json",
+        "quality/reports/full-audit-20261130/document-check-command.txt",
+        "quality/reports/full-audit-20261130/document-check.json",
+        "quality/reports/full-audit-20261130/evidence.json",
+        "quality/reports/full-audit-20261130/git-inventory.json",
+        "quality/reports/full-audit-20261130/history-capabilities.json",
+        "quality/reports/full-audit-20261130/history.json",
+        "quality/reports/full-audit-20261130/maef-pr-snapshot.json",
+        "quality/reports/full-audit-20261130/maintained.exit",
+        "quality/reports/full-audit-20261130/maintained.stderr",
+        "quality/reports/full-audit-20261130/maintained.stdout",
+        "quality/reports/full-audit-20261130/native-sources.json",
+        "quality/reports/full-audit-20261130/skill-sync.json",
+        "quality/reports/full-audit-20261130/uim-pr-2.json",
+        "quality/reports/full-audit-20261130/uim-pr-3.json",
+        "quality/reports/issue-49-efficiency/validation.md",
+        "quality/reports/issue-54-56-57/validation.md",
+        "quality/reports/issue-58-59/validation.md",
+        "quality/reports/issue-60-64/validation.md",
+        "quality/reports/issue-60/validation.md",
+        "quality/reports/issue-65-versioning/validation.md",
+        "quality/reports/issue-66-efficiency/validation.md",
+        "quality/reports/p0-issue-46-48/validation.md",
+        "quality/reports/reference-review-001/README.md",
+        "quality/reports/reference-review-001/REVIEW.md",
+        "quality/reports/reference-review-001/history.json",
+        "quality/reports/reference-review-001/maintained-90d566b.stderr",
+        "quality/reports/reference-review-001/maintained-90d566b.stdout",
+        "quality/reports/reference-review-001/maintained-92e59d2.stderr",
+        "quality/reports/reference-review-001/maintained-92e59d2.stdout",
+        "quality/reports/reference-review-001/maintained-b95ce19.stderr",
+        "quality/reports/reference-review-001/maintained-b95ce19.stdout",
+        "quality/reports/reference-review-001/maintained.stderr",
+        "quality/reports/reference-review-001/maintained.stdout",
+        "quality/reports/reference-review-001/progress-record.json",
+        "quality/reports/reference-review-001/review-fix-final.stderr",
+        "quality/reports/reference-review-001/review-fix-final.stdout",
+        "quality/reports/reference-review-001/review-fix.stderr",
+        "quality/reports/reference-review-001/review-fix.stdout",
+        "quality/reports/reference-review-001/review-metadata-evidence.stderr",
+        "quality/reports/reference-review-001/review-metadata-evidence.stdout",
+        "quality/reports/reference-review-001/specialist-final.stderr",
+        "quality/reports/reference-review-001/specialist-final.stdout",
+        "quality/reports/reference-review-001/specialist-first.stdout",
+        "quality/reports/reference-review-001/specialist-scoped-tmp.stderr",
+        "quality/reports/reference-review-001/specialist-scoped-tmp.stdout",
+        "quality/reports/reference-review-001/specialist.stderr",
+        "quality/reports/reference-review-001/specialist.stdout",
+        "quality/reports/reference-review-001/sync-wheel-b95ce19.json",
+        "quality/reports/reference-review-001/sync-wheel-final.json",
+        "quality/reports/reference-review-001/sync-wheel.json",
+        "quality/reports/reference-review-001/wheel-92e59d2.stderr",
+        "quality/reports/reference-review-001/wheel-92e59d2.stdout",
+        "quality/reports/reference-review-001/wheel-b95ce19-build.stderr",
+        "quality/reports/reference-review-001/wheel-b95ce19-build.stdout",
+        "quality/reports/reference-review-001/wheel-b95ce19-install.stderr",
+        "quality/reports/reference-review-001/wheel-b95ce19-install.stdout",
+        "quality/reports/reference-review-001/wheel-b95ce19.stderr",
+        "quality/reports/reference-review-001/wheel-b95ce19.stdout",
+        "quality/reports/reference-review-001/wheel-build.stderr",
+        "quality/reports/reference-review-001/wheel-build.stdout",
+        "quality/reports/reference-review-001/wheel-cli-help.stdout",
+        "quality/reports/reference-review-001/wheel-final-build.stderr",
+        "quality/reports/reference-review-001/wheel-final-build.stdout",
+        "quality/reports/reference-review-001/wheel-final-install.stderr",
+        "quality/reports/reference-review-001/wheel-final-install.stdout",
+        "quality/reports/reference-review-001/wheel-install.stderr",
+        "quality/reports/reference-review-001/wheel-install.stdout",
+        "quality/reports/requirement-management-20261204/continuous-recording-validation.md",
+        "quality/reports/requirement-management-20261204/new-session-product-context-recovery.md",
+        "quality/reports/requirement-management-20261204/wheel-verification.json",
+        "quality/reports/requirement-management-20261204/worktree-baseline.txt",
+        "quality/reports/requirement-management-20261204/worktree-current.txt",
+        "quality/reports/requirement-management-20261204/worktree-main-9a206b5-path-normalization.txt",
+        "quality/reports/requirement-management-20261204/worktree-main-9a206b5.txt",
+        "quality/reports/requirement-management-20261205/environment.txt",
+        "quality/reports/requirement-management-20261205/fa-t06-closure.md",
+        "quality/reports/requirement-management-20261205/final-validation.txt",
+        "quality/reports/requirement-management-20261205/full-suite-missing-contracts.stdout",
+        "quality/reports/requirement-management-20261205/full-suite.stdout",
+        "quality/reports/requirement-management-20261205/github-integration.json",
+        "quality/reports/requirement-management-20261205/independent-checks.txt",
+        "quality/reports/requirement-management-20261205/independent-github-0.json",
+        "quality/reports/requirement-management-20261205/independent-github-1.json",
+        "quality/reports/requirement-management-20261205/independent-github-2.json",
+        "quality/reports/requirement-management-20261205/independent-recovery.md",
+        "quality/reports/requirement-management-20261205/postcommit-validation.txt",
+        "quality/reports/requirement-management-20261205/pr-review-trigger.md",
+        "quality/reports/requirement-management-20261205/pr40-consumer-neutrality-ci-failure.txt",
+        "quality/reports/requirement-management-20261205/pr40-github-integration.json",
+        "quality/reports/requirement-management-20261205/pr40-local-full.stdout",
+        "quality/reports/requirement-management-20261205/pr40-local-neutrality.stdout",
+        "quality/reports/requirement-management-20261205/progress-suite.stdout",
+        "quality/reports/requirement-management-20261205/recovery-decision-github.json",
+        "quality/reports/requirement-management-20261205/skill-sync.stdout",
+        "quality/reports/requirement-management-20261205/worktree-fixed.stdout",
+        "quality/reports/requirement-management-20261205/worktree-main-baseline.stdout",
+        "quality/reports/v0.3.0-state-audit/bench-results.json",
+        "quality/reports/v0.3.0-state-audit/bench_storage.py",
+        "quality/reports/v0.3.0-state-audit/crash-results.json",
+        "quality/reports/v0.3.0-state-audit/crashcheck.py",
+        "quality/reports/v0.3.0-state-audit/git-boundary-results.json",
+        "quality/reports/v0.3.0-state-audit/git-boundary.py",
+        "quality/reports/v0.3.0-state-audit/imu-r60-replay-summary.json",
+        "quality/reports/v0.3.0-state-audit/independent-review.md",
+        "quality/reports/v0.3.0-state-audit/s0-semantics-r60.json",
+        "quality/reports/v0.3.0-state-audit/validation.md",
+        "scripts/check_traceability.py",
+        "scripts/package_skill_plugin.py",
+        "scripts/verify_environment.py",
+        "scripts/verify_skill_sync.py",
+        "skills/maef-native-development/SKILL.md",
+        "skills/maef-native-development/references/maef-tools.md",
+        "skills/maef-native-development/references/progress.md",
+        "skills/maef-native-development/references/project-bootstrap.md",
+        "skills/maef-native-development/references/startup.md",
+        "skills/maef-native-development/sync.json",
+        "src/maef/__init__.py",
+        "src/maef/candidate_evidence.py",
+        "src/maef/cli.py",
+        "src/maef/deployment.py",
+        "src/maef/deployment_templates/AGENTS.md",
+        "src/maef/deployment_templates/HANDOVER.md",
+        "src/maef/deployment_templates/STATUS.md",
+        "src/maef/deployment_templates/TASK.md",
+        "src/maef/deployment_templates/WORKLOG.md",
+        "src/maef/deployment_templates/maef-coordinator.toml",
+        "src/maef/feedback.py",
+        "src/maef/progress.py",
+        "src/maef/projects.py",
+        "src/maef/reference_review.py",
+        "src/maef/requirements.py",
+        "src/maef/tasks.py",
+        "templates/CHATGPT_PROJECT_INSTRUCTIONS.md",
+        "templates/CHAT_ARCHIVE.md",
+        "templates/CODEX_START_PROMPT.md",
+        "templates/UIM_MAEF_REVIEW_CHECKLIST.md",
+        "templates/UIM_START_PROMPT.md",
+        "tests/fixtures/contract_validation/verify_distribution.py",
+        "tests/test_candidate_evidence.py",
+        "tests/test_deployment.py",
+        "tests/test_maef.py",
+        "tests/test_progress.py",
+        "tests/test_reference_review.py",
+        "tests/test_skill_plugin_package.py",
+        "tests/test_skill_sync.py",
+        "tests/test_traceability.py",
+        "tools/history/verify.py"
+      ],
+      "matched_inputs": [],
+      "reason": "LEGACY_TASK_HAS_NO_VERIFICATION_INPUTS"
+    },
+    "TASK-REFERENCE-001": {
+      "status": "UNKNOWN_NEEDS_REVIEW",
+      "changed_paths": [
+        ".agents/policies/approval.md",
+        ".agents/roles/coordinator.md",
+        ".agents/roles/reviewer.md",
+        ".agents/workflows/simple-standard-strict.md",
+        ".github/workflows/ci.yml",
+        ".github/workflows/doc-check.yml",
+        ".gitignore",
+        "AGENTS.md",
+        "CONTEXT.md",
+        "HANDOVER.md",
+        "PROJECT_STATUS.md",
+        "README.md",
+        "docs/architecture/ARCHITECTURE.md",
+        "docs/contracts/CANDIDATE_EVIDENCE.md",
+        "docs/contracts/CONTRACTS.md",
+        "docs/contracts/PROJECT_DEPLOYMENT.md",
+        "docs/contracts/PROJECT_PROGRESS.md",
+        "docs/contracts/SKILL_SYNC.md",
+        "docs/decisions/ADR-STATE-003-v0.3.0-任务级状态权威与恢复.md",
+        "docs/reports/MAEF_BACKLOG_VALIDATION_2026-12.md",
+        "docs/requirements/README.md",
+        "docs/requirements/REVIEW.md",
+        "docs/research/CONVERGENCE-001.md",
+        "docs/research/FULL-AUDIT-20261130-architecture.md",
+        "docs/research/FULL-AUDIT-20261130-current.md",
+        "docs/research/FULL-AUDIT-20261130-evidence.md",
+        "docs/research/FULL-AUDIT-20261130-history.md",
+        "docs/research/FULL-AUDIT-20261130.md",
+        "docs/research/V0.3.0-状态存储与并发实验.md",
+        "docs/research/V0.3.0-状态管理架构审计.md",
+        "docs/restoration/CAPABILITY_STATUS_AFTER_PR3.yaml",
+        "docs/restoration/M1-source-map.json",
+        "docs/restoration/REFERENCE_REVIEW_CAPABILITIES.yaml",
+        "docs/roadmap/RELEASE_PLAN.md",
+        "docs/roadmap/UIM_ACTION_MATRIX.md",
+        "docs/roadmap/V0.3.0-状态管理实施与验收计划.md",
+        "docs/verification/RECOVERY_TRACEABILITY_2026-12-02.md",
+        "docs/vision/VISION.md",
+        "docs/workflows/CHATGPT_CODEX_HANDOVER.md",
+        "examples/consumers/README.md",
+        "examples/consumers/uim/docs/roadmap/RELEASE_PLAN.md",
+        "examples/consumers/uim/docs/roadmap/UIM_ACTION_MATRIX.md",
+        "examples/consumers/uim/docs/workflows/CHATGPT_CODEX_HANDOVER.md",
+        "examples/consumers/uim/docs/workflows/UIM_MVP_USAGE.md",
+        "examples/consumers/uim/management/tasks/TAKEOVER_AND_BACKLOG.md",
+        "examples/consumers/uim/templates/CHATGPT_PROJECT_INSTRUCTIONS.md",
+        "examples/consumers/uim/templates/UIM_MAEF_REVIEW_CHECKLIST.md",
+        "examples/consumers/uim/templates/UIM_START_PROMPT.md",
+        "management/README.md",
+        "management/releases/README.md",
+        "management/tasks/DEVLOOP-001-实施与验收计划.md",
+        "management/tasks/REFERENCE-REVIEW-001.md",
+        "management/tasks/TAKEOVER_AND_BACKLOG.md",
+        "pyproject.toml",
+        "quality/reports/MAEF-PHASE1/UIM-check-final.json",
+        "quality/reports/MAEF-PHASE1/UIM-check.json",
+        "quality/reports/MAEF-PHASE1/UIM-readonly.md",
+        "quality/reports/MAEF-PHASE1/initial-failure.txt",
+        "quality/reports/MAEF-PHASE1/targeted-tests-final.txt",
+        "quality/reports/MAEF-PHASE1/targeted-tests.txt",
+        "quality/reports/MAEF-PHASE1/verification.json",
+        "quality/reports/MAEF_BACKLOG_VALIDATION_2026-12/README.md",
+        "quality/reports/MAEF_BACKLOG_VALIDATION_2026-12/issue74-probes.jsonl",
+        "quality/reports/MAEF_BACKLOG_VALIDATION_2026-12/recovery-selection.json",
+        "quality/reports/application-first-20261201/smoke.json",
+        "quality/reports/consumer-validation/UIM_PROJECT_KNOWLEDGE_2026-12-02.md",
+        "quality/reports/convergence-001/REVIEW.md",
+        "quality/reports/convergence-001/context-sha256.json",
+        "quality/reports/convergence-001/snapshot.json",
+        "quality/reports/convergence-001/verification.json",
+        "quality/reports/convergence-001/wheel-build.txt",
+        "quality/reports/convergence-001/wheel-check.txt",
+        "quality/reports/convergence-002/README.md",
+        "quality/reports/convergence-002/REVIEW.md",
+        "quality/reports/convergence-002/snapshot.json",
+        "quality/reports/convergence-002/verification.json",
+        "quality/reports/convergence-002/wheel-build.txt",
+        "quality/reports/convergence-002/wheel.json",
+        "quality/reports/full-audit-20261130/REVIEW.md",
+        "quality/reports/full-audit-20261130/SHA256SUMS",
+        "quality/reports/full-audit-20261130/current.json",
+        "quality/reports/full-audit-20261130/document-check-command.txt",
+        "quality/reports/full-audit-20261130/document-check.json",
+        "quality/reports/full-audit-20261130/evidence.json",
+        "quality/reports/full-audit-20261130/git-inventory.json",
+        "quality/reports/full-audit-20261130/history-capabilities.json",
+        "quality/reports/full-audit-20261130/history.json",
+        "quality/reports/full-audit-20261130/maef-pr-snapshot.json",
+        "quality/reports/full-audit-20261130/maintained.exit",
+        "quality/reports/full-audit-20261130/maintained.stderr",
+        "quality/reports/full-audit-20261130/maintained.stdout",
+        "quality/reports/full-audit-20261130/native-sources.json",
+        "quality/reports/full-audit-20261130/skill-sync.json",
+        "quality/reports/full-audit-20261130/uim-pr-2.json",
+        "quality/reports/full-audit-20261130/uim-pr-3.json",
+        "quality/reports/issue-49-efficiency/validation.md",
+        "quality/reports/issue-54-56-57/validation.md",
+        "quality/reports/issue-58-59/validation.md",
+        "quality/reports/issue-60-64/validation.md",
+        "quality/reports/issue-60/validation.md",
+        "quality/reports/issue-65-versioning/validation.md",
+        "quality/reports/issue-66-efficiency/validation.md",
+        "quality/reports/p0-issue-46-48/validation.md",
+        "quality/reports/reference-review-001/README.md",
+        "quality/reports/reference-review-001/REVIEW.md",
+        "quality/reports/reference-review-001/history.json",
+        "quality/reports/reference-review-001/maintained-90d566b.stderr",
+        "quality/reports/reference-review-001/maintained-90d566b.stdout",
+        "quality/reports/reference-review-001/maintained-92e59d2.stderr",
+        "quality/reports/reference-review-001/maintained-92e59d2.stdout",
+        "quality/reports/reference-review-001/maintained-b95ce19.stderr",
+        "quality/reports/reference-review-001/maintained-b95ce19.stdout",
+        "quality/reports/reference-review-001/maintained.stderr",
+        "quality/reports/reference-review-001/maintained.stdout",
+        "quality/reports/reference-review-001/progress-record.json",
+        "quality/reports/reference-review-001/review-fix-final.stderr",
+        "quality/reports/reference-review-001/review-fix-final.stdout",
+        "quality/reports/reference-review-001/review-fix.stderr",
+        "quality/reports/reference-review-001/review-fix.stdout",
+        "quality/reports/reference-review-001/review-metadata-evidence.stderr",
+        "quality/reports/reference-review-001/review-metadata-evidence.stdout",
+        "quality/reports/reference-review-001/specialist-final.stderr",
+        "quality/reports/reference-review-001/specialist-final.stdout",
+        "quality/reports/reference-review-001/specialist-first.stdout",
+        "quality/reports/reference-review-001/specialist-scoped-tmp.stderr",
+        "quality/reports/reference-review-001/specialist-scoped-tmp.stdout",
+        "quality/reports/reference-review-001/specialist.stderr",
+        "quality/reports/reference-review-001/specialist.stdout",
+        "quality/reports/reference-review-001/sync-wheel-b95ce19.json",
+        "quality/reports/reference-review-001/sync-wheel-final.json",
+        "quality/reports/reference-review-001/sync-wheel.json",
+        "quality/reports/reference-review-001/wheel-92e59d2.stderr",
+        "quality/reports/reference-review-001/wheel-92e59d2.stdout",
+        "quality/reports/reference-review-001/wheel-b95ce19-build.stderr",
+        "quality/reports/reference-review-001/wheel-b95ce19-build.stdout",
+        "quality/reports/reference-review-001/wheel-b95ce19-install.stderr",
+        "quality/reports/reference-review-001/wheel-b95ce19-install.stdout",
+        "quality/reports/reference-review-001/wheel-b95ce19.stderr",
+        "quality/reports/reference-review-001/wheel-b95ce19.stdout",
+        "quality/reports/reference-review-001/wheel-build.stderr",
+        "quality/reports/reference-review-001/wheel-build.stdout",
+        "quality/reports/reference-review-001/wheel-cli-help.stdout",
+        "quality/reports/reference-review-001/wheel-final-build.stderr",
+        "quality/reports/reference-review-001/wheel-final-build.stdout",
+        "quality/reports/reference-review-001/wheel-final-install.stderr",
+        "quality/reports/reference-review-001/wheel-final-install.stdout",
+        "quality/reports/reference-review-001/wheel-install.stderr",
+        "quality/reports/reference-review-001/wheel-install.stdout",
+        "quality/reports/requirement-management-20261204/continuous-recording-validation.md",
+        "quality/reports/requirement-management-20261204/new-session-product-context-recovery.md",
+        "quality/reports/requirement-management-20261204/wheel-verification.json",
+        "quality/reports/requirement-management-20261204/worktree-baseline.txt",
+        "quality/reports/requirement-management-20261204/worktree-current.txt",
+        "quality/reports/requirement-management-20261204/worktree-main-9a206b5-path-normalization.txt",
+        "quality/reports/requirement-management-20261204/worktree-main-9a206b5.txt",
+        "quality/reports/requirement-management-20261205/environment.txt",
+        "quality/reports/requirement-management-20261205/fa-t06-closure.md",
+        "quality/reports/requirement-management-20261205/final-validation.txt",
+        "quality/reports/requirement-management-20261205/full-suite-missing-contracts.stdout",
+        "quality/reports/requirement-management-20261205/full-suite.stdout",
+        "quality/reports/requirement-management-20261205/github-integration.json",
+        "quality/reports/requirement-management-20261205/independent-checks.txt",
+        "quality/reports/requirement-management-20261205/independent-github-0.json",
+        "quality/reports/requirement-management-20261205/independent-github-1.json",
+        "quality/reports/requirement-management-20261205/independent-github-2.json",
+        "quality/reports/requirement-management-20261205/independent-recovery.md",
+        "quality/reports/requirement-management-20261205/postcommit-validation.txt",
+        "quality/reports/requirement-management-20261205/pr-review-trigger.md",
+        "quality/reports/requirement-management-20261205/pr40-consumer-neutrality-ci-failure.txt",
+        "quality/reports/requirement-management-20261205/pr40-github-integration.json",
+        "quality/reports/requirement-management-20261205/pr40-local-full.stdout",
+        "quality/reports/requirement-management-20261205/pr40-local-neutrality.stdout",
+        "quality/reports/requirement-management-20261205/progress-suite.stdout",
+        "quality/reports/requirement-management-20261205/recovery-decision-github.json",
+        "quality/reports/requirement-management-20261205/skill-sync.stdout",
+        "quality/reports/requirement-management-20261205/worktree-fixed.stdout",
+        "quality/reports/requirement-management-20261205/worktree-main-baseline.stdout",
+        "quality/reports/v0.3.0-state-audit/bench-results.json",
+        "quality/reports/v0.3.0-state-audit/bench_storage.py",
+        "quality/reports/v0.3.0-state-audit/crash-results.json",
+        "quality/reports/v0.3.0-state-audit/crashcheck.py",
+        "quality/reports/v0.3.0-state-audit/git-boundary-results.json",
+        "quality/reports/v0.3.0-state-audit/git-boundary.py",
+        "quality/reports/v0.3.0-state-audit/imu-r60-replay-summary.json",
+        "quality/reports/v0.3.0-state-audit/independent-review.md",
+        "quality/reports/v0.3.0-state-audit/s0-semantics-r60.json",
+        "quality/reports/v0.3.0-state-audit/validation.md",
+        "scripts/check_traceability.py",
+        "scripts/package_skill_plugin.py",
+        "scripts/verify_environment.py",
+        "scripts/verify_skill_sync.py",
+        "skills/maef-native-development/SKILL.md",
+        "skills/maef-native-development/references/maef-tools.md",
+        "skills/maef-native-development/references/progress.md",
+        "skills/maef-native-development/references/project-bootstrap.md",
+        "skills/maef-native-development/references/startup.md",
+        "skills/maef-native-development/sync.json",
+        "src/maef/__init__.py",
+        "src/maef/candidate_evidence.py",
+        "src/maef/cli.py",
+        "src/maef/deployment.py",
+        "src/maef/deployment_templates/AGENTS.md",
+        "src/maef/deployment_templates/HANDOVER.md",
+        "src/maef/deployment_templates/STATUS.md",
+        "src/maef/deployment_templates/TASK.md",
+        "src/maef/deployment_templates/WORKLOG.md",
+        "src/maef/deployment_templates/maef-coordinator.toml",
+        "src/maef/feedback.py",
+        "src/maef/progress.py",
+        "src/maef/projects.py",
+        "src/maef/requirements.py",
+        "src/maef/tasks.py",
+        "templates/CHATGPT_PROJECT_INSTRUCTIONS.md",
+        "templates/CHAT_ARCHIVE.md",
+        "templates/CODEX_START_PROMPT.md",
+        "templates/UIM_MAEF_REVIEW_CHECKLIST.md",
+        "templates/UIM_START_PROMPT.md",
+        "tests/fixtures/contract_validation/verify_distribution.py",
+        "tests/test_candidate_evidence.py",
+        "tests/test_deployment.py",
+        "tests/test_maef.py",
+        "tests/test_progress.py",
+        "tests/test_skill_plugin_package.py",
+        "tests/test_skill_sync.py",
+        "tests/test_traceability.py",
+        "tools/history/verify.py"
+      ],
+      "matched_inputs": [],
+      "reason": "LEGACY_TASK_HAS_NO_VERIFICATION_INPUTS"
+    },
+    "TASK-MAEF-PHASE1": {
+      "status": "UNKNOWN_NEEDS_REVIEW",
+      "changed_paths": [],
+      "matched_inputs": [],
+      "reason": "GIT_DIFF_UNAVAILABLE"
+    },
+    "TASK-CONSUMER-COMPAT-READONLY": {
+      "status": "UNKNOWN_NEEDS_REVIEW",
+      "changed_paths": [],
+      "matched_inputs": [],
+      "reason": "GIT_DIFF_UNAVAILABLE"
+    }
+  },
+  "task_recovery": {
+    "TASK-PROGRESS-001": {
+      "stage": "DONE",
+      "input_applicability": "UNKNOWN_NEEDS_REVIEW",
+      "required_tests": [
+        {
+          "test_id": "TEST-PROGRESS-6CB",
+          "status": "REQUIRED_UNKNOWN"
+        },
+        {
+          "test_id": "TEST-MAINTAINED-6CB",
+          "status": "REQUIRED_UNKNOWN"
+        }
+      ],
+      "local_status": "LOCAL_EVIDENCE_UNRESOLVED",
+      "blockers": [
+        "REQUIRED_TEST_UNRESOLVED:TEST-MAINTAINED-6CB:REQUIRED_UNKNOWN",
+        "REQUIRED_TEST_UNRESOLVED:TEST-PROGRESS-6CB:REQUIRED_UNKNOWN",
+        "VERIFICATION_INPUTS_UNKNOWN"
+      ],
+      "authority_note": "Informational recovery assessment only; does not grant execution or acceptance authority."
+    },
+    "TASK-REFERENCE-001": {
+      "stage": "DONE",
+      "input_applicability": "UNKNOWN_NEEDS_REVIEW",
+      "required_tests": [
+        {
+          "test_id": "TEST-REFERENCE-B95",
+          "status": "REQUIRED_UNKNOWN"
+        },
+        {
+          "test_id": "TEST-MAINTAINED-B95",
+          "status": "REQUIRED_UNKNOWN"
+        }
+      ],
+      "local_status": "LOCAL_EVIDENCE_UNRESOLVED",
+      "blockers": [
+        "REQUIRED_TEST_UNRESOLVED:TEST-MAINTAINED-B95:REQUIRED_UNKNOWN",
+        "REQUIRED_TEST_UNRESOLVED:TEST-REFERENCE-B95:REQUIRED_UNKNOWN",
+        "VERIFICATION_INPUTS_UNKNOWN"
+      ],
+      "authority_note": "Informational recovery assessment only; does not grant execution or acceptance authority."
+    },
+    "TASK-MAEF-PHASE1": {
+      "stage": "DONE",
+      "input_applicability": "UNKNOWN_NEEDS_REVIEW",
+      "required_tests": [
+        {
+          "test_id": "TEST-MAEF-PHASE1-FINAL",
+          "status": "REQUIRED_UNKNOWN"
+        }
+      ],
+      "local_status": "LOCAL_EVIDENCE_UNRESOLVED",
+      "blockers": [
+        "REQUIRED_TEST_UNRESOLVED:TEST-MAEF-PHASE1-FINAL:REQUIRED_UNKNOWN",
+        "VERIFICATION_INPUTS_UNKNOWN"
+      ],
+      "authority_note": "Informational recovery assessment only; does not grant execution or acceptance authority."
+    },
+    "TASK-CONSUMER-COMPAT-READONLY": {
+      "stage": "DONE",
+      "input_applicability": "UNKNOWN_NEEDS_REVIEW",
+      "required_tests": [
+        {
+          "test_id": "TEST-CONSUMER-COMPAT-FINAL",
+          "status": "REQUIRED_UNKNOWN"
+        }
+      ],
+      "local_status": "LOCAL_EVIDENCE_UNRESOLVED",
+      "blockers": [
+        "DEPENDENCY_EVIDENCE_UNRESOLVED:TASK-MAEF-PHASE1",
+        "REQUIRED_TEST_UNRESOLVED:TEST-CONSUMER-COMPAT-FINAL:REQUIRED_UNKNOWN",
+        "VERIFICATION_INPUTS_UNKNOWN"
+      ],
+      "authority_note": "Informational recovery assessment only; does not grant execution or acceptance authority."
+    }
+  },
+  "unknown_tasks": [
+    "TASK-CONSUMER-COMPAT-READONLY",
+    "TASK-MAEF-PHASE1",
+    "TASK-PROGRESS-001",
+    "TASK-REFERENCE-001"
+  ],
+  "test_results": {
+    "TEST-PROGRESS-6CB": "PASS",
+    "TEST-MAINTAINED-6CB": "PASS",
+    "TEST-REFERENCE-B95": "PASS",
+    "TEST-MAINTAINED-B95": "PASS",
+    "TEST-MAEF-PHASE1-CONSUMER-NEUTRALITY": "FAIL",
+    "TEST-MAEF-PHASE1": "PASS",
+    "TEST-CONSUMER-COMPAT-READONLY": "PASS",
+    "TEST-MAEF-PHASE1-FINAL": "PASS",
+    "TEST-CONSUMER-COMPAT-FINAL": "PASS"
+  },
+  "test_evidence": [
+    {
+      "test_id": "TEST-PROGRESS-6CB",
+      "task_ids": [
+        "TASK-PROGRESS-001"
+      ],
+      "result": "PASS",
+      "commit": "6cb4144dbec6d1731aa9ae7c920e53c8cf7c4e41",
+      "artifact": {
+        "path": "quality/reports/PROGRESS-001/progress-6cb4144.stderr",
+        "sha256": "202862f0ea38f1826ec4fcd6da83b35304649445229642eec6215ba959be23d9"
+      },
+      "matches_implementation": true,
+      "task_comparisons": [
+        {
+          "task_id": "TASK-PROGRESS-001",
+          "implementation_commit": "6cb4144dbec6d1731aa9ae7c920e53c8cf7c4e41",
+          "matches": true
+        }
+      ],
+      "required_by": [
+        "TASK-PROGRESS-001"
+      ],
+      "applicability_status": "UNKNOWN_NEEDS_REVIEW",
+      "evidence_status": "REQUIRED_UNKNOWN",
+      "superseded_by": {}
+    },
+    {
+      "test_id": "TEST-MAINTAINED-6CB",
+      "task_ids": [
+        "TASK-PROGRESS-001"
+      ],
+      "result": "PASS",
+      "commit": "6cb4144dbec6d1731aa9ae7c920e53c8cf7c4e41",
+      "artifact": {
+        "path": "quality/reports/PROGRESS-001/maintained-6cb4144.stdout",
+        "sha256": "4da13aa0230b4a890cbdb2fdda0142b1c342ecc895c85080d4600dcafff76775"
+      },
+      "matches_implementation": true,
+      "task_comparisons": [
+        {
+          "task_id": "TASK-PROGRESS-001",
+          "implementation_commit": "6cb4144dbec6d1731aa9ae7c920e53c8cf7c4e41",
+          "matches": true
+        }
+      ],
+      "required_by": [
+        "TASK-PROGRESS-001"
+      ],
+      "applicability_status": "UNKNOWN_NEEDS_REVIEW",
+      "evidence_status": "REQUIRED_UNKNOWN",
+      "superseded_by": {}
+    },
+    {
+      "test_id": "TEST-REFERENCE-B95",
+      "task_ids": [
+        "TASK-REFERENCE-001"
+      ],
+      "result": "PASS",
+      "commit": "b95ce195d727c62048911727793842c11ea127fd",
+      "artifact": {
+        "path": "quality/reports/reference-review-001/review-metadata-evidence.stdout",
+        "sha256": "44b51cf9168ec987795565760b7b972e5ee1556d10c5bfa91e3339de830ae247"
+      },
+      "matches_implementation": true,
+      "task_comparisons": [
+        {
+          "task_id": "TASK-REFERENCE-001",
+          "implementation_commit": "b95ce195d727c62048911727793842c11ea127fd",
+          "matches": true
+        }
+      ],
+      "required_by": [
+        "TASK-REFERENCE-001"
+      ],
+      "applicability_status": "UNKNOWN_NEEDS_REVIEW",
+      "evidence_status": "REQUIRED_UNKNOWN",
+      "superseded_by": {}
+    },
+    {
+      "test_id": "TEST-MAINTAINED-B95",
+      "task_ids": [
+        "TASK-REFERENCE-001"
+      ],
+      "result": "PASS",
+      "commit": "b95ce195d727c62048911727793842c11ea127fd",
+      "artifact": {
+        "path": "quality/reports/reference-review-001/maintained-b95ce19.stdout",
+        "sha256": "6c2c68cccc1e214a1ae4efc72188028fe72be62024680c38df1df8684b9aa398"
+      },
+      "matches_implementation": true,
+      "task_comparisons": [
+        {
+          "task_id": "TASK-REFERENCE-001",
+          "implementation_commit": "b95ce195d727c62048911727793842c11ea127fd",
+          "matches": true
+        }
+      ],
+      "required_by": [
+        "TASK-REFERENCE-001"
+      ],
+      "applicability_status": "UNKNOWN_NEEDS_REVIEW",
+      "evidence_status": "REQUIRED_UNKNOWN",
+      "superseded_by": {}
+    },
+    {
+      "test_id": "TEST-MAEF-PHASE1-CONSUMER-NEUTRALITY",
+      "task_ids": [
+        "TASK-MAEF-PHASE1"
+      ],
+      "result": "FAIL",
+      "commit": "928af9e0d602a676e9144b2241a1127ca0ca9d57",
+      "artifact": {
+        "path": "quality/reports/MAEF-PHASE1/initial-failure.txt",
+        "sha256": "8e658f662c0f489d77a9fa989c78984c72d23536b4eed55343fe15d9a5cc2b55"
+      },
+      "matches_implementation": false,
+      "task_comparisons": [
+        {
+          "task_id": "TASK-MAEF-PHASE1",
+          "implementation_commit": "865e79a51522a69b976938bd199e9157a1c3b56b",
+          "matches": false
+        }
+      ],
+      "required_by": [],
+      "applicability_status": "STALE",
+      "evidence_status": "HISTORICAL_STALE",
+      "superseded_by": {}
+    },
+    {
+      "test_id": "TEST-MAEF-PHASE1",
+      "task_ids": [
+        "TASK-MAEF-PHASE1"
+      ],
+      "result": "PASS",
+      "commit": "ccd649d02f7fe59fbffa3f28f26d9aadb04c14ff",
+      "artifact": {
+        "path": "quality/reports/MAEF-PHASE1/targeted-tests.txt",
+        "sha256": "85ec7e2ba014479adee841973547f45d0405828b650c15907a2602c41d249b69"
+      },
+      "matches_implementation": false,
+      "task_comparisons": [
+        {
+          "task_id": "TASK-MAEF-PHASE1",
+          "implementation_commit": "865e79a51522a69b976938bd199e9157a1c3b56b",
+          "matches": false
+        }
+      ],
+      "required_by": [],
+      "applicability_status": "STALE",
+      "evidence_status": "HISTORICAL_STALE",
+      "superseded_by": {}
+    },
+    {
+      "test_id": "TEST-CONSUMER-COMPAT-READONLY",
+      "task_ids": [
+        "TASK-CONSUMER-COMPAT-READONLY"
+      ],
+      "result": "PASS",
+      "commit": "ccd649d02f7fe59fbffa3f28f26d9aadb04c14ff",
+      "artifact": {
+        "path": "quality/reports/MAEF-PHASE1/UIM-check.json",
+        "sha256": "b4064cfe6197d9bd4379318acd7f16de5a9f057376f01472b8b130a14358996d"
+      },
+      "matches_implementation": false,
+      "task_comparisons": [
+        {
+          "task_id": "TASK-CONSUMER-COMPAT-READONLY",
+          "implementation_commit": "865e79a51522a69b976938bd199e9157a1c3b56b",
+          "matches": false
+        }
+      ],
+      "required_by": [],
+      "applicability_status": "STALE",
+      "evidence_status": "HISTORICAL_STALE",
+      "superseded_by": {}
+    },
+    {
+      "test_id": "TEST-MAEF-PHASE1-FINAL",
+      "task_ids": [
+        "TASK-MAEF-PHASE1"
+      ],
+      "result": "PASS",
+      "commit": "865e79a51522a69b976938bd199e9157a1c3b56b",
+      "artifact": {
+        "path": "quality/reports/MAEF-PHASE1/targeted-tests-final.txt",
+        "sha256": "532e46656ca434338f0aff1d5d50a75a4ec7e7f21c5497ba1470b740be5f58b0"
+      },
+      "matches_implementation": true,
+      "task_comparisons": [
+        {
+          "task_id": "TASK-MAEF-PHASE1",
+          "implementation_commit": "865e79a51522a69b976938bd199e9157a1c3b56b",
+          "matches": true
+        }
+      ],
+      "required_by": [
+        "TASK-MAEF-PHASE1"
+      ],
+      "applicability_status": "UNKNOWN_NEEDS_REVIEW",
+      "evidence_status": "REQUIRED_UNKNOWN",
+      "superseded_by": {}
+    },
+    {
+      "test_id": "TEST-CONSUMER-COMPAT-FINAL",
+      "task_ids": [
+        "TASK-CONSUMER-COMPAT-READONLY"
+      ],
+      "result": "PASS",
+      "commit": "865e79a51522a69b976938bd199e9157a1c3b56b",
+      "artifact": {
+        "path": "quality/reports/MAEF-PHASE1/UIM-check-final.json",
+        "sha256": "8f52a8bc35ff91ebcf4bb8722d722b43eb30baa8e597180b8b512afefb3e7a46"
+      },
+      "matches_implementation": true,
+      "task_comparisons": [
+        {
+          "task_id": "TASK-CONSUMER-COMPAT-READONLY",
+          "implementation_commit": "865e79a51522a69b976938bd199e9157a1c3b56b",
+          "matches": true
+        }
+      ],
+      "required_by": [
+        "TASK-CONSUMER-COMPAT-READONLY"
+      ],
+      "applicability_status": "UNKNOWN_NEEDS_REVIEW",
+      "evidence_status": "REQUIRED_UNKNOWN",
+      "superseded_by": {}
+    }
+  ],
+  "stale_tests": [
+    "TEST-CONSUMER-COMPAT-READONLY",
+    "TEST-MAEF-PHASE1",
+    "TEST-MAEF-PHASE1-CONSUMER-NEUTRALITY"
+  ],
+  "unknown_tests": [
+    "TEST-CONSUMER-COMPAT-FINAL",
+    "TEST-MAEF-PHASE1-FINAL",
+    "TEST-MAINTAINED-6CB",
+    "TEST-MAINTAINED-B95",
+    "TEST-PROGRESS-6CB",
+    "TEST-REFERENCE-B95"
+  ],
+  "failed_tests": [
+    "TEST-MAEF-PHASE1-CONSUMER-NEUTRALITY"
+  ],
+  "unresolved_tests": [
+    "TEST-CONSUMER-COMPAT-READONLY",
+    "TEST-MAEF-PHASE1",
+    "TEST-MAEF-PHASE1-CONSUMER-NEUTRALITY"
+  ],
+  "stale_tasks": [],
+  "dirty_paths": [],
+  "issues": [
+    "TASK-MAEF-PHASE1: commit object unavailable",
+    "TASK-CONSUMER-COMPAT-READONLY: commit object unavailable",
+    "TEST-MAEF-PHASE1-CONSUMER-NEUTRALITY: commit object unavailable",
+    "TEST-MAEF-PHASE1: commit object unavailable",
+    "TEST-CONSUMER-COMPAT-READONLY: commit object unavailable",
+    "TEST-MAEF-PHASE1-FINAL: commit object unavailable",
+    "TEST-CONSUMER-COMPAT-FINAL: commit object unavailable",
+    "checkpoint: commit object unavailable"
+  ],
+  "progress_ledger": {
+    "available": true,
+    "status": "INVALID",
+    "path": ".maef/progress.json",
+    "revision": 11,
+    "schema_version": 1
+  },
+  "actual_development": {
+    "current_branch": "codex/issue-58-auth-lifecycle-validation",
+    "head": "16c30ba06eaa52a9b589fbda7a1ae3bbfcc7c125",
+    "dirty_paths": [],
+    "worktrees": [
+      {
+        "path": "/private/tmp/maef-backlog-validation-202612",
+        "HEAD": "16c30ba06eaa52a9b589fbda7a1ae3bbfcc7c125",
+        "branch": "codex/issue-58-auth-lifecycle-validation",
+        "dirty_paths": [],
+        "status": "CLEAN"
+      },
+      {
+        "path": "/private/tmp/maef-backlog-main-postmerge",
+        "HEAD": "16c30ba06eaa52a9b589fbda7a1ae3bbfcc7c125",
+        "detached": true,
+        "branch": null,
+        "dirty_paths": [],
+        "status": "CLEAN"
+      }
+    ],
+    "candidate_branches": [
+      "origin/review/hist-001-reuse-migration",
+      "origin/review/hist-002-asset-recovery"
+    ],
+    "local_branch_count": 3,
+    "worktree_paths": [
+      "/private/tmp/maef-backlog-main-postmerge",
+      "/private/tmp/maef-backlog-validation-202612"
+    ]
+  },
+  "remote_sync": {
+    "query_status": "NOT_REQUESTED",
+    "live_remote_refs_checked": false,
+    "other_device_results": "UNKNOWN",
+    "ref_query": {
+      "status": "NOT_REQUESTED",
+      "remotes": []
+    },
+    "pull_request_query": {
+      "requested": false,
+      "status": "NOT_REQUESTED",
+      "repository": null
+    },
+    "pull_requests": [],
+    "branch_sync": [
+      {
+        "name": "codex/backlog-validation-202612",
+        "upstream": "origin/codex/backlog-validation-202612",
+        "sync_state": "MATCHES_CACHED_UPSTREAM",
+        "ahead_of_cached_upstream": 0,
+        "behind_cached_upstream": 0
+      },
+      {
+        "name": "codex/issue-58-auth-lifecycle-validation",
+        "upstream": "origin/main",
+        "sync_state": "MATCHES_CACHED_UPSTREAM",
+        "ahead_of_cached_upstream": 0,
+        "behind_cached_upstream": 0
+      },
+      {
+        "name": "main",
+        "upstream": "origin/main",
+        "sync_state": "BEHIND_CACHED_UPSTREAM",
+        "ahead_of_cached_upstream": 0,
+        "behind_cached_upstream": 5
+      },
+      {
+        "name": "origin",
+        "upstream": null,
+        "sync_state": "CACHED_REMOTE_TRACKING_REF",
+        "ahead_of_cached_upstream": null,
+        "behind_cached_upstream": null
+      },
+      {
+        "name": "origin/codex/audit-v03-state-architecture",
+        "upstream": null,
+        "sync_state": "CACHED_REMOTE_TRACKING_REF",
+        "ahead_of_cached_upstream": null,
+        "behind_cached_upstream": null
+      },
+      {
+        "name": "origin/codex/backlog-validation-202612",
+        "upstream": null,
+        "sync_state": "CACHED_REMOTE_TRACKING_REF",
+        "ahead_of_cached_upstream": null,
+        "behind_cached_upstream": null
+      },
+      {
+        "name": "origin/codex/feature/58-59-requirement-delivery",
+        "upstream": null,
+        "sync_state": "CACHED_REMOTE_TRACKING_REF",
+        "ahead_of_cached_upstream": null,
+        "behind_cached_upstream": null
+      },
+      {
+        "name": "origin/codex/feature/60-64-current-state-ledger",
+        "upstream": null,
+        "sync_state": "CACHED_REMOTE_TRACKING_REF",
+        "ahead_of_cached_upstream": null,
+        "behind_cached_upstream": null
+      },
+      {
+        "name": "origin/codex/feature/60-progress-summary",
+        "upstream": null,
+        "sync_state": "CACHED_REMOTE_TRACKING_REF",
+        "ahead_of_cached_upstream": null,
+        "behind_cached_upstream": null
+      },
+      {
+        "name": "origin/codex/feature/65-version-0.2.0",
+        "upstream": null,
+        "sync_state": "CACHED_REMOTE_TRACKING_REF",
+        "ahead_of_cached_upstream": null,
+        "behind_cached_upstream": null
+      },
+      {
+        "name": "origin/codex/feature/66-verifying-issue-state",
+        "upstream": null,
+        "sync_state": "CACHED_REMOTE_TRACKING_REF",
+        "ahead_of_cached_upstream": null,
+        "behind_cached_upstream": null
+      },
+      {
+        "name": "origin/codex/feature/71-issue-efficiency",
+        "upstream": null,
+        "sync_state": "CACHED_REMOTE_TRACKING_REF",
+        "ahead_of_cached_upstream": null,
+        "behind_cached_upstream": null
+      },
+      {
+        "name": "origin/codex/feature/v03-final-delivery",
+        "upstream": null,
+        "sync_state": "CACHED_REMOTE_TRACKING_REF",
+        "ahead_of_cached_upstream": null,
+        "behind_cached_upstream": null
+      },
+      {
+        "name": "origin/codex/feature/v03-state-semantics",
+        "upstream": null,
+        "sync_state": "CACHED_REMOTE_TRACKING_REF",
+        "ahead_of_cached_upstream": null,
+        "behind_cached_upstream": null
+      },
+      {
+        "name": "origin/codex/feature/v03-task-local-state",
+        "upstream": null,
+        "sync_state": "CACHED_REMOTE_TRACKING_REF",
+        "ahead_of_cached_upstream": null,
+        "behind_cached_upstream": null
+      },
+      {
+        "name": "origin/codex/fix/v03-test-worktree-initialization",
+        "upstream": null,
+        "sync_state": "CACHED_REMOTE_TRACKING_REF",
+        "ahead_of_cached_upstream": null,
+        "behind_cached_upstream": null
+      },
+      {
+        "name": "origin/codex/issue-49-ci-review-efficiency",
+        "upstream": null,
+        "sync_state": "CACHED_REMOTE_TRACKING_REF",
+        "ahead_of_cached_upstream": null,
+        "behind_cached_upstream": null
+      },
+      {
+        "name": "origin/codex/issue-81-distribution-audit",
+        "upstream": null,
+        "sync_state": "CACHED_REMOTE_TRACKING_REF",
+        "ahead_of_cached_upstream": null,
+        "behind_cached_upstream": null
+      },
+      {
+        "name": "origin/feature/m1-deployment-handover",
+        "upstream": null,
+        "sync_state": "CACHED_REMOTE_TRACKING_REF",
+        "ahead_of_cached_upstream": null,
+        "behind_cached_upstream": null
+      },
+      {
+        "name": "origin/feature/project-scope-audit",
+        "upstream": null,
+        "sync_state": "CACHED_REMOTE_TRACKING_REF",
+        "ahead_of_cached_upstream": null,
+        "behind_cached_upstream": null
+      },
+      {
+        "name": "origin/feature/reference-contract-validation",
+        "upstream": null,
+        "sync_state": "CACHED_REMOTE_TRACKING_REF",
+        "ahead_of_cached_upstream": null,
+        "behind_cached_upstream": null
+      },
+      {
+        "name": "origin/integration/hist-002-batch1",
+        "upstream": null,
+        "sync_state": "CACHED_REMOTE_TRACKING_REF",
+        "ahead_of_cached_upstream": null,
+        "behind_cached_upstream": null
+      },
+      {
+        "name": "origin/main",
+        "upstream": null,
+        "sync_state": "CACHED_REMOTE_TRACKING_REF",
+        "ahead_of_cached_upstream": null,
+        "behind_cached_upstream": null
+      },
+      {
+        "name": "origin/review/hist-001-reuse-migration",
+        "upstream": null,
+        "sync_state": "CACHED_REMOTE_TRACKING_REF",
+        "ahead_of_cached_upstream": null,
+        "behind_cached_upstream": null
+      },
+      {
+        "name": "origin/review/hist-002-asset-recovery",
+        "upstream": null,
+        "sync_state": "CACHED_REMOTE_TRACKING_REF",
+        "ahead_of_cached_upstream": null,
+        "behind_cached_upstream": null
+      },
+      {
+        "name": "origin/takeover/project-sidecar-20261129",
+        "upstream": null,
+        "sync_state": "CACHED_REMOTE_TRACKING_REF",
+        "ahead_of_cached_upstream": null,
+        "behind_cached_upstream": null
+      }
+    ]
+  },
+  "mainline_integration": {
+    "references": {
+      "preferred": "main",
+      "compared": [
+        "main",
+        "origin/main"
+      ],
+      "commits": {
+        "main": "3fbfdb5d886ff7e814f0c698c700e564f563e733",
+        "origin/main": "16c30ba06eaa52a9b589fbda7a1ae3bbfcc7c125"
+      }
+    },
+    "commits_since_current_head": [
+      {
+        "reference": "main",
+        "commits_ahead_of_current_head": 0,
+        "recent_commits_not_in_current_head": [],
+        "truncated": false
+      },
+      {
+        "reference": "origin/main",
+        "commits_ahead_of_current_head": 0,
+        "recent_commits_not_in_current_head": [],
+        "truncated": false
+      }
+    ],
+    "reference_freshness": "See remote_sync.ref_query and tracking_refs; comparisons use recorded commit IDs."
+  },
+  "handover": {
+    "latest": {
+      "path": "HANDOVER.md",
+      "commit": null,
+      "modified_at": "2026-12-06T10:12:34+00:00",
+      "selection": "EXPLICIT_CURRENT",
+      "section": "最新交接（2026-12-06：MAEF Backlog #74/#58/#59/#71 统一验证）",
+      "section_date": "2026-12-06"
+    },
+    "consistency": {
+      "status": "DISCREPANCIES_NEED_REVIEW",
+      "conflicts": [
+        {
+          "kind": "COMMIT_NOT_FOUND_LOCALLY",
+          "value": "12d473bea9c6ac7598e4fae0e3ec3e4900304522",
+          "interpretation": "Could be an unfetched or other-device commit; do not infer that work was not done."
+        }
+      ],
+      "historical_conflicts": [],
+      "stale_current_summaries": []
+    },
+    "authorization_refs": [
+      {
+        "change_id": "CHG-PROGRESS-001",
+        "status": "AUTHORIZED",
+        "authenticated": false
+      },
+      {
+        "change_id": "CHG-REFERENCE-001",
+        "status": "AUTHORIZED",
+        "authenticated": false
+      },
+      {
+        "change_id": "CHG-MAEF-PHASE1",
+        "status": "AUTHORIZED",
+        "authenticated": false
+      }
+    ],
+    "formal_acceptance_references": [
+      "PROJECT_STATUS.md"
+    ]
+  },
+  "historical_evidence": {
+    "status": "NOT_REQUESTED",
+    "snapshot_sha": "16c30ba06eaa52a9b589fbda7a1ae3bbfcc7c125",
+    "current_run": "NOT_RUN",
+    "formal_acceptance": "UNKNOWN_NOT_INFERRED",
+    "issues": []
+  },
+  "actual_development_progress": [
+    {
+      "name": "origin/review/hist-001-reuse-migration",
+      "commit": "3a7662abf17d6060a03a0462a18547914040c31c",
+      "upstream": null,
+      "sync_state": "CACHED_REMOTE_TRACKING_REF",
+      "commits_not_in_mainline_ref": 3,
+      "integration_state": "INTEGRATION_NOT_CONFIRMED",
+      "pull_requests": []
+    },
+    {
+      "name": "origin/review/hist-002-asset-recovery",
+      "commit": "00241c99061d1efe5c90cb5396d8d0b5d6d34ed9",
+      "upstream": null,
+      "sync_state": "CACHED_REMOTE_TRACKING_REF",
+      "commits_not_in_mainline_ref": 4,
+      "integration_state": "INTEGRATION_NOT_CONFIRMED",
+      "pull_requests": []
+    }
+  ],
+  "formal_acceptance": {
+    "status": "UNKNOWN_NOT_INFERRED",
+    "references": [
+      "PROJECT_STATUS.md"
+    ]
+  },
+  "warnings": [
+    "PR state was not queried; local remote-tracking refs are a cached snapshot.",
+    "Branches and worktrees on other devices cannot be discovered from this repository.",
+    "Formal acceptance is project-specific and is not inferred from commits, tests, sync, or ledger status."
+  ],
+  "revalidation_required": true,
+  "ready_to_resume": false,
+  "next_action": "Skill规则、任务闭环及只读兼容核对已在本地完成；推送PR后核实最新CI与必要评审，再按既有授权集成",
+  "notice": "Coordination records only; no authenticated approval, test execution, task lease or formal acceptance.",
+  "omitted_detail_sections": [
+    "historical_evidence.entries",
+    "remote_sync.pr_commit_history",
+    "remote_sync.tracking_refs",
+    "remote_sync.live_refs",
+    "remote_sync.full pull request records and check annotations",
+    "remote_sync.full branch comparisons",
+    "mainline_integration.branches",
+    "handover.source document contents",
+    "handover.project_status_sources",
+    "test command and raw artifact contents"
+  ]
+}

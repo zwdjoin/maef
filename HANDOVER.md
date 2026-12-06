@@ -1,5 +1,16 @@
-## 最新交接（2026-12-06：MAEF Backlog #74/#58/#59/#71 统一验证）
+## 最新交接（2026-12-06：Issue #58 授权生命周期专项验证）
 <!-- maef:current -->
+
+- 恢复基线：MAEF `0.3.2`，远端 main 与当前分支起点 `16c30ba06eaa52a9b589fbda7a1ae3bbfcc7c125`；隔离分支 `codex/issue-58-auth-lifecycle-validation`。报告和证据目录见 `docs/reports/ISSUE_58_AUTH_LIFECYCLE_2026-12.md`、`quality/reports/issue-58-auth-lifecycle/`。
+- 授权来源：当前用户消息仅授权 Issue #58 授权生命周期验证；历史批次授权/边界见 GitHub #58 评论 [7433382088](https://github.com/zwdjoin/maef/issues/58#issuecomment-7433382088) 与 [7433677583](https://github.com/zwdjoin/maef/issues/58#issuecomment-7433677583)。未授权修改消费项目、正式账本、需求批准/验收或关闭 Issue。
+- 本轮结果：规则明确区分需求批准、实施授权、任务执行、集成、正式验收；恢复规则要求核验当前授权。运行时只输出未认证授权引用，不强制撤销/到期/范围检查。A–F合成规则判断与G独立 Codex 子 Agent 的合成恢复结果均不能证明真实授权的强制执行。#58 验收未全满足，应开放。
+- 验证：`tests/test_progress.py` 85 passed、14 subtests，34.77s；`maef progress recover --project . --summary` exit 1 / `NEEDS_REVALIDATION`，原因是历史 Git 对象缺失；精确命令、SHA、JSON和解释见报告。恢复失败不等于授权无效或正式验收状态。
+- 独立只读评审针对基线与本轮差异完成，无阻断；已按意见将验收结论表述为“证据不足”，避免把未验证场景写成已证明失败。
+- GitHub 实时核对：Issue 正文/标签仍写 `OPEN / VERIFYING`，最新评论要求 `OPEN / blocked`；未作写入。PR #62 merge commit `0657ca77dec973e3c08b3a55f796fdde02eda157`，head `ff781f55ea9201edaad816ff06945a85bb1f1457` 已在 main 历史。
+- 新会话/后续 #59：可复用 G 场景做法——全新上下文只给项目入口、有效授权原文/可定位引用、项目任务/证据和撤销/期限权威来源；先判断需求批准、执行授权、实现、集成、验收各自状态，再报告剩余可执行范围。来源或实时状态不可读时标 UNKNOWN 并停止受影响写入。此次仅是 MAEF 合成 fixture，不是 IMU 实验。
+- 下一步：先取得授权权威来源和适用期限/撤销渠道，再执行真实隔离生命周期验证；若要求 CLI/工具层拦截，需另行批准契约和实现范围。在此之前不关闭 #58、不实施授权引擎、不更改消费项目。
+
+## 历史交接（2026-12-06：MAEF Backlog #74/#58/#59/#71 统一验证）
 
 - 工作目录：本机临时克隆（具体路径不作为持久入口）；分支 `codex/backlog-validation-202612`；起点 MAEF main `3fbfdb5d886ff7e814f0c698c700e564f563e733`、基线版本0.3.1；为满足含文件变更PR的补丁版本规则，本分支候选版本同步至0.3.2（无运行时行为改变）。这是因原工作区 `.git` 只读而建立的临时共享克隆；原 MAEF 工作区保持干净 main。
 - 初始审查基线：`a8d507302800689b035e33b24efce3ef3d316901`，已推送到该分支并由独立评审者检查；初评发现需修订项。当前正在同一分支按评审结果补充证据和修正恢复入口；以 Git 实时分支状态确认最新 SHA、推送及 PR。

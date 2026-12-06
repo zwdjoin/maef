@@ -1,4 +1,15 @@
-## 当前状态（2026-12-06：Backlog #74/#58/#59/#71 统一验证报告初评有发现，修订后复评待完成）
+## 当前状态（2026-12-06：Issue #58 授权生命周期专项验证）
+<!-- maef:current -->
+
+- 验证基线为 MAEF 0.3.2 / main `16c30ba06eaa52a9b589fbda7a1ae3bbfcc7c125`；隔离分支 `codex/issue-58-auth-lifecycle-validation`。本轮只验证规则和进度恢复，没有修改运行代码、MAEF/消费项目正式账本、Issue 状态或验收结论。
+- Skill 已分离需求批准、实施授权、执行、集成与验收，并规定有效授权在明确范围内可跨同批任务继承、撤销/失效/冲突时停止。核心 progress CLI 仅展示 `AUTHORIZED` 来源引用且明确 `authenticated:false`，不执行授权撤销、到期或范围扩展判定。
+- 新报告：`docs/reports/ISSUE_58_AUTH_LIFECYCLE_2026-12.md`；命令及恢复 JSON、合成夹具、A–F规则评估和G独立上下文结果：`quality/reports/issue-58-auth-lifecycle/`。A–F仅为规则/合成解读；G为无父聊天上下文的独立 Codex 子 Agent 对合成记录恢复，未验证真实用户授权或 Desktop/ChatGPT 宿主。
+- `tests/test_progress.py`：85 passed、14 subtests，34.77s；不覆盖授权生命周期。`maef progress recover --project . --summary` 在本基线退出1 / `NEEDS_REVALIDATION`，原因是历史提交对象缺失，且授权引用仍标为未认证；不作为授权通过/失败判定。
+- 独立只读评审针对基线及本轮差异完成，无阻断；已按建议修正文案，明确是验收证据不足，未把未验证说成已证明失败。
+- Issue #58 实时状态：正文及标签写 OPEN/VERIFYING，但最新评论要求 OPEN/blocked；本轮未改动，保留不一致。撤销/到期/冲突的真实事件执行、新宿主恢复、GitHub离线故障及多设备并发仍未验证；不满足关闭条件。
+- 下一步：若要完成 #58，需用项目权威渠道提供可核验授权原文、范围、期限及撤销机制，执行真实隔离授权/恢复场景；若验收要求工具级强制拦截，先另行批准最小公共契约/机制。#59 可复用独立上下文只读恢复流程，但消费项目的真实任务授权另行核验。
+
+## 历史状态（2026-12-06：Backlog #74/#58/#59/#71 统一验证报告初评有发现，已完成其报告集成）
 <!-- maef:current -->
 
 - 验证代码基线：MAEF 0.3.1，PR候选版本按规则同步为0.3.2（元数据变更），GitHub main `3fbfdb5d886ff7e814f0c698c700e564f563e733`；源工作区保持干净。本轮所有持久化文档在临时验证分支 `codex/backlog-validation-202612`（`temporary clone path (host-local)`），基于该 main。
