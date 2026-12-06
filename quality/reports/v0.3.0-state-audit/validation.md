@@ -57,3 +57,22 @@ python3 quality/reports/v0.3.0-state-audit/git-boundary.py
 ## 本轮记录解释
 
 这是审计文档和隔离实验的交付，不是 v0.3.0 实施、生产批准、迁移授权或 IMU 验收。`ADR-STATE-003` 保持 `PROPOSED`，待用户决定。
+
+## S0 状态语义解耦验证（2026-12-06）
+
+- 实施提交：`eb7986be0af4a0b2fa06bf2e250ac93381f0cab9`，分支 `codex/feature/v03-state-semantics`，目标基线 `3d0a56bbb3f0f519ce46c24d270deab24f194f35`，MAEF版本0.2.5。
+- 定向回归：`PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src .venv/bin/python -m pytest -q tests/test_progress.py tests/test_maef.py`，退出码0，92 passed、14 subtests passed（35.82秒）。覆盖任务阶段与失败/未运行测试分离、SHA匹配与证据适用性分离、`allowed_paths`与验证输入分离、legacy缺少输入时未知、summary完整性和只读边界。
+- Skill/契约同步：`.venv/bin/python scripts/verify_skill_sync.py` 退出0；`git diff --check` 退出0。
+- 版本转换：`.venv/bin/python scripts/verify_skill_sync.py --check-version-transition --base-ref origin/main --head-ref HEAD` 退出0；0.2.4→0.2.5，恰好递增一个补丁版本。
+- Wheel：`pip wheel --no-deps --no-build-isolation .` 实际构建 `maef_core-0.2.5-py3-none-any.whl`，SHA-256 `03798e87bf02c3d15deb1123052fed1cf8d1db8f0f4fd91bc5d23b6e8f7a7709`。源码外 `verify_skill_sync.py --wheel` 通过；Python 3.11.17隔离环境安装后 `python -m maef --version` 输出`maef 0.2.5`。
+- 环境尝试记录：首次使用系统默认Python 3.9.6安装wheel，退出码1（包要求Python≥3.11）；改用已存在的Python 3.11.17后安装和验证通过。首次直接执行非可执行的同步脚本退出126，改用`.venv/bin/python scripts/verify_skill_sync.py`后运行；代码/契约变更期间一次同步检查因清单摘要尚未刷新退出1，最终显式刷新清单并复查通过。上述是验证命令/环境修正，不是产品测试失败，也没有跳过检查。
+- 真实账本只读重放：使用已有完整临时克隆`/private/tmp/imu-v03-r60-full`（源提交`2b5a9565c94c3ecb8050c09bd13491825f1929ad`，revision 60，账本SHA-256 `b527c716e93cd0f163d4bfd62f38f11a636260cc3899433560658a0fd1005485`），通过已安装的0.2.5 wheel执行：
+
+  ```bash
+  python -m maef progress check --project /private/tmp/imu-v03-r60-full
+  python -m maef progress recover --project /private/tmp/imu-v03-r60-full --summary
+  ```
+
+  第一条退出0 / `VALID`；第二条退出1 / `NEEDS_REVALIDATION`。24项任务中23项为`UNKNOWN_NEEDS_REVIEW`、1项未开始。119条历史测试记录原始结果全为PASS、没有失败；恢复将79条标为STALE、40条标为UNKNOWN，未把未知项目自动放行。源账本摘要前后一致，Git工作区前后均干净。没有执行IMU产品测试或正式验收；产品验收仍为`UNKNOWN_NOT_INFERRED`。聚合结果及SHA见 `s0-semantics-r60.json`。
+- 解释限制：旧记录没有`verification_inputs`时，系统不能据`allowed_paths`猜测影响；相关变更全部保持未知。故此次分类不代表119条证据已重新适用，也不减少后续定向核验义务。摘要中的115条基线过期数来自此前0.2.3审计重放，本轮只读复用其结果，没有重跑基线。
+- 独立评审（首轮head `1c87f58065b3aa12017a24d2c3496398812c1468`）：未发现代码阻断项，指出工具不能证明显式`verification_inputs`声明完整。评审建议明确任务设计者/项目评审核实声明覆盖批准需求、接口与验收输入；来源或完整性未核实时，不应依赖`CURRENT`放行。已在进度契约和Skill中加入此信任边界。因后续文档提交会改变PR head，最终head需由Reviewer确认该增量且CI重新验证。

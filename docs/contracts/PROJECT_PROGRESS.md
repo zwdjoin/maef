@@ -24,17 +24,19 @@ Python模块src/maef/progress.py函数：initialize(project,project_id)、record
 ## snapshot字段（v1/v2共用，所有字段必需）
 
 - changes：按ID索引object；每项恰为title、source_ref（非空字符串）、status（PROPOSED/AUTHORIZED）。source_ref是用户消息/文档定位，不认证授权；不能把提案自动改批准。
-- tasks：按ID索引object；每项恰为title、change_ids、dependencies、allowed_paths、owner、run_id、stage、implementation_commit、required_tests。ID为非空ASCII字母数字/下划线/短横线；change_ids/dependencies/required_tests为唯一ID列表；allowed_paths为非空安全相对fnmatch模式（禁止绝对/..），owner和run_id为非空；stage=PLANNED/READY/IN_PROGRESS/VERIFYING/DONE/BLOCKED/CANCELLED；implementation_commit可null或真实SHA。
+- tasks：按ID索引object；必需字段为title、change_ids、dependencies、allowed_paths、owner、run_id、stage、implementation_commit、required_tests；可选字段`verification_inputs`为非空安全相对fnmatch路径模式列表。ID为非空ASCII字母数字/下划线/短横线；change_ids/dependencies/required_tests为唯一ID列表；allowed_paths为非空安全相对fnmatch模式（禁止绝对/..），owner和run_id为非空；stage=PLANNED/READY/IN_PROGRESS/VERIFYING/DONE/BLOCKED/CANCELLED；implementation_commit可null或真实SHA。
 - tests：按ID索引object；每项恰为task_ids、commit、command（非空字符串数组）、result（PASS/FAIL/NOT_RUN）、exit_code、artifact。PASS必须exit0，FAIL必须非零整数，二者需要真实commit及artifact={path,sha256}匹配真实文件；NOT_RUN必须exit_code/commit/artifact均null。task_ids非空唯一且实际存在。历史test ID不可被改写，复跑使用新ID保留失败。
 - checkpoint：可null；非null时恰为coordinator、run_id、head_commit、current_task（可null）、next_action、blockers（字符串数组）。coordinator/run_id/next_action非空，head_commit真实SHA，current_task存在。
 
-changes/tasks/tests不可删除旧ID；v1修改状态时保留旧完整快照，v2仅覆盖当前快照但保留实体记录。所有引用必须存在，依赖无环。READY/IN_PROGRESS/VERIFYING/DONE的变更须AUTHORIZED且依赖任务DONE。DONE需非空implementation_commit和required_tests，所有required test PASS、包含该task且commit与implementation_commit相同。不能用旧head PASS完成新实现，不能把NOT_RUN当PASS。此验证不证明授权主体或测试真的被执行，只核对记录、对象、引用和证据一致性。
+changes/tasks/tests不可删除旧ID；v1修改状态时保留旧完整快照，v2仅覆盖当前快照但保留实体记录。所有引用必须存在，依赖无环。READY/IN_PROGRESS/VERIFYING/DONE的变更须AUTHORIZED且依赖任务DONE。DONE需非空implementation_commit和required_tests，且所需测试记录须关联该task；`check`不要求这些测试当前PASS或commit匹配，也不因此改写任务阶段。它只检查记录结构、引用和工件摘要，不证明测试真的被执行或需求已正式验收。`recover`另行判断原始测试事实及其对当前实现的适用性。
 
-测试记录保留原始 result、commit 和 artifact 引用。recover按 task.required_tests 判定当前要求的测试：所需测试失败、未匹配实现提交或任务本身过期时仍阻断。未被当前任务要求的旧测试，如果所有关联任务都有新的、匹配当前实现的 PASS 测试，则标为 `SUPERSEDED`，在 test_evidence 中继续展示旧结果/证据及 `superseded_by`，但不作为当前阻塞；旧失败在有当前有效替代测试后也仅作为可追溯历史。旧证据没有有效替代且仍失败/过期时标为 `HISTORICAL_UNRESOLVED` 并继续阻断。多任务共享测试必须对每个关联任务均有当前有效替代证据，才可标为已替代。摘要和完整恢复结果使用相同判定。
+测试记录保留原始 result、commit 和 artifact 引用。`allowed_paths`只表达任务可写范围，不参与测试适用性判断。`verification_inputs`表达任务直接依赖的验证输入，不是代码依赖图；有已声明输入时，recover在实现提交至当前HEAD或工作区的变化命中输入模式时标记`STALE`，未命中时的`CURRENT`仅表示“按该任务声明未发现匹配变化”。MAEF不证明声明完整，也不认证其审批主体；任务设计者及项目评审须确认它覆盖批准需求、接口和验收的直接输入。声明来源/完整性未经核实时，不能依赖`CURRENT`放行，应保留未知并做针对性影响复核。旧任务没有该声明且存在变化时标记`UNKNOWN_NEEDS_REVIEW`，不能推断为当前或过期。Git差异不可读取时同样为UNKNOWN。任务阶段（包括DONE）、测试原始结果、测试适用性、PR集成和正式验收分别输出，recover不改写这些事实。
+
+recover按`task.required_tests`判断当前要求的测试：原始FAIL始终列为`failed_tests`，不伪装成过期；未解决且仍影响当前恢复的测试列为`unresolved_tests`。结果为PASS但提交不匹配则适用性为`STALE`或`UNKNOWN_NEEDS_REVIEW`。所需测试缺少当前适用证据时继续阻断恢复。未被当前任务要求的旧测试，如果所有关联任务都有新的、匹配当前实现且当前适用的PASS测试，则标为`SUPERSEDED`，在test_evidence中继续展示旧结果/证据及`superseded_by`，但不作为当前阻塞；旧失败在有当前有效替代测试后也仅作为可追溯历史，仍保留在`failed_tests`中。旧证据没有有效替代且仍失败/过期时继续阻断。多任务共享测试必须对每个关联任务均有当前有效替代证据，才可标为已替代。摘要和完整恢复结果使用相同判定。
 
 ## 恢复与主Agent约定
 
-check核对当前snapshot结构、引用、提交和证据；v1还校验整段旧history和保留关系。recover额外读取当前HEAD/工作区，不写入；输出最新revision、任务阶段与测试摘要、checkpoint下一步和blockers。对每个已有implementation_commit的task，用git diff --name-only实现SHA→当前HEAD及工作区变动与allowed_paths做交集；范围内文件已改变则列stale_tasks，并令revalidation_required=true。元数据单独提交而代码范围未变不自动作废有效证据；无checkpoint必须标明不能恢复，不假造下一步。recover的所有错误响应（含结构或读取错误2）都须显式ready_to_resume=false、revalidation_required=true；除.maef/progress.json自身外的代码范围变化才计入stale。任何缺失/篡改证据或未解决stale均不应报告可直接继续；ready_to_resume仅表示记录/工作区一致，不构成执行授权。
+check核对当前snapshot结构、引用、提交和证据；v1还校验整段旧history和保留关系。recover额外读取当前HEAD/工作区，不写入；输出任务阶段、任务验证状态、原始测试结果、证据适用性、checkpoint下一步和blockers。对每个已有implementation_commit的task，用git diff --name-only实现SHA→当前HEAD及工作区变动，与可选`verification_inputs`模式匹配；命中已声明输入则标`STALE`，未命中则为`CURRENT`，存在变化但缺少声明或Git差异不可读则为`UNKNOWN_NEEDS_REVIEW`。`allowed_paths`不参与此判定。元数据单独提交不自动作废有效证据；无checkpoint必须标明不能恢复，不假造下一步。recover的所有错误响应（含结构或读取错误2）都须显式ready_to_resume=false、revalidation_required=true。任何缺失/篡改证据或未解决stale/unknown均不应报告可直接继续；ready_to_resume仅表示记录/工作区一致，不构成执行授权。
 
 主Agent在接收需求变化、分工/接口变化、测试结束、实现提交、阻塞、交接和结束时更新记录。只在发生有意义进展时记录；先收集子Agent准确提交/命令/退出码/证据，再写账本，不能从“完成”自述推导PASS。更新需expected-revision，冲突后重读，不盲目覆盖。未提交实现不能写已验证DONE；先保存差异并保持IN_PROGRESS/BLOCKED，稳定实现提交后再关联测试。记录提交可后于实现提交，不要求证据自包含自身SHA。
 

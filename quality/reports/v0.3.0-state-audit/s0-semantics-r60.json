@@ -1,0 +1,60 @@
+{
+  "experiment": "S0 task and verification semantics regression",
+  "maef_commit": "eb7986be0af4a0b2fa06bf2e250ac93381f0cab9",
+  "maef_version": "0.2.5",
+  "source_checkpoint_commit": "2b5a9565c94c3ecb8050c09bd13491825f1929ad",
+  "source_ledger_sha256": "b527c716e93cd0f163d4bfd62f38f11a636260cc3899433560658a0fd1005485",
+  "source_clone": "/private/tmp/imu-v03-r60-full",
+  "isolation": "read-only temporary clone; no product tests or project commands executed",
+  "wheel": {
+    "filename": "maef_core-0.2.5-py3-none-any.whl",
+    "sha256": "03798e87bf02c3d15deb1123052fed1cf8d1db8f0f4fd91bc5d23b6e8f7a7709",
+    "python": "3.11.17",
+    "skill_resource_check": "PASS",
+    "installed_cli": "maef 0.2.5"
+  },
+  "ledger_check": {
+    "command": "python -m maef progress check --project /private/tmp/imu-v03-r60-full",
+    "exit_code": 0,
+    "status": "VALID",
+    "issues": 0
+  },
+  "recovery": {
+    "command": "python -m maef progress recover --project /private/tmp/imu-v03-r60-full --summary",
+    "exit_code": 1,
+    "status": "NEEDS_REVALIDATION",
+    "revision": 60,
+    "tasks": 24,
+    "task_verification": {
+      "UNKNOWN_NEEDS_REVIEW": 23,
+      "NOT_STARTED": 1
+    },
+    "tests": 119,
+    "recorded_test_results": {
+      "PASS": 119
+    },
+    "test_applicability": {
+      "STALE": 79,
+      "UNKNOWN_NEEDS_REVIEW": 40
+    },
+    "evidence_states": {
+      "REQUIRED_STALE": 33,
+      "HISTORICAL_STALE": 46,
+      "REQUIRED_UNKNOWN": 40
+    },
+    "raw_failed_tests": 0,
+    "unresolved_tests": 46,
+    "formal_acceptance": "UNKNOWN_NOT_INFERRED"
+  },
+  "immutability": {
+    "ledger_sha256_before": "b527c716e93cd0f163d4bfd62f38f11a636260cc3899433560658a0fd1005485",
+    "ledger_sha256_after": "b527c716e93cd0f163d4bfd62f38f11a636260cc3899433560658a0fd1005485",
+    "git_worktree_clean_before_and_after": true
+  },
+  "comparison": {
+    "audit_baseline_stale_tests": 115,
+    "candidate_stale_tests": 79,
+    "candidate_unknown_tests": 40,
+    "interpretation": "All 119 recorded PASS results remain non-current: 79 are stale due commit or declared-input evidence; 40 are unknown because legacy tasks lack verification_inputs. This corrects classification and preserves blocking; it does not claim fewer tests need review or that any product test was rerun."
+  }
+}

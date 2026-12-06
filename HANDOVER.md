@@ -1,12 +1,11 @@
-## 最新检查点（2026-12-06：v0.3.0 状态管理审计与 PR #76）
+## 最新检查点（2026-12-06：v0.3.0 S0 状态语义实现）
 <!-- maef:current -->
 
-- 审计固定基线：`main` / `origin/main` `e760a89e274a881ca820599bb57a066dc2cb0ce4`，MAEF 0.2.3。用户随后授权 PR #76 将本 PR 补丁版本升至 0.2.4；版本同步提交 `9b9085bee509b816440bf0710d2de54fe943ec84` 已推送至该 PR。最新 head/CI 以 [PR #76](https://github.com/zwdjoin/maef/pull/76) 实时状态为准。
-- 审计交付：`docs/research/V0.3.0-状态管理架构审计.md`、`docs/research/V0.3.0-状态存储与并发实验.md`、`docs/decisions/ADR-STATE-003-v0.3.0-任务级状态权威与恢复.md`、`docs/roadmap/V0.3.0-状态管理实施与验收计划.md`；命令、失败及实验结果见 `quality/reports/v0.3.0-state-audit/`。
-- 真实 IMU revision 60 隔离重放为 check=VALID/0、recover=NEEDS_REVALIDATION/1；119 条旧测试记录均为 PASS，115 条证据适用性被判过期，不等于测试失败。简化存储实验72组/216次，无丢失更新；15项中断/fencing探针通过。独立技术审阅的首轮意见已修订；最终版本同步审查及当前 PR head CI 仍须核验。
-- 未改任务/状态运行时逻辑、Schema、MAEF或IMU账本；已按授权将包版本从0.2.3升到0.2.4。隔离 wheel、Skill 清单、CLI及环境检查通过；不发布标签或软件包。
-- `ADR-STATE-003` 仍为 `PROPOSED`。用户已批准其方向性实施范围：先解耦写入权限与验证证据适用性、测试事实和任务/集成/验收状态，再推进任务级文件与局部恢复；不新增 SQLite 权威、不实现远端 CAS、不自动迁移消费项目。PR #76 合并后先精简 ADR，再按批次实施。
-- PR #76 按用户授权在满足最新 head 的版本门禁、必需 CI 和独立审阅后使用 Merge Commit 集成；当前不发布。版本变更后的本地转换检查以 `9b9085bee509b816440bf0710d2de54fe943ec84` 为 head，0.2.3→0.2.4，退出0。PR 最新检查及独立复核需继续读取实时记录。
+- 最新 main 为 `3d0a56bbb3f0f519ce46c24d270deab24f194f35`（MAEF 0.2.4），PR #76 已使用 Merge Commit 合入；PR head进入main历史，七项必需检查成功。用户通过 Issue #73 / PR #76 评论授权先做状态语义解耦，再做任务级文件与局部恢复。远端CAS、新SQLite权威、消费项目自动迁移和正式发布不在范围内。
+- 当前分支 `codex/feature/v03-state-semantics`；源代码提交`eb7986be0af4a0b2fa06bf2e250ac93381f0cab9`（0.2.5），验证及交接补充已提交到同一分支。工作目录 `/Users/zwd/work/project/maef`。PR [#77](https://github.com/zwdjoin/maef/pull/77) 已创建、目标`main`；恢复时读取其实时head、CI及评审，不依赖这份摘要中的旧head。独立评审未发现代码阻断项，提示`verification_inputs`声明完整性无法由MAEF认证；已将责任人复核边界写入契约、Skill和验证记录。PR最新head的CI和增量复核仍待完成；ADR保持 `PROPOSED`。
+- 已验证：`PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src .venv/bin/python -m pytest -q tests/test_progress.py tests/test_maef.py` 退出0，92 passed、14 subtests passed。Skill同步与补丁版本转换检查通过。0.2.5 wheel源码外校验、Python 3.11.17安装和CLI输出通过；wheel SHA及真实隔离账本重放见 `quality/reports/v0.3.0-state-audit/validation.md`。
+- IMU revision 60来自临时完整克隆（源提交`2b5a9565c94c3ecb8050c09bd13491825f1929ad`，账本SHA `b527c716…005485`）。当前实现check=VALID/0、recover=NEEDS_REVALIDATION/1；24任务中23 UNKNOWN、1未开始；119条测试原始结果皆PASS，79条过期、40条UNKNOWN；没有运行产品测试。账本摘要与克隆工作区前后未变，正式IMU工作区未修改。119条仍需核验/维持未知，不得报为已验证。
+- 下一步：对PR最新head完成必需CI和独立增量复核，按 MAEF 规则使用 Merge Commit 集成。集成后继续S1任务级JSON与局部恢复，不自动迁移任何消费项目。审核/测试结果仅绑定精确head，不意味着ADR最终批准、消费项目验收或v0.3.0发布。
 
 ## 当前交接（2026-12-05：Issue #60/#64 PR已建立，最终head待复核）
 

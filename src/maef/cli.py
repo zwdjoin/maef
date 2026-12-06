@@ -268,12 +268,17 @@ def _progress_recovery_summary(result):
         'repository_root': result.get('repository_root'),
         'checkpoint': result.get('checkpoint'),
         'task_stages': result.get('task_stages', {}),
+        'task_verification': result.get('task_verification', {}),
+        'unknown_tasks': result.get('unknown_tasks', []),
         'test_results': result.get('test_results', {}),
         'test_evidence': [select(item, ('test_id', 'task_ids', 'result', 'commit', 'artifact',
                                           'matches_implementation', 'task_comparisons', 'required_by',
-                                          'evidence_status', 'superseded_by'))
+                                          'applicability_status', 'evidence_status', 'superseded_by'))
                           for item in result.get('test_evidence', [])],
         'stale_tests': result.get('stale_tests', []),
+        'unknown_tests': result.get('unknown_tests', []),
+        'failed_tests': result.get('failed_tests', []),
+        'unresolved_tests': result.get('unresolved_tests', []),
         'stale_tasks': result.get('stale_tasks', []),
         'dirty_paths': result.get('dirty_paths', []),
         'issues': result.get('issues', []),
