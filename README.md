@@ -50,6 +50,8 @@ maef project audit --path /path/to/project
 
 需要为已有项目部署协作资料时，可先生成 `project-sidecar` 预览，再审阅并显式应用；这不是接入前置步骤，部署器不会覆盖冲突的项目文件。详见[部署契约](docs/contracts/PROJECT_DEPLOYMENT.md)。
 
+新项目若需要显式启用 MAEF 进度记录，`maef progress init` 默认创建 schema v3 任务级账本；可用 `--schema-version 2` 选择旧格式。初始化不会覆盖已有账本，已有 v1/v2 项目也不会自动迁移。
+
 ### 恢复之前的工作
 
 在项目目录重新打开 Codex，说明“请从已有工作继续，不要重复实现”。若已安装 MAEF CLI，可让 Agent 执行只读恢复：

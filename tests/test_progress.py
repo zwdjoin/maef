@@ -64,10 +64,29 @@ class ProgressTests(unittest.TestCase):
                                     current_task='TASK-1', next_action='Independent review before integration', blockers=[]))
 
     def initialize(self):
-        return progress.initialize(str(self.root), 'fixture-project')
+        # Most compatibility tests deliberately exercise schema v2.
+        return progress.initialize(str(self.root), 'fixture-project', schema_version=2)
 
     def initialize_v3(self):
         return progress.initialize(str(self.root), 'fixture-project', schema_version=3)
+
+    def test_initialize_defaults_to_v3_and_explicit_v2_remains_supported(self):
+        initialized = progress.initialize(str(self.root), 'fixture-project')
+        self.assertEqual(initialized['schema_version'], 3)
+        self.assertEqual(progress.check(str(self.root))['schema_version'], 3)
+
+        other = Path(self.tmp.name) / 'explicit-v2'
+        other.mkdir()
+        subprocess.run(['git', '-C', str(other), 'init', '-b', 'main'], check=True,
+                       capture_output=True, text=True)
+        legacy = progress.initialize(str(other), 'legacy-project', schema_version=2)
+        self.assertEqual(legacy['schema_version'], 2)
+        self.assertEqual(progress.check(str(other))['schema_version'], 2)
+        before = (other / '.maef/progress.json').read_bytes()
+        with self.assertRaises(MAEFError):
+            progress.initialize(str(other), 'legacy-project')
+        self.assertEqual((other / '.maef/progress.json').read_bytes(), before)
+        self.assertEqual(progress.check(str(other))['schema_version'], 2)
 
     def json_input(self, name, value):
         path = Path(self.tmp.name) / f'{name}.json'
@@ -1392,6 +1411,31 @@ Branch feature/actual merge_sha: `{merge}`
                 progress.task_record(str(self.root), 'TASK-1', str(update_input), 1)
         self.assertEqual(task_path.read_bytes(), before)
         self.assertEqual(progress.check(str(self.root))['task_revisions'], {'TASK-1': 1})
+
+    def test_cli_init_defaults_to_v3_and_explicit_v2_is_unchanged(self):
+        env = dict(os.environ, PYTHONPATH=str(SOURCE), PYTHONDONTWRITEBYTECODE='1')
+        default_root = Path(self.tmp.name) / 'cli-default-v3'
+        default_root.mkdir()
+        subprocess.run(['git', '-C', str(default_root), 'init', '-b', 'main'], check=True,
+                       capture_output=True, text=True)
+        default = subprocess.run([sys.executable, '-m', 'maef', 'progress', 'init',
+                                  '--project', str(default_root), '--project-id', 'default-project'],
+                                 env=env, text=True, capture_output=True, timeout=15)
+        self.assertEqual(default.returncode, 0, (default.stdout, default.stderr))
+        self.assertEqual(json.loads(default.stdout)['schema_version'], 3)
+        self.assertEqual(json.loads((default_root / '.maef/progress.json').read_text())['schema_version'], 3)
+
+        v2_root = Path(self.tmp.name) / 'cli-explicit-v2'
+        v2_root.mkdir()
+        subprocess.run(['git', '-C', str(v2_root), 'init', '-b', 'main'], check=True,
+                       capture_output=True, text=True)
+        explicit = subprocess.run([sys.executable, '-m', 'maef', 'progress', 'init',
+                                   '--project', str(v2_root), '--project-id', 'v2-project',
+                                   '--schema-version', '2'],
+                                  env=env, text=True, capture_output=True, timeout=15)
+        self.assertEqual(explicit.returncode, 0, (explicit.stdout, explicit.stderr))
+        self.assertEqual(json.loads(explicit.stdout)['schema_version'], 2)
+        self.assertEqual(json.loads((v2_root / '.maef/progress.json').read_text())['schema_version'], 2)
 
     def test_v3_interrupted_test_creation_resumes_only_matching_immutable_record(self):
         self.initialize_v3()

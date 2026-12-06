@@ -490,7 +490,7 @@ def _error(exc):
                 revalidation_required=True, notice=NOTICE)
 
 
-def initialize(project, project_id, schema_version=2):
+def initialize(project, project_id, schema_version=3):
     try:
         _require(_text(project_id), 'Project ID required')
         _require(schema_version in (2, 3), 'Only progress schema versions 2 and 3 can be initialized')

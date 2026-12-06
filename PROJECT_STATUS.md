@@ -1,12 +1,12 @@
-## 当前状态（2026-12-06：v0.3.0 最终验证及 worktree 首次测试记录修复）
+## 当前状态（2026-12-06：v0.3.0 最终交付实施中）
 <!-- maef:current -->
 
-- PR #76、#77、#78 已通过 Merge Commit 合入；当前验证修复分支 `codex/fix/v03-test-worktree-initialization` 基于 main `0ff7d32db5df30b4cd7bdcf7f8a604d56140df23`，框架开发版本更新为0.2.7。活动跟踪仍为 [Issue #73](https://github.com/zwdjoin/maef/issues/73)，ADR-STATE-003 保持 `PROPOSED`。
+- PR #76、#77、#78、#79 已通过 Merge Commit 合入，当前 main 为 `0e9ebfd671b4dad0e2c8b73f1646040b73f16e33`，工作区干净。用户在 [Issue #73 comment 7451420533](https://github.com/zwdjoin/maef/issues/73#issuecomment-7451420533) 已批准精简ADR-STATE-003、新项目默认 schema v3、精确版本升级 0.2.7→0.3.0。本分支 `codex/feature/v03-final-delivery` 正在完成最终交付；未批准正式消费项目迁移、远端CAS或发布标签/Release。
 - 最终验收复现：在新Git worktree中首次 `test-record` 因Git不保存空测试目录而失败。修复仅在两目录都缺失且Git索引无已跟踪测试记录时重建；若已跟踪数据缺失则仍拒绝。新增两个回归覆盖成功恢复和失败时不改文件树。
 - 隔离实验使用IMU revision 60克隆，官方CLI迁移v1→v3后24任务、119测试和check/recover语义等价；精确回退恢复原始SHA。迁移中断可安全重试，损坏、缺失和后续更新均拒绝危险恢复。IMU正式仓库未写入。
 - 临时项目由两个原生子Agent并行完成A/B，完成依赖A的C，并通过无聊天上下文新Agent恢复D；不同任务worktree合并干净，同任务revision冲突与Git合并冲突均可见。仅HANDOVER变更不使证据过期，相关输入变更会局部阻塞依赖任务，无关B/D仍可继续。此为本机/独立Agent进程验证，不是宿主重启或跨设备保证。
-- 验证：`tests/test_progress.py tests/test_maef.py` 为109 passed、14 subtests；全量 `tests` 为278 passed、41 subtests。Skill同步、最终0.2.7 wheel及包内资源验证通过；wheel 在源码目录外 Python 3.11 venv 安装后 CLI 输出0.2.7；Skill 插件及独立 Skill 包均绑定本次提交并成功打包。完整命令、摘要和性能矩阵见 `quality/reports/v0.3.0-state-audit/validation.md`。当前 PR 最终 CI 及独立评审状态须从 GitHub 实时读取。
-- v2仍为默认格式；v3显式 opt-in。未实现远端CAS、跨设备同任务互斥、自动迁移消费项目或真实硬件验证；不宣布ADR批准、生产验收或v0.3.0发布。建议有条件接受S0/S1窄范围，正式裁决留给用户。
+- 已验证基础：最终0.2.7提交的本地全量测试278 passed、41 subtests；PR #79与合并后CI、独立评审、wheel/Skill打包通过。现有性能、IMU revision 60隔离迁移及临时A/B/C/D实验详见 `quality/reports/v0.3.0-state-audit/validation.md`，无需重复运行未变化的实验。
+- 本分支将默认新账本改为v3；显式v2及旧v1/v2读取不变，不自动迁移已有项目。ADR按用户批准范围更新为APPROVED。新版本0.3.0仅用于框架元数据/包版本，本轮不创建tag/Release，不改正式IMU账本；跨设备严格互斥和远端CAS仍不支持。
 
 ## 当前状态（2026-12-05：Issue #60/#64 已提交PR，当前head重新验收中）
 

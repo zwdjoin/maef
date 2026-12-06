@@ -38,7 +38,7 @@ ChatGPT负责把产品意图、需求变更、建议/确认和架构决策按项
 
 ## 显式命令
 
-- `maef progress init --project ROOT --project-id ID [--schema-version 2|3]`：仅在项目选用账本后显式初始化，不覆盖现有记录、不建SQLite。默认仍为v2；只有项目主动选择时才启用任务文件v3。
+- `maef progress init --project ROOT --project-id ID [--schema-version 2|3]`：显式初始化新账本，不覆盖现有记录、不建SQLite。新项目默认使用任务级文件格式v3；需要旧格式时显式传 `--schema-version 2`。已有v1/v2账本不会自动迁移，迁移须由项目所有者明确执行并保留备份/受保护回退。
 - v1/v2继续使用`maef progress record --project ROOT --input SNAPSHOT.json --expected-revision N --note TEXT`；v3改用`progress task-record`（按单任务revision更新）、`progress test-record`（按新ID创建不可变测试事实）及`progress project-record`（更新项目变更/checkpoint）。不要将项目级revision用作任务revision。
 - Git worktree 不保留空目录；首次 `test-record` 会在测试数据与索引目录均不存在且 Git 确认没有已跟踪测试记录时重建空目录。若目录布局不完整或 Git 中已有记录而目录缺失，则停止并检查，不手动删除或重建记录文件。
 - `maef progress migrate --project ROOT --to 2|3 --expected-revision N`：仅项目所有者明确选择迁移时使用。迁移到v3会精确保留源账本、任务/测试对象摘要和迁移清单，最后才切换项目清单；过程不是多文件原子事务。项目写入后回退会被拒绝，不会自动转换消费项目。

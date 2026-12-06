@@ -174,6 +174,21 @@ class SkillSyncTests(unittest.TestCase):
         third_pr = self._commit('patch batch two')
         self.assertEqual(guard.version_transition(self.root, third_base, third_pr)['status'], 'PASS')
 
+    def test_exact_issue73_minor_upgrade_is_authorized_but_other_minor_changes_fail(self):
+        self.commit_fixture()
+        self._set_version('0.2.7')
+        base = self._commit('set approved v0.2.7 baseline')
+        self._set_version('0.3.0')
+        approved = self._commit('authorized Issue 73 v0.3.0 upgrade')
+        result = guard.version_transition(self.root, base, approved)
+        self.assertEqual(result['status'], 'PASS')
+        self.assertIn('Issue #73 comment 7451420533', result['rule'])
+
+        next_base = approved
+        self._set_version('0.4.0')
+        unauthorized = self._commit('unauthorized next minor upgrade')
+        self.assertEqual(guard.version_transition(self.root, next_base, unauthorized)['status'], 'FAIL')
+
     def test_changed_pr_requires_exactly_one_patch_bump_regardless_of_commit_count(self):
         self.commit_fixture()
         self._set_version('0.2.0')
