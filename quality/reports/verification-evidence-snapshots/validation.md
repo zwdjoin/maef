@@ -18,7 +18,7 @@
 | 验证 | 命令/方式 | 实际结果 |
 |---|---|---|
 | 定向输入状态、旧 PASS 不复活及恢复摘要 | `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src:tests python3.11 -B -m unittest -v` 指定 9 项用例 | 9 passed，3.2 秒，退出码 0 |
-| Progress 全套 | `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src:tests python3.11 -B -m unittest -v test_progress` | 92 passed，32.443 秒，退出码 0 |
+| Progress 全套 | `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src:tests python3.11 -B -m unittest -v test_progress` | 94 passed，35.515 秒，退出码 0 |
 | 新增依赖传播 | 5 项指定依赖回归 | 5 passed，1.326 秒，退出码 0 |
 | 13 个历史隔离探针 | 复制原探针到 `/private/tmp`，仅调整其源仓库和测试文件指向当前候选 worktree后运行 | 退出码 0；结果见下表。原探针文件未修改 |
 | 独立设计评审 | 独立 Reviewer 检查 ADR commit `af788801248d7f005b9aec1cbf12f25da73a80cb` | 通过，可进入实现；最终实现评审另行执行 |
@@ -40,7 +40,9 @@
 
 1. 基础环境执行 `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src:tests python3.11 -B -m unittest discover -s tests -v`，退出码 1：缺少可选 `PyYAML`，contract validation 和 traceability 测试不能导入。
 2. 在 `/private/tmp/maef-evidence-snapshots-venv` 建立隔离 venv 后，初次尝试 `pip install -e '.[contracts]'` 退出码 1：worktree 不在允许的直接写入目录，setuptools 无法在源码目录写入 egg-info。没有生成仓库内产物。
-3. 调整为仅在临时 venv 安装可选依赖并通过 `PYTHONPATH=src` 加载源码。初次完整 unittest 探索显示 pytest 未安装，且 Skill package 测试检查到前序契约修改后同步清单尚未刷新。随后在 Skill reference 和契约定稿后重新刷新同步清单；最终环境需安装 pytest 并重跑 CI 等价完整测试，结果待记录。
+3. 调整为仅在临时 venv 安装可选依赖并通过 `PYTHONPATH=src` 加载源码。补齐 pytest 并刷新 Skill 清单后，完整 `pytest -q tests` 为 297 passed、40 subtests passed、1 failed；唯一失败是新增 PROJECT_STATUS 行包含具体消费项目名，触发 `test_core_and_default_templates_are_consumer_neutral`。此为本轮引入的文档回归，已改成通用表述，待最终重跑。
+
+修复后使用临时 venv 以 `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src ... -m pytest -q -p no:cacheprovider tests` 重跑：**298 passed、40 subtests passed，57.37 秒，退出码 0**。`-p no:cacheprovider` 仅关闭 pytest 文件缓存插件，未跳过测试。
 
 ## 尚未执行 / 待完成
 
