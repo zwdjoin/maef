@@ -3,10 +3,10 @@
 
 - PR #76（架构审计与0.2.4合规升级）和 PR #77（S0状态语义解耦）已按 Merge Commit 合入；当前 S1 分支 `codex/feature/v03-task-local-state` 从最新主线 `c10bdfbcad528c29e8ac869a1afb340ed6652531` 创建。MAEF开发版本在本分支升至0.2.6；活动跟踪为 [Issue #73](https://github.com/zwdjoin/maef/issues/73)。
 - S1 将 v3 任务状态拆至每任务独立JSON/revision，测试运行按ID不可变保存，项目级文件不再复制任务状态；增加 `task-record`、`test-record`、`project-record`，恢复视图报告任务局部状态。v2仍为默认；v1/v2仅在显式迁移命令下转为v3，并保留精确备份、摘要校验及受保护回退。
-- 当前本地验证：修复后全量 `tests` 为276 passed、41 subtests；Skill同步/插件打包专项为20 passed、7 subtests。0.2.6 wheel源码外安装、CLI及Skill插件包通过；下游依赖写入阻断缺陷经独立复核修复。完整命令、SHA、失败修复和边界见 `quality/reports/v0.3.0-state-audit/validation.md`。尚未推送，远端CI尚未运行。
+- 当前本地验证：修复后全量 `tests` 为276 passed、41 subtests；Skill同步/插件打包专项为20 passed、7 subtests。0.2.6 wheel源码外安装、CLI及Skill插件包通过；下游依赖写入阻断缺陷经独立复核修复。完整命令、SHA、失败修复和边界见 `quality/reports/v0.3.0-state-audit/validation.md`。PR #78 已开放；各必需检查状态以当前PR head为准。
 - 本地并发只依赖同一 `.maef` 目录的短期文件锁及任务revision；不同任务的更新不互相冲突，但写入仍串行。worktree/设备各有独立副本，不支持跨worktree/设备互斥或远端CAS。没有自动迁移消费项目或改SQLite Task Engine；ADR-STATE-003仍为 `PROPOSED`，不发布v0.3.0。
-- 核心实现为 `d31996a495207b9d5a72b7db47af7156b174483c`，Skill同步清单已提交于 `d722f728417d66085d7503e35e8c9110a99b2273`；补丁转换0.2.5→0.2.6通过。当前交接/验证摘要待提交后推送。
-- 下一步：提交本验证记录和恢复点，推送单一功能PR；检查PR最新head的七项必需CI和独立评审范围，满足门禁后按MAEF规则Merge Commit集成。真实跨设备与消费项目迁移保持未验证/未执行。
+- 核心实现为 `d31996a495207b9d5a72b7db47af7156b174483c`，Skill同步清单已提交于 `d722f728417d66085d7503e35e8c9110a99b2273`；补丁转换0.2.5→0.2.6通过。单一PR [#78](https://github.com/zwdjoin/maef/pull/78) 已推送到main目标分支，独立评审结论保存在PR评论中。
+- 下一步：检查PR #78最新head的七项必需CI与评审增量；满足门禁后按MAEF规则使用Merge Commit集成。真实跨设备与消费项目迁移保持未验证/未执行。
 
 ## 当前状态（2026-12-05：Issue #60/#64 已提交PR，当前head重新验收中）
 
