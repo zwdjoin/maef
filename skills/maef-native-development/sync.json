@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "framework_version": "0.3.1",
+  "framework_version": "0.3.2",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
     "docs/contracts/CONTRACTS.md": "f4e4c1eba6208d396ec5e4cb20933c1477450b2717a8c75885a96dc11e45f8fd",
@@ -11,9 +11,9 @@
     "docs/contracts/PROJECT_REFERENCE_REVIEW_GAP.md": "900ce15b1b9552a84bde0d475f0af083963f55da316d7f169515913207490a42",
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "b64a966e4946a8e5c4cbe5a5e2b96ef8c57f07dac98c48b5d8578dc016c38fed",
-    "pyproject.toml": "ba3aca66207dc6f41cca39a1bef9f9bc801a921d388dca714415e609706e80a7",
+    "pyproject.toml": "1d401b6136cc2d365e510dedd52e1d53ae494584860a3c4ce727ae1c3f3775dd",
     "scripts/verify_skill_sync.py": "63aac3abbc6016cc11933dacf14f3c1f61bafcd5a1453ee8628822a511938614",
-    "src/maef/__init__.py": "5e73323768b561fa01268c127161210cdbd9b34a4e31eedf61ad33a823c9837d",
+    "src/maef/__init__.py": "e3cdd8278565b6ad719588584d069ef23537ad23bb4eff395f0fa20eff003940",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
     "src/maef/cli.py": "5711a202f399688143267180f9e458ccff9df12deddf29fa4f3e5f1d22a8c7d6",
@@ -69,5 +69,5 @@
     "skills/maef-native-development/references/project-bootstrap.md": "1040f2c4ea8598cbdaaea5c0371479913256c9f9cc6cff6bfa3d2f250e04ba8f",
     "skills/maef-native-development/references/startup.md": "d65d76db2d3ea45c7743d498d0b87b1d69acfb905fb0aaaafc2c55bbd655db89"
   },
-  "review_note": "Issue #81 阶段 B：增加只读多宿主分发诊断、发行包与完整文件摘要核对；复核 Skill 状态证据分层与隐私边界。"
+  "review_note": "MAEF Backlog 统一验证报告与恢复证据纳入本PR；仅版本元数据同步，无运行时行为变化。"
 }
