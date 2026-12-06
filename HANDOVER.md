@@ -2,10 +2,10 @@
 <!-- maef:current -->
 
 - PR #76、#77已合入；当前main基线 `c10bdfbcad528c29e8ac869a1afb340ed6652531`，MAEF 0.2.5。用户在 Issue #73 最新交接中授权沿已批准方向实施任务级JSON和局部恢复；ADR-STATE-003仍为 `PROPOSED`。
-- 当前开发分支 `codex/feature/v03-task-local-state`，工作区 `/Users/zwd/work/project/maef`；实现/Skill提交 `d722f728417d66085d7503e35e8c9110a99b2273`、核心代码head `d31996a495207b9d5a72b7db47af7156b174483c`，版本0.2.6。单一PR [#78](https://github.com/zwdjoin/maef/pull/78) 已推送，目标main；PR实时head和检查状态需在线读取。Issue #73保持开放、`status:review`。
+- 当前开发分支 `codex/feature/v03-task-local-state`，工作区 `/Users/zwd/work/project/maef`；实现/Skill提交 `d722f728417d66085d7503e35e8c9110a99b2273`、核心代码head `d31996a495207b9d5a72b7db47af7156b174483c`，版本0.2.6。单一PR [#78](https://github.com/zwdjoin/maef/pull/78) 已推送，目标main；PR实时head、CI、评审和合并状态需在线读取。Issue #73的真实状态也以GitHub为准。
 - 修复后全量测试276 passed、41 subtests；Skill同步/插件打包专项20 passed、7 subtests。独立Reviewer已复核d319代码增量：下游依赖阻断已修复，无新阻断；非阻断提醒深依赖链可能因逐轮扫描增加开销。0.2.6源码外wheel/CLI/wheel同步校验及Skill插件包通过。详细命令和修复前失败见 `quality/reports/v0.3.0-state-audit/validation.md`。
 - v3须显式选择；默认`progress init`仍创建v2。v1/v2迁移仅用户/项目显式调用；迁移和回退基于原字节、摘要和生成清单，遇后续变更拒绝回退。文件锁仅覆盖本地同一`.maef`目录的短写入区间，不承诺跨worktree/设备互斥，不实现远端CAS。未改消费项目、SQLite权威或正式发布状态。
-- 0.2.5→0.2.6补丁版本规则已通过；PR #78 初始head `26abcd526fd63f76370ba66efaa188729be040e0` 上曾观测到base Python 3.11/3.12/3.13、contracts 3.12/3.13及Docs成功，contracts 3.11仍运行；状态文档更新后PR产生新head，必须重新读取最新检查。独立评审已审查代码提交d319并确认后续manifest/文档增量不改变结论。满足最新head全部七项检查、评审和仓库规则后以Merge Commit合并。当前尚未合并、未关闭Issue #73，未完成v0.3.0整体验收。
+- 0.2.5→0.2.6补丁版本规则已通过。独立评审已审查代码提交d319并确认后续manifest/文档增量不改变结论。下一位Agent先读取PR #78和Issue #73最新状态：PR开放时核对最新head七项必需CI及阻断意见，满足门禁后以Merge Commit合并；PR已合并时核验merge SHA、双父及PR head可达性，再继续已授权范围。Issue #73仍不代表v0.3.0整体验收或发布。
 
 ## 当前交接（2026-12-05：Issue #60/#64 PR已建立，最终head待复核）
 
