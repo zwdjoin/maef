@@ -21,7 +21,7 @@ Progress Recovery 审计的 13 个隔离场景发现：缺少 `verification_inpu
 | 字段缺失 | `NOT_DECLARED` | 从未声明验证输入；不能据此判为 `CURRENT` |
 | `[]` | `DECLARED_EMPTY` | 明确声明没有外部验证输入 |
 | 非空安全相对路径模式数组 | `DECLARED` | 已声明具体验证输入 |
-| 记录不可读、格式错误或来源无法核实 | `UNKNOWN` | 不能证明声明可信或完整 |
+| 记录不可读、格式错误或来源无法核实（恢复时派生） | `UNKNOWN` | 不能证明声明可信或完整；不允许调用方将其写入新快照 |
 
 空数组与字段缺失不得归一化。格式错误仍由记录检查报告；恢复时相应适用性不得默认为当前。`NOT_DECLARED` 和 `UNKNOWN` 的任务/证据适用性为 `UNKNOWN_NEEDS_REVIEW`。`DECLARED_EMPTY` 只表示没有外部输入声明，不替代实现提交、测试结果和代码变化检查。
 
@@ -33,13 +33,14 @@ Task Record 增加由 MAEF 写入路径维护的 `verification_revision` 非负�
 
 ### 3. 不可变 Test Record 快照
 
-每条通过受支持写入命令新建的 Test Record 都包含 `test_contract_version: 1` 和 create-only 的 `evidence_snapshot`。完整结构为：
+每条通过受支持写入命令新建的 Test Record 都包含 `test_contract_version: 1` 和 create-only 的 `evidence_snapshot`。快照只允许记录从有效 Task Record 推导的 `NOT_DECLARED`、`DECLARED_EMPTY` 或 `DECLARED`；若对象不可读、结构无效或不能确认来源，测试记录写入失败，恢复侧给出 `UNKNOWN`，不得保存一个由调用方提供的 UNKNOWN 快照。完整结构为：
 
 - 顶层 `schema_version: 1`、`source_commit`（必须等于 Test Record 的 `commit`）及 `tasks` 映射。
 - 每个 task 项包含 task ID、`task_revision`（v3 的实际任务文件 revision；v1/v2 的 `ledger_revision` 与该 task 规范化内容 SHA-256 的 legacy 引用）、`verification_revision`、`verification_inputs_state`、`verification_inputs`（NOT_DECLARED/UNKNOWN 为 null，显式空声明为 `[]`）、`verification_inputs_sha256`、`verification_basis_sha256` 及 `dependencies` 映射。
 - `dependencies` 对每个直接上游任务记录当时的 task revision token、verification revision、实现提交与摘要；这仅绑定账本显式声明的任务依赖，不声称是完整代码依赖图。
 - `verification_basis_sha256`按固定 JSON 编码对 title、change_ids、dependencies、implementation_commit、required_tests 及输入声明状态/内容计算；阶段、owner、run_id、allowed_paths不在摘要内。
-- `test_contract_version`使用 MAEF 定义的整数常量；外层 Test Record 的 `commit` 是运行代码提交的权威字段，快照中的 `source_commit` 仅冗余绑定并必须相等。
+- `test_contract_version`等于 MAEF 当前受支持的整数常量`1`；新记录只能由工具写入当前值。恢复能识别但已知不兼容的历史版本时判`STALE`；不认识的版本或版本字段不可读时判`UNKNOWN_NEEDS_REVIEW`。
+- 外层 Test Record 的 `commit` 是实际测试所用代码提交的权威字段；快照中的 `source_commit` 必须与其相同，并且测试记录时须等于每个关联任务当时的非空`implementation_commit`。不匹配则拒绝新记录；历史不匹配证据为`STALE`。
 
 已有 Test Record 的 `result`、被测 `commit`、artifact 引用和内容保持不变。历史记录缺快照时不合成快照；原始 PASS 仍是 PASS，但适用性为 `UNKNOWN_NEEDS_REVIEW`。同一测试重新执行必须使用新的 Test ID，旧记录不可替换。
 
@@ -48,7 +49,7 @@ Task Record 增加由 MAEF 写入路径维护的 `verification_revision` 非负�
 ### 4. 恢复时的适用性
 
 - Test Record 的 PASS/FAIL/NOT_RUN 是原始执行事实；`CURRENT`、`STALE`、`UNKNOWN_NEEDS_REVIEW`、`NEEDS_REVALIDATION` 是派生适用性，二者不得混写。
-- 适用性按以下确定顺序判定：记录/快照/测试契约版本不可读或不支持、Git差异不可读、快照缺失 → `UNKNOWN_NEEDS_REVIEW`；测试提交与任务快照提交不匹配、当前实现提交变化、验证修订变化、可确认的直接依赖修订变化、或变化命中快照输入 → `STALE`；输入状态为 `NOT_DECLARED` 或 `UNKNOWN` → `UNKNOWN_NEEDS_REVIEW`；输入为 `DECLARED_EMPTY` 或 `DECLARED` 且前述条件均未命中 → `CURRENT`。
+- 适用性按以下确定顺序判定：记录/快照/契约字段不可读、未知契约版本、Git差异或依赖不可读、快照缺失 → `UNKNOWN_NEEDS_REVIEW`；已知不兼容契约版本、Test Record commit不等于source_commit、当前任务实现提交不同于快照source_commit、验证修订变化、可确认的直接依赖修订变化、或测试提交到HEAD/工作区的变化命中快照输入 → `STALE`；输入状态为 `NOT_DECLARED` 或恢复侧派生为 `UNKNOWN` → `UNKNOWN_NEEDS_REVIEW`；输入为 `DECLARED_EMPTY` 或 `DECLARED` 且前述条件均未命中 → `CURRENT`。
 - 验证修订变化使旧证据保持 `STALE`；后续将声明改回原值也不能使旧修订 PASS 重新有效。task 普通阶段更新不改变验证修订，不造成循环要求重跑。
 - 明确空声明与未声明不同；`DECLARED_EMPTY` 允许新记录但不把 Git 不可读解释为无变化。
 - 无关文档变化按被测证据快照中的声明范围判断，不自动使所有测试失效；声明完整性未经项目维护者确认时，不得把该派生状态视为需求或产品验收。
