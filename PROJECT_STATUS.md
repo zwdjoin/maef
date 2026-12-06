@@ -1,10 +1,11 @@
 ## 当前状态（2026-12-07：验证证据不可变快照修复）
 <!-- maef:current -->
 
-- 基线：MAEF 0.3.3，`main`/`origin/main` `cddf49d56004bd4a4a8d522dfbded2a3fc1361e0`。实施 worktree `/Users/zwd/.codex/worktrees/maef/progress-evidence-snapshots`，分支 `codex/progress-evidence-snapshots`；候选版本 0.3.4。ADR-STATE-004 已通过设计评审，代码尚待最终评审及集成。
+- 基线：MAEF 0.3.3，已记录 main/origin/main `cddf49d56004bd4a4a8d522dfbded2a3fc1361e0`。实施 worktree `/Users/zwd/.codex/worktrees/maef/progress-evidence-snapshots`，分支 `codex/progress-evidence-snapshots`；候选版本 0.3.4。ADR-STATE-004 已批准并通过设计评审；最终代码复评绑定 `c6b4d71b18606876e629662cf3c2c9bae9a9d51e` 无阻断，按建议统一了传递依赖与 NOT_RUN 文档措辞。文档修订后的最终 SHA 仍需复评。
 - 已实现候选：未声明 `verification_inputs` 在 v1/v2/v3 保守报告 UNKNOWN；显式空数组与缺失区分；新测试记录保存绑定任务/验证修订、输入声明、提交、测试契约及传递依赖的快照；更新声明不能让旧 PASS 复活；原始 PASS 不改写。
 - Progress 专项 94 项通过；整仓回归 298 项通过、40 个子测试通过。首次整仓运行捕获并修复了一个由状态文档引入的通用性回归。13 个历史隔离探针在候选实现上复现；最终打包、CLI及评审结果见 `quality/reports/verification-evidence-snapshots/validation.md`，不得将候选视为主线能力。
-- 未修改正式消费项目账本，未执行消费项目迁移，未创建 Tag/Release。下一步完成回归、源码外 wheel/CLI 验证、Skill 同步、最终独立评审及 PR CI；满足门禁后按 Merge Commit 集成并核验 PR head 进入 main。
+- 本轮测试、Skill 同步、源码外 wheel/CLI 和包资源验证均已通过，具体结果见 `quality/reports/verification-evidence-snapshots/validation.md`。当前需对最终文档修订提交复评、推送功能分支并创建 PR；之后等待 PR 必需 CI 和仓库门禁，再按 Merge Commit 集成并验证 PR head 进入 main。尚无 PR/CI/合并结果，不得从本地提交推断远端状态。
+- 未修改正式消费项目账本，未执行消费项目迁移，未创建 Tag/Release。
 
 ## 历史快照（2026-12-06：Backlog #74/#58/#59/#71 统一验证报告初评有发现，修订后复评待完成）
 

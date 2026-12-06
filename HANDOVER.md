@@ -2,11 +2,11 @@
 <!-- maef:current -->
 
 - 基线 MAEF 0.3.3、main/origin/main `cddf49d56004bd4a4a8d522dfbded2a3fc1361e0`。继续 worktree `/Users/zwd/.codex/worktrees/maef/progress-evidence-snapshots`、分支 `codex/progress-evidence-snapshots`；保留现有未提交实现，不从 main 重建。
-- 用户批准 ADR-STATE-004 的保守输入声明及不可变快照方向。ADR 设计评审已通过；最终代码独立评审发现传递依赖没有传播，已改为绑定 DAG 传递闭包并增加回归，需对最终 SHA 复评。
+- 用户批准 ADR-STATE-004 的保守输入声明及不可变快照方向。独立复评绑定 `c6b4d71b18606876e629662cf3c2c9bae9a9d51e` 无阻断；按复评建议统一了 ADR/契约中传递依赖闭包及 NOT_RUN 不生成执行快照的措辞，最终文档提交需再次复评。
 - 候选版本 0.3.4；改动涵盖 Progress runtime/CLI/tests、Progress contract、Skill progress reference、ADR、版本与同步元数据、项目状态和交接。详细证据在 `quality/reports/verification-evidence-snapshots/validation.md`。
 - Progress 专项 94 项通过；旧 13 探针的新运行中，v1/v2/v3 缺字段均 UNKNOWN，修改输入声明后旧 PASS 仍 STALE，无关文档仍 CURRENT。原探针对空数组“拒绝”的旧预期现已由批准的 `DECLARED_EMPTY` 语义取代。
 - 修复状态文档中触发消费项目中立性测试的专名回归后，整仓为 298 passed、40 subtests passed。最终 wheel/CLI/版本转换、Skill 打包及代码复评仍待完成。
-- 当前还没有 PR。完成最终全量回归、版本/Skill/wheel/CLI 检查、评审复评、推送和 PR CI；满足门禁后使用 Merge Commit 合并，确认双父提交及 PR 原始 head 是 main 祖先，再更新实时状态。无消费项目迁移、Tag 或 Release。
+- 本地全量测试（298 passed、40 subtests）、Skill 同步/版本转换、29 项打包回归、源码外 wheel 资源与 CLI、环境检查和包诊断已通过，详见验证报告。当前 PR/远端状态尚未读取；先复评最终提交、检查远端 main 与分支同步，再推送并创建 PR。PR 必需 CI 和仓库门禁通过后按 Merge Commit 集成，验证双父及 PR 原始 head 是 main 祖先。无消费项目迁移、Tag 或 Release。
 
 ## 历史交接快照（2026-12-06：P0 规则按需加载）
 
