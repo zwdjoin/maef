@@ -52,7 +52,7 @@
     "src/maef/deployment_templates/maef-coordinator.toml": "cb4215d7c10b96e772552cef8cbf2941854bba35c511cae4affffa14c00d410d",
     "src/maef/feedback.py": "00803ff98418773bd618aad21c90c00de5a33c059f4d8c6678c9d28d342e9e57",
     "src/maef/knowledge.py": "efa5a911b8db19b6dc5e558e23e0370558e864795cea3ea403c0c0ab963d965c",
-    "src/maef/progress.py": "fce68b2dfeb4f21eda5d389a9ce0fe4d2b9684fe2195a4b32b26b5eebdb713a6",
+    "src/maef/progress.py": "d807878ca27f8cac37e47a689dbbbd9b606bd874a8d04ad72e79dab901060f52",
     "src/maef/projects.py": "260f2da9e57b15818cb9730e96eecb25d96bf54f1bebbf189cb95d40c83f60f4",
     "src/maef/reference_review.py": "4138f48a2197125db0390e93acde7abd318ccea714b8286d46e67cb96d8b5288",
     "src/maef/requirements.py": "4f959d38f21f3376abd523acae8ba11b84ae098a46c49f733d313e240b38c5e6",
@@ -69,5 +69,5 @@
     "skills/maef-native-development/references/project-bootstrap.md": "1040f2c4ea8598cbdaaea5c0371479913256c9f9cc6cff6bfa3d2f250e04ba8f",
     "skills/maef-native-development/references/startup.md": "d65d76db2d3ea45c7743d498d0b87b1d69acfb905fb0aaaafc2c55bbd655db89"
   },
-  "review_note": "S1 schema v3 task-local files, local recovery, explicit migration and compatibility CLI."
+  "review_note": "task-local state S1 with downstream dependency closure; reviewed against the implementation and test evidence"
 }
