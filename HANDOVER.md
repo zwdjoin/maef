@@ -4,7 +4,7 @@
 - PR #78 已以 Merge Commit `0ff7d32db5df30b4cd7bdcf7f8a604d56140df23` 合入 `main`；当前验证修复分支 `codex/fix/v03-test-worktree-initialization` 从该SHA创建，开发版本0.2.7。最终PR head、七项检查、独立评审及合并状态以后续 GitHub/Issue #73 实时记录为准，勿按本快照猜测。
 - 本轮唯一代码修复：v3首条测试记录若在新worktree遇到两侧测试目录均为空缺，且Git索引没有已跟踪测试记录，可安全重建空目录；部分缺失或已跟踪数据缺失仍fail closed。实现、两项回归、契约及Skill同步均在本分支。
 - 真实隔离账本迁移/精确回退和中断重试均通过；24任务、119测试及恢复分类没有变化。数据备份SHA、异常负例、原始recover对账、真实子Agent A/B/C/D任务、同任务竞争和100任务性能表见 `quality/reports/v0.3.0-state-audit/validation.md`。临时项目A/B/C/D最终check VALID，execution COMPLETE，但acceptance仍NOT_ASSESSED。
-- 本地定向测试109 passed/14 subtests，全量278 passed/41 subtests；wheel及Skill摘要检查通过。PR合入前须完成源外Skill插件打包复核、非作者最终技术评审、全部必需CI和Merge Commit；不动正式IMU账本，不改SQLite权威，不发布版本。
+- worktree 缺失空目录导致首次 `test-record` 失败的问题已在 `a60fa6c504ecee2dc1dd16ddca69a7b90589201c` 修复，并新增“允许安全重建空目录/拒绝重建含已跟踪记录目录”的回归测试。本地定向测试109 passed/14 subtests，全量278 passed/41 subtests；0.2.7 wheel 在源码外Python 3.11环境安装和CLI验证通过，Skill插件包绑定该提交打包通过。PR合入前仍须完成非作者最终技术评审、全部必需CI和Merge Commit；不动正式IMU账本，不改SQLite权威，不发布版本。
 - 建议有条件接受ADR的S0/S1窄范围，暂不把v3改成默认格式。ADR仍PROPOSED；不支持跨设备严格互斥/远端CAS；不宣称真实桌面宿主重启、产品正式验收或v0.3.0发布。恢复先读本文件、PROJECT_STATUS.md、Issue #73实时记录，再按需读验证报告相关段落。
 
 ## 当前交接（2026-12-05：Issue #60/#64 PR已建立，最终head待复核）

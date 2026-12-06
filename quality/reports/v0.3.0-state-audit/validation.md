@@ -151,8 +151,9 @@ python3 quality/reports/v0.3.0-state-audit/git-boundary.py
 首次在新Git worktree写入第一条v3测试记录时，Git未保存原仓库中的空 `test-index/` 和 `test-runs/` 目录，`test-record`退出2。新增的窄修复只在两目录均不存在、且 `git ls-files` 确认无已跟踪测试记录时重建空目录；仅缺一侧、Git读取失败或已有已跟踪记录缺失时继续拒绝。两项回归分别验证新worktree首次记录成功、已跟踪记录目录删除后拒绝且文件树不变。未更改数据schema、迁移格式或默认版本。
 
 - 定向：`PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src .venv/bin/python -m pytest -q tests/test_progress.py tests/test_maef.py`，退出0，109 passed、14 subtests（36.77秒）。
-- 全量：`PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src .venv/bin/python -m pytest -q tests`，退出0，278 passed、41 subtests（53.15秒）。Skill sync检查退出0、框架版本0.2.7；wheel `maef_core-0.2.7-py3-none-any.whl` 构建及 wheel 内资源摘要校验通过，SHA-256 `e0d2404538feb38dfbb9754a8512930ddab9c8dc12edbcdb14860f0ca1107902`。系统Python3.9.6安装因要求Python≥3.11而被拒，改用Python3.11.17 venv安装成功；源码外CLI输出 `maef 0.2.7` 且保留progress命令。Skill插件需绑定本PR最终提交，待提交后打包复核。
-- 最终非作者技术评审、PR head七项CI和合并后CI均待执行。MAEF仍为开发补丁版0.2.7，不升0.3.0、不打tag、不发布。
+- 全量：`PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src .venv/bin/python -m pytest -q tests`，退出0，278 passed、41 subtests（53.15秒）。Skill sync检查退出0、框架版本0.2.7。最终提交 `a60fa6c504ecee2dc1dd16ddca69a7b90589201c` 对应 wheel `maef_core-0.2.7-py3-none-any.whl` SHA-256 `4f4bd08b790fe1b674cca695078845ff99379dbf067495436a9ef8ddae92649f`；wheel 内资源摘要校验通过。使用 Python 3.11.17 venv 在源码目录外安装该 wheel，`python -m maef --version` 输出 `maef 0.2.7`，`python -m maef progress --help` 保留全部 progress 命令。系统Python3.9.6安装因要求Python≥3.11而被拒，是环境版本不满足。
+- Skill插件绑定提交 `a60fa6c504ecee2dc1dd16ddca69a7b90589201c` 打包通过：同步清单SHA-256 `712640483c68b9d4b1f44f67856d3b133e52d850f1c184e23210540a6721eb49`；插件ZIP SHA-256 `b02270ffe70bb5a2456474cd87b4ee9faf8f0cabdae42c3d687e738ead138d49`；Skill ZIP SHA-256 `c5f61256ab046ba6e45229f0838240c076a3012b82246fecb457a25d4cd0ca3f`。版本转换检查确认相对 `origin/main` 从0.2.6仅递增一个patch到0.2.7。
+- 最终非作者技术评审、PR head七项CI和合并后CI仍待执行。MAEF仍为开发补丁版0.2.7，不升0.3.0、不打tag、不发布。
 
 ### 验收建议（不是批准）
 

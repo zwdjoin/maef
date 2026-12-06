@@ -5,7 +5,7 @@
 - 最终验收复现：在新Git worktree中首次 `test-record` 因Git不保存空测试目录而失败。修复仅在两目录都缺失且Git索引无已跟踪测试记录时重建；若已跟踪数据缺失则仍拒绝。新增两个回归覆盖成功恢复和失败时不改文件树。
 - 隔离实验使用IMU revision 60克隆，官方CLI迁移v1→v3后24任务、119测试和check/recover语义等价；精确回退恢复原始SHA。迁移中断可安全重试，损坏、缺失和后续更新均拒绝危险恢复。IMU正式仓库未写入。
 - 临时项目由两个原生子Agent并行完成A/B，完成依赖A的C，并通过无聊天上下文新Agent恢复D；不同任务worktree合并干净，同任务revision冲突与Git合并冲突均可见。仅HANDOVER变更不使证据过期，相关输入变更会局部阻塞依赖任务，无关B/D仍可继续。此为本机/独立Agent进程验证，不是宿主重启或跨设备保证。
-- 验证：`tests/test_progress.py tests/test_maef.py` 为109 passed、14 subtests；全量 `tests` 为278 passed、41 subtests。Skill同步、0.2.7 wheel及包内资源验证通过；源码外Python 3.11 CLI输出0.2.7。完整命令、性能矩阵和原始分类见 `quality/reports/v0.3.0-state-audit/validation.md`。当前PR最终CI及独立评审状态须从GitHub/Issue #73实时读取。
+- 验证：`tests/test_progress.py tests/test_maef.py` 为109 passed、14 subtests；全量 `tests` 为278 passed、41 subtests。Skill同步、最终0.2.7 wheel及包内资源验证通过；wheel 在源码目录外 Python 3.11 venv 安装后 CLI 输出0.2.7；Skill 插件及独立 Skill 包均绑定本次提交并成功打包。完整命令、摘要和性能矩阵见 `quality/reports/v0.3.0-state-audit/validation.md`。当前 PR 最终 CI 及独立评审状态须从 GitHub 实时读取。
 - v2仍为默认格式；v3显式 opt-in。未实现远端CAS、跨设备同任务互斥、自动迁移消费项目或真实硬件验证；不宣布ADR批准、生产验收或v0.3.0发布。建议有条件接受S0/S1窄范围，正式裁决留给用户。
 
 ## 当前状态（2026-12-05：Issue #60/#64 已提交PR，当前head重新验收中）
