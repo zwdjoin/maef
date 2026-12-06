@@ -1,12 +1,11 @@
-## 当前状态（2026-12-06：v0.3.0 状态架构审计待评审）
+## 当前状态（2026-12-06：v0.3.0 审计及 0.2.4 补丁 PR 集成中）
 <!-- maef:current -->
 
-- 审计基线 `main` / `origin/main`：`e760a89e274a881ca820599bb57a066dc2cb0ce4`，MAEF 0.2.3；PR #76 分支按授权更新至 0.2.4，待集成。审计分支 `codex/audit-v03-state-architecture`。审计 Issue #73：<https://github.com/zwdjoin/maef/issues/73>。
-- 已完成源码与契约审计、IMU revision 60 隔离只读重放、整份 JSON / 分任务 JSON / SQLite 对照、进程中断/fencing 和 Git worktree/ref 探针。审计与实验报告、候选 ADR、实施计划及机器结果见 `docs/research/V0.3.0-状态管理架构审计.md` 和 `quality/reports/v0.3.0-state-audit/`。
-- 相关 MAEF 测试 87 passed、10 subtests；Skill 同步、历史原件边界检查及隔离 wheel 版本检查通过。没有改运行时代码、Schema或 IMU 正式数据。PR #76 按用户授权将补丁版本从 0.2.3 升至 0.2.4，不发布标签或软件包。完整命令、失败夹具和边界见 `quality/reports/v0.3.0-state-audit/validation.md`。
-- `ADR-STATE-003` 仍为 `PROPOSED`。未批准 v0.3.0 存储选择、迁移、代码实施或发布。
-- 版本转换须在提交后以 `origin/main` 与 PR head 实测；用户已在 PR #76 授权由 0.2.3 升至 0.2.4，以满足每个变更 PR 增递一次 patch 的规则。
-- PR #76 中已按 Issue #73 最新用户授权将版本由 0.2.3 提升至 0.2.4；版本清单已同步，隔离 wheel 元数据/Skill/CLI 校验通过。待提交后重跑版本转换检查、最终 head CI 和独立复核；未发布标签或软件包。
+- 审计基线：`main` / `origin/main` `e760a89e274a881ca820599bb57a066dc2cb0ce4`，版本0.2.3；PR #76 经用户授权升至0.2.4。版本提交 `9b9085bee509b816440bf0710d2de54fe943ec84` 已推送。审计跟踪入口为 [Issue #73](https://github.com/zwdjoin/maef/issues/73)，PR状态见 [PR #76](https://github.com/zwdjoin/maef/pull/76)。
+- 完成源码/契约审计、IMU revision 60 隔离只读重放、JSON与SQLite存储模型对照、进程中断/fencing与Git worktree/ref探针。资料入口为两份 `docs/research/V0.3.0-*` 报告、`docs/decisions/ADR-STATE-003-v0.3.0-任务级状态权威与恢复.md`、`docs/roadmap/V0.3.0-状态管理实施与验收计划.md` 和 `quality/reports/v0.3.0-state-audit/`。
+- MAEF进度/task相关测试87 passed、10 subtests；版本同步测试16 passed、7 subtests；Skill同步、历史原件边界、源码外wheel、CLI及隔离环境检查通过。没有改运行时状态逻辑、Schema或消费项目账本。版本转换检查 0.2.3→0.2.4 实际通过；最新head CI和独立复核以PR实时记录为准。
+- 审计建议仍是待实施设计；ADR保持 `PROPOSED`。用户已通过Issue #73评论授权先拆分状态语义，再实施任务级文件和局部恢复；远端CAS、第二套SQLite权威、消费项目迁移和v0.3.0发布不在授权内。
+- 下一步：完成PR #76最终head CI/独立评审，满足后以Merge Commit集成；随后按用户要求精简ADR并持续实施首批状态语义解耦，不暂停于普通阶段切换。
 
 ## 当前状态（2026-12-05：Issue #60/#64 已提交PR，当前head重新验收中）
 

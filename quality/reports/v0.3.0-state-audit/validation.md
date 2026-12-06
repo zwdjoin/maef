@@ -5,7 +5,7 @@
 - MAEF 审计分支：`codex/audit-v03-state-architecture`
 - 基线：`main` / `origin/main` `e760a89e274a881ca820599bb57a066dc2cb0ce4`
 - 审计运行时基线版本：`0.2.3`；PR #76 按后续用户授权更新为 `0.2.4`。
-- 本记录只覆盖审计材料及隔离实验；MAEF runtime、Schema、正式版本和 IMU 正式工作区均未改。
+- 审计阶段未修改 MAEF runtime 或 Schema；用户随后授权 PR #76 将包补丁由 0.2.3 更新至 0.2.4。IMU 正式工作区未改。
 - 真实 IMU 样本为完整隔离克隆，源账本/PR 证据的 SHA 与摘要见 `imu-r60-replay-summary.json`；无真实硬件测试。
 
 ## 实际执行命令及结果
@@ -51,8 +51,8 @@ python3 quality/reports/v0.3.0-state-audit/git-boundary.py
 
 - 未运行完整 `pytest`，因为未改运行代码；相关 progress/task 与版本同步套件已运行，最终 PR CI 应运行项目要求的完整检查。
 - 未执行真实 IMU 硬件、真正两台设备、GitHub CAS、分支保护或网络文件系统验证。
-- 初次 draft PR #76 head `fb71e57caedad912ee985c4cbcb9dfef8e71e01d` 的版本检查失败，原因 base/head 均为 0.2.3，base Python 3.11/3.13 被矩阵 fail-fast 取消；该历史失败已由用户随后授权版本补丁递增解决。当前 0.2.4 尚未提交，本地版本转换应在提交后以 `origin/main` 和新 HEAD 再执行。
-- 仓库版本策略要求有文件变更的 PR 按规则递增 patch；用户已在 PR #76 评论中授权本 PR 从 0.2.3 升至 0.2.4。该版本变更仅为 PR 合规补丁，不构成 v0.3.0 发布或标签授权。
+- 初次 draft PR #76 head `fb71e57caedad912ee985c4cbcb9dfef8e71e01d` 的版本检查失败，原因 base/head 均为 0.2.3，base Python 3.11/3.13 被矩阵 fail-fast 取消；该历史失败已由用户随后授权版本补丁递增解决。后续用户授权后提交 0.2.4 版本变更，`verify_skill_sync.py --check-version-transition --base-ref origin/main --head-ref HEAD` 对 `9b9085bee509b816440bf0710d2de54fe943ec84` 返回 PASS/0，base 0.2.3、head 0.2.4，恰好递增一个 patch。该 SHA 的 PR CI 尚以 GitHub 实时记录为准。
+- 仓库版本策略要求有文件变更的 PR 按规则递增 patch；用户已在 PR #76 评论中授权本 PR 从 0.2.3 升至 0.2.4，且转换检查已实际通过。该补丁仅用于本 PR 合规集成，不构成 v0.3.0 发布或标签授权。
 
 ## 本轮记录解释
 

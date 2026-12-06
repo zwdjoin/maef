@@ -1,12 +1,12 @@
-## 最新检查点（2026-12-06：v0.3.0 状态管理审计）
+## 最新检查点（2026-12-06：v0.3.0 状态管理审计与 PR #76）
 <!-- maef:current -->
 
-- 分支 `codex/audit-v03-state-architecture`，基于 MAEF `main` / `origin/main` `e760a89e274a881ca820599bb57a066dc2cb0ce4`，审计基线版本 0.2.3；PR #76 内按最新授权升至 0.2.4。Issue #73 为本轮跟踪入口。
-- 交付草案：`docs/research/V0.3.0-状态管理架构审计.md`、`docs/research/V0.3.0-状态存储与并发实验.md`、`docs/decisions/ADR-STATE-003-v0.3.0-任务级状态权威与恢复.md`、`docs/roadmap/V0.3.0-状态管理实施与验收计划.md`。实际命令和退出码见 `quality/reports/v0.3.0-state-audit/validation.md`；可复现实验和去标识结果在同目录。
-- 主要结果：IMU revision 60 在隔离完整克隆中 check=VALID/0、recover=NEEDS_REVALIDATION/1；119 条历史记录结果均 PASS，115 条被标为适用性过期，不能称为测试失败。简化存储模型 72 组/216 次重复无丢失更新；15 项故障/fencing 检查通过。实验边界与限制见两份研究报告。
-- 审计建议 Git 任务文件作为候选持久权威，先修复验证影响语义；这是建议而非批准。ADR 保持 `PROPOSED`，未改源码、Schema、正式版本、IMU 数据或发布状态。
-- 版本策略有待裁决：本任务禁止改正式版本号，而仓库要求每个文件变更 PR 增递 patch。不得改门禁或版本校验绕过；PR 若版本转换检查失败，保持 draft/待处理并向用户报告冲突。
-- PR #76 已创建，目标 `main`，当前版本修复尚未提交。隔离 wheel 为 `maef-core 0.2.4`，`verify_skill_sync.py`、Skill 同步测试通过；下一步提交版本同步与精简 ADR，再对最终 head 完成版本检查、独立复核和 CI。通过后按用户授权使用 Merge Commit 合并 PR #76；ADR 继续 `PROPOSED`，不发布。
+- 审计固定基线：`main` / `origin/main` `e760a89e274a881ca820599bb57a066dc2cb0ce4`，MAEF 0.2.3。用户随后授权 PR #76 将本 PR 补丁版本升至 0.2.4；版本同步提交 `9b9085bee509b816440bf0710d2de54fe943ec84` 已推送至该 PR。最新 head/CI 以 [PR #76](https://github.com/zwdjoin/maef/pull/76) 实时状态为准。
+- 审计交付：`docs/research/V0.3.0-状态管理架构审计.md`、`docs/research/V0.3.0-状态存储与并发实验.md`、`docs/decisions/ADR-STATE-003-v0.3.0-任务级状态权威与恢复.md`、`docs/roadmap/V0.3.0-状态管理实施与验收计划.md`；命令、失败及实验结果见 `quality/reports/v0.3.0-state-audit/`。
+- 真实 IMU revision 60 隔离重放为 check=VALID/0、recover=NEEDS_REVALIDATION/1；119 条旧测试记录均为 PASS，115 条证据适用性被判过期，不等于测试失败。简化存储实验72组/216次，无丢失更新；15项中断/fencing探针通过。独立技术审阅的首轮意见已修订；最终版本同步审查及当前 PR head CI 仍须核验。
+- 未改任务/状态运行时逻辑、Schema、MAEF或IMU账本；已按授权将包版本从0.2.3升到0.2.4。隔离 wheel、Skill 清单、CLI及环境检查通过；不发布标签或软件包。
+- `ADR-STATE-003` 仍为 `PROPOSED`。用户已批准其方向性实施范围：先解耦写入权限与验证证据适用性、测试事实和任务/集成/验收状态，再推进任务级文件与局部恢复；不新增 SQLite 权威、不实现远端 CAS、不自动迁移消费项目。PR #76 合并后先精简 ADR，再按批次实施。
+- PR #76 按用户授权在满足最新 head 的版本门禁、必需 CI 和独立审阅后使用 Merge Commit 集成；当前不发布。版本变更后的本地转换检查以 `9b9085bee509b816440bf0710d2de54fe943ec84` 为 head，0.2.3→0.2.4，退出0。PR 最新检查及独立复核需继续读取实时记录。
 
 ## 当前交接（2026-12-05：Issue #60/#64 PR已建立，最终head待复核）
 
