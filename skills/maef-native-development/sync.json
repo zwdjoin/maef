@@ -6,7 +6,7 @@
     "docs/contracts/CONTRACTS.md": "f4e4c1eba6208d396ec5e4cb20933c1477450b2717a8c75885a96dc11e45f8fd",
     "docs/contracts/CONTRACT_VALIDATION.md": "4657b8aad4e07a4a9d4f2ced7f936baa930e835c3f965ea59bc9506d8178b029",
     "docs/contracts/PROJECT_DEPLOYMENT.md": "21f5beb823a866853f7debb940e768662c0d7f9f0efc468de706792d7bd72002",
-    "docs/contracts/PROJECT_PROGRESS.md": "189ed7241abbfe7ca8f0281ccfaa71db5fc78ad5c82a0cb23973eee7f5f512c5",
+    "docs/contracts/PROJECT_PROGRESS.md": "163e96d0d5fbe7d5b61ee55fdad8372e297c74d5fa3f29163ef21a098950d0d5",
     "docs/contracts/PROJECT_REFERENCE_REVIEW.md": "64797282780bff30f31448f0ec82c6459333abb137aa81692f0e2446d0801f96",
     "docs/contracts/PROJECT_REFERENCE_REVIEW_GAP.md": "900ce15b1b9552a84bde0d475f0af083963f55da316d7f169515913207490a42",
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
@@ -65,9 +65,9 @@
     "skills/maef-native-development/agents/openai.yaml": "2c1ab4a9f70c0efd3bc15b9e39f482bf8d9219738b3065d4dee86ccec4a99a9f",
     "skills/maef-native-development/references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
     "skills/maef-native-development/references/maef-tools.md": "8c8190a82650ea9dd85d64c505b3e000e9bc80a9e7fb919b358a35dfe4fbd171",
-    "skills/maef-native-development/references/progress.md": "c846abc119fd80c8b3761ace76faeda4acec154bee84f21d33f4ab8217a3a020",
+    "skills/maef-native-development/references/progress.md": "65d78727f60092aad201923fead4bc17076435a1e7806c6ac4d621e736fc5dcf",
     "skills/maef-native-development/references/project-bootstrap.md": "1040f2c4ea8598cbdaaea5c0371479913256c9f9cc6cff6bfa3d2f250e04ba8f",
     "skills/maef-native-development/references/startup.md": "d65d76db2d3ea45c7743d498d0b87b1d69acfb905fb0aaaafc2c55bbd655db89"
   },
-  "review_note": "PR中0.2.4至0.2.5补丁升级；本次语义解耦实现和项目进度契约/Skill更新已同步，未发布。"
+  "review_note": "PR #77 独立复核要求说明verification_inputs完整性由项目责任人及评审核实；同步进度契约与Skill，不改变运行逻辑。"
 }

@@ -2,10 +2,10 @@
 <!-- maef:current -->
 
 - 最新 main 为 `3d0a56bbb3f0f519ce46c24d270deab24f194f35`（MAEF 0.2.4），PR #76 已使用 Merge Commit 合入；PR head进入main历史，七项必需检查成功。用户通过 Issue #73 / PR #76 评论授权先做状态语义解耦，再做任务级文件与局部恢复。远端CAS、新SQLite权威、消费项目自动迁移和正式发布不在范围内。
-- 当前分支 `codex/feature/v03-state-semantics`，实施提交 `eb7986be0af4a0b2fa06bf2e250ac93381f0cab9`（0.2.5）。工作目录 `/Users/zwd/work/project/maef`。PR [#77](https://github.com/zwdjoin/maef/pull/77) 已创建、目标`main`；当前远端head为上述提交。源代码、契约、Skill同步文件和精简 ADR 已推送；验证JSON/报告及本文件/项目状态更新仍在本地待提交，下一提交会改变PR head。ADR保持 `PROPOSED`。
+- 当前分支 `codex/feature/v03-state-semantics`；源代码提交`eb7986be0af4a0b2fa06bf2e250ac93381f0cab9`（0.2.5），验证及交接补充已提交到同一分支。工作目录 `/Users/zwd/work/project/maef`。PR [#77](https://github.com/zwdjoin/maef/pull/77) 已创建、目标`main`；恢复时读取其实时head、CI及评审，不依赖这份摘要中的旧head。独立评审未发现代码阻断项，提示`verification_inputs`声明完整性无法由MAEF认证；已将责任人复核边界写入契约、Skill和验证记录。PR最新head的CI和增量复核仍待完成；ADR保持 `PROPOSED`。
 - 已验证：`PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src .venv/bin/python -m pytest -q tests/test_progress.py tests/test_maef.py` 退出0，92 passed、14 subtests passed。Skill同步与补丁版本转换检查通过。0.2.5 wheel源码外校验、Python 3.11.17安装和CLI输出通过；wheel SHA及真实隔离账本重放见 `quality/reports/v0.3.0-state-audit/validation.md`。
 - IMU revision 60来自临时完整克隆（源提交`2b5a9565c94c3ecb8050c09bd13491825f1929ad`，账本SHA `b527c716…005485`）。当前实现check=VALID/0、recover=NEEDS_REVALIDATION/1；24任务中23 UNKNOWN、1未开始；119条测试原始结果皆PASS，79条过期、40条UNKNOWN；没有运行产品测试。账本摘要与克隆工作区前后未变，正式IMU工作区未修改。119条仍需核验/维持未知，不得报为已验证。
-- 下一步：提交本地验证证据和状态/交接更新并推送同一PR；随后对PR最新head完成必需CI和独立复核，按 MAEF 规则使用 Merge Commit 集成。集成后继续S1任务级JSON与局部恢复，不自动迁移任何消费项目。审核/测试结果仅绑定精确head，不意味着ADR最终批准、消费项目验收或v0.3.0发布。
+- 下一步：对PR最新head完成必需CI和独立增量复核，按 MAEF 规则使用 Merge Commit 集成。集成后继续S1任务级JSON与局部恢复，不自动迁移任何消费项目。审核/测试结果仅绑定精确head，不意味着ADR最终批准、消费项目验收或v0.3.0发布。
 
 ## 当前交接（2026-12-05：Issue #60/#64 PR已建立，最终head待复核）
 

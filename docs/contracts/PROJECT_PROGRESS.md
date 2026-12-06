@@ -30,7 +30,7 @@ Python模块src/maef/progress.py函数：initialize(project,project_id)、record
 
 changes/tasks/tests不可删除旧ID；v1修改状态时保留旧完整快照，v2仅覆盖当前快照但保留实体记录。所有引用必须存在，依赖无环。READY/IN_PROGRESS/VERIFYING/DONE的变更须AUTHORIZED且依赖任务DONE。DONE需非空implementation_commit和required_tests，且所需测试记录须关联该task；`check`不要求这些测试当前PASS或commit匹配，也不因此改写任务阶段。它只检查记录结构、引用和工件摘要，不证明测试真的被执行或需求已正式验收。`recover`另行判断原始测试事实及其对当前实现的适用性。
 
-测试记录保留原始 result、commit 和 artifact 引用。`allowed_paths`只表达任务可写范围，不参与测试适用性判断。`verification_inputs`表达任务直接依赖的验证输入，不是代码依赖图；有已声明输入时，recover仅在实现提交至当前HEAD或工作区的变化命中输入模式时标记`STALE`，未命中则保持`CURRENT`。旧任务没有该声明且存在变化时标记`UNKNOWN_NEEDS_REVIEW`，不能推断为当前或过期。Git差异不可读取时同样为UNKNOWN。任务阶段（包括DONE）、测试原始结果、测试适用性、PR集成和正式验收分别输出，recover不改写这些事实。
+测试记录保留原始 result、commit 和 artifact 引用。`allowed_paths`只表达任务可写范围，不参与测试适用性判断。`verification_inputs`表达任务直接依赖的验证输入，不是代码依赖图；有已声明输入时，recover在实现提交至当前HEAD或工作区的变化命中输入模式时标记`STALE`，未命中时的`CURRENT`仅表示“按该任务声明未发现匹配变化”。MAEF不证明声明完整，也不认证其审批主体；任务设计者及项目评审须确认它覆盖批准需求、接口和验收的直接输入。声明来源/完整性未经核实时，不能依赖`CURRENT`放行，应保留未知并做针对性影响复核。旧任务没有该声明且存在变化时标记`UNKNOWN_NEEDS_REVIEW`，不能推断为当前或过期。Git差异不可读取时同样为UNKNOWN。任务阶段（包括DONE）、测试原始结果、测试适用性、PR集成和正式验收分别输出，recover不改写这些事实。
 
 recover按`task.required_tests`判断当前要求的测试：原始FAIL始终列为`failed_tests`，不伪装成过期；未解决且仍影响当前恢复的测试列为`unresolved_tests`。结果为PASS但提交不匹配则适用性为`STALE`或`UNKNOWN_NEEDS_REVIEW`。所需测试缺少当前适用证据时继续阻断恢复。未被当前任务要求的旧测试，如果所有关联任务都有新的、匹配当前实现且当前适用的PASS测试，则标为`SUPERSEDED`，在test_evidence中继续展示旧结果/证据及`superseded_by`，但不作为当前阻塞；旧失败在有当前有效替代测试后也仅作为可追溯历史，仍保留在`failed_tests`中。旧证据没有有效替代且仍失败/过期时继续阻断。多任务共享测试必须对每个关联任务均有当前有效替代证据，才可标为已替代。摘要和完整恢复结果使用相同判定。
 

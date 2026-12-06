@@ -4,7 +4,8 @@
 - 审计资料已基于旧基线 `e760a89e274a881ca820599bb57a066dc2cb0ce4` 完成；PR #76 已以 Merge Commit `3d0a56bbb3f0f519ce46c24d270deab24f194f35` 合入当前主线，原PR head 已保留，七项必需检查均成功。main 版本为0.2.4。活动跟踪为 [Issue #73](https://github.com/zwdjoin/maef/issues/73)。
 - 当前功能分支 `codex/feature/v03-state-semantics`，首批实现提交 `eb7986be0af4a0b2fa06bf2e250ac93381f0cab9`，将 MAEF 补丁升至0.2.5。`ADR-STATE-003` 已精简，仍为 `PROPOSED`；本次只落实已授权的S0状态语义解耦，不改变 SQLite Task Engine、消费项目账本或正式架构批准状态。
 - 已完成 92 项定向测试、14个子用例；Skill同步和0.2.4→0.2.5版本转换检查通过。0.2.5 wheel源码外安装及CLI通过。真实 IMU revision 60 隔离只读重放：check为`VALID`/0，recover为`NEEDS_REVALIDATION`/1；119条原始结果都是PASS，其中79条仍需复核、40条因旧输入缺失保持UNKNOWN。未运行IMU产品测试，未改正式账本或工作区；原始结果及限制见 `quality/reports/v0.3.0-state-audit/s0-semantics-r60.json` 和同目录`validation.md`。
-- [PR #77](https://github.com/zwdjoin/maef/pull/77) 已创建并指向 `main`，首个head为 `eb7986be0af4a0b2fa06bf2e250ac93381f0cab9`；该head的 CI、独立复核和集成尚未完成。验证JSON、详细记录及本状态/交接更新目前在本地待提交；提交后按PR最新head重新核验。合入后继续S1任务级文件和局部恢复。远端CAS、新增SQLite权威、消费项目迁移和正式发布均不在授权内。
+- 独立评审未发现代码阻断项，提醒 `verification_inputs` 的完整性无法由MAEF认证；任务设计者和项目评审必须核实覆盖需求、接口及验收输入，未经核实时保留未知。该信任边界已补入契约、Skill及评审验证记录。
+- [PR #77](https://github.com/zwdjoin/maef/pull/77) 已创建并指向 `main`，实现与验证记录均在该PR。评审整改更新会改变head；恢复时从PR实时读取最新head、CI和独立增量复核状态。PR尚未集成。合入后继续S1任务级文件和局部恢复。远端CAS、新增SQLite权威、消费项目迁移和正式发布均不在授权内。
 
 ## 当前状态（2026-12-05：Issue #60/#64 已提交PR，当前head重新验收中）
 

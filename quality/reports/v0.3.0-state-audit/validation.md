@@ -75,3 +75,4 @@ python3 quality/reports/v0.3.0-state-audit/git-boundary.py
 
   第一条退出0 / `VALID`；第二条退出1 / `NEEDS_REVALIDATION`。24项任务中23项为`UNKNOWN_NEEDS_REVIEW`、1项未开始。119条历史测试记录原始结果全为PASS、没有失败；恢复将79条标为STALE、40条标为UNKNOWN，未把未知项目自动放行。源账本摘要前后一致，Git工作区前后均干净。没有执行IMU产品测试或正式验收；产品验收仍为`UNKNOWN_NOT_INFERRED`。聚合结果及SHA见 `s0-semantics-r60.json`。
 - 解释限制：旧记录没有`verification_inputs`时，系统不能据`allowed_paths`猜测影响；相关变更全部保持未知。故此次分类不代表119条证据已重新适用，也不减少后续定向核验义务。摘要中的115条基线过期数来自此前0.2.3审计重放，本轮只读复用其结果，没有重跑基线。
+- 独立评审（首轮head `1c87f58065b3aa12017a24d2c3496398812c1468`）：未发现代码阻断项，指出工具不能证明显式`verification_inputs`声明完整。评审建议明确任务设计者/项目评审核实声明覆盖批准需求、接口与验收输入；来源或完整性未核实时，不应依赖`CURRENT`放行。已在进度契约和Skill中加入此信任边界。因后续文档提交会改变PR head，最终head需由Reviewer确认该增量且CI重新验证。
