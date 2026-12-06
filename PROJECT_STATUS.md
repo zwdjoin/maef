@@ -1,17 +1,16 @@
-## 当前状态（2026-12-06：Backlog #74/#58/#59/#71 统一验证报告已形成，待独立评审）
+## 当前状态（2026-12-06：Backlog #74/#58/#59/#71 统一验证报告初评有发现，修订后复评待完成）
 <!-- maef:current -->
 
-- 验证基线：MAEF 0.3.1，GitHub main `3fbfdb5d886ff7e814f0c698c700e564f563e733`；源工作区保持干净。本轮所有持久化文档在临时验证分支 `codex/backlog-validation-202612`（`/private/tmp/maef-backlog-validation-202612`），基于该 main。
-- 统一报告：`docs/reports/MAEF_BACKLOG_VALIDATION_2026-12.md`。使用 MAEF 当前 progress 实现做七个隔离 #74 CLI 场景；七项符合预期（允许普通文档变更不失效，声明输入变化失效，缺输入/依赖不明 fail-closed）。
-- IMU Analyzer 只读副本在 `/private/tmp/imu-analyzer-backlog-audit`，main `12d473bea9c6ac7598e4fae0e3ec3e4900304522`。获取账本所引用的精确历史 PR 对象后原账本 SHA 不变；progress check `VALID`，但任务执行 `INCOMPLETE`、正式验收 `NOT_ASSESSED`。recover 返回 `NEEDS_REVALIDATION`，存在23项任务 UNKNOWN、79项测试 stale、40项 UNKNOWN，且 next_action 和 HANDOVER 落后于 PR #36 已合并事实。未修改正式 IMU。
+- 验证代码基线：MAEF 0.3.1，PR候选版本按规则同步为0.3.2（元数据变更），GitHub main `3fbfdb5d886ff7e814f0c698c700e564f563e733`；源工作区保持干净。本轮所有持久化文档在临时验证分支 `codex/backlog-validation-202612`（`temporary clone path (host-local)`），基于该 main。
+- 统一报告：`docs/reports/MAEF_BACKLOG_VALIDATION_2026-12.md`。使用 MAEF 0.3.1 progress 实现做七个隔离 #74 CLI 场景；初始独立评审发现原始输出未归档且第2场景配置错误，本轮补跑后七项符合预期（允许普通文档变更不失效，声明输入变化失效，缺输入/依赖不明 fail-closed）。
+- IMU Analyzer 只读副本在 `<IMU_TEMP_CLONE>`，main `12d473bea9c6ac7598e4fae0e3ec3e4900304522`。获取账本所引用的精确历史 PR 对象后原账本 SHA 不变；progress check `VALID`，但任务执行 `INCOMPLETE`、正式验收 `NOT_ASSESSED`。recover 返回 `NEEDS_REVALIDATION`，存在23项任务 UNKNOWN、79项测试 stale、40项 UNKNOWN，且 next_action 和 HANDOVER 落后于 PR #36 已合并事实。未修改正式 IMU。
 - #32–#34 已同批保存需求/实现追溯证据，但 REQ-025–027 状态直到 #35 才改为 IMPLEMENTED；REQ-024–027 当前均未 VERIFIED，REQ-028仍 APPROVED。PR #37开放。本轮未改变需求或验收状态。
 - #58 授权规则可表达但撤销/过期/冲突/独立新会话缺实证；Issue 标签与最新评论状态不一致。#59 恢复入口仍陈旧；#71 的 #72 样本未产生状态专用提交，但 IMU M4 尚不足以证明整体重复劳动下降。四项均未由本轮关闭或改标签。
 - MAEF `progress check` 仍因历史提交对象缺失为 INVALID；recover 对 MAEF 当前摘要为 NEEDS_REVALIDATION。原始数据和解释见报告；revision 11 未修改。
-- 当前交付是报告和恢复检查点；独立评审待完成。报告中的临时原始输出路径仅在当前主机有效，复核所需摘要、命令、SHA、退出码和计数已写入报告。
-- 下一步：完成文档差异检查并提交本分支；安排非作者独立评审。若评审发现事实问题，在本分支修正报告，不触碰 MAEF/IMU 权威账本或 GitHub Issue。
+- 当前交付包括报告、隔离原始证据、恢复选择结果及0.3.2候选版本同步；非作者在初始提交上发现六项需修订的问题，整改中，最终head复评待完成。报告中的临时原始输出路径仅在当前主机有效，复核所需摘要、命令、SHA、退出码和计数已写入报告。
+- 下一步：完成定向测试、版本转换检查及完整 diff 审核，提交本分支并复评最终 SHA；在仓库门禁允许时创建单PR并使用 Merge Commit。未触及 MAEF/IMU 权威账本、Issue或产品验收状态。
 
 ## 当前状态（2026-12-06：v0.3.0 最终交付实施中）
-<!-- maef:current -->
 
 - PR #76、#77、#78、#79 已通过 Merge Commit 合入，当前 main 为 `0e9ebfd671b4dad0e2c8b73f1646040b73f16e33`，工作区干净。用户在 [Issue #73 comment 7451420533](https://github.com/zwdjoin/maef/issues/73#issuecomment-7451420533) 已批准精简ADR-STATE-003、新项目默认 schema v3、精确版本升级 0.2.7→0.3.0。本分支 `codex/feature/v03-final-delivery` 正在完成最终交付；未批准正式消费项目迁移、远端CAS或发布标签/Release。
 - 最终验收复现：在新Git worktree中首次 `test-record` 因Git不保存空测试目录而失败。修复仅在两目录都缺失且Git索引无已跟踪测试记录时重建；若已跟踪数据缺失则仍拒绝。新增两个回归覆盖成功恢复和失败时不改文件树。
@@ -98,7 +97,7 @@
 
 PR #51 已于 2026-12-05 合入 main（head `36a3347fee5bc09e29a2d09d30404b9833578726`，merge `f6cd840daf8bffe5ee5ac6ab3139c657c740e262`），Issue #46 已关闭。PR #51 合并后针对 main 执行实时恢复，发现当交接/状态文件由同一个 PR 更新、且以 squash 合并时，最新文件提交就是 merge commit；旧判断没有将其中仍写“等待本 PR 评审/合并”的内容标为过期。Issue #48 已重新打开，未把该缺口计为已验收；后续在本PR前置记录真实PR编号后，恢复工具可按编号精确匹配，不把其他PR的等待状态误归属。
 
-后续修复分支 `codex/p0-issue-48-squash-checkpoint` 基于上述最新 main。当前下一步：等待本PR #52评审与合并，门禁通过后按授权集成。已增加真实 Git squash 合并回归，针对性相关测试3项通过；本轮完整回归236项及38个子用例通过，Skill同步11项通过；最终PR及独立评审待完成。本轮不新增核心判断；通过Skill规则要求在进入评审前记录具体PR编号，并用实际squash历史测试已有编号匹配逻辑。只报告集成状态，不推断产品验收。细节见 `quality/reports/p0-issue-46-48/validation.md` 的“合并后发现与修复”章节。
+后续修复分支 `codex/p0-issue-48-squash-checkpoint` 基于上述最新 main。当前下一步：等待本PR #52评审与合并，门禁通过后按授权集成。已增加真实 Git squash 合并回归，针对性相关测试3项通过；本轮完整回归236项及38个子用例通过，Skill同步11项通过；最终PR及独立初评已完成并有6项整改点；最终head复评待完成。本轮不新增核心判断；通过Skill规则要求在进入评审前记录具体PR编号，并用实际squash历史测试已有编号匹配逻辑。只报告集成状态，不推断产品验收。细节见 `quality/reports/p0-issue-46-48/validation.md` 的“合并后发现与修复”章节。
 
 ## 2026-12-05 P0 缺陷修复：Issue #46 / #48（实施与隔离验证完成，评审/集成待完成）
 

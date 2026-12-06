@@ -1,0 +1,36 @@
+{
+  "command": "maef progress recover --project . --summary",
+  "exit_code": 1,
+  "status": "NEEDS_REVALIDATION",
+  "revision": 11,
+  "current_head": "a8d507302800689b035e33b24efce3ef3d316901",
+  "handover_latest": {
+    "path": "HANDOVER.md",
+    "commit": null,
+    "modified_at": "2026-12-06T09:58:18+00:00",
+    "selection": "EXPLICIT_CURRENT",
+    "section": "最新交接（2026-12-06：MAEF Backlog #74/#58/#59/#71 统一验证）",
+    "section_date": "2026-12-06"
+  },
+  "handover_consistency_status": "DISCREPANCIES_NEED_REVIEW",
+  "handover_conflicts": [
+    {
+      "kind": "BRANCH_NOT_FOUND_IN_CURRENT_SNAPSHOT",
+      "value": "work/project/maef",
+      "interpretation": "Could be on another device or not fetched; not proof that work is absent."
+    },
+    {
+      "kind": "COMMIT_NOT_FOUND_LOCALLY",
+      "value": "12d473bea9c6ac7598e4fae0e3ec3e4900304522",
+      "interpretation": "Could be an unfetched or other-device commit; do not infer that work was not done."
+    }
+  ],
+  "stale_current_summaries": [],
+  "formal_acceptance": {
+    "status": "UNKNOWN_NOT_INFERRED",
+    "references": [
+      "PROJECT_STATUS.md"
+    ]
+  },
+  "ready_to_resume": false
+}
