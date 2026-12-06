@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -1453,6 +1454,53 @@ Branch feature/actual merge_sha: `{merge}`
         with self.assertRaises(MAEFError):
             progress.test_record(str(self.root), 'TEST-1', str(changed_input))
         self.assertEqual(path.read_bytes(), before)
+
+    def test_v3_first_test_record_recreates_untracked_empty_worktree_directories(self):
+        self.commit = self.make_commit('include test artifact', 'src/app.py', 'quality/test.stdout')
+        self.initialize_v3()
+        progress.project_record(str(self.root), str(self.v3_project_update()), 0, 'Add authorized change')
+        task = self.json_input('worktree-task', self.v3_task(stage='IN_PROGRESS'))
+        progress.task_record(str(self.root), 'TASK-1', str(task), 0)
+        self.make_commit('Persist task before parallel work', '.maef')
+
+        checkout = Path(self.tmp.name) / 'fresh task worktree'
+        self.git('worktree', 'add', '--detach', str(checkout), self.git('rev-parse', 'HEAD'))
+        self.assertFalse((checkout / progress.V3_TESTS).exists())
+        self.assertFalse((checkout / progress.V3_TEST_INDEX).exists())
+
+        recorded = progress.test_record(str(checkout), 'TEST-1',
+                                        str(self.json_input('worktree-test', self.v3_test())))
+        self.assertEqual(recorded['status'], 'RECORDED_IMMUTABLE')
+        self.assertTrue((checkout / progress.V3_TESTS).is_dir())
+        self.assertTrue((checkout / progress.V3_TEST_INDEX).is_dir())
+        self.assertEqual(progress.check(str(checkout))['status'], 'VALID')
+
+    def test_v3_test_record_does_not_recreate_missing_tracked_test_directories(self):
+        self.commit = self.make_commit('include test artifact', 'src/app.py', 'quality/test.stdout')
+        self.initialize_v3()
+        progress.project_record(str(self.root), str(self.v3_project_update()), 0, 'Add authorized change')
+        task = self.json_input('tracked-task', self.v3_task(stage='IN_PROGRESS'))
+        progress.task_record(str(self.root), 'TASK-1', str(task), 0)
+        progress.test_record(str(self.root), 'TEST-1',
+                             str(self.json_input('tracked-test', self.v3_test())))
+        self.make_commit('Persist task and test indexes', '.maef')
+
+        checkout = Path(self.tmp.name) / 'damaged test worktree'
+        self.git('worktree', 'add', '--detach', str(checkout), self.git('rev-parse', 'HEAD'))
+        shutil.rmtree(checkout / progress.V3_TESTS)
+        shutil.rmtree(checkout / progress.V3_TEST_INDEX)
+        before = {str(path.relative_to(checkout)): path.read_bytes()
+                  for path in checkout.rglob('*') if path.is_file() and not path.is_symlink()}
+
+        with self.assertRaisesRegex(MAEFError, 'Tracked test records are missing'):
+            progress.test_record(str(checkout), 'TEST-2',
+                                 str(self.json_input('new-test', self.v3_test())))
+
+        after = {str(path.relative_to(checkout)): path.read_bytes()
+                 for path in checkout.rglob('*') if path.is_file() and not path.is_symlink()}
+        self.assertEqual(after, before)
+        self.assertFalse((checkout / progress.V3_TESTS).exists())
+        self.assertFalse((checkout / progress.V3_TEST_INDEX).exists())
 
     def test_v3_local_recovery_reports_unrelated_task_clear_without_global_release(self):
         self.initialize_v3()

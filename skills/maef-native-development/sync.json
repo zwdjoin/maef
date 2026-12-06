@@ -1,19 +1,19 @@
 {
   "schema_version": 1,
-  "framework_version": "0.2.6",
+  "framework_version": "0.2.7",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
     "docs/contracts/CONTRACTS.md": "f4e4c1eba6208d396ec5e4cb20933c1477450b2717a8c75885a96dc11e45f8fd",
     "docs/contracts/CONTRACT_VALIDATION.md": "4657b8aad4e07a4a9d4f2ced7f936baa930e835c3f965ea59bc9506d8178b029",
     "docs/contracts/PROJECT_DEPLOYMENT.md": "21f5beb823a866853f7debb940e768662c0d7f9f0efc468de706792d7bd72002",
-    "docs/contracts/PROJECT_PROGRESS.md": "08eab2c42b2392fd15e603bda773de71cfd1eefdbcac34ce1a841f4aa006cbe9",
+    "docs/contracts/PROJECT_PROGRESS.md": "31a6af06ff09acbe0fb58dab31d80376578bfbd3fa430ea3d847e0f225644f1d",
     "docs/contracts/PROJECT_REFERENCE_REVIEW.md": "64797282780bff30f31448f0ec82c6459333abb137aa81692f0e2446d0801f96",
     "docs/contracts/PROJECT_REFERENCE_REVIEW_GAP.md": "900ce15b1b9552a84bde0d475f0af083963f55da316d7f169515913207490a42",
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "34ee247cd2ef4515d73ccc4b06d33b84264d3bbacadd7975f51533b1d2e8320e",
-    "pyproject.toml": "335ecb6a3959039b7bc8087b70f332e7cbeb3eb6c8ab56ceae665dae66d9fd6f",
+    "pyproject.toml": "3861e0be97036efd7d6ceaecfbfc88550aaacaf00303f7fff12ceff7d501d929",
     "scripts/verify_skill_sync.py": "ae854929e6f91405f083b50a310c3637fa5dee6e34fee5492ffc3ee8e12f6eaa",
-    "src/maef/__init__.py": "99c408d03011cdebf91792b156b605249d6ed4513a96e4b567d379ddf1bf2722",
+    "src/maef/__init__.py": "abb65c374a0290a1c8ef335f3f493dba93533c9b691b239a7f50a323f2764499",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
     "src/maef/cli.py": "6195c7ce7f265165bf918df52f1a0277b19ae7942663abc0e7ffcfe177ba4a50",
@@ -52,7 +52,7 @@
     "src/maef/deployment_templates/maef-coordinator.toml": "cb4215d7c10b96e772552cef8cbf2941854bba35c511cae4affffa14c00d410d",
     "src/maef/feedback.py": "00803ff98418773bd618aad21c90c00de5a33c059f4d8c6678c9d28d342e9e57",
     "src/maef/knowledge.py": "efa5a911b8db19b6dc5e558e23e0370558e864795cea3ea403c0c0ab963d965c",
-    "src/maef/progress.py": "d807878ca27f8cac37e47a689dbbbd9b606bd874a8d04ad72e79dab901060f52",
+    "src/maef/progress.py": "90d0b45a65201a45b6981d3e0af4b8c3d2ce1f31a2ebe648c232baebe5acd647",
     "src/maef/projects.py": "260f2da9e57b15818cb9730e96eecb25d96bf54f1bebbf189cb95d40c83f60f4",
     "src/maef/reference_review.py": "4138f48a2197125db0390e93acde7abd318ccea714b8286d46e67cb96d8b5288",
     "src/maef/requirements.py": "4f959d38f21f3376abd523acae8ba11b84ae098a46c49f733d313e240b38c5e6",
@@ -65,9 +65,9 @@
     "skills/maef-native-development/agents/openai.yaml": "2c1ab4a9f70c0efd3bc15b9e39f482bf8d9219738b3065d4dee86ccec4a99a9f",
     "skills/maef-native-development/references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
     "skills/maef-native-development/references/maef-tools.md": "8c8190a82650ea9dd85d64c505b3e000e9bc80a9e7fb919b358a35dfe4fbd171",
-    "skills/maef-native-development/references/progress.md": "f2a2edc17b796afbd4cb7460968513741f5c767f0dbf38b21338bb456da0af50",
+    "skills/maef-native-development/references/progress.md": "ef762eb9187c5c13531613c8f08bcca4313c6bbcaa5abb2e9aad3a7b9f6e7adc",
     "skills/maef-native-development/references/project-bootstrap.md": "1040f2c4ea8598cbdaaea5c0371479913256c9f9cc6cff6bfa3d2f250e04ba8f",
     "skills/maef-native-development/references/startup.md": "d65d76db2d3ea45c7743d498d0b87b1d69acfb905fb0aaaafc2c55bbd655db89"
   },
-  "review_note": "task-local state S1 with downstream dependency closure; reviewed against the implementation and test evidence"
+  "review_note": "v3 first test-record in fresh Git worktrees; missing tracked records remain fail-closed."
 }

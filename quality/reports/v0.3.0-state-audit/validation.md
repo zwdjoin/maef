@@ -93,3 +93,68 @@ python3 quality/reports/v0.3.0-state-audit/git-boundary.py
 - 最终评审总评绑定 `26abcd526fd63f76370ba66efaa188729be040e0`：独立Reviewer确认之后只有同步清单/验证/交接文档变化，不影响代码评审；结论无阻断。该评审结论已在PR评论保存。
 - GitHub交付：单一PR [#78](https://github.com/zwdjoin/maef/pull/78) 已推送并保持开放，目标`main`；初始head为`26abcd526fd63f76370ba66efaa188729be040e0`。该head的base Python 3.11/3.12/3.13、contracts 3.12/3.13及Docs已成功，contracts 3.11仍运行。随后状态文件变化会形成新head，必须重新核对其七项必需检查。Issue #73仍开放，未合并。
 - 待验收：PR最新head的GitHub七项必需检查及集成尚未完成。真实多设备/网络文件系统、断电事务、真实消费项目账本迁移和业务验收均未测试/未执行；本机flock只保护同一工作树 `.maef` 目录内的短写入临界区，不保证跨worktree/设备互斥。没有真实远端CAS。
+
+## S2 最终验证与验收准备（2026-12-06）
+
+### 固定事实
+
+- 开始时核验 `main`、`origin/main` 均为 `0ff7d32db5df30b4cd7bdcf7f8a604d56140df23`，工作区干净，运行时 `maef 0.2.6`。PR #78 已以 Merge Commit 合入；其原始 head `a3a7f81bc4fa846c5535681f01bfdf59e77f584d` 为合并提交第二父提交。Issue #73 仍开放、`status:proposed`；ADR-STATE-003 仍为 `PROPOSED`。本轮不批准 ADR、不迁移正式 IMU、不发布0.3.0。
+- IMU 正式仓库仅只读核对：`/Users/zwd/work/project/imu-analyzer` 的 HEAD `f78dfccd5df9f410ac6946e021374a6e2fda25a6`，账本 schema v1/revision 8，SHA-256 `a9958e723fd6093fb9f71d8ac5dcfcba4b93d029dd82cb6ff2404da282ee38bc`。实验使用既有完整隔离 revision 60 克隆 `/private/tmp/imu-v03-r60-full` 的新副本，源提交 `2b5a9565c94c3ecb8050c09bd13491825f1929ad`；源账本3,012,507字节、SHA-256 `b527c716e93cd0f163d4bfd62f38f11a636260cc3899433560658a0fd1005485`，revision 60，4个需求、24个任务、119条测试记录。正式仓库和既有克隆前后摘要不变。
+
+### 简洁验收矩阵
+
+| 验收目标 | 实际场景与结果 | 结论 | 阻止架构验收 |
+|---|---|---|---|
+| 状态语义、测试事实与正式验收分离 | 真实账本 `check` 为 `VALID`/0；`recover` 为 `NEEDS_REVALIDATION`/1；临时项目完成全部任务后仍显示 acceptance `NOT_ASSESSED` | PASS | 否 |
+| 原始测试事实不可改写 | revision 60 的119条测试在迁移前后逐ID、逐值相同；v3 create-only 和历史失败替代规则由全量测试覆盖 | PASS | 否 |
+| 真实 v1→v3 迁移等价 | 官方 CLI 迁移，生成286个文件；迁移前后 `check` 均为VALID，完整 `recover` 的任务阶段、任务恢复、119条证据、stale/unknown/fail、阻塞与正式验收字段完全相同 | PASS | 否 |
+| 精确回退与错误恢复 | 正常回退恢复源账本原始字节及SHA；在最终切换前注入中断后v1仍权威，官方CLI同revision重试成功 | PASS | 否 |
+| 迁移安全负例 | 修改迁移文件、清单、迁移后任务分别导致回退拒绝且项目清单不变；缺失任务对象、测试对象、任务索引、测试索引均由 `check` 报ERROR/2；不匹配的已生成目标使迁移重试拒绝覆盖 | PASS | 否 |
+| 独立任务并发与 Git 集成 | 两名原生子Agent在独立worktree分别实现A/B、运行测试、写独立revision；A/B合并干净，两个任务均为CURRENT | PASS | 否 |
+| 同任务竞争 | 两个CLI进程用相同revision同时更新TASK-B：一项成功、一项退出2并提示重读；revision仅增加一次。两个worktree分别修改同一任务记录时，Git显示内容冲突，未静默合并 | PASS | 否 |
+| 依赖一致性和局部阻塞 | A未完成时C转READY退出2、`dependency not done`；A完成后C继续并通过测试。之后仅更改A验证输入：A stale、依赖它的C局部未决，独立B/D保持CURRENT且LOCAL_EVIDENCE_CLEAR | PASS | 否 |
+| 局部中断及独立会话恢复 | TASK-D真实部分实现时保存IN_PROGRESS/checkpoint；新Agent在无聊天上下文的新进程中读取recover并完成代码、测试和状态回写；恢复识别未提交文件。此为新Agent进程，不是桌面宿主重启 | PASS（限独立Agent进程） | 否 |
+| 交接记录不误使测试过期 | 只改HANDOVER并提交后，A/B/C/D仍CURRENT；只改alpha验证输入后按上行结果精确失效 | PASS | 否 |
+| v1/v2兼容及默认值 | 全量回归覆盖旧版本读取/迁移；显式CLI probe确认未给 `--schema-version` 时新建schema v2 | PASS | 否 |
+| 实际规模性能 | 10/50/100任务CLI读取、摘要恢复；1/2/4/8进程对不同任务并发写入，所有12种配置最终 `check` VALID；100节点/99条边依赖链实测 | PASS（本机样本） | 否 |
+| 必需质量门禁 | 本地全量测试、版本同步、wheel及Skill包；PR所需CI和独立最终评审尚待本PR执行 | NOT_RUN（远端门禁） | 是，集成前必须满足 |
+| 跨设备、远端CAS、真实硬件及正式消费项目迁移 | 本轮未实施、未接触正式IMU状态 | OUT_OF_SCOPE | 否（非本轮验收条件） |
+
+### 真实 IMU revision 60 迁移明细
+
+- 迁移前命令：`.venv/bin/maef progress check --project ROOT`（0.419秒/0，VALID）；`... progress recover --project ROOT`（0.810秒/1，NEEDS_REVALIDATION）；`... progress recover --project ROOT --summary`（0.698秒/1）。恢复分类为79条stale测试、40条unknown测试、46条unresolved测试、23个unknown任务、`ready_to_resume=false`。这些是证据适用性/未知状态，不是119条测试失败。
+- 迁移命令：`.venv/bin/maef progress migrate --project ROOT --to 3 --expected-revision 60`，退出0，`MIGRATED`、`source_state_status=VALID`、`generated_files=286`。备份SHA与源字节完全相同。迁移后check 0/VALID；完整recover与迁移前关键字段、测试事实对象逐项相同；recover仍exit1、NEEDS_REVALIDATION，79/40/46/23分类不变。
+- 正常回退：`.venv/bin/maef progress rollback --project ROOT`，0/`ROLLED_BACK`；恢复后账本字节3,012,507，SHA仍为 `b527c716…1005485`。
+- 中断负例：对官方迁移API仅在隔离克隆注入“最终替换项目清单前”一次 `os.replace` 故障，源清单保持v1/revision60及同一SHA；已写的备份/清单和24个任务文件保持。之后官方CLI迁移重试0/MIGRATED，check 0/VALID。伪造/删除负例分别输出 `Migrated file changed; rollback refused`、`Migration manifest digest mismatch`；修改任务后的回退也拒绝且不改当前清单。缺失任务、测试对象或索引时均exit2、`ready_to_resume=false`、`revalidation_required=true`。不匹配目标迁移重试退出2，仍保持源v1和原SHA。
+
+### 多 Agent、并发与恢复
+
+- 最小项目完全位于 `/private/tmp`。A实现 `alpha(value)=value*2`：代码提交 `8cc444d4602ec7a53815d8cfcbd3f90affe8b13d`，测试和记录提交 `b27194eb283d77120f23430edd85610bf5727e72`；B实现 `beta(value)=value+10`：代码提交 `73653c357549b213c37f2b3f1b25483aa2012453`，记录提交 `a27e1d25859f1eb47569fd7e033f420dd63cf698`。两名Codex子Agent分别持有worktree，测试原始输出保存在各自 `quality/test-*.log`。A/B独立状态文件在Git合并后无冲突。
+- C依赖A，先尝试READY被拒；A已DONE后C实际实现摘要函数，命令 `python3 -m unittest tests/test_report.py` 退出0，代码提交 `dba0b62dc4e9cddae5f013674e876ca06232d4ca`。D在同一fixture中真实中断于IN_PROGRESS/revision3（部分实现提交 `e6e93c5346efcfc4e33ce0d841546e7637552cfa`）；新上下文Agent读取 `progress recover --summary` 后补完实现，`python -m unittest tests.test_resume` 退出0，提交 `7491cd24f7fbff1b818ffc056c28ebf948fd16e5`，日志SHA-256 `fb184ea57734512b1f088f9181209901b9cd46df3eb7eaa2500ea9e48dde20b5`。最终check 0/VALID、execution COMPLETE、recover 0/RECOVERED，四项任务的局部证据均CURRENT；正式acceptance仍NOT_ASSESSED。
+- 同task竞争实际使用两个并发CLI子进程、expected revision=2：一项写入revision3成功，另一项退出2 `Task revision conflict; reread task file before retrying`；额外过期重试前后任务文件SHA均为 `94ebbbac…a0410b`，内容未变。两个worktree以相同revision修改同一TASK-B记录时，第二次Git merge产生明确CONFLICT；abort后check仍VALID。
+- 研发夹具记录了环境/脚本问题：A/B首次测试日志目录不存在时shell重定向失败，测试进程未启动；A/B首次test-record因worktree不保留空的 `test-index/`、`test-runs/`目录而被CLI拒绝。后者是本轮复现的MAEF可用性缺陷，已按下节修复；前者是夹具目录准备问题。一次性能脚本错误地在同一4-worker组重复安排任务ID，服务正确拒绝陈旧revision；修正为不同任务后重跑通过。
+
+### 性能与维护成本（macOS 26.6.2 arm64，Python 3.11.17，10 logical CPUs）
+
+| 任务数 | v3状态文件数/字节 | `check` 中位/样本p95秒 | `recover --summary` 中位/样本p95秒 |
+|---:|---:|---:|---:|
+| 10 | 21 / 6,496 | 0.0568 / 0.1013 | 0.1771 / 0.1869 |
+| 50 | 101 / 31,376 | 0.0491 / 0.0590 | 0.1704 / 0.1908 |
+| 100 | 201 / 62,677 | 0.0533 / 0.0745 | 0.1789 / 0.2266 |
+
+每个读操作重复3次，表中p95为最近秩样本，样本数仅3。12种任务数/并发数CLI写入配置各重复3轮，全部通过且每个任务revision各自递增；墙钟中位数约0.045–0.122秒。100节点、99条依赖链：CLI setup 4.92秒，check 0.053秒，recover summary 0.188秒；未观察到当前目标规模的明显深依赖瓶颈。fixture恢复exit1是因为有意让任务保持PLANNED/无验证证据，不是命令错误。1000任务压力测试未执行。本机结果不代表跨设备性能。
+
+每个fixture任务声明2条 `verification_inputs` glob；在相同任务文件序列化中，字段带来的数据增量为每任务58–59字节（100任务共5,890字节）。主要成本是任务设计者维护约1–2条直接输入模式并在接口/验收变化时复核；它不是自动依赖发现或完整性认证。不要为此构建全量源码依赖图。
+
+### 本轮缺陷及修复
+
+首次在新Git worktree写入第一条v3测试记录时，Git未保存原仓库中的空 `test-index/` 和 `test-runs/` 目录，`test-record`退出2。新增的窄修复只在两目录均不存在、且 `git ls-files` 确认无已跟踪测试记录时重建空目录；仅缺一侧、Git读取失败或已有已跟踪记录缺失时继续拒绝。两项回归分别验证新worktree首次记录成功、已跟踪记录目录删除后拒绝且文件树不变。未更改数据schema、迁移格式或默认版本。
+
+- 定向：`PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src .venv/bin/python -m pytest -q tests/test_progress.py tests/test_maef.py`，退出0，109 passed、14 subtests（36.77秒）。
+- 全量：`PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src .venv/bin/python -m pytest -q tests`，退出0，278 passed、41 subtests（53.15秒）。Skill sync检查退出0、框架版本0.2.7。最终提交 `a60fa6c504ecee2dc1dd16ddca69a7b90589201c` 对应 wheel `maef_core-0.2.7-py3-none-any.whl` SHA-256 `4f4bd08b790fe1b674cca695078845ff99379dbf067495436a9ef8ddae92649f`；wheel 内资源摘要校验通过。使用 Python 3.11.17 venv 在源码目录外安装该 wheel，`python -m maef --version` 输出 `maef 0.2.7`，`python -m maef progress --help` 保留全部 progress 命令。系统Python3.9.6安装因要求Python≥3.11而被拒，是环境版本不满足。
+- Skill插件绑定提交 `a60fa6c504ecee2dc1dd16ddca69a7b90589201c` 打包通过：同步清单SHA-256 `712640483c68b9d4b1f44f67856d3b133e52d850f1c184e23210540a6721eb49`；插件ZIP SHA-256 `b02270ffe70bb5a2456474cd87b4ee9faf8f0cabdae42c3d687e738ead138d49`；Skill ZIP SHA-256 `c5f61256ab046ba6e45229f0838240c076a3012b82246fecb457a25d4cd0ca3f`。版本转换检查确认相对 `origin/main` 从0.2.6仅递增一个patch到0.2.7。
+- 最终非作者技术评审、PR head七项CI和合并后CI仍待执行。MAEF仍为开发补丁版0.2.7，不升0.3.0、不打tag、不发布。
+
+### 验收建议（不是批准）
+
+建议用户有条件接受ADR-STATE-003的S0/S1窄范围：状态语义分离、任务级本地JSON、独立revision、局部恢复、显式迁移/保护回退、以Git完成跨worktree集成。远端CAS、跨设备同任务独占、消费项目自动迁移仍明确不支持。暂不建议把v3设为新项目默认：虽然100任务本机探针正常，但缺少消费项目所有者对v3迁移和持续使用的正式验收；继续让v2作为默认，v3保持显式opt-in。由于ADR仍PROPOSED、PR评审/CI待完成、未进行正式消费项目迁移，本轮尚不具备宣布v0.3.0或生产批准的条件。
