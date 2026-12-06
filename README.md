@@ -98,6 +98,18 @@ python scripts/verify_skill_sync.py --inspect \
 
 各路径可独立省略。输出报告文件 SHA-256、匹配的 Git 快照和可验证的包来源。宿主发现及本会话加载状态需要宿主提供观察证据，脚本报告 `UNKNOWN`。
 
+只读盘点明确给定目录中的 Skill 副本及发行包，可输出 JSON 或文本；未提供宿主观察时，注册、启用、发现和实际加载状态不会从文件存在推断：
+
+```bash
+python scripts/verify_skill_sync.py --distribution-audit \
+  --scan-dir ~/.codex/skills \
+  --scan-dir ~/.codex/plugins/cache \
+  --package /path/to/maef-skill.zip \
+  --package /path/to/maef-plugin.zip --format text
+```
+
+报告只覆盖指定扫描范围。可读取的注册快照以及宿主明确报告的发现/加载路径可通过 `--registry-file`、`--discovered-path`、`--discovery-evidence`、`--loaded-path` 和 `--loaded-evidence` 提供；缺少证据时保持 `UNKNOWN`。该命令不安装、更新、启用或删除任何宿主文件。
+
 生成目录中的 `provenance.json`、Plugin 的完整版本字符串和 Skill 包内的 `MAEF_VERSION.json` 记录这三项信息。更新前先用 `codex plugin list --json` 找到现有缓存路径，再比较旧、新 Skill 的 `sync.json` 与文件差异。发现用户修改时先保留并人工合并；确认无本地改动后再卸载旧 Plugin、生成新目录并安装。生成器不覆盖已有输出目录。
 
 Codex CLI Plugin 更新示例：
