@@ -1,11 +1,11 @@
-## 最新检查点（2026-12-06：v0.3.0 S1 任务级状态实现）
+## 最新检查点（2026-12-06：v0.3.0 最终验证及worktree记录缺陷修复）
 <!-- maef:current -->
 
-- PR #76、#77已合入；当前main基线 `c10bdfbcad528c29e8ac869a1afb340ed6652531`，MAEF 0.2.5。用户在 Issue #73 最新交接中授权沿已批准方向实施任务级JSON和局部恢复；ADR-STATE-003仍为 `PROPOSED`。
-- 当前开发分支 `codex/feature/v03-task-local-state`，工作区 `/Users/zwd/work/project/maef`；实现/Skill提交 `d722f728417d66085d7503e35e8c9110a99b2273`、核心代码head `d31996a495207b9d5a72b7db47af7156b174483c`，版本0.2.6。单一PR [#78](https://github.com/zwdjoin/maef/pull/78) 已推送，目标main；PR实时head、CI、评审和合并状态需在线读取。Issue #73的真实状态也以GitHub为准。
-- 修复后全量测试276 passed、41 subtests；Skill同步/插件打包专项20 passed、7 subtests。独立Reviewer已复核d319代码增量：下游依赖阻断已修复，无新阻断；非阻断提醒深依赖链可能因逐轮扫描增加开销。0.2.6源码外wheel/CLI/wheel同步校验及Skill插件包通过。详细命令和修复前失败见 `quality/reports/v0.3.0-state-audit/validation.md`。
-- v3须显式选择；默认`progress init`仍创建v2。v1/v2迁移仅用户/项目显式调用；迁移和回退基于原字节、摘要和生成清单，遇后续变更拒绝回退。文件锁仅覆盖本地同一`.maef`目录的短写入区间，不承诺跨worktree/设备互斥，不实现远端CAS。未改消费项目、SQLite权威或正式发布状态。
-- 0.2.5→0.2.6补丁版本规则已通过。独立评审已审查代码提交d319并确认后续manifest/文档增量不改变结论。下一位Agent先读取PR #78和Issue #73最新状态：PR开放时核对最新head七项必需CI及阻断意见，满足门禁后以Merge Commit合并；PR已合并时核验merge SHA、双父及PR head可达性，再继续已授权范围。Issue #73仍不代表v0.3.0整体验收或发布。
+- PR #78 已以 Merge Commit `0ff7d32db5df30b4cd7bdcf7f8a604d56140df23` 合入 `main`；当前验证修复分支 `codex/fix/v03-test-worktree-initialization` 从该SHA创建，开发版本0.2.7。最终PR head、七项检查、独立评审及合并状态以后续 GitHub/Issue #73 实时记录为准，勿按本快照猜测。
+- 本轮唯一代码修复：v3首条测试记录若在新worktree遇到两侧测试目录均为空缺，且Git索引没有已跟踪测试记录，可安全重建空目录；部分缺失或已跟踪数据缺失仍fail closed。实现、两项回归、契约及Skill同步均在本分支。
+- 真实隔离账本迁移/精确回退和中断重试均通过；24任务、119测试及恢复分类没有变化。数据备份SHA、异常负例、原始recover对账、真实子Agent A/B/C/D任务、同任务竞争和100任务性能表见 `quality/reports/v0.3.0-state-audit/validation.md`。临时项目A/B/C/D最终check VALID，execution COMPLETE，但acceptance仍NOT_ASSESSED。
+- 本地定向测试109 passed/14 subtests，全量278 passed/41 subtests；wheel及Skill摘要检查通过。PR合入前须完成源外Skill插件打包复核、非作者最终技术评审、全部必需CI和Merge Commit；不动正式IMU账本，不改SQLite权威，不发布版本。
+- 建议有条件接受ADR的S0/S1窄范围，暂不把v3改成默认格式。ADR仍PROPOSED；不支持跨设备严格互斥/远端CAS；不宣称真实桌面宿主重启、产品正式验收或v0.3.0发布。恢复先读本文件、PROJECT_STATUS.md、Issue #73实时记录，再按需读验证报告相关段落。
 
 ## 当前交接（2026-12-05：Issue #60/#64 PR已建立，最终head待复核）
 

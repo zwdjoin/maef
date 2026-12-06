@@ -1,12 +1,12 @@
-## 当前状态（2026-12-06：v0.3.0 S1 任务级状态实现与验证）
+## 当前状态（2026-12-06：v0.3.0 最终验证及 worktree 首次测试记录修复）
 <!-- maef:current -->
 
-- PR #76（架构审计与0.2.4合规升级）和 PR #77（S0状态语义解耦）已按 Merge Commit 合入；当前 S1 分支 `codex/feature/v03-task-local-state` 从最新主线 `c10bdfbcad528c29e8ac869a1afb340ed6652531` 创建。MAEF开发版本在本分支升至0.2.6；活动跟踪为 [Issue #73](https://github.com/zwdjoin/maef/issues/73)。
-- S1 将 v3 任务状态拆至每任务独立JSON/revision，测试运行按ID不可变保存，项目级文件不再复制任务状态；增加 `task-record`、`test-record`、`project-record`，恢复视图报告任务局部状态。v2仍为默认；v1/v2仅在显式迁移命令下转为v3，并保留精确备份、摘要校验及受保护回退。
-- 当前本地验证：修复后全量 `tests` 为276 passed、41 subtests；Skill同步/插件打包专项为20 passed、7 subtests。0.2.6 wheel源码外安装、CLI及Skill插件包通过；下游依赖写入阻断缺陷经独立复核修复。完整命令、SHA、失败修复和边界见 `quality/reports/v0.3.0-state-audit/validation.md`。PR #78 已开放；各必需检查状态以当前PR head为准。
-- 本地并发只依赖同一 `.maef` 目录的短期文件锁及任务revision；不同任务的更新不互相冲突，但写入仍串行。worktree/设备各有独立副本，不支持跨worktree/设备互斥或远端CAS。没有自动迁移消费项目或改SQLite Task Engine；ADR-STATE-003仍为 `PROPOSED`，不发布v0.3.0。
-- 核心实现为 `d31996a495207b9d5a72b7db47af7156b174483c`，Skill同步清单已提交于 `d722f728417d66085d7503e35e8c9110a99b2273`；补丁转换0.2.5→0.2.6通过。单一PR [#78](https://github.com/zwdjoin/maef/pull/78) 已推送至main目标分支，独立评审结论保存在PR评论中；PR当前head、CI和集成状态以GitHub实时记录为准。
-- 恢复时先核对PR #78实时状态；若仍开放，检查最新head七项必需CI与评审增量后按MAEF规则Merge Commit；若已合并，核实merge提交和PR head可达性后继续已授权工作。真实跨设备与消费项目迁移保持未验证/未执行。
+- PR #76、#77、#78 已通过 Merge Commit 合入；当前验证修复分支 `codex/fix/v03-test-worktree-initialization` 基于 main `0ff7d32db5df30b4cd7bdcf7f8a604d56140df23`，框架开发版本更新为0.2.7。活动跟踪仍为 [Issue #73](https://github.com/zwdjoin/maef/issues/73)，ADR-STATE-003 保持 `PROPOSED`。
+- 最终验收复现：在新Git worktree中首次 `test-record` 因Git不保存空测试目录而失败。修复仅在两目录都缺失且Git索引无已跟踪测试记录时重建；若已跟踪数据缺失则仍拒绝。新增两个回归覆盖成功恢复和失败时不改文件树。
+- 隔离实验使用IMU revision 60克隆，官方CLI迁移v1→v3后24任务、119测试和check/recover语义等价；精确回退恢复原始SHA。迁移中断可安全重试，损坏、缺失和后续更新均拒绝危险恢复。IMU正式仓库未写入。
+- 临时项目由两个原生子Agent并行完成A/B，完成依赖A的C，并通过无聊天上下文新Agent恢复D；不同任务worktree合并干净，同任务revision冲突与Git合并冲突均可见。仅HANDOVER变更不使证据过期，相关输入变更会局部阻塞依赖任务，无关B/D仍可继续。此为本机/独立Agent进程验证，不是宿主重启或跨设备保证。
+- 验证：`tests/test_progress.py tests/test_maef.py` 为109 passed、14 subtests；全量 `tests` 为278 passed、41 subtests。Skill同步、0.2.7 wheel及包内资源验证通过；源码外Python 3.11 CLI输出0.2.7。完整命令、性能矩阵和原始分类见 `quality/reports/v0.3.0-state-audit/validation.md`。当前PR最终CI及独立评审状态须从GitHub/Issue #73实时读取。
+- v2仍为默认格式；v3显式 opt-in。未实现远端CAS、跨设备同任务互斥、自动迁移消费项目或真实硬件验证；不宣布ADR批准、生产验收或v0.3.0发布。建议有条件接受S0/S1窄范围，正式裁决留给用户。
 
 ## 当前状态（2026-12-05：Issue #60/#64 已提交PR，当前head重新验收中）
 

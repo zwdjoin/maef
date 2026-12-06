@@ -17,6 +17,8 @@ schema v3 将唯一当前任务对象拆到任务文件，每任务独立单调r
 
 v3 写入仍使用现有本机 `.maef` 目录 `flock` 串行化短临界区；revision 在任务文件本地比较，不同任务不会因全局任务revision冲突，但写入不会并行执行。Git worktree/克隆各自持有文件副本，不构成跨worktree/设备互斥或远端CAS；并行分支靠 Git 检出、差异审查和合并处理。同任务陈旧revision拒绝覆盖。`recover`新增`task_recovery`及`task_revisions`，按任务列出阶段、输入适用性、所需测试和局部阻塞；其他无关任务的历史问题不推导该任务失败。这是信息报告，不授予执行权；全项目`ready_to_resume`仍由全局账本/检查点及所有未决证据控制。
 
+Git 不保存空目录。首次在已提交的 v3 账本 worktree 中写入测试记录时，若 `test-runs/` 与 `test-index/` 均缺失，且 Git 索引确认这两个目录下没有已跟踪记录，`test-record` 会重建空目录后继续写入；若只缺一侧、索引中已有记录或 Git 查询失败，则拒绝写入并要求先检查数据，不会将缺失的已提交测试状态当作空项目。
+
 `maef progress recover --project ROOT --summary`提供同一次恢复结果的精简JSON展示，保留退出码、记录状态、检查点、任务阶段、测试结果及证据引用、失效项、错误、分支/worktree、可见的远端/主线信息、交接摘要和正式验收未知状态；省略字段由`omitted_detail_sections`列出。该选项不跳过校验、不改变恢复结果或退出码，也不表示证据已被人工复核。遇到未决冲突或需要历史提交/工件细节时，去掉`--summary`读取完整结果，并按需读取对应文件。
 
 `maef progress recover --project ROOT`是跨会话的统一只读恢复入口。即使没有`.maef/progress.json`，也会返回当前仓库、分支/HEAD、脏文件、本地分支、worktree、已缓存远程跟踪分支及其本地 ahead/behind、最近交接/状态记录和项目验收入口；此时状态为`RECOVERY_INFO_ONLY`，不会把“没有账本”解释为“没有成果”。本地 refs 仅是本机缓存，不是实时远程状态；`FETCH_HEAD`时间是仓库级最近fetch时间，无法确定对应remote，也不能证明远端当前值。无 upstream 的提交以已知remote refs为比较基准，字段会明确标注该边界。所有本地和缓存远程开发分支均参与候选扫描；worktree路径需确认属于同一Git common-dir。

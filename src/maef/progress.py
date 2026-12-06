@@ -215,6 +215,23 @@ def _v3_dir(root, relative, create=False):
     return path
 
 
+def _ensure_v3_test_directories(root):
+    """Recreate only untracked empty v3 test directories omitted by Git worktrees."""
+    directories = (root / V3_TESTS, root / V3_TEST_INDEX)
+    present = tuple(path.is_dir() and not path.is_symlink() for path in directories)
+    if all(present):
+        return
+    # A partial layout, or tracked records whose directory disappeared, is
+    # corruption and must remain fail-closed. Git does not preserve empty dirs,
+    # so the first test write in a fresh worktree needs this narrow exception.
+    _require(not any(present), 'Incomplete task/test directory layout; preserve and review')
+    code, tracked, _ = _git_optional(root, 'ls-files', '-z', '--', V3_TESTS, V3_TEST_INDEX)
+    _require(code == 0, 'Unable to verify tracked test records; preserve and review')
+    _require(not tracked, 'Tracked test records are missing; preserve and review')
+    for relative in (V3_TESTS, V3_TEST_INDEX):
+        _v3_dir(root, relative, create=True)
+
+
 def _v3_index(root, relative, project_id, key):
     directory = _v3_dir(root, relative)
     result = {}
@@ -829,6 +846,7 @@ def test_record(project, test_id, input_path):
         with _lock(root):
             ledger = _ledger(root)
             _require(ledger['schema_version'] == 3, 'Task-local writes require progress schema v3')
+            _ensure_v3_test_directories(root)
             relative = f'{V3_TESTS}/{test_id}.json'
             path = _path(root, relative, exists=False)
             index_relative = f'{V3_TEST_INDEX}/{test_id}.json'
