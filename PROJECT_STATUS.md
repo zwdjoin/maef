@@ -2,7 +2,7 @@
 <!-- maef:current -->
 
 - 本批基线：MAEF GitHub `main` `16c30ba06eaa52a9b589fbda7a1ae3bbfcc7c125`，版本 `0.3.2`。实施工作区为 `/Users/zwd/.codex/worktrees/maef/p0-skill-loading`，分支 `codex/p0-skill-loading`；候选版本 `0.3.3`。
-- 已完成的静态改进：Skill 主入口从 29,334 字节精简到 3,427 字节；新增规则来源索引和按任务短路径，把需求、Git/质量、沟通及 Agent 委派细则移入按需参考。根 `AGENTS.md` 只维护 MAEF 仓库边界与本仓库授权/合并约定。没有更改运行时功能或消费项目。
+- 已完成的静态改进：Skill 主入口从 29,334 字节精简到 3,575 字节；新增规则来源索引和按任务短路径，把需求、Git/质量、沟通及 Agent 委派细则移入按需参考。根 `AGENTS.md` 只维护 MAEF 仓库边界与本仓库授权/合并约定。没有更改运行时功能或消费项目。
 - 本地验证：Skill 同步检查 PASS；`test_skill_sync.py` 25 项 PASS；`test_skill_plugin_package.py` 4 项 PASS；Issue #74 已有范围/验证输入回归 1 项 PASS；CLI 源码入口显示 `maef 0.3.3`；`git diff --check` 与 19 个规则文件的相对链接检查 PASS。详情见 `quality/reports/p0-rule-loading/validation.md`。
 - 宿主扫描仍发现用户级 Skill `0.3.0` 和插件缓存 `0.2.3` 两个副本。二者注册、启用、实际加载路径和优先级均 UNKNOWN；本批未改用户安装、插件缓存或宿主配置，不能声称 Desktop 冲突已修复。
 - 主线集成和当前 PR/CI 状态属于 GitHub 实时事实；按分支 `codex/p0-skill-loading` 查询，不把此文件当实时 PR 摘要。待独立评审、必需 CI 及仓库门禁完成后才报告集成。

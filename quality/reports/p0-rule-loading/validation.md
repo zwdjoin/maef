@@ -11,7 +11,7 @@
 
 ## 实际改动
 
-- `SKILL.md` 从 29,334 字节缩至 3,427 字节（减少约 88.3%），只保留边界、路由、底线和普通 Bug 入口。
+- `SKILL.md` 从 29,334 字节缩至 3,575 字节（减少约 87.8%），只保留边界、路由、底线和普通 Bug 入口。
 - 规则细节迁移到唯一按需来源：`rule-sources.md`、`task-routing.md`、`requirements.md`、`git-and-quality.md`、`agent-contract.md`、`communication.md`、`maintenance.md`；已有 `startup.md`、`progress.md`、`project-bootstrap.md`、`maef-tools.md`、`learning.md` 按需复用。
 - 根 `AGENTS.md` 聚焦 MAEF 仓库专属规则、持续合并授权和 Merge Commit；更新 Skill 默认提示和 `.agents` 角色输入范围；修正工作流链接和一个历史报告中依赖行号的引用。
 - MAEF 版本同步到候选 0.3.3；使用现有校验器刷新 `sync.json`，没有增加版本系统或运行时代码。
@@ -36,8 +36,8 @@ git diff --check
 
 | 指标 | 审计结果 | 口径限制 |
 | --- | --- | --- |
-| 主 Skill 文件体积 | 29,334 → 3,427 字节 | 文件字节不是 Token；不能证明宿主每轮实际加载量。 |
-| 最小 MAEF 规则集合 | 新版 `AGENTS.md` 1,953 + 主 Skill 3,427 + 路由参考 4,141 字节；合计 9,521 字节 | 不含 Issue、源码、测试等任务上下文；没有同类旧 Bug 的完整读取遥测，不能宣称实际 Token/时间节省。 |
+| 主 Skill 文件体积 | 29,334 → 3,575 字节 | 文件字节不是 Token；不能证明宿主每轮实际加载量。 |
+| 最小 MAEF 规则集合 | 新版 `AGENTS.md` 1,953 + 主 Skill 3,575 + 路由参考 4,294 字节；合计 9,822 字节 | 不含 Issue、源码、测试等任务上下文；没有同类旧 Bug 的完整读取遥测，不能宣称实际 Token/时间节省。 |
 | Issue #74 短路径样本 | 读取 Issue 现状、定位 `src/maef/progress.py` 与对应测试，并运行已有 `test_allowed_paths_do_not_determine_verification_applicability`，1/1 通过 | 用于证明直接代码/测试足以覆盖该问题的核心回归；没有实施 #74 新改动，也不替代其整体验收。 |
 | Agent 数量 | 主 Agent 1，子 Agent 0 | 本轮规则和文件范围无并行写入收益；独立评审另行执行。 |
 | Token | UNKNOWN | 没有可靠宿主遥测，不按文件大小或消息推算。 |
