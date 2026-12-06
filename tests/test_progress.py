@@ -65,6 +65,30 @@ class ProgressTests(unittest.TestCase):
     def initialize(self):
         return progress.initialize(str(self.root), 'fixture-project')
 
+    def initialize_v3(self):
+        return progress.initialize(str(self.root), 'fixture-project', schema_version=3)
+
+    def json_input(self, name, value):
+        path = Path(self.tmp.name) / f'{name}.json'
+        path.write_text(json.dumps(value))
+        return path
+
+    def v3_project_update(self, revision=0):
+        return self.json_input('project-update', dict(
+            changes={'CHG-1': dict(title='Authorized fixture change', source_ref='request-1', status='AUTHORIZED')},
+            checkpoint=None))
+
+    def v3_task(self, *, inputs=('src/**',), stage='IN_PROGRESS', required_tests=()):
+        return dict(title='Task-local fixture', change_ids=['CHG-1'], dependencies=[],
+                    allowed_paths=['src/*'], owner='developer', run_id='run-1', stage=stage,
+                    implementation_commit=self.commit, verification_inputs=list(inputs),
+                    required_tests=list(required_tests))
+
+    def v3_test(self, task_ids=('TASK-1',), commit=None):
+        return dict(task_ids=list(task_ids), commit=commit or self.commit,
+                    command=[sys.executable, '-m', 'pytest', '-q'], result='PASS', exit_code=0,
+                    artifact=copy.deepcopy(self.artifact))
+
     def record(self, snapshot, revision=0, note='Record verified progress'):
         self.input.write_text(json.dumps(snapshot))
         return progress.record(str(self.root), str(self.input), revision, note)
@@ -114,7 +138,8 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(summary.returncode, full.returncode, (summary.stdout, summary.stderr))
         full_data, summary_data = json.loads(full.stdout), json.loads(summary.stdout)
         for field in ('status', 'exit_code', 'revision', 'current_head', 'checkpoint', 'task_stages',
-                      'task_verification', 'unknown_tasks', 'test_results', 'test_evidence', 'issues',
+                      'schema_version', 'task_revisions', 'task_verification', 'task_recovery',
+                      'unknown_tasks', 'test_results', 'test_evidence', 'issues',
                       'progress_ledger', 'stale_tasks', 'stale_tests', 'unknown_tests', 'failed_tests',
                       'unresolved_tests', 'formal_acceptance', 'revalidation_required',
                       'ready_to_resume', 'next_action'):
@@ -1297,6 +1322,294 @@ Branch feature/actual merge_sha: `{merge}`
         self.assertEqual(self.ledger.read_bytes(), before)
         self.assertEqual(list(self.ledger.parent.glob('.progress-*')), [])
         self.assertEqual(progress.check(str(self.root))['exit_code'], 0)
+
+    def test_v3_task_revisions_are_independent_and_stale_revision_cannot_overwrite(self):
+        self.initialize_v3()
+        project_update = self.v3_project_update()
+        self.assertEqual(progress.project_record(str(self.root), str(project_update), 0, 'Add authorized change')['project_revision'], 1)
+        task_a = self.json_input('task-a', self.v3_task())
+        task_b = self.json_input('task-b', self.v3_task(inputs=('docs/**',)))
+        progress.task_record(str(self.root), 'TASK-A', str(task_a), 0)
+        progress.task_record(str(self.root), 'TASK-B', str(task_b), 0)
+        checked = progress.check(str(self.root))
+        self.assertEqual(checked['schema_version'], 3)
+        self.assertEqual(checked['revision'], 1, 'Task writes do not advance the project revision')
+        self.assertEqual(checked['task_revisions'], {'TASK-A': 1, 'TASK-B': 1})
+        before = self.filesystem()
+        with self.assertRaises(MAEFError):
+            progress.task_record(str(self.root), 'TASK-A', str(task_a), 0)
+        self.assertEqual(self.filesystem(), before)
+        self.assertEqual(progress.check(str(self.root))['task_revisions'], {'TASK-A': 1, 'TASK-B': 1})
+
+    def test_v3_cli_initialization_and_task_file_update_are_atomic(self):
+        env = dict(os.environ, PYTHONPATH=str(SOURCE), PYTHONDONTWRITEBYTECODE='1')
+        init = subprocess.run([sys.executable, '-m', 'maef', 'progress', 'init', '--project', str(self.root),
+                               '--project-id', 'fixture-project', '--schema-version', '3'],
+                              env=env, text=True, capture_output=True, timeout=15)
+        self.assertEqual(init.returncode, 0, (init.stdout, init.stderr))
+        project_update = self.v3_project_update()
+        progress.project_record(str(self.root), str(project_update), 0, 'Add authorized change')
+        initial = self.json_input('atomic-task', self.v3_task())
+        progress.task_record(str(self.root), 'TASK-1', str(initial), 0)
+        task_path = self.root / progress.V3_TASKS / 'TASK-1.json'
+        before = task_path.read_bytes()
+        updated = self.v3_task()
+        updated['title'] = 'Updated task title'
+        update_input = self.json_input('atomic-task-update', updated)
+        with patch.object(progress.os, 'replace', side_effect=OSError('injected task replace interruption')):
+            with self.assertRaises(MAEFError):
+                progress.task_record(str(self.root), 'TASK-1', str(update_input), 1)
+        self.assertEqual(task_path.read_bytes(), before)
+        self.assertEqual(progress.check(str(self.root))['task_revisions'], {'TASK-1': 1})
+
+    def test_v3_interrupted_test_creation_resumes_only_matching_immutable_record(self):
+        self.initialize_v3()
+        project_update = self.v3_project_update()
+        progress.project_record(str(self.root), str(project_update), 0, 'Add authorized change')
+        task = self.json_input('test-owner-task', self.v3_task())
+        progress.task_record(str(self.root), 'TASK-1', str(task), 0)
+        test = self.json_input('interrupted-test', self.v3_test())
+        atomic_write = progress._atomic_write
+        calls = 0
+
+        def fail_after_test_identity(*args, **kwargs):
+            nonlocal calls
+            calls += 1
+            if calls == 2:
+                raise OSError('injected interruption after test identity write')
+            return atomic_write(*args, **kwargs)
+
+        with patch.object(progress, '_atomic_write', side_effect=fail_after_test_identity):
+            with self.assertRaises(MAEFError):
+                progress.test_record(str(self.root), 'TEST-1', str(test))
+        changed = copy.deepcopy(self.v3_test())
+        changed['command'] = [sys.executable, '-m', 'pytest', '-x']
+        with self.assertRaises(MAEFError):
+            progress.test_record(str(self.root), 'TEST-1', str(self.json_input('different-test', changed)))
+        self.assertEqual(progress.test_record(str(self.root), 'TEST-1', str(test))['status'],
+                         'RECORDED_IMMUTABLE')
+        self.assertEqual(progress.check(str(self.root))['counts']['tests'], 1)
+
+    def test_v3_archived_test_run_binds_original_artifact_from_git_snapshot(self):
+        self.initialize_v3()
+        project_update = self.v3_project_update()
+        progress.project_record(str(self.root), str(project_update), 0, 'Add authorized change')
+        task = self.json_input('archived-task', self.v3_task(stage='VERIFYING'))
+        progress.task_record(str(self.root), 'TASK-1', str(task), 0)
+        test = self.json_input('archived-test', self.v3_test())
+        progress.test_record(str(self.root), 'TEST-1', str(test))
+        archive_commit = self.make_commit('record task-local test evidence', '.maef', 'quality/test.stdout')
+        result = progress._recover_archive(self.root, archive_commit, ('quality/test.stdout',), [], {})
+        self.assertEqual(result['status'], 'AVAILABLE', result)
+        self.assertEqual(result['entries'][0]['path'], 'quality/test.stdout')
+        self.assertEqual(result['entries'][0]['digest_status'], 'MATCH')
+        self.assertEqual(result['entries'][0]['tested_commits'][0]['sha'], self.commit)
+        self.assertEqual(result['entries'][0]['task_ids'], ['TASK-1'])
+
+    def test_v3_test_runs_are_create_only_immutable_files(self):
+        self.initialize_v3()
+        project_update = self.v3_project_update()
+        progress.project_record(str(self.root), str(project_update), 0, 'Add authorized change')
+        task = self.json_input('task', self.v3_task())
+        progress.task_record(str(self.root), 'TASK-1', str(task), 0)
+        run = self.json_input('test', self.v3_test())
+        result = progress.test_record(str(self.root), 'TEST-1', str(run))
+        self.assertEqual(result['status'], 'RECORDED_IMMUTABLE')
+        path = self.root / progress.V3_TESTS / 'TEST-1.json'
+        before = path.read_bytes()
+        changed = copy.deepcopy(self.v3_test())
+        changed['result'], changed['exit_code'] = 'FAIL', 1
+        changed_input = self.json_input('changed-test', changed)
+        with self.assertRaises(MAEFError):
+            progress.test_record(str(self.root), 'TEST-1', str(changed_input))
+        self.assertEqual(path.read_bytes(), before)
+
+    def test_v3_local_recovery_reports_unrelated_task_clear_without_global_release(self):
+        self.initialize_v3()
+        project_update = self.v3_project_update()
+        progress.project_record(str(self.root), str(project_update), 0, 'Add authorized change')
+        for task_id, inputs in (('TASK-A', ('src/**',)), ('TASK-B', ('docs/**',))):
+            task = self.json_input(f'{task_id}-initial', self.v3_task(inputs=inputs, stage='VERIFYING'))
+            progress.task_record(str(self.root), task_id, str(task), 0)
+            test = self.json_input(f'{task_id}-test', self.v3_test((task_id,)))
+            progress.test_record(str(self.root), f'TEST-{task_id}', str(test))
+            complete = self.json_input(f'{task_id}-complete', self.v3_task(
+                inputs=inputs, stage='DONE', required_tests=(f'TEST-{task_id}',)))
+            progress.task_record(str(self.root), task_id, str(complete), 1)
+        self.write('src/app.py', 'value = 2\n')
+        self.make_commit('change source used by only one task')
+        result = progress.recover(str(self.root))
+        self.assertFalse(result['ready_to_resume'])
+        self.assertEqual(result['task_recovery']['TASK-A']['local_status'], 'LOCAL_EVIDENCE_UNRESOLVED')
+        self.assertEqual(result['task_recovery']['TASK-B']['local_status'], 'LOCAL_EVIDENCE_CLEAR')
+        self.assertEqual(result['task_recovery']['TASK-B']['input_applicability'], 'CURRENT')
+        self.assertIn('task_recovery', _progress_recovery_summary(result))
+
+    def test_v3_migration_preserves_legacy_view_and_exact_rollback(self):
+        self.initialize()
+        self.record(self.snapshot())
+        original = self.ledger.read_bytes()
+        before_check = progress.check(str(self.root))
+        before_recover = progress.recover(str(self.root))
+        migrated = progress.migrate(str(self.root), 3, expected_revision=1)
+        self.assertEqual(migrated['status'], 'MIGRATED')
+        self.assertEqual(migrated['generated_files'], 4)
+        self.assertEqual((self.root / progress.V3_BACKUP).read_bytes(), original)
+        self.assertEqual(progress._snapshot(self.root, progress._ledger(self.root)), progress._ledger_snapshot(progress._decode_ledger(original)))
+        after_check = progress.check(str(self.root))
+        after_recover = progress.recover(str(self.root))
+        self.assertEqual(after_check['counts'], before_check['counts'])
+        for key in ('task_stages', 'test_results', 'test_evidence', 'stale_tests', 'unknown_tests',
+                    'failed_tests', 'unresolved_tests', 'ready_to_resume'):
+            self.assertEqual(after_recover[key], before_recover[key], key)
+        rollback = progress.rollback(str(self.root))
+        self.assertEqual(rollback['status'], 'ROLLED_BACK')
+        self.assertEqual(self.ledger.read_bytes(), original)
+        self.assertFalse((self.root / progress.V3_TASKS).exists())
+        self.assertFalse((self.root / progress.V3_TESTS).exists())
+
+    def test_v1_migrates_directly_to_v3_without_losing_current_projection(self):
+        self.initialize()
+        self.record(self.snapshot())
+        current = json.loads(self.ledger.read_text())
+        legacy = dict(schema_version=1, project_id=current['project_id'], revision=1,
+                      history=[dict(revision=1, note='v1 source', snapshot=current['snapshot'])])
+        self.ledger.write_text(json.dumps(legacy))
+        original = self.ledger.read_bytes()
+        result = progress.migrate(str(self.root), 3, expected_revision=1)
+        self.assertEqual(result['from_version'], 1)
+        self.assertEqual(result['source_state_status'], 'VALID')
+        self.assertEqual(progress._snapshot(self.root, progress._ledger(self.root)),
+                         progress._ledger_snapshot(progress._decode_ledger(original)))
+        self.assertEqual(progress.rollback(str(self.root))['to_version'], 1)
+        self.assertEqual(self.ledger.read_bytes(), original)
+
+    def test_v3_migration_crash_keeps_old_authority_and_retry_is_idempotent(self):
+        self.initialize()
+        self.record(self.snapshot())
+        original = self.ledger.read_bytes()
+        atomic_write = progress._atomic_write
+        calls = 0
+
+        def fail_during_copy(*args, **kwargs):
+            nonlocal calls
+            calls += 1
+            if calls == 3:
+                raise OSError('injected task-local migration interruption')
+            return atomic_write(*args, **kwargs)
+
+        with patch.object(progress, '_atomic_write', side_effect=fail_during_copy):
+            with self.assertRaises(MAEFError):
+                progress.migrate(str(self.root), 3, expected_revision=1)
+        self.assertEqual(self.ledger.read_bytes(), original)
+        self.assertEqual(progress.check(str(self.root))['status'], 'VALID')
+        self.assertEqual(progress.migrate(str(self.root), 3, expected_revision=1)['status'], 'MIGRATED')
+        self.assertEqual(progress.check(str(self.root))['status'], 'VALID')
+
+    def test_v3_rollback_refuses_task_changes_and_preserves_current_state(self):
+        self.initialize()
+        self.record(self.snapshot())
+        progress.migrate(str(self.root), 3, expected_revision=1)
+        task_path = self.root / progress.V3_TASKS / 'TASK-1.json'
+        task = json.loads(task_path.read_text())
+        task['revision'] += 1
+        task['task']['title'] = 'Updated after migration'
+        task_path.write_text(json.dumps(task))
+        changed = task_path.read_bytes()
+        with self.assertRaises(MAEFError):
+            progress.rollback(str(self.root))
+        self.assertEqual(progress._ledger(self.root)['schema_version'], 3)
+        self.assertEqual(task_path.read_bytes(), changed)
+
+    def test_v3_independent_task_updates_can_race_without_lost_updates(self):
+        self.initialize_v3()
+        project_update = self.v3_project_update()
+        progress.project_record(str(self.root), str(project_update), 0, 'Add authorized change')
+        task_files = []
+        for task_id in ('TASK-A', 'TASK-B'):
+            path = self.json_input(task_id, self.v3_task())
+            task_files.append(path)
+        env = dict(os.environ, PYTHONPATH=str(SOURCE), PYTHONDONTWRITEBYTECODE='1')
+        commands = [[sys.executable, '-m', 'maef', 'progress', 'task-record', '--project', str(self.root),
+                     '--task-id', task_id, '--input', str(path), '--expected-revision', '0']
+                    for task_id, path in zip(('TASK-A', 'TASK-B'), task_files)]
+        processes = [subprocess.Popen(command, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                    for command in commands]
+        outputs = [proc.communicate(timeout=15) + (proc.returncode,) for proc in processes]
+        self.assertEqual([item[2] for item in outputs], [0, 0], outputs)
+        checked = progress.check(str(self.root))
+        self.assertEqual(checked['task_revisions'], {'TASK-A': 1, 'TASK-B': 1})
+
+    def test_v3_same_task_race_accepts_one_revision_and_rejects_stale_writer(self):
+        self.initialize_v3()
+        project_update = self.v3_project_update()
+        progress.project_record(str(self.root), str(project_update), 0, 'Add authorized change')
+        initial = self.json_input('initial-task', self.v3_task())
+        progress.task_record(str(self.root), 'TASK-1', str(initial), 0)
+        updates = []
+        for title in ('Writer A', 'Writer B'):
+            value = self.v3_task()
+            value['title'] = title
+            updates.append(self.json_input(title.replace(' ', '-'), value))
+        env = dict(os.environ, PYTHONPATH=str(SOURCE), PYTHONDONTWRITEBYTECODE='1')
+        commands = [[sys.executable, '-m', 'maef', 'progress', 'task-record', '--project', str(self.root),
+                     '--task-id', 'TASK-1', '--input', str(path), '--expected-revision', '1']
+                    for path in updates]
+        processes = [subprocess.Popen(command, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                    for command in commands]
+        outputs = [proc.communicate(timeout=15) + (proc.returncode,) for proc in processes]
+        self.assertCountEqual([item[2] for item in outputs], [0, 2], outputs)
+        self.assertEqual(progress.check(str(self.root))['task_revisions'], {'TASK-1': 2})
+
+    def test_v3_incomplete_create_is_retried_only_with_same_payload_and_deletion_detected(self):
+        self.initialize_v3()
+        project_update = self.v3_project_update()
+        progress.project_record(str(self.root), str(project_update), 0, 'Add authorized change')
+        task = self.json_input('pending-task', self.v3_task())
+        atomic_write = progress._atomic_write
+        calls = 0
+
+        def fail_after_identity(*args, **kwargs):
+            nonlocal calls
+            calls += 1
+            if calls == 2:
+                raise OSError('injected interruption after task identity write')
+            return atomic_write(*args, **kwargs)
+
+        with patch.object(progress, '_atomic_write', side_effect=fail_after_identity):
+            with self.assertRaises(MAEFError):
+                progress.task_record(str(self.root), 'TASK-1', str(task), 0)
+        self.assertEqual(progress.check(str(self.root))['exit_code'], 2)
+        self.assertEqual(progress.task_record(str(self.root), 'TASK-1', str(task), 0)['task_revision'], 1)
+        test = self.json_input('indexed-run', self.v3_test())
+        progress.test_record(str(self.root), 'TEST-1', str(test))
+        test_path = self.root / progress.V3_TESTS / 'TEST-1.json'
+        test_path.unlink()
+        self.assertEqual(progress.check(str(self.root))['exit_code'], 2)
+        task_path = self.root / progress.V3_TASKS / 'TASK-1.json'
+        task_path.unlink()
+        self.assertEqual(progress.check(str(self.root))['exit_code'], 2)
+        self.assertIn('missing', progress.check(str(self.root))['error'].lower())
+
+    def test_v3_local_recovery_propagates_only_unresolved_dependency_evidence(self):
+        snapshot = dict(
+            changes={},
+            tasks={
+                'TASK-A': dict(stage='DONE', required_tests=['TEST-A'], dependencies=[]),
+                'TASK-B': dict(stage='DONE', required_tests=['TEST-B'], dependencies=['TASK-A']),
+                'TASK-C': dict(stage='DONE', required_tests=['TEST-C'], dependencies=[]),
+            }, tests={})
+        verifications = {task: {'status': 'CURRENT'} for task in snapshot['tasks']}
+        tests = [
+            dict(test_id='TEST-A', evidence_status='REQUIRED_STALE'),
+            dict(test_id='TEST-B', evidence_status='REQUIRED_CURRENT'),
+            dict(test_id='TEST-C', evidence_status='REQUIRED_CURRENT'),
+        ]
+        result = progress._local_task_recovery(snapshot, verifications, tests)
+        self.assertEqual(result['TASK-A']['local_status'], 'LOCAL_EVIDENCE_UNRESOLVED')
+        self.assertIn('DEPENDENCY_EVIDENCE_UNRESOLVED:TASK-A', result['TASK-B']['blockers'])
+        self.assertEqual(result['TASK-B']['local_status'], 'LOCAL_EVIDENCE_UNRESOLVED')
+        self.assertEqual(result['TASK-C']['local_status'], 'LOCAL_EVIDENCE_CLEAR')
 
 
 if __name__ == '__main__': unittest.main()
