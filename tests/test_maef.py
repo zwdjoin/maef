@@ -2,6 +2,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -35,6 +36,17 @@ class Base(unittest.TestCase):
 
 
 class ProjectTests(Base):
+    def _fresh_repo(self, name):
+        root = Path(self.tmp.name) / name
+        root.mkdir()
+        subprocess.run(['git','-C',str(root),'init','-q'],check=True)
+        subprocess.run(['git','-C',str(root),'config','user.name','MAEF Test'],check=True)
+        subprocess.run(['git','-C',str(root),'config','user.email','maef@example.invalid'],check=True)
+        (root/'README.md').write_text('# Fresh project\n',encoding='utf-8')
+        subprocess.run(['git','-C',str(root),'add','.'],check=True)
+        subprocess.run(['git','-C',str(root),'commit','-qm','baseline'],check=True)
+        return root
+
     def test_project_init_cli_defaults_to_standard_label(self):
         parsed = make_parser().parse_args(['project', 'init', '--path', '.', '--name', 'sample'])
         self.assertEqual(parsed.mode, 'standard')
@@ -65,6 +77,134 @@ class ProjectTests(Base):
         projects.initialize(str(self.root),'sample-product')
         self.assertEqual((self.root/'README.md').read_text(),before)
         with self.assertRaises(MAEFError): projects.initialize(str(self.root),'different')
+
+    def test_init_preflights_blocking_file_before_config_and_retry_completes(self):
+        root = self._fresh_repo('init-retry')
+        (root/'knowledge').mkdir()
+        blocker = root/'knowledge/inbox'
+        blocker.write_text('user data',encoding='utf-8')
+        config = root/'.maef/project.json'
+
+        with self.assertRaises(MAEFError):
+            projects.initialize(str(root),'init-retry')
+        self.assertFalse(config.exists())
+        self.assertFalse((root/'knowledge/sessions').exists())
+        self.assertEqual(blocker.read_text(), 'user data')
+
+        blocker.unlink()
+        result = projects.initialize(str(root),'init-retry')
+        self.assertEqual(result['mode'], 'standard')
+        self.assertTrue(config.is_file())
+        for relative in ('knowledge/inbox','knowledge/sessions','.maef/feedback','.maef/runtime'):
+            self.assertTrue((root/relative).is_dir(), relative)
+        self.assertTrue((root/'.maef/runtime/.gitignore').is_file())
+        self.assertTrue(projects.initialize(str(root),'init-retry')['already_initialized'])
+
+    def test_init_config_write_failure_leaves_retryable_directories(self):
+        root = self._fresh_repo('init-config-write-failure')
+        config = root/'.maef/project.json'
+        fsync = os.fsync
+        calls = 0
+        def fail_config_fsync(fd):
+            nonlocal calls
+            calls += 1
+            if calls == 2:
+                raise OSError('injected config fsync failure')
+            return fsync(fd)
+
+        with patch('maef.projects.os.fsync',side_effect=fail_config_fsync):
+            with self.assertRaisesRegex(MAEFError,'无法安全写入项目初始化配置'):
+                projects.initialize(str(root),'init-config-write-failure')
+        self.assertFalse(config.exists())
+        self.assertEqual(list((root/'.maef').glob('.project.json.*.tmp')),[])
+        for relative in ('knowledge/inbox','knowledge/sessions','.maef/feedback','.maef/runtime'):
+            self.assertTrue((root/relative).is_dir(), relative)
+
+        self.assertEqual(projects.initialize(str(root),'init-config-write-failure')['mode'],'standard')
+        self.assertTrue(config.is_file())
+
+    def test_init_repairs_missing_dirs_for_valid_config_without_overwriting_user_files(self):
+        root = self._fresh_repo('init-repair')
+        projects.initialize(str(root),'init-repair')
+        config = root/'.maef/project.json'
+        original_config = config.read_bytes()
+        user_file = root/'knowledge/inbox/keep.md'
+        user_file.write_text('keep me',encoding='utf-8')
+        shutil.rmtree(root/'knowledge/sessions')
+        shutil.rmtree(root/'.maef/feedback')
+        shutil.rmtree(root/'.maef/runtime')
+
+        result = projects.initialize(str(root),'init-repair')
+
+        self.assertTrue(result['already_initialized'])
+        self.assertEqual(config.read_bytes(), original_config)
+        self.assertEqual(user_file.read_text(), 'keep me')
+        self.assertTrue((root/'knowledge/sessions').is_dir())
+        self.assertTrue((root/'.maef/feedback').is_dir())
+        self.assertTrue((root/'.maef/runtime/.gitignore').is_file())
+
+    def test_init_keeps_legacy_name_and_mode_config_compatible(self):
+        root = self._fresh_repo('init-legacy-config')
+        config = root/'.maef/project.json'
+        config.parent.mkdir()
+        legacy = {'name':'init-legacy-config','mode':'standard','legacy':'preserve'}
+        config.write_text(json.dumps(legacy),encoding='utf-8')
+        original = config.read_bytes()
+
+        result = projects.initialize(str(root),'init-legacy-config')
+
+        self.assertTrue(result['already_initialized'])
+        self.assertEqual(config.read_bytes(), original)
+        self.assertTrue((root/'knowledge/inbox').is_dir())
+        self.assertTrue((root/'.maef/runtime/.gitignore').is_file())
+
+    def test_init_rejects_corrupt_config_and_mode_conflict_without_rewrite(self):
+        root = self._fresh_repo('init-invalid')
+        projects.initialize(str(root),'init-invalid')
+        config = root/'.maef/project.json'
+        config.write_text('{broken',encoding='utf-8')
+        corrupt = config.read_bytes()
+        shutil.rmtree(root/'knowledge/sessions')
+        with self.assertRaisesRegex(MAEFError,'配置损坏'):
+            projects.initialize(str(root),'init-invalid')
+        self.assertEqual(config.read_bytes(), corrupt)
+        self.assertFalse((root/'knowledge/sessions').exists())
+        config.write_text(json.dumps({'schema_version':True,'name':'init-invalid','mode':'standard'}),
+                          encoding='utf-8')
+        invalid_version = config.read_bytes()
+        with self.assertRaisesRegex(MAEFError,'配置无效'):
+            projects.initialize(str(root),'init-invalid')
+        self.assertEqual(config.read_bytes(), invalid_version)
+        self.assertFalse((root/'knowledge/sessions').exists())
+
+        other = self._fresh_repo('init-mode-conflict')
+        projects.initialize(str(other),'init-mode-conflict','standard')
+        config = other/'.maef/project.json'
+        original = config.read_bytes()
+        with self.assertRaisesRegex(MAEFError,'禁止覆盖'):
+            projects.initialize(str(other),'init-mode-conflict','strict')
+        self.assertEqual(config.read_bytes(), original)
+
+    def test_init_rejects_file_occupied_parent_before_any_directory_creation(self):
+        root = self._fresh_repo('init-parent-conflict')
+        blocker = root/'.maef'
+        blocker.write_text('user data',encoding='utf-8')
+        with self.assertRaises(MAEFError):
+            projects.initialize(str(root),'init-parent-conflict')
+        self.assertEqual(blocker.read_text(), 'user data')
+        self.assertFalse((root/'knowledge').exists())
+
+    def test_init_rejects_outside_symlink_and_preserves_target(self):
+        root = self._fresh_repo('init-symlink')
+        outside = Path(self.tmp.name)/'init-outside'
+        outside.mkdir()
+        marker = outside/'keep.txt'
+        marker.write_text('keep',encoding='utf-8')
+        (root/'knowledge').symlink_to(outside,target_is_directory=True)
+        with self.assertRaises(MAEFError):
+            projects.initialize(str(root),'init-symlink')
+        self.assertEqual(marker.read_text(), 'keep')
+        self.assertFalse((root/'.maef/project.json').exists())
 
     def test_scaffold_only_adds_missing_directories(self):
         preview=projects.scaffold(str(self.root),False)
