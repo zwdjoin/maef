@@ -50,13 +50,16 @@ CLI 实际恢复为 `NEEDS_REVALIDATION`，退出码 1；这是项目既有历�
 - Ruff 与 `origin/main` 对账：被触及的三个文件合计基线与当前均为 297 条诊断，类别计数相同；本次改动没有新增诊断。仓库 Ruff 严格检查仍被这些既有诊断阻止。
 - `git diff --check`：通过。
 - 自动化只读测试比较账本字节、HEAD 与 refs；真实消费项目复验未改动 IMU 工作树。
+- PR #98 实现 Head `e41993241a89af31da1dce60ef029a2f9dfecba6` 的必需 CI：base Python 3.11/3.12/3.13、contracts Python 3.11/3.12/3.13、document-contract 全部通过。
+- 独立 Reviewer `issue95_independent_review` 针对实现 Head `e41993241a89af31da1dce60ef029a2f9dfecba6` 完成只读审查并通过，专项测试 125 项通过。未发现阻断；建议未来若继续扩展再考虑提取与 `_test_integration_relationship` 的共享判断逻辑，此项不影响当前实现。
+- Reviewer 为独立技术审查者，不是 GitHub 账户审批人；PR 未合并。
 
 ## 状态
 
 - IMPLEMENTED：候选发现及单独诊断已实现。
 - CONSUMER_VERIFIED：PR #45 被发现；PR 集成事实确认，单个中间提交的 squash 内容关系保留 UNKNOWN。
-- REVIEWED：等待非作者 Reviewer 针对最终 PR Head。
-- PR_READY：尚待分支推送、PR、必需 CI 与独立评审。
+- REVIEWED：实现 Head `e41993241a89af31da1dce60ef029a2f9dfecba6` 已通过独立评审与所需 CI。
+- PR_READY：是，PR #98 当前 OPEN；记录结果的后续文档提交若产生新 head，需对该 head 复核门禁。
 - MERGED：否；本授权禁止合并。
 - Issue #48 保持 OPEN / VERIFYING；#94 不变。
 
