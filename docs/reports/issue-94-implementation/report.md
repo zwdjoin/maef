@@ -53,9 +53,9 @@ Local checks completed on Python 3.12.14:
 - `tools/history/verify.py`: **PASS_ORIGINALS_AND_BOUNDARIES**.
 - `git diff --check` and `python -m compileall -q src/maef`: **passed**.
 
-Independent review passed on implementation commit `230e7476715849085e53542ce40844f0a49ed1b2`; it also confirmed the earlier false-positive inference was fixed and unknown state is preserved. GitHub PR [#96](https://github.com/zwdjoin/maef/pull/96) is open and unmerged.
+Independent review passed on PR head `7095464641147ce64563a3ce815c576a26075aa2`; it confirmed the false-positive inference was fixed and the runner-only fixture correction was local to the test. GitHub PR [#96](https://github.com/zwdjoin/maef/pull/96) is open and unmerged.
 
-The first remote CI run (#334) passed the documentation workflow and all three base-install Python jobs. Its full-install Python 3.12 job exposed a fixture-only assumption that Git identity exists globally; fail-fast cancelled the Python 3.11 and 3.13 full-install jobs. The merge fixture now supplies a local test identity explicitly and does not alter global configuration. The updated branch has been re-tested locally; the required remote CI rerun is pending on PR #96. See the PR’s current check runs for the exact latest head. No merge or release is authorized by this task.
+The first remote CI run (#334) passed the documentation workflow and all three base-install Python jobs. Its full-install Python 3.12 job exposed a fixture-only assumption that Git identity exists globally; fail-fast cancelled the Python 3.11 and 3.13 full-install jobs. The merge fixture now supplies a local test identity explicitly and does not alter global configuration. Remote run #335 on head `7095464641147ce64563a3ce815c576a26075aa2` passed the documentation workflow and all six Python 3.11/3.12/3.13 base/contracts jobs. This report-only follow-up will trigger another check run; the live PR link above identifies its latest head and status. No merge or release is authorized by this task.
 
 ## Preserved boundaries and next state
 
