@@ -23,7 +23,7 @@ PR Head 对应 Actions run #336：Docs 的 `document-contract` 以及 Python 3.1
 - `pyproject.toml`、`maef.__version__`、Skill `framework_version` 均为 `0.3.13`；manifest 中 57 个 runtime file SHA-256 全部匹配。
 - `python scripts/verify_skill_sync.py` 输出 PASS，退出码 0；`PYTHONPATH=src python -m maef --version` 输出 `maef 0.3.13`。
 - 合并后 Actions run #337 的 MAEF Python CI 与 MAEF Docs 均成功。
-- 未创建 Tag 或 GitHub Release。
+- 未创建 Tag 或 GitHub Release。合并记录本身由 PR #97 归档；依据 MAEF 每个含文件变更 PR 的补丁版本规则，该纯文档 PR 将同步版本元数据至 0.3.14，但不修改运行时功能。PR #96 的功能交付版本仍为 0.3.13。
 
 ## IMU Analyzer PR #45 真实案例
 

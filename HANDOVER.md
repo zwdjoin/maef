@@ -2,7 +2,7 @@
 <!-- maef:current -->
 
 - PR [#96](https://github.com/zwdjoin/maef/pull/96) 已使用 Merge Commit 合入。合并提交 `e89ca1ab957ca6d97bc9641628c4d05082920d66` 的父提交为 base `b279b1fb4ae11f17ce8cfedbd6c91c37c22cb986` 和 PR Head `81fd8545b40fe7afe5fd9e123f8615c577a8996f`；PR Head 已验证为 main 祖先。合并后 main Python CI 与 Docs CI（run #337）均通过。
-- 主线交付版本为 MAEF 0.3.13：pyproject、运行时包和 Skill manifest 版本一致；57 个 runtime 文件摘要一致，`verify_skill_sync.py` 通过。没有创建 Tag 或 Release。
+- 主线交付版本为 MAEF 0.3.13：pyproject、运行时包和 Skill manifest 版本一致；57 个 runtime 文件摘要一致，`verify_skill_sync.py` 通过。没有创建 Tag 或 Release。 PR #97 是这批合并后的状态归档 PR；按 MAEF 每个含文件变更 PR 的补丁版本规则，它只将元数据同步到 0.3.14，不改运行逻辑。PR #96 的恢复功能交付版本仍为 0.3.13；该版本差异不代表新增产品功能或发布。
 - 独立 Agent 技术评审结论通过并绑定 PR 最终 Head `81fd8545...`；GitHub 正式 Review submissions 列表为空，因此未把 Agent 技术评审表述为账户审批。经典分支保护接口对当前连接返回 403；GitHub Merge API 在未绕过规则的情况下接受了合并。
 - 使用 MAEF 0.3.13 对 IMU Analyzer PR #45 场景执行只读恢复：发现 HANDOVER 当前入口对 PR #45 的 OPEN/等待合并描述过期，并发现 Progress revision 87 checkpoint 落后；PR #45 已 MERGED，Final Head `a6e298811882a48d547c0c7f8d59b4a3dbc7b912`、Merge Commit/main `dd8483d0f2926d8de47dcf49c8ce3395a8c74648` 及主线集成关系被识别。C4 仍为 `IN_PROGRESS`，正式验收仍为 `UNKNOWN_NOT_INFERRED`，没有执行真实 TBOX 操作。
 - IMU 仓库只读复验前后 HEAD、main 分支、refs、工作区均不变；HANDOVER SHA-256 `41cbc5342c82af890028ad5965bb641d4b3d027992748bf3bd43d96b1ca6530e` 和 Progress SHA-256 `b80ba6a77f283111ec3186b044acf484692603b13f6cc88d9bb23edcbba8c92c` 不变。MAEF Progress v1 revision 11 也未修改；其既有历史对象问题保持原样。
