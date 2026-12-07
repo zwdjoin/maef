@@ -286,6 +286,7 @@ def _progress_recovery_summary(result):
         'task_verification': result.get('task_verification', {}),
         'task_recovery': result.get('task_recovery', {}),
         'task_pr_reconciliation': result.get('task_pr_reconciliation', {}),
+        'task_pr_candidates': result.get('task_pr_candidates', {}),
         'test_integration': result.get('test_integration', {}),
         'mainline_advancements': result.get('mainline_advancements', []),
         'unknown_tasks': result.get('unknown_tasks', []),
@@ -313,6 +314,7 @@ def _progress_recovery_summary(result):
             'other_device_results': remote.get('other_device_results'),
             'ref_query': select(refs, ('status', 'remotes')),
             'pull_request_query': select(pr_query, ('requested', 'status', 'repository', 'truncated', 'error')),
+            'task_pr_candidate_metrics': remote.get('task_pr_candidate_metrics', {}),
             'pull_requests': [summarize_pr(item) for item in remote.get('pull_requests', [])],
             'branch_sync': [select(item, ('name', 'upstream', 'sync_state', 'ahead_of_cached_upstream',
                                            'behind_cached_upstream', 'commits_not_in_mainline_ref'))

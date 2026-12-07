@@ -2318,6 +2318,148 @@ Branch feature/actual merge_sha: `{merge}`
         self.assertEqual(result['TASK-1'][0]['status'], 'PR_STATE_CONFIRMED')
         self.assertEqual(result['TASK-1'][0]['mainline_integration'], 'VERIFIED')
 
+    def test_task_pr_candidates_use_exact_commit_history_without_mutating_explicit_links(self):
+        snapshot = {'tasks': {
+            'CANDIDATE': {'stage': 'IN_PROGRESS', 'implementation_commit': self.commit},
+            'EXPLICIT': {'stage': 'IN_PROGRESS', 'implementation_commit': self.commit,
+                         'pull_requests': [{'repository': 'owner/repo', 'number': 18,
+                                            'base_branch': 'main'}]},
+            'EXPLICIT_EMPTY': {'stage': 'IN_PROGRESS', 'implementation_commit': self.commit,
+                               'pull_requests': []},
+            'LEGACY': {'stage': 'IN_PROGRESS'},
+        }}
+        query = {'status': 'AVAILABLE', 'repository': 'owner/repo', 'items': [
+            {'number': 17, 'state': 'OPEN', 'baseRefName': 'main', 'headRefOid': self.commit}],
+            'truncated': False}
+        histories = {17: {'status': 'AVAILABLE', 'commit_shas': [self.commit],
+                          'pr_head_sha': self.commit, 'state': 'OPEN'}}
+        result = progress._task_pr_candidates(
+            snapshot, query, histories,
+            {self.commit: {'status': 'AVAILABLE', 'pull_request_numbers': [17]}}, self.root,
+            [{'name': 'origin/main', 'commit': self.commit}], requested=True)
+        self.assertEqual(result['tasks']['CANDIDATE']['status'], 'CANDIDATE_LINK_VERIFIED')
+        self.assertEqual(result['tasks']['CANDIDATE']['candidates'][0]['commit_membership'], 'VERIFIED')
+        self.assertEqual(result['tasks']['CANDIDATE']['candidates'][0]['git_integration_relation'], 'NOT_MERGED')
+        self.assertNotIn('EXPLICIT', result['tasks'])
+        self.assertNotIn('EXPLICIT_EMPTY', result['tasks'])
+        self.assertNotIn('LEGACY', result['tasks'])
+
+    def test_task_pr_candidates_classify_merge_ambiguity_and_unknown(self):
+        snapshot = {'tasks': {
+            'A': {'implementation_commit': self.commit},
+            'B': {'implementation_commit': self.commit},
+        }}
+        query = {'status': 'AVAILABLE', 'repository': 'owner/repo', 'items': [
+            {'number': 17, 'state': 'MERGED', 'baseRefName': 'main', 'headRefOid': self.commit,
+             'mergeCommit': {'oid': self.commit}}], 'truncated': False}
+        histories = {17: {'status': 'AVAILABLE', 'commit_shas': [self.commit], 'pr_head_sha': self.commit}}
+        lookup = {self.commit: {'status': 'AVAILABLE', 'pull_request_numbers': [17]}}
+        result = progress._task_pr_candidates(snapshot, query, histories, lookup, self.root,
+                                              [{'name': 'origin/main', 'commit': self.commit}], requested=True)
+        self.assertEqual(result['tasks']['A']['status'], 'AMBIGUOUS')
+        self.assertEqual(result['tasks']['A']['candidates'][0]['git_integration_relation'], 'ANCESTOR_VERIFIED')
+        self.assertEqual(result['tasks']['A']['candidates'][0]['classification'], 'AMBIGUOUS')
+
+        query['items'][0]['mergeCommit']['oid'] = '0' * 40
+        unknown = progress._task_pr_candidates({'tasks': {'A': {'implementation_commit': self.commit}}},
+                                               query, histories, lookup, self.root,
+                                               [{'name': 'origin/main', 'commit': self.commit}], requested=True)
+        self.assertEqual(unknown['tasks']['A']['status'], 'CANDIDATE_LINK_VERIFIED')
+        self.assertEqual(unknown['tasks']['A']['candidates'][0]['git_integration_relation'],
+                         'UNKNOWN_NEEDS_REVIEW')
+
+        failed = progress._task_pr_candidates({'tasks': {'A': {'implementation_commit': self.commit}}},
+                                              query, histories,
+                                              {self.commit: {'status': 'UNKNOWN', 'reason': 'RATE_LIMITED'}},
+                                              self.root, [], requested=True)
+        self.assertEqual(failed['tasks']['A']['status'], 'UNKNOWN_NEEDS_REVIEW')
+        self.assertEqual(failed['tasks']['A']['reason'], 'RATE_LIMITED')
+
+    def test_task_pr_candidate_squash_tree_mismatch_and_no_result_are_conservative(self):
+        snapshot = {'tasks': {'A': {'implementation_commit': self.commit}}}
+        squash = subprocess.run(
+            ['git', '-C', str(self.root), 'commit-tree', self.git('rev-parse', f'{self.commit}^{{tree}}'),
+             '-m', 'candidate squash fixture'], check=False, text=True, capture_output=True,
+            env=dict(os.environ, GIT_AUTHOR_NAME='Progress fixture', GIT_AUTHOR_EMAIL='fixture@example.invalid',
+                     GIT_COMMITTER_NAME='Progress fixture', GIT_COMMITTER_EMAIL='fixture@example.invalid'),
+            timeout=15)
+        self.assertEqual(squash.returncode, 0, squash.stderr)
+        merge_sha = squash.stdout.strip()
+        query = {'status': 'AVAILABLE', 'repository': 'owner/repo', 'truncated': False, 'items': [
+            {'number': 17, 'state': 'MERGED', 'baseRefName': 'main', 'headRefOid': self.commit,
+             'mergeCommit': {'oid': merge_sha}}]}
+        histories = {17: {'status': 'AVAILABLE', 'commit_shas': [self.commit], 'pr_head_sha': self.commit}}
+        live = [{'name': 'origin/main', 'commit': merge_sha}]
+        linked = progress._task_pr_candidates(
+            snapshot, query, histories, {self.commit: {'status': 'AVAILABLE', 'pull_request_numbers': [17]}},
+            self.root, live, requested=True)
+        self.assertEqual(linked['tasks']['A']['status'], 'CANDIDATE_LINK_VERIFIED')
+        self.assertEqual(linked['tasks']['A']['candidates'][0]['git_integration_relation'],
+                         'CONTENT_INTEGRATION_VERIFIED')
+
+        self.write('src/app.py', 'changed after implementation\n')
+        changed_tree_commit = self.make_commit('different implementation content', 'src/app.py')
+        mismatch_history = {17: {'status': 'AVAILABLE', 'commit_shas': [self.commit],
+                                 'pr_head_sha': self.commit}}
+        not_related = progress._task_pr_candidates(
+            {'tasks': {'A': {'implementation_commit': changed_tree_commit}}}, query, mismatch_history,
+            {changed_tree_commit: {'status': 'AVAILABLE', 'pull_request_numbers': [17]}}, self.root,
+            live, requested=True)
+        self.assertEqual(not_related['tasks']['A']['status'], 'UNKNOWN_NEEDS_REVIEW')
+        self.assertEqual(not_related['tasks']['A']['candidates'][0]['commit_membership'], 'NOT_PRESENT')
+
+        partial = progress._task_pr_candidates(
+            snapshot, query, {17: {'status': 'PARTIAL', 'commit_shas': [], 'pr_head_sha': self.commit}},
+            {self.commit: {'status': 'AVAILABLE', 'pull_request_numbers': [17]}}, self.root,
+            live, requested=True)
+        self.assertEqual(partial['tasks']['A']['status'], 'UNKNOWN_NEEDS_REVIEW')
+        self.assertEqual(partial['tasks']['A']['candidates'][0]['commit_membership'], 'UNKNOWN')
+
+        absent = progress._task_pr_candidates(snapshot, query, histories,
+                                              {self.commit: {'status': 'AVAILABLE', 'pull_request_numbers': []}},
+                                              self.root, live, requested=True)
+        self.assertEqual(absent['tasks']['A']['status'], 'NO_CANDIDATE_FOUND')
+
+        wrong_base_query = copy.deepcopy(query)
+        wrong_base_query['items'][0]['baseRefName'] = 'release'
+        wrong_base = progress._task_pr_candidates(
+            snapshot, wrong_base_query, histories,
+            {self.commit: {'status': 'AVAILABLE', 'pull_request_numbers': [17]}}, self.root,
+            live, requested=True)
+        self.assertEqual(wrong_base['tasks']['A']['status'], 'UNKNOWN_NEEDS_REVIEW')
+
+    def test_task_pr_candidate_multiple_prs_remain_ambiguous(self):
+        snapshot = {'tasks': {'A': {'implementation_commit': self.commit}}}
+        query = {'status': 'AVAILABLE', 'repository': 'owner/repo', 'truncated': False, 'items': [
+            {'number': 17, 'state': 'OPEN', 'baseRefName': 'main', 'headRefOid': self.commit},
+            {'number': 18, 'state': 'OPEN', 'baseRefName': 'main', 'headRefOid': self.commit}]}
+        histories = {number: {'status': 'AVAILABLE', 'commit_shas': [self.commit], 'pr_head_sha': self.commit}
+                     for number in (17, 18)}
+        result = progress._task_pr_candidates(
+            snapshot, query, histories,
+            {self.commit: {'status': 'AVAILABLE', 'pull_request_numbers': [17, 18]}}, self.root,
+            [{'name': 'origin/main', 'commit': self.commit}], requested=True)
+        self.assertEqual(result['tasks']['A']['status'], 'AMBIGUOUS')
+        self.assertEqual([item['number'] for item in result['tasks']['A']['candidates']], [17, 18])
+        self.assertEqual(result['metrics']['candidate_pr_count'], 2)
+
+    def test_commit_to_pr_queries_deduplicate_and_preserve_query_failures(self):
+        process = type('Process', (), {'returncode': 0,
+                                      'stdout': 'HTTP/2.0 200 OK\n\n17\n17\n18\n'})()
+        with patch.object(progress.shutil, 'which', return_value='/usr/bin/gh'), \
+                patch.object(progress.subprocess, 'run', return_value=process) as run:
+            result, requests = progress._commit_pull_requests('owner/repo', [self.commit, self.commit])
+        self.assertEqual(requests, 1)
+        self.assertEqual(result[self.commit], {'status': 'AVAILABLE', 'pull_request_numbers': [17, 18]})
+        run.assert_called_once()
+        failed = type('Process', (), {'returncode': 1, 'stdout': 'HTTP/2.0 403 Forbidden\n\n'})()
+        with patch.object(progress.shutil, 'which', return_value='/usr/bin/gh'), \
+                patch.object(progress.subprocess, 'run', return_value=failed):
+            unknown, responses = progress._commit_pull_requests('owner/repo', [self.commit])
+        self.assertEqual(responses, 1)
+        self.assertEqual(unknown[self.commit]['status'], 'UNKNOWN')
+        self.assertEqual(unknown[self.commit]['reason'], 'GITHUB_QUERY_FAILED_OR_RATE_LIMITED')
+
     def _test_integration_result(self, *, source=None, merge=None, history_status='AVAILABLE',
                                  commits=None, implementation=None, snapshot=True):
         source = source or self.commit
@@ -2413,6 +2555,44 @@ Branch feature/actual merge_sha: `{merge}`
         self.assertEqual(self.ledger.read_bytes(), ledger_before)
         self.assertEqual(self.git('rev-parse', 'HEAD'), head_before)
         self.assertEqual(self.git('for-each-ref', '--format=%(refname) %(objectname)'), refs_before)
+
+    def test_recover_reports_candidate_pr_separately_and_remains_read_only(self):
+        self.initialize_v3()
+        progress.project_record(str(self.root), str(self.v3_project_update()), 0, 'Add authorized change')
+        task = self.v3_task(stage='IN_PROGRESS')
+        task['implementation_commit'] = self.commit
+        progress.task_record(str(self.root), 'TASK-1', str(self.json_input('candidate-v3-task', task)), 0)
+        ledger_before = self.ledger.read_bytes()
+        head_before = self.git('rev-parse', 'HEAD')
+        refs_before = self.git('for-each-ref', '--format=%(refname) %(objectname)')
+        query = {'requested': True, 'status': 'AVAILABLE', 'repository': 'owner/repo', 'truncated': False,
+                 'items': [{'number': 17, 'state': 'OPEN', 'baseRefName': 'main', 'headRefOid': self.commit}]}
+
+        @contextmanager
+        def remote_snapshot(root, requested):
+            self.assertTrue(requested)
+            yield root, [{'name': 'origin/main', 'commit': self.commit, 'live': True,
+                          'is_symbolic_head': False}], {
+                              'status': 'AVAILABLE',
+                              'remotes': [{'remote': 'origin', 'status': 'AVAILABLE',
+                                           'object_status': 'AVAILABLE'}]}
+
+        with patch.object(progress, '_pull_requests', return_value=query), \
+                patch.object(progress, '_commit_pull_requests', return_value=(
+                    {self.commit: {'status': 'AVAILABLE', 'pull_request_numbers': [17]}}, 1)), \
+                patch.object(progress, '_pr_history', return_value={17: {
+                    'status': 'AVAILABLE', 'commit_shas': [self.commit], 'pr_head_sha': self.commit}}), \
+                patch.object(progress, '_remote_snapshot', remote_snapshot):
+            recovered = progress.recover(str(self.root), remote=True)
+        self.assertEqual(recovered['task_pr_candidates']['tasks']['TASK-1']['status'],
+                         'CANDIDATE_LINK_VERIFIED')
+        self.assertEqual(recovered['task_pr_candidates']['tasks']['TASK-1']['candidates'][0]['number'], 17)
+        self.assertEqual(recovered['task_stages']['TASK-1'], 'IN_PROGRESS')
+        self.assertEqual(recovered['formal_acceptance']['status'], 'UNKNOWN_NOT_INFERRED')
+        self.assertEqual(self.ledger.read_bytes(), ledger_before)
+        self.assertEqual(self.git('rev-parse', 'HEAD'), head_before)
+        self.assertEqual(self.git('for-each-ref', '--format=%(refname) %(objectname)'), refs_before)
+        self.assertIn('task_pr_candidates', _progress_recovery_summary(recovered))
 
     def test_recover_classifies_test_commit_through_merged_pr_to_mainline(self):
         self.initialize_v3()
