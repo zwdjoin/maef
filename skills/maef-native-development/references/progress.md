@@ -43,6 +43,7 @@ ChatGPT负责把产品意图、需求变更、建议/确认和架构决策按项
 - `verification_inputs` 缺失表示 `NOT_DECLARED`，任务验证及关联测试适用性都必须为 `UNKNOWN_NEEDS_REVIEW`，不能因工作区干净而成为 `CURRENT`；显式 `[]` 表示 `DECLARED_EMPTY`，与缺失不同。
 - 受支持写入命令为每条新 PASS/FAIL Test Record 生成不可变快照，绑定测试提交、任务 revision、verification revision、输入声明摘要、测试契约版本及显式任务依赖 DAG 的传递上游。普通任务更新不得编辑该快照；重测使用新 Test ID。
 - 后续验证基准或任一传递上游变化使旧证据 `STALE`；即使输入模式后来改回，也不能使旧 PASS 重新 `CURRENT`。原始 PASS/FAIL 保持不变。旧 Test Record 缺快照时不伪造历史信息，适用性为 `UNKNOWN_NEEDS_REVIEW`。
+- 恢复输出另行核对测试执行 SHA 与任务关联 PR 的集成关系：`ANCESTOR_VERIFIED` 必须由 Git 祖先关系证明；Squash 等非祖先情形只有在完整 PR commit history 包含该测试 SHA、PR merge SHA 已进入目标主线且测试提交与 merge commit 的 tree 完全一致时，才标记 `CONTENT_INTEGRATION_VERIFIED`。任务实现 SHA 冲突标记 `MISMATCH`；缺少快照、对象、完整 PR 历史或主线证明，以及内容不完全一致时保持 `UNKNOWN_NEEDS_REVIEW`。该诊断不改写测试 SHA、PASS/FAIL、任务状态或验收状态。
 - 当前适用性只说明该记录与可观察任务/代码输入基准相符，不证明测试陈述真实、声明完整、身份可信或产品验收完成。手工编辑账本及跨 worktree/设备并发不在本地 revision 保证范围内。
 
 - `maef progress init --project ROOT --project-id ID [--schema-version 2|3]`：显式初始化新账本，不覆盖现有记录、不建SQLite。新项目默认使用任务级文件格式v3；需要旧格式时显式传 `--schema-version 2`。已有v1/v2账本不会自动迁移，迁移须由项目所有者明确执行并保留备份/受保护回退。

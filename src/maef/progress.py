@@ -2233,6 +2233,122 @@ def _task_pr_reconciliation(snapshot, query, histories, objects, live_refs):
     return result
 
 
+def _test_integration_relationship(snapshot, test_evidence, histories, task_pr_reconciliation, objects):
+    """Classify whether each immutable test commit is represented in a verified PR integration."""
+    output = {}
+    tests = snapshot.get('tests', {})
+    tasks = snapshot.get('tasks', {})
+    for evidence in test_evidence:
+        test_id = evidence['test_id']
+        test = tests.get(test_id, {})
+        source = test.get('commit')
+        task_ids = test.get('task_ids', [])
+        item = dict(status='UNKNOWN_NEEDS_REVIEW', test_commit=source, relations=[])
+        output[test_id] = item
+        evidence_snapshot = test.get('evidence_snapshot')
+        if not source or not isinstance(evidence_snapshot, dict):
+            item['reason'] = 'TEST_EXECUTION_SNAPSHOT_OR_COMMIT_UNAVAILABLE'
+            continue
+        if evidence_snapshot.get('source_commit') != source:
+            item.update(status='MISMATCH', reason='SNAPSHOT_SOURCE_COMMIT_DIFFERS_FROM_TEST_COMMIT')
+            continue
+        code, _, _ = _git_optional(objects, 'cat-file', '-e', f'{source}^{{commit}}')
+        if code != 0:
+            item['reason'] = 'TEST_COMMIT_OBJECT_UNAVAILABLE'
+            continue
+        states = []
+        for task_id in task_ids:
+            task = tasks.get(task_id)
+            if not isinstance(task, dict):
+                states.append('UNKNOWN_NEEDS_REVIEW')
+                item['relations'].append(dict(task_id=task_id, status='UNKNOWN_NEEDS_REVIEW',
+                                              reason='TASK_RECORD_UNAVAILABLE'))
+                continue
+            if task.get('implementation_commit') != source:
+                states.append('MISMATCH')
+                item['relations'].append(dict(task_id=task_id, status='MISMATCH',
+                                              reason='TEST_COMMIT_DIFFERS_FROM_TASK_IMPLEMENTATION'))
+                continue
+            captured_tasks = evidence_snapshot.get('tasks')
+            captured_task = captured_tasks.get(task_id) if isinstance(captured_tasks, dict) else None
+            if not isinstance(captured_task, dict):
+                states.append('UNKNOWN_NEEDS_REVIEW')
+                item['relations'].append(dict(task_id=task_id, status='UNKNOWN_NEEDS_REVIEW',
+                                              reason='TASK_EXECUTION_SNAPSHOT_UNAVAILABLE'))
+                continue
+            if captured_task.get('implementation_commit') != source:
+                states.append('MISMATCH')
+                item['relations'].append(dict(task_id=task_id, status='MISMATCH',
+                                              reason='SNAPSHOT_TASK_COMMIT_DIFFERS_FROM_TEST_COMMIT'))
+                continue
+            references = task.get('pull_requests')
+            if not references:
+                states.append('UNKNOWN_NEEDS_REVIEW')
+                item['relations'].append(dict(task_id=task_id, status='UNKNOWN_NEEDS_REVIEW',
+                                              reason='TASK_HAS_NO_PR_REFERENCE'))
+                continue
+            candidates = []
+            unknown = False
+            mismatch = False
+            for reference in references:
+                number = reference['number']
+                history = histories.get(number, {})
+                pr_items = task_pr_reconciliation.get(task_id, [])
+                pr_relation = next((entry for entry in pr_items if entry.get('number') == number), {})
+                if pr_relation.get('status') == 'PR_REFERENCE_INVALID':
+                    mismatch = True
+                    continue
+                if history.get('status') != 'AVAILABLE':
+                    unknown = True
+                    continue
+                commits = history.get('commit_shas', [])
+                if source not in commits:
+                    mismatch = True
+                    continue
+                if pr_relation.get('state') != 'MERGED' or pr_relation.get('mainline_integration') != 'VERIFIED':
+                    unknown = True
+                    continue
+                merge_sha = pr_relation.get('merge_sha')
+                if not merge_sha:
+                    unknown = True
+                    continue
+                code, _, _ = _git_optional(objects, 'merge-base', '--is-ancestor', source, merge_sha)
+                if code == 0:
+                    candidates.append('ANCESTOR_VERIFIED')
+                elif code == 1:
+                    # For squash-style integration, require identical trees. PR membership
+                    # alone does not prove that a tested intermediate tree survived later edits.
+                    source_tree = _git_optional(objects, 'rev-parse', f'{source}^{{tree}}')
+                    merge_tree = _git_optional(objects, 'rev-parse', f'{merge_sha}^{{tree}}')
+                    if (source_tree[0] == 0 and merge_tree[0] == 0 and
+                            source_tree[1].strip() == merge_tree[1].strip()):
+                        candidates.append('CONTENT_INTEGRATION_VERIFIED')
+                    else:
+                        unknown = True
+                else:
+                    unknown = True
+            if candidates:
+                relation = ('ANCESTOR_VERIFIED' if 'ANCESTOR_VERIFIED' in candidates else
+                            'CONTENT_INTEGRATION_VERIFIED')
+            elif mismatch and not unknown:
+                relation = 'MISMATCH'
+            else:
+                relation = 'UNKNOWN_NEEDS_REVIEW'
+            states.append(relation)
+            item['relations'].append(dict(task_id=task_id, status=relation))
+        if 'MISMATCH' in states:
+            item['status'] = 'MISMATCH'
+        elif states and all(state == 'ANCESTOR_VERIFIED' for state in states):
+            item['status'] = 'ANCESTOR_VERIFIED'
+        elif states and all(state in ('ANCESTOR_VERIFIED', 'CONTENT_INTEGRATION_VERIFIED') for state in states):
+            item['status'] = 'CONTENT_INTEGRATION_VERIFIED'
+        elif states:
+            item['status'] = 'UNKNOWN_NEEDS_REVIEW'
+        else:
+            item['reason'] = 'TEST_HAS_NO_TASK_RELATION'
+    return output
+
+
 def _task_at_commit(objects, commit, task_id, project_id=None):
     """Read a task record from a commit so ledger/baseline changes are not guessed from filenames."""
     task_path = f'{V3_TASKS}/{task_id}.json'
@@ -2755,6 +2871,12 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
                              if pull_request_data.get('repository') and
                              reference['repository'].casefold() == pull_request_data['repository'].casefold()]
         histories = _pr_history(pull_request_data, list(pr_numbers) + linked_pr_numbers)
+        task_verification = _task_verification(root, snapshot, head, dirty_paths)
+        stale = sorted(ident for ident, item in task_verification.items() if item['status'] == 'STALE')
+        unknown_tasks = sorted(ident for ident, item in task_verification.items()
+                               if item['status'] == 'UNKNOWN_NEEDS_REVIEW')
+        test_evidence, stale_tests, unknown_tests, failed_tests, unresolved_tests = _test_evidence(
+            root, snapshot, task_verification, head, dirty_paths)
         with _remote_snapshot(root, bool(remote)) as (objects, live_refs, ref_query):
             checked_remotes = {item['remote'] for item in ref_query['remotes'] if item['status'] == 'AVAILABLE'}
             comparison_refs = live_refs + [
@@ -2776,14 +2898,12 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
                                                          pull_request_data['items'], objects=objects, histories=histories)
             task_pr_reconciliation = _task_pr_reconciliation(
                 snapshot, pull_request_data, histories, objects, live_refs)
+            test_integration = _test_integration_relationship(
+                snapshot, test_evidence, histories, task_pr_reconciliation, objects)
+            for item in test_evidence:
+                item['test_integration'] = test_integration[item['test_id']]
             archive = _recover_archive(objects, evidence_commit or live_main or head, evidence_paths,
                                        pull_request_data['items'], histories)
-        task_verification = _task_verification(root, snapshot, head, dirty_paths)
-        stale = sorted(ident for ident, item in task_verification.items() if item['status'] == 'STALE')
-        unknown_tasks = sorted(ident for ident, item in task_verification.items()
-                               if item['status'] == 'UNKNOWN_NEEDS_REVIEW')
-        test_evidence, stale_tests, unknown_tests, failed_tests, unresolved_tests = _test_evidence(
-            root, snapshot, task_verification, head, dirty_paths)
         task_recovery = _local_task_recovery(snapshot, task_verification, test_evidence)
         point = snapshot['checkpoint']
         blocked = bool(issues or stale or unknown_tasks or stale_tests or unknown_tests or unresolved_tests or
@@ -2894,6 +3014,7 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
                     task_verification=task_verification, unknown_tasks=unknown_tasks,
                     task_recovery=task_recovery,
                     task_pr_reconciliation=task_pr_reconciliation,
+                    test_integration=test_integration,
                     mainline_advancements=mainline_advancements,
                     test_results={k: v['result'] for k, v in snapshot['tests'].items()},
                     test_evidence=test_evidence, historical_evidence=archive, stale_tests=stale_tests,
