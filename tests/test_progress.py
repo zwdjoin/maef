@@ -1,5 +1,6 @@
 """Independent acceptance for file progress tracking, using real Git objects."""
 import copy
+from contextlib import contextmanager
 import hashlib
 import json
 import os
@@ -1908,6 +1909,117 @@ Branch feature/actual merge_sha: `{merge}`
         self.assertIn('DEPENDENCY_EVIDENCE_UNRESOLVED:TASK-A', result['TASK-B']['blockers'])
         self.assertEqual(result['TASK-B']['local_status'], 'LOCAL_EVIDENCE_UNRESOLVED')
         self.assertEqual(result['TASK-C']['local_status'], 'LOCAL_EVIDENCE_CLEAR')
+
+    def _task_pr_result(self, *, stage='IN_PROGRESS', repository='owner/repo', number=17,
+                        state='OPEN', implementation=None, history_status='AVAILABLE',
+                        commit_shas=None, merge_sha=None, target=None, base='main',
+                        query_status='AVAILABLE', query_repository='owner/repo', truncated=False):
+        task = {'stage': stage, 'implementation_commit': implementation or self.commit,
+                'pull_requests': [{'repository': repository, 'number': number, 'base_branch': base}]}
+        pr = {'number': number, 'state': state, 'baseRefName': 'main',
+              'headRefOid': (commit_shas or [self.commit])[-1],
+              'mergeCommit': {'oid': merge_sha} if merge_sha else None}
+        query = {'status': query_status, 'repository': query_repository, 'items': [pr], 'truncated': truncated}
+        histories = {number: {'status': history_status, 'commit_shas': commit_shas or [self.commit]}}
+        live_refs = [{'name': 'origin/main', 'commit': target or self.commit}]
+        return progress._task_pr_reconciliation({'tasks': {'TASK-1': task}}, query, histories,
+                                                  self.root, live_refs)['TASK-1'][0]
+
+    def test_task_pr_open_and_merged_stages_are_diagnostic_only(self):
+        opened = self._task_pr_result()
+        self.assertEqual(opened['status'], 'PR_OPEN')
+        self.assertIn('PR_OPEN', opened['diagnostics'])
+        merged = self._task_pr_result(state='MERGED', merge_sha=self.commit)
+        self.assertEqual(merged['status'], 'PR_MERGED_TASK_NOT_DONE')
+        self.assertIn('PR_MERGED_TASK_NOT_DONE', merged['diagnostics'])
+        verifying = self._task_pr_result(stage='VERIFYING', state='MERGED', merge_sha=self.commit)
+        self.assertIn('PR_MERGED_TASK_NOT_DONE', verifying['diagnostics'])
+        done = self._task_pr_result(stage='DONE', state='MERGED', merge_sha=self.commit)
+        self.assertEqual(done['status'], 'PR_STATE_CONFIRMED')
+        self.assertEqual(done['mainline_integration'], 'VERIFIED')
+
+    def test_task_pr_merged_missing_from_mainline_and_head_mismatch(self):
+        tree = self.git('rev-parse', 'HEAD^{tree}')
+        disconnected = subprocess.run(
+            ['git', '-C', str(self.root), 'commit-tree', tree, '-m', 'disconnected fixture'],
+            text=True, capture_output=True,
+            env=dict(os.environ, GIT_AUTHOR_NAME='Progress fixture', GIT_AUTHOR_EMAIL='fixture@example.invalid',
+                     GIT_COMMITTER_NAME='Progress fixture', GIT_COMMITTER_EMAIL='fixture@example.invalid'),
+            timeout=15)
+        self.assertEqual(disconnected.returncode, 0, disconnected.stderr)
+        result = self._task_pr_result(stage='DONE', state='MERGED', merge_sha=self.commit,
+                                      target=disconnected.stdout.strip())
+        self.assertIn('PR_MERGED_NOT_IN_MAINLINE', result['diagnostics'])
+        self.write('src/app.py', 'value = 3\n')
+        mismatch_commit = self.make_commit('different PR commit', 'src/app.py')
+        mismatch = self._task_pr_result(implementation=self.commit, commit_shas=[mismatch_commit])
+        self.assertEqual(mismatch['implementation_relation'], 'MISMATCH')
+        self.assertIn('PR_HEAD_MISMATCH', mismatch['diagnostics'])
+
+    def test_task_pr_unknown_invalid_legacy_and_isolated_associations(self):
+        unknown = self._task_pr_result(query_status='UNAVAILABLE')
+        self.assertEqual(unknown['status'], 'PR_STATE_UNKNOWN')
+        mismatch_repo = self._task_pr_result(repository='other/repo')
+        self.assertEqual(mismatch_repo['status'], 'PR_REFERENCE_INVALID')
+        mismatch_base = self._task_pr_result(base='release')
+        self.assertEqual(mismatch_base['status'], 'PR_REFERENCE_INVALID')
+        legacy = progress._task_pr_reconciliation({'tasks': {'OLD': {'stage': 'IN_PROGRESS'}}},
+                                                  {'status': 'AVAILABLE', 'repository': 'owner/repo', 'items': []},
+                                                  {}, self.root, [])
+        self.assertEqual(legacy, {})
+        self.write('src/app.py', 'value = 4\n')
+        second_commit = self.make_commit('second task commit', 'src/app.py')
+        snapshot = {'tasks': {
+            'A': {'stage': 'IN_PROGRESS', 'implementation_commit': self.commit,
+                  'pull_requests': [{'repository': 'owner/repo', 'number': 17, 'base_branch': 'main'}]},
+            'B': {'stage': 'DONE', 'implementation_commit': second_commit,
+                  'pull_requests': [{'repository': 'owner/repo', 'number': 18, 'base_branch': 'main'}]},
+        }}
+        query = {'status': 'AVAILABLE', 'repository': 'owner/repo', 'truncated': False, 'items': [
+            {'number': 17, 'state': 'OPEN', 'baseRefName': 'main', 'headRefOid': self.commit},
+            {'number': 18, 'state': 'MERGED', 'baseRefName': 'main', 'headRefOid': second_commit,
+             'mergeCommit': {'oid': second_commit}},
+        ]}
+        histories = {17: {'status': 'AVAILABLE', 'commit_shas': [self.commit]},
+                     18: {'status': 'AVAILABLE', 'commit_shas': [second_commit]}}
+        results = progress._task_pr_reconciliation(snapshot, query, histories, self.root,
+                                                   [{'name': 'origin/main', 'commit': second_commit}])
+        self.assertEqual(results['A'][0]['status'], 'PR_OPEN')
+        self.assertEqual(results['B'][0]['status'], 'PR_STATE_CONFIRMED')
+
+    def test_task_pr_link_validation_is_optional_and_compatible(self):
+        self.initialize()
+        legacy = self.snapshot(stage='IN_PROGRESS')
+        del legacy['tasks']['TASK-1']['verification_inputs']
+        self.assertEqual(self.record(legacy)['exit_code'], 0)
+        self.assertEqual(progress.check(str(self.root))['status'], 'VALID')
+        invalid = copy.deepcopy(legacy)
+        invalid['tasks']['TASK-1']['pull_requests'] = [{'repository': 'owner/repo', 'number': True,
+                                                          'base_branch': 'main'}]
+        self.reject(invalid)
+
+    def test_recover_pr_diagnostics_are_read_only_and_preserve_pass_records(self):
+        self.initialize()
+        snapshot = self.snapshot(stage='IN_PROGRESS')
+        snapshot['tasks']['TASK-1']['pull_requests'] = [
+            {'repository': 'owner/repo', 'number': 17, 'base_branch': 'main'}]
+        self.record(snapshot)
+        ledger_before = self.ledger.read_bytes()
+        head_before = self.git('rev-parse', 'HEAD')
+        refs_before = self.git('for-each-ref', '--format=%(refname) %(objectname)')
+        query = {'requested': True, 'status': 'AVAILABLE', 'repository': 'owner/repo',
+                 'items': [{'number': 17, 'state': 'OPEN', 'baseRefName': 'main',
+                            'headRefOid': self.commit}], 'truncated': False}
+        with patch.object(progress, '_pull_requests', return_value=query), \
+             patch.object(progress, '_pr_history', return_value={17: {'status': 'AVAILABLE',
+                                                                       'commit_shas': [self.commit]}}):
+            recovered = progress.recover(str(self.root))
+        self.assertEqual(recovered['task_pr_reconciliation']['TASK-1'][0]['status'], 'PR_OPEN')
+        self.assertEqual(recovered['test_results']['TEST-1'], 'PASS')
+        self.assertEqual(self.ledger.read_bytes(), ledger_before)
+        self.assertEqual(self.git('rev-parse', 'HEAD'), head_before)
+        self.assertEqual(self.git('for-each-ref', '--format=%(refname) %(objectname)'), refs_before)
+
 
 
 if __name__ == '__main__': unittest.main()

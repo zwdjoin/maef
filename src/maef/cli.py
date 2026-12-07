@@ -284,6 +284,7 @@ def _progress_recovery_summary(result):
         'task_stages': result.get('task_stages', {}),
         'task_verification': result.get('task_verification', {}),
         'task_recovery': result.get('task_recovery', {}),
+        'task_pr_reconciliation': result.get('task_pr_reconciliation', {}),
         'unknown_tasks': result.get('unknown_tasks', []),
         'test_results': result.get('test_results', {}),
         'test_evidence': [select(item, ('test_id', 'task_ids', 'result', 'commit', 'artifact',

@@ -572,7 +572,7 @@ def _validate(root, snapshot):
     stages = {'PLANNED', 'READY', 'IN_PROGRESS', 'VERIFYING', 'DONE', 'BLOCKED', 'CANCELLED'}
     for ident, item in tasks.items():
         _fields(item, ('title', 'change_ids', 'dependencies', 'allowed_paths', 'owner', 'run_id', 'stage', 'implementation_commit', 'required_tests'), ident,
-                optional=('verification_inputs', 'verification_revision'))
+                optional=('verification_inputs', 'verification_revision', 'pull_requests'))
         if 'verification_revision' in item:
             _require(type(item['verification_revision']) is int and item['verification_revision'] >= 0,
                      f'{ident}: invalid verification revision')
@@ -587,6 +587,22 @@ def _validate(root, snapshot):
                      f'{ident}: verification inputs must be a path list')
             for path in item['verification_inputs']:
                 _relative(path)
+        if 'pull_requests' in item:
+            _require(isinstance(item['pull_requests'], list), f'{ident}: pull_requests must be a list')
+            seen_prs = set()
+            for reference in item['pull_requests']:
+                _fields(reference, ('repository', 'number', 'base_branch'), ident + '.pull_requests[]')
+                _require(isinstance(reference['repository'], str) and
+                         re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', reference['repository']) and
+                         type(reference['number']) is int and reference['number'] > 0 and
+                         isinstance(reference['base_branch'], str) and
+                         re.fullmatch(r'[A-Za-z0-9._/-]+', reference['base_branch']) and
+                         not reference['base_branch'].startswith(('/', '-')) and
+                         not any(part in ('', '.', '..') for part in reference['base_branch'].split('/')),
+                         f'{ident}: invalid pull request reference')
+                ref_key = (reference['repository'].casefold(), reference['number'])
+                _require(ref_key not in seen_prs, f'{ident}: duplicate pull request reference')
+                seen_prs.add(ref_key)
         commit(item['implementation_commit'], ident, nullable=True)
         graph[ident] = set(item['dependencies']) & tasks.keys()
         for group, refs in [(changes, item['change_ids']), (tasks, item['dependencies']), (tests, item['required_tests'])]:
@@ -2109,6 +2125,105 @@ def _local_task_recovery(snapshot, task_verification, test_evidence):
     return result
 
 
+def _task_pr_reconciliation(snapshot, query, histories, objects, live_refs):
+    """Reconcile task-scoped PR references using one live PR listing and bounded commit history."""
+    result = {}
+    repository = query.get('repository')
+    pr_by_number = {item.get('number'): item for item in query.get('items', [])}
+    refs_by_name = {item.get('name'): item.get('commit') for item in live_refs}
+    for task_id, task in snapshot.get('tasks', {}).items():
+        references = task.get('pull_requests')
+        if references is None:
+            continue
+        reconciled = []
+        for reference in references:
+            number = reference['number']
+            entry = dict(repository=reference['repository'], number=number,
+                         expected_base=reference['base_branch'], status='PR_STATE_UNKNOWN',
+                         diagnostics=[], implementation_relation='UNKNOWN', mainline_integration='UNKNOWN')
+            diagnostics = entry['diagnostics']
+            if repository is None or reference['repository'].casefold() != repository.casefold():
+                entry['status'] = 'PR_REFERENCE_INVALID'
+                entry['reason'] = 'TASK_REFERENCE_REPOSITORY_DOES_NOT_MATCH_ORIGIN'
+                diagnostics.append('PR_REFERENCE_INVALID')
+                reconciled.append(entry)
+                continue
+            if query.get('status') != 'AVAILABLE':
+                entry['reason'] = 'LIVE_PR_QUERY_UNAVAILABLE_OR_NOT_REQUESTED'
+                diagnostics.append('PR_STATE_UNKNOWN')
+                reconciled.append(entry)
+                continue
+            pr = pr_by_number.get(number)
+            if pr is None:
+                if query.get('truncated'):
+                    entry['reason'] = 'PR_NOT_FOUND_IN_TRUNCATED_LIVE_LIST'
+                    diagnostics.append('PR_STATE_UNKNOWN')
+                else:
+                    entry['status'] = 'PR_REFERENCE_INVALID'
+                    entry['reason'] = 'PR_DOES_NOT_EXIST_IN_COMPLETE_LIVE_LIST'
+                    diagnostics.append('PR_REFERENCE_INVALID')
+                reconciled.append(entry)
+                continue
+            entry.update(observed_base=pr.get('baseRefName'), head_sha=pr.get('headRefOid'),
+                         state=pr.get('state'), merge_sha=((pr.get('mergeCommit') or {}).get('oid')
+                                                           if isinstance(pr.get('mergeCommit'), dict) else None))
+            if pr.get('baseRefName') != reference['base_branch']:
+                entry['status'] = 'PR_REFERENCE_INVALID'
+                entry['reason'] = 'PR_BASE_DOES_NOT_MATCH_TASK_REFERENCE'
+                diagnostics.append('PR_REFERENCE_INVALID')
+                reconciled.append(entry)
+                continue
+            history = histories.get(number, {})
+            implementation = task.get('implementation_commit')
+            commits = history.get('commit_shas', [])
+            if implementation and history.get('status') in ('AVAILABLE', 'PARTIAL'):
+                if implementation in commits:
+                    entry['implementation_relation'] = 'MATCHES_PR_COMMIT'
+                elif history.get('status') == 'AVAILABLE':
+                    entry['implementation_relation'] = 'MISMATCH'
+                    diagnostics.append('PR_HEAD_MISMATCH')
+                else:
+                    entry['implementation_relation'] = 'UNKNOWN'
+            elif implementation and pr.get('headRefOid') == implementation:
+                entry['implementation_relation'] = 'MATCHES_PR_HEAD'
+            state = str(pr.get('state') or '').upper()
+            if state == 'OPEN':
+                diagnostics.append('PR_OPEN')
+            elif state == 'MERGED':
+                target = refs_by_name.get(f"origin/{reference['base_branch']}")
+                merge_sha = entry.get('merge_sha')
+                if not merge_sha or not target:
+                    entry['mainline_integration'] = 'UNKNOWN'
+                    entry['mainline_reason'] = 'LIVE_TARGET_REF_OR_MERGE_SHA_UNAVAILABLE'
+                    diagnostics.append('PR_MERGED_NOT_IN_MAINLINE')
+                else:
+                    code, _, _ = _git_optional(objects, 'merge-base', '--is-ancestor', merge_sha, target)
+                    if code == 0:
+                        entry['mainline_integration'] = 'VERIFIED'
+                    elif code == 1:
+                        entry['mainline_integration'] = 'NOT_IN_TARGET'
+                        entry['mainline_reason'] = 'MERGE_SHA_NOT_ANCESTOR_OF_LIVE_TARGET'
+                        diagnostics.append('PR_MERGED_NOT_IN_MAINLINE')
+                    else:
+                        entry['mainline_integration'] = 'UNKNOWN'
+                        entry['mainline_reason'] = 'ANCESTRY_CHECK_UNAVAILABLE'
+                        diagnostics.append('PR_MERGED_NOT_IN_MAINLINE')
+                if task.get('stage') != 'DONE':
+                    diagnostics.append('PR_MERGED_TASK_NOT_DONE')
+            else:
+                diagnostics.append('PR_STATE_UNKNOWN')
+            if not diagnostics:
+                diagnostics.append('PR_STATE_CONFIRMED')
+            priority = ('PR_REFERENCE_INVALID', 'PR_STATE_UNKNOWN', 'PR_HEAD_MISMATCH',
+                        'PR_MERGED_NOT_IN_MAINLINE', 'PR_MERGED_TASK_NOT_DONE', 'PR_OPEN')
+            entry['status'] = next((item for item in priority if item in diagnostics), 'PR_STATE_CONFIRMED')
+            entry['diagnostics'] = list(dict.fromkeys(diagnostics))
+            entry['history_status'] = history.get('status', 'UNKNOWN')
+            reconciled.append(entry)
+        result[task_id] = reconciled
+    return result
+
+
 _SHA_ROLES = (
     ('base_sha', r'base(?:_sha| commit)?|baseline(?:_sha|[_ ]commit)?|基于|基线(?:提交)?|origin/main'),
     ('implementation_sha', r'implementation(?:_sha| commit)?|实现(?:/状态基线)?提交|实现/状态基线提交|被测提交|tested[_ ]commit'),
@@ -2498,7 +2613,11 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
         _require(evidence_commit is None or (evidence_paths and isinstance(evidence_commit, str) and
                  SHA.fullmatch(evidence_commit)), '--evidence-commit requires evidence paths and a full SHA')
         _require(not pr_numbers or remote, '--pr requires --remote')
-        histories = _pr_history(pull_request_data, pr_numbers)
+        linked_pr_numbers = [reference['number'] for task in snapshot['tasks'].values()
+                             for reference in task.get('pull_requests', ())
+                             if pull_request_data.get('repository') and
+                             reference['repository'].casefold() == pull_request_data['repository'].casefold()]
+        histories = _pr_history(pull_request_data, list(pr_numbers) + linked_pr_numbers)
         with _remote_snapshot(root, bool(remote)) as (objects, live_refs, ref_query):
             checked_remotes = {item['remote'] for item in ref_query['remotes'] if item['status'] == 'AVAILABLE'}
             comparison_refs = live_refs + [
@@ -2518,6 +2637,8 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
             project_status = _choose_record(status_sources)
             handover_consistency = _handover_consistency(root, changed_handover, branches, comparison_refs,
                                                          pull_request_data['items'], objects=objects, histories=histories)
+            task_pr_reconciliation = _task_pr_reconciliation(
+                snapshot, pull_request_data, histories, objects, live_refs)
             archive = _recover_archive(objects, evidence_commit or live_main or head, evidence_paths,
                                        pull_request_data['items'], histories)
         task_verification = _task_verification(root, snapshot, head, dirty_paths)
@@ -2553,15 +2674,6 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
         ))
         handover_consistency['stale_current_summaries'] = stale_current_summaries
         handover_consistency['conflicts'].extend(active_pr_conflicts)
-        for selected in (changed_handover, project_status):
-            if not selected or not live_main:
-                continue
-            recorded_main = re.search(r'(?<![A-Za-z])origin/main(?![A-Za-z/])[^\n0-9a-f]{0,12}([0-9a-f]{40})\b', selected['excerpt'])
-            if recorded_main and recorded_main[1] != live_main:
-                handover_consistency['conflicts'].append(dict(
-                    kind='RECORDED_MAIN_DIFFERS_FROM_LIVE_REF', path=selected['path'],
-                    recorded=recorded_main[1], observed=live_main,
-                ))
         if handover_consistency['conflicts']:
             handover_consistency['status'] = 'DISCREPANCIES_NEED_REVIEW'
         elif stale_current_summaries:
@@ -2574,7 +2686,12 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
             any(item['object_status'] != 'AVAILABLE' for item in ref_query['remotes'])
         )
         requested_pr_unknown = any(value['status'] != 'AVAILABLE' for value in histories.values())
-        blocked = blocked or ambiguous or refs_unverified or requested_pr_unknown or bool(handover_consistency['conflicts'])
+        task_pr_blocking = any(diagnostic in {
+            'PR_MERGED_TASK_NOT_DONE', 'PR_MERGED_NOT_IN_MAINLINE', 'PR_HEAD_MISMATCH',
+            'PR_STATE_UNKNOWN', 'PR_REFERENCE_INVALID'
+        } for entries in task_pr_reconciliation.values() for item in entries
+          for diagnostic in item['diagnostics'])
+        blocked = blocked or ambiguous or refs_unverified or requested_pr_unknown or task_pr_blocking or bool(handover_consistency['conflicts'])
         status = 'RECOVERY_INFO_ONLY' if no_ledger else ('NEEDS_REVALIDATION' if blocked else 'RECOVERED')
         authorization_refs = [{'change_id': ident, 'status': value['status'], 'source_ref': value['source_ref'],
                                'authenticated': False} for ident, value in snapshot['changes'].items()]
@@ -2605,6 +2722,7 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
                     task_stages={k: v['stage'] for k, v in snapshot['tasks'].items()},
                     task_verification=task_verification, unknown_tasks=unknown_tasks,
                     task_recovery=task_recovery,
+                    task_pr_reconciliation=task_pr_reconciliation,
                     test_results={k: v['result'] for k, v in snapshot['tests'].items()},
                     test_evidence=test_evidence, historical_evidence=archive, stale_tests=stale_tests,
                     unknown_tests=unknown_tests, failed_tests=failed_tests, unresolved_tests=unresolved_tests,
