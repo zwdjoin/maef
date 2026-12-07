@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "framework_version": "0.3.5",
+  "framework_version": "0.3.6",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
-    "docs/contracts/CONTRACTS.md": "f4e4c1eba6208d396ec5e4cb20933c1477450b2717a8c75885a96dc11e45f8fd",
+    "docs/contracts/CONTRACTS.md": "b13efa699f72bb7477a2693b066a436b34c6cb394035a8e21c3df2635e97cc56",
     "docs/contracts/CONTRACT_VALIDATION.md": "4657b8aad4e07a4a9d4f2ced7f936baa930e835c3f965ea59bc9506d8178b029",
     "docs/contracts/PROJECT_DEPLOYMENT.md": "21f5beb823a866853f7debb940e768662c0d7f9f0efc468de706792d7bd72002",
     "docs/contracts/PROJECT_PROGRESS.md": "91cd6efb1f1a0327d49fcea2283d7e7d32e846fc6594f65132ed451303af5512",
@@ -11,9 +11,9 @@
     "docs/contracts/PROJECT_REFERENCE_REVIEW_GAP.md": "900ce15b1b9552a84bde0d475f0af083963f55da316d7f169515913207490a42",
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "b64a966e4946a8e5c4cbe5a5e2b96ef8c57f07dac98c48b5d8578dc016c38fed",
-    "pyproject.toml": "5b0f04a7cf96ee4339ef7ac4de3fc198bbaec51cd3721e72ece9da09a81fc54d",
+    "pyproject.toml": "a38d7679ab1e2a19ec77d971bd2361064c0f998ba19fef00ac142d539beb8b45",
     "scripts/verify_skill_sync.py": "63aac3abbc6016cc11933dacf14f3c1f61bafcd5a1453ee8628822a511938614",
-    "src/maef/__init__.py": "0dcdce64a091dae7c505df7e88a07277ec0cc0c8f3793a748af9e4ce378ff4e0",
+    "src/maef/__init__.py": "f769c16f7880e0dd20866611bf8312199e2b4af0d3b59286a4dc8013113bcf54",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
     "src/maef/cli.py": "fccb2ac62633e66b85f523afb6adaadf03a0e72d16090828a74420a62fa7a77b",
@@ -51,7 +51,7 @@
     "src/maef/deployment_templates/codex-config.toml": "cd8dd887d219b85809da5411029eb5f543e2aebc1b740377a754d7e3e80ce4d3",
     "src/maef/deployment_templates/maef-coordinator.toml": "cb4215d7c10b96e772552cef8cbf2941854bba35c511cae4affffa14c00d410d",
     "src/maef/feedback.py": "00803ff98418773bd618aad21c90c00de5a33c059f4d8c6678c9d28d342e9e57",
-    "src/maef/knowledge.py": "efa5a911b8db19b6dc5e558e23e0370558e864795cea3ea403c0c0ab963d965c",
+    "src/maef/knowledge.py": "9b13f464042578b752c4c2a1e426f5e2e9f0610845709aa9bf4abacbb3b05969",
     "src/maef/progress.py": "6e47cb9b090772daf47b8975bcd15d4cea8d17719b9f6311dbd6428eda6489ce",
     "src/maef/projects.py": "ebf7f02c72c3bdf322f57d0605e2984e73769e194f8c16b543205243de879cbc",
     "src/maef/reference_review.py": "4138f48a2197125db0390e93acde7abd318ccea714b8286d46e67cb96d8b5288",
@@ -76,5 +76,5 @@
     "skills/maef-native-development/references/startup.md": "d65d76db2d3ea45c7743d498d0b87b1d69acfb905fb0aaaafc2c55bbd655db89",
     "skills/maef-native-development/references/task-routing.md": "12834fd50d57454ae9cd1aba7a9b43427aae1b3fbe63e5e812042846b1fc8381"
   },
-  "review_note": "P1-A: preflight and atomically install project configuration for safe retry"
+  "review_note": "P1-B: reconcile orphan Knowledge captures and exact approved publish writes without schema changes"
 }

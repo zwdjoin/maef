@@ -303,6 +303,14 @@ class ProjectTests(Base):
 
 
 class KnowledgeTests(Base):
+    def _approved(self, content='approved content', source_ref='publish-recovery'):
+        item = knowledge.capture(self.store,self.root,content,category='research',source='codex',source_ref=source_ref)
+        target = f'docs/research/{item["id"]}.md'
+        knowledge.propose(self.store,item['id'],target)
+        knowledge.approve(self.store,self.root,item['id'],'user',f'approval-{item["id"]}')
+        expected = f'<!-- Knowledge: {item["id"]}; Approval: approval-{item["id"]} -->\n\n{content}\n'
+        return item, target, expected
+
     def test_approval_publish_and_no_overwrite(self):
         item=knowledge.capture(self.store,self.root,'# 远景\n正文',category='vision',source='chatgpt',source_ref='session-abc')
         with self.assertRaises(MAEFError): knowledge.publish(self.store,self.root,item['id'])
@@ -331,6 +339,148 @@ class KnowledgeTests(Base):
         knowledge.capture(self.store,self.root,'hello',category='general',source='chatgpt',source_ref='turn-1')
         with self.assertRaises(MAEFError):
             knowledge.capture(self.store,self.root,'hello',category='general',source='chatgpt',source_ref='turn-1')
+
+    def test_capture_transaction_failure_is_reported_and_retry_stops_before_duplicate(self):
+        original = Store.event
+        failed = False
+        def fail_capture_once(con,event_type,entity_id,payload):
+            nonlocal failed
+            if event_type == 'knowledge.captured' and not failed:
+                failed = True
+                raise RuntimeError('injected capture DB failure')
+            return original(con,event_type,entity_id,payload)
+
+        with patch('maef.knowledge.Store.event',side_effect=fail_capture_once):
+            with self.assertRaisesRegex(RuntimeError,'injected capture DB failure'):
+                knowledge.capture(self.store,self.root,'capture body',category='research',
+                                  source='codex',source_ref='capture-failure')
+        files = list((self.root/'knowledge/inbox').glob('KNOW-*.md'))
+        self.assertEqual(len(files),1)
+        self.assertEqual(self.store.con.execute('SELECT COUNT(*) FROM knowledge').fetchone()[0],0)
+
+        first = knowledge.reconcile(self.store,self.root)
+        second = knowledge.reconcile(self.store,self.root)
+        self.assertEqual(first,second)
+        self.assertFalse(first['ok'])
+        self.assertIn('source_ref 未持久化',first['issues'][0])
+        with self.assertRaisesRegex(MAEFError,'source_ref 未保存在文件中'):
+            knowledge.capture(self.store,self.root,'capture body',category='research',
+                              source='codex',source_ref='capture-failure')
+        self.assertEqual(len(list((self.root/'knowledge/inbox').glob('KNOW-*.md'))),1)
+
+    def test_capture_does_not_associate_or_approve_unregistered_file(self):
+        original = Store.event
+        with patch('maef.knowledge.Store.event',side_effect=RuntimeError('injected DB failure')):
+            with self.assertRaises(RuntimeError):
+                knowledge.capture(self.store,self.root,'orphan body',category='general',
+                                  source='chatgpt',source_ref='orphan-ref')
+        self.assertEqual(self.store.con.execute('SELECT COUNT(*) FROM approvals').fetchone()[0],0)
+        self.assertEqual(self.store.con.execute('SELECT COUNT(*) FROM knowledge').fetchone()[0],0)
+        # A distinct capture remains allowed; the unresolved file is not silently promoted.
+        result = knowledge.capture(self.store,self.root,'different body',category='general',
+                                   source='chatgpt',source_ref='different-ref')
+        self.assertEqual(result['state'],'CAPTURED')
+        report = knowledge.reconcile(self.store,self.root)
+        self.assertFalse(report['ok'])
+        self.assertEqual(self.store.con.execute('SELECT COUNT(*) FROM approvals').fetchone()[0],0)
+
+    def test_publish_db_failure_is_reconciled_only_for_exact_approved_target(self):
+        item,target,expected = self._approved()
+        original = Store.event
+        failed = False
+        def fail_publish_once(con,event_type,entity_id,payload):
+            nonlocal failed
+            if event_type == 'knowledge.published' and not failed:
+                failed = True
+                raise RuntimeError('injected publish DB failure')
+            return original(con,event_type,entity_id,payload)
+
+        with patch('maef.knowledge.Store.event',side_effect=fail_publish_once):
+            with self.assertRaisesRegex(RuntimeError,'injected publish DB failure'):
+                knowledge.publish(self.store,self.root,item['id'])
+        self.assertEqual(knowledge.get(self.store,item['id'])['state'],'APPROVED')
+        target_path = self.root/target
+        self.assertEqual(target_path.read_text(),expected)
+
+        recovered = knowledge.reconcile(self.store,self.root)
+        self.assertTrue(recovered['ok'],recovered['issues'])
+        self.assertEqual(knowledge.get(self.store,item['id'])['state'],'PUBLISHED')
+        again = knowledge.reconcile(self.store,self.root)
+        self.assertEqual(again,recovered)
+        self.assertEqual(target_path.read_text(),expected)
+
+    def test_publish_retry_recovers_exact_target_after_db_failure(self):
+        item,target,expected = self._approved(source_ref='publish-retry')
+        original = Store.event
+        failed = False
+        def fail_once(con,event_type,entity_id,payload):
+            nonlocal failed
+            if event_type == 'knowledge.published' and not failed:
+                failed = True
+                raise RuntimeError('injected publish failure')
+            return original(con,event_type,entity_id,payload)
+        with patch('maef.knowledge.Store.event',side_effect=fail_once):
+            with self.assertRaisesRegex(RuntimeError,'injected publish failure'):
+                knowledge.publish(self.store,self.root,item['id'])
+        self.assertEqual((self.root/target).read_text(),expected)
+
+        result = knowledge.publish(self.store,self.root,item['id'])
+        self.assertEqual(result['state'],'PUBLISHED')
+        self.assertEqual((self.root/target).read_text(),expected)
+
+    def test_approved_target_conflict_is_never_overwritten_or_marked_published(self):
+        item,target,_ = self._approved(source_ref='publish-conflict')
+        target_path = self.root/target
+        target_path.parent.mkdir(parents=True,exist_ok=True)
+        target_path.write_text('user-owned conflicting content',encoding='utf-8')
+
+        report = knowledge.reconcile(self.store,self.root)
+        self.assertFalse(report['ok'])
+        self.assertIn('内容不符',report['issues'][0])
+        with self.assertRaisesRegex(MAEFError,'内容不同，禁止覆盖'):
+            knowledge.publish(self.store,self.root,item['id'])
+        self.assertEqual(target_path.read_text(),'user-owned conflicting content')
+        self.assertEqual(knowledge.get(self.store,item['id'])['state'],'APPROVED')
+
+    def test_published_missing_and_modified_targets_are_reported_without_rewrite(self):
+        missing,m_target,_ = self._approved(source_ref='published-missing')
+        knowledge.publish(self.store,self.root,missing['id'])
+        (self.root/m_target).unlink()
+        report = knowledge.reconcile(self.store,self.root)
+        self.assertFalse(report['ok'])
+        self.assertTrue(any('已发布但目标文件缺失' in issue for issue in report['issues']))
+        self.assertEqual(knowledge.get(self.store,missing['id'])['state'],'PUBLISHED')
+        self.assertFalse((self.root/m_target).exists())
+
+        changed,c_target,c_expected = self._approved(source_ref='published-modified')
+        knowledge.publish(self.store,self.root,changed['id'])
+        changed_path = self.root/c_target
+        changed_path.write_text('user modification',encoding='utf-8')
+        report = knowledge.reconcile(self.store,self.root)
+        self.assertTrue(any('目标内容已变化' in issue for issue in report['issues']))
+        self.assertEqual(knowledge.get(self.store,changed['id'])['state'],'PUBLISHED')
+        self.assertEqual(changed_path.read_text(),'user modification')
+        self.assertNotEqual(changed_path.read_text(),c_expected)
+
+    def test_unapproved_knowledge_cannot_be_reconciled_to_published(self):
+        item = knowledge.capture(self.store,self.root,'unapproved body',category='research',
+                                 source='codex',source_ref='unapproved-recovery')
+        knowledge.propose(self.store,item['id'],'docs/research/unapproved.md')
+        target = self.root/'docs/research/unapproved.md'
+        target.parent.mkdir(parents=True,exist_ok=True)
+        target.write_text(f'<!-- Knowledge: {item["id"]}; Approval: guessed -->\n\nunapproved body',
+                          encoding='utf-8')
+        report = knowledge.reconcile(self.store,self.root)
+        self.assertEqual(knowledge.get(self.store,item['id'])['state'],'PROPOSED')
+        self.assertEqual(self.store.con.execute('SELECT COUNT(*) FROM approvals').fetchone()[0],0)
+        with self.assertRaises(MAEFError):
+            knowledge.publish(self.store,self.root,item['id'])
+        self.assertIn('guessed',target.read_text())
+
+    def test_knowledge_storage_schema_is_unchanged(self):
+        columns = [row['name'] for row in self.store.con.execute('PRAGMA table_info(knowledge)')]
+        self.assertEqual(columns,['id','category','source','source_ref','sha256','rel_path',
+                                  'state','proposed_target','created'])
 
     def test_symlink_escape_rejected(self):
         external = Path(self.tmp.name) / 'outside'
