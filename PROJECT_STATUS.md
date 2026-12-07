@@ -1,9 +1,9 @@
 ## 当前状态（2026-12-07：Framework Closure P1-A / P1-B 已集成）
 <!-- maef:current -->
 
-- 最新 main：`805e2225cda0afa9a3976402ac15de1910cbbb84`，MAEF 0.3.6。P1-A 初始化幂等恢复通过 PR [#86](https://github.com/zwdjoin/maef/pull/86) Merge Commit 合入，merge `1aeacc73a935354a4d40bc6acb65350992f4f4fa`；P1-B Knowledge 与 SQLite 状态恢复通过 PR [#87](https://github.com/zwdjoin/maef/pull/87) Merge Commit 合入，merge `805e2225cda0afa9a3976402ac15de1910cbbb84`，Head `a75d4fec6c151eeb9f831ae90eeab5a00a6b7f9a`。
+- P1-B 代码合入点：main `805e2225cda0afa9a3976402ac15de1910cbbb84`（当时 MAEF 0.3.6）。本文档记录 PR #88 按版本门禁将元数据升级到 0.3.7，不改运行逻辑。P1-A 初始化幂等恢复通过 PR [#86](https://github.com/zwdjoin/maef/pull/86) Merge Commit 合入，merge `1aeacc73a935354a4d40bc6acb65350992f4f4fa`；P1-B Knowledge 与 SQLite 状态恢复通过 PR [#87](https://github.com/zwdjoin/maef/pull/87) Merge Commit 合入，merge `805e2225cda0afa9a3976402ac15de1910cbbb84`，Head `a75d4fec6c151eeb9f831ae90eeab5a00a6b7f9a`。
 - P1-A 独立评审无阻断。P1-B 独立只读评审无阻断，绑定 PR #87 最终 Head；结论已保存为 [PR 技术评审记录](https://github.com/zwdjoin/maef/pull/87#issuecomment-7474401686)，该评论明确不是账户正式审批。
-- P1-A 本地回归 305 项通过、40 个子测试通过；P1-B 最终本地全量测试 313 项通过、40 个子测试通过。PR #87 的 document-contract、base/contract Python 3.11、3.12、3.13 检查全部成功；PR #86 及两次合并后的主线 CI 也已成功。
+- P1-A 本地回归 305 项通过、40 个子测试通过；P1-B 最终本地全量测试 313 项通过、40 个子测试通过。PR #87 的 document-contract、base/contract Python 3.11、3.12、3.13 检查全部成功；PR #86 及两次合并后的主线 CI 也已成功。本文档状态 PR #88 为满足仓库版本门禁将版本元数据从 0.3.6 升至 0.3.7，不改变运行逻辑。
 - Skill 同步、版本转换 0.3.5→0.3.6、Plugin/Skill 打包审计通过。P1-B 未修改 `storage.py`、SQLite schema、Task Engine、ADR 或公共接口；孤儿文件仅报告保留，发布状态只对精确匹配的已批准字节恢复。
 - `.maef/progress.json` 仍为历史 revision 11，当前 `progress check` 为 INVALID、`recover` 为 NEEDS_REVALIDATION，原因是若干账本引用的历史 Git commit objects 不可用。本轮保留账本不改写，也未将其状态当成正式验收；本次真实合并与验证以 PR #86/#87、CI 和上述主线提交为准。
 - 当前 P1 整改没有未完成项。历史阶段资料继续保留；后续 MAEF 工作回归实际项目问题驱动的维护。

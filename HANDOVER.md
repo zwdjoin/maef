@@ -1,9 +1,9 @@
 ## 最新交接（2026-12-07：Framework Closure P1-A / P1-B 已完成）
 <!-- maef:current -->
 
-- 恢复入口：从仓库最新 `main` `805e2225cda0afa9a3976402ac15de1910cbbb84`、MAEF 0.3.6 开始。P1-A 由 PR #86 合入，merge `1aeacc73a935354a4d40bc6acb65350992f4f4fa`；P1-B 由 PR #87 合入，merge `805e2225cda0afa9a3976402ac15de1910cbbb84`，PR Head `a75d4fec6c151eeb9f831ae90eeab5a00a6b7f9a`。
+- 恢复入口：从从 P1-B 合并后的 `main` `805e2225cda0afa9a3976402ac15de1910cbbb84`（当时 MAEF 0.3.6）恢复；当前状态记录 PR #88 按版本门禁将版本元数据升级为 0.3.7，不改运行逻辑。P1-A 由 PR #86 合入，merge `1aeacc73a935354a4d40bc6acb65350992f4f4fa`；P1-B 由 PR #87 合入，merge `805e2225cda0afa9a3976402ac15de1910cbbb84`，PR Head `a75d4fec6c151eeb9f831ae90eeab5a00a6b7f9a`。
 - P1-A 修复项目初始化目标预检、配置最后原子创建及失败后安全重试。P1-B 识别并保留无法安全重建的 Knowledge 孤儿文件；只在目标字节与有效批准内容完全一致时恢复 PUBLISHED 与事件。冲突和已发布内容缺失/变化仅报告，不覆盖。没有数据库 schema、Task Engine、ADR 或公共 API 变更。
-- 最终验证：P1-B 全量测试 313 passed、40 subtests；Skill 同步和 0.3.5→0.3.6 版本门禁通过；Plugin/Skill 构建及审计通过。PR #87 的文档检查、基础矩阵和 contracts 矩阵在 Python 3.11/3.12/3.13 均成功；合并后的 main Python CI 与文档 CI成功。独立评审无阻断，GitHub 记录见 https://github.com/zwdjoin/maef/pull/87#issuecomment-7474401686。
+- 最终验证：P1-B 全量测试 313 passed、40 subtests；Skill 同步和代码修复版本 0.3.5→0.3.6 门禁通过；本记录 PR 再将元数据升至 0.3.7；Plugin/Skill 构建及审计通过。PR #87 的文档检查、基础矩阵和 contracts 矩阵在 Python 3.11/3.12/3.13 均成功；合并后的 main Python CI 与文档 CI成功。独立评审无阻断，GitHub 记录见 https://github.com/zwdjoin/maef/pull/87#issuecomment-7474401686。
 - 进度账本：`.maef/progress.json` revision 11 的 `progress check` 当前 INVALID，`recover` 为 NEEDS_REVALIDATION，原因是若干历史提交对象缺失。账本未修改，避免在无法验证历史引用时重写；它不代表本次 PR 未完成。项目状态与集成证据以 PROJECT_STATUS、PR #86/#87 及主线 CI 为准。
 - 本批两项缺陷均已完成，不需要恢复任何未合入实现。后续若开展 MAEF 工作，先以实时 main、PR 和具体产品问题为准；不重复运行已通过的 P1 测试，除非代码再次变化。
 ## 历史交接快照（2026-12-06：P0 规则按需加载）
