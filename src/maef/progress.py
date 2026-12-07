@@ -598,7 +598,10 @@ def _validate(root, snapshot):
                          isinstance(reference['base_branch'], str) and
                          re.fullmatch(r'[A-Za-z0-9._/-]+', reference['base_branch']) and
                          not reference['base_branch'].startswith(('/', '-')) and
-                         not any(part in ('', '.', '..') for part in reference['base_branch'].split('/')),
+                         not reference['base_branch'].endswith(('/', '.')) and '..' not in reference['base_branch'] and
+                         '@{' not in reference['base_branch'] and
+                         not any(not part or part.startswith('.') or part.endswith('.lock')
+                                 for part in reference['base_branch'].split('/')),
                          f'{ident}: invalid pull request reference')
                 ref_key = (reference['repository'].casefold(), reference['number'])
                 _require(ref_key not in seen_prs, f'{ident}: duplicate pull request reference')
@@ -1466,17 +1469,23 @@ def _pr_history(query, numbers):
             continue
         pr = next((item for item in query['items'] if item.get('number') == number), None)
         if pr is None:
-            try:
-                proc = subprocess.run(['gh', 'pr', 'view', str(number), '--repo', query['repository'],
-                                       '--json', 'headRefOid,mergeCommit,baseRefName,state'],
-                                      capture_output=True, text=True, timeout=15)
-                if proc.returncode == 0:
-                    pr = json.loads(proc.stdout)
-            except (OSError, ValueError, subprocess.SubprocessError):
-                pass
+            if query.get('truncated'):
+                try:
+                    proc = subprocess.run(['gh', 'pr', 'view', str(number), '--repo', query['repository'],
+                                           '--json', 'number,title,state,url,headRefName,headRefOid,headRepository,'
+                                           'baseRefName,mergedAt,updatedAt,mergeCommit,statusCheckRollup'],
+                                          capture_output=True, text=True, timeout=15)
+                    if proc.returncode == 0:
+                        pr = json.loads(proc.stdout)
+                        if isinstance(pr, dict):
+                            result['pr'] = pr
+                except (OSError, ValueError, subprocess.SubprocessError):
+                    pass
         if isinstance(pr, dict):
             result.update(pr_head_sha=pr.get('headRefOid'), merge_sha=(pr.get('mergeCommit') or {}).get('oid'),
                           target=pr.get('baseRefName'), state=pr.get('state'))
+        else:
+            continue
         for _ in range(2):
             try:
                 proc = subprocess.run(
@@ -2153,7 +2162,8 @@ def _task_pr_reconciliation(snapshot, query, histories, objects, live_refs):
                 diagnostics.append('PR_STATE_UNKNOWN')
                 reconciled.append(entry)
                 continue
-            pr = pr_by_number.get(number)
+            history = histories.get(number, {})
+            pr = pr_by_number.get(number) or history.get('pr')
             if pr is None:
                 if query.get('truncated'):
                     entry['reason'] = 'PR_NOT_FOUND_IN_TRUNCATED_LIVE_LIST'
@@ -2173,7 +2183,6 @@ def _task_pr_reconciliation(snapshot, query, histories, objects, live_refs):
                 diagnostics.append('PR_REFERENCE_INVALID')
                 reconciled.append(entry)
                 continue
-            history = histories.get(number, {})
             implementation = task.get('implementation_commit')
             commits = history.get('commit_shas', [])
             if implementation and history.get('status') in ('AVAILABLE', 'PARTIAL'):
@@ -2222,6 +2231,128 @@ def _task_pr_reconciliation(snapshot, query, histories, objects, live_refs):
             reconciled.append(entry)
         result[task_id] = reconciled
     return result
+
+
+def _task_at_commit(objects, commit, task_id):
+    """Read a task record from a commit so ledger/baseline changes are not guessed from filenames."""
+    task_path = f'{V3_TASKS}/{task_id}.json'
+    code, size, _ = _git_optional(objects, 'cat-file', '-s', f'{commit}:{task_path}')
+    if code == 0 and int(size) <= LIMIT:
+        code, raw, _ = _git_optional(objects, 'show', f'{commit}:{task_path}')
+    else:
+        raw = ''
+    if code == 0:
+        try:
+            record = json.loads(raw, object_pairs_hook=_object)
+            _fields(record, ('schema_version', 'project_id', 'task_id', 'task', 'revision'),
+                    f'{task_id} task record')
+            if record['schema_version'] == 1 and record['task_id'] == task_id:
+                return record['task']
+        except (ValueError, TypeError, _Malformed):
+            return None
+        return None
+    code, size, _ = _git_optional(objects, 'cat-file', '-s', f'{commit}:.maef/progress.json')
+    if code or int(size) > LIMIT:
+        return None
+    code, raw, _ = _git_optional(objects, 'show', f'{commit}:.maef/progress.json')
+    if code:
+        return None
+    try:
+        ledger = _decode_ledger(raw.encode('utf-8'))
+        snapshot = _ledger_snapshot(ledger) if ledger['schema_version'] in (1, 2) else None
+        if snapshot is not None:
+            task = snapshot['tasks'].get(task_id)
+            return task if isinstance(task, dict) else None
+    except (ValueError, TypeError, KeyError, _Malformed):
+        return None
+    return None
+
+
+def _mainline_impact(objects, recorded, current, snapshot, dirty_paths=()):
+    """Classify mainline advancement against declared task inputs without mutating evidence."""
+    for sha in (recorded, current):
+        code, _, _ = _git_optional(objects, 'cat-file', '-e', f'{sha}^{{commit}}')
+        if code:
+            return dict(status='MAINLINE_IMPACT_UNKNOWN', reason='COMMIT_OBJECT_UNAVAILABLE',
+                        recorded=recorded, observed=current, changed_paths=[], task_impacts={})
+    if recorded == current:
+        return dict(status='MAINLINE_UNCHANGED', recorded=recorded, observed=current,
+                    changed_paths=[], task_impacts={})
+    code, _, _ = _git_optional(objects, 'merge-base', '--is-ancestor', recorded, current)
+    if code == 1:
+        return dict(status='MAINLINE_HISTORY_DIVERGED', reason='RECORDED_SHA_NOT_ANCESTOR',
+                    recorded=recorded, observed=current, changed_paths=[], task_impacts={})
+    if code:
+        return dict(status='MAINLINE_IMPACT_UNKNOWN', reason='ANCESTRY_CHECK_UNAVAILABLE',
+                    recorded=recorded, observed=current, changed_paths=[], task_impacts={})
+    code, stdout, _ = _git_optional(objects, 'diff', '--no-ext-diff', '--no-textconv', '--no-renames',
+                                    '--name-only', '-z', recorded, current)
+    if code:
+        return dict(status='MAINLINE_IMPACT_UNKNOWN', reason='PATH_DIFF_UNAVAILABLE',
+                    recorded=recorded, observed=current, changed_paths=[], task_impacts={})
+    changed = sorted(set(path for path in stdout.split('\x00') if path))
+    state_paths = ('.maef/progress.json', '.maef/progress/', '.maef/progress.v1.backup.json',
+                   '.maef/progress.pre-v3.backup.json', '.maef/progress.migration.json')
+    meaningful_dirty = [path for path in dirty_paths
+                        if path and not any(path == item or path.startswith(item) for item in state_paths)]
+    progress_metadata_changed = any(path == '.maef/progress.json' or path.startswith(V3_TASKS + '/')
+                                    for path in changed)
+    tasks = snapshot.get('tasks', {})
+    impacts = {}
+    if meaningful_dirty:
+        impacts = {task_id: dict(status='MAINLINE_IMPACT_UNKNOWN', reason='WORKTREE_DIRTY')
+                   for task_id in tasks}
+        status = 'MAINLINE_IMPACT_UNKNOWN'
+    elif not tasks:
+        status = 'MAINLINE_IMPACT_UNKNOWN'
+    else:
+        for task_id, task in tasks.items():
+            related, pending, seen = [task_id], list(task.get('dependencies', ())), set()
+            while pending:
+                dependency = pending.pop()
+                if dependency in seen:
+                    continue
+                seen.add(dependency)
+                related.append(dependency)
+                parent = tasks.get(dependency)
+                if not isinstance(parent, dict):
+                    continue
+                pending.extend(parent.get('dependencies', ()))
+            patterns = []
+            unknown = False
+            for related_id in related:
+                related_task = tasks.get(related_id)
+                state = _verification_inputs_state(related_task)
+                if state in ('NOT_DECLARED', 'UNKNOWN'):
+                    unknown = True
+                else:
+                    patterns.extend(related_task.get('verification_inputs', []))
+            matched = sorted({pattern for pattern in patterns
+                              if any(fnmatch.fnmatchcase(path, pattern) for path in changed)})
+            baseline_changed = False
+            baseline_unknown = False
+            if progress_metadata_changed:
+                for related_id in related:
+                    committed_task = _task_at_commit(objects, current, related_id)
+                    local_task = tasks.get(related_id)
+                    if committed_task is None or not isinstance(local_task, dict):
+                        baseline_unknown = True
+                    elif _canonical_digest(_verification_basis(committed_task)) != \
+                            _canonical_digest(_verification_basis(local_task)):
+                        baseline_changed = True
+            if matched or baseline_changed:
+                impacts[task_id] = dict(status='MAINLINE_ADVANCED_AFFECTED', matched_inputs=matched)
+            elif unknown or baseline_unknown:
+                reason = 'TASK_BASELINE_UNAVAILABLE' if baseline_unknown else 'VERIFICATION_INPUTS_NOT_DECLARED'
+                impacts[task_id] = dict(status='MAINLINE_IMPACT_UNKNOWN', reason=reason)
+            else:
+                impacts[task_id] = dict(status='MAINLINE_ADVANCED_UNRELATED', matched_inputs=[])
+        states = {item['status'] for item in impacts.values()}
+        status = ('MAINLINE_ADVANCED_AFFECTED' if 'MAINLINE_ADVANCED_AFFECTED' in states else
+                  'MAINLINE_IMPACT_UNKNOWN' if 'MAINLINE_IMPACT_UNKNOWN' in states else
+                  'MAINLINE_ADVANCED_UNRELATED')
+    return dict(status=status, recorded=recorded, observed=current, changed_paths=changed,
+                task_impacts=impacts)
 
 
 _SHA_ROLES = (
@@ -2674,6 +2805,39 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
         ))
         handover_consistency['stale_current_summaries'] = stale_current_summaries
         handover_consistency['conflicts'].extend(active_pr_conflicts)
+        mainline_advancements = []
+        for selected in (changed_handover, project_status):
+            if not selected:
+                continue
+            recorded_main = re.search(r'(?<![A-Za-z])origin/main(?![A-Za-z/])[^\n0-9a-f]{0,12}([0-9a-f]{40})\b', selected['excerpt'])
+            if recorded_main:
+                impact = (_mainline_impact(objects, recorded_main[1], live_main, snapshot, dirty_paths)
+                          if live_main else dict(status='MAINLINE_IMPACT_UNKNOWN',
+                                                 reason='LIVE_MAIN_REF_UNAVAILABLE',
+                                                 recorded=recorded_main[1], observed=None,
+                                                 changed_paths=[], task_impacts={}))
+                impact['path'] = selected['path']
+                mainline_advancements.append(impact)
+                if impact['status'] in ('MAINLINE_ADVANCED_AFFECTED', 'MAINLINE_HISTORY_DIVERGED',
+                                        'MAINLINE_IMPACT_UNKNOWN'):
+                    handover_consistency['conflicts'].append(dict(
+                        kind=impact['status'], path=selected['path'], recorded=recorded_main[1],
+                        observed=live_main, value=dict(recorded=recorded_main[1], observed=live_main,
+                                                      status=impact['status']),
+                        task_impacts=impact.get('task_impacts', {}),
+                        reason=impact.get('reason'),
+                    ))
+                for task_id, task_impact in impact.get('task_impacts', {}).items():
+                    if task_impact['status'] == 'MAINLINE_ADVANCED_AFFECTED':
+                        blocker = 'MAINLINE_VERIFICATION_INPUT_CHANGED'
+                        if blocker not in task_recovery[task_id]['blockers']:
+                            task_recovery[task_id]['blockers'].append(blocker)
+                            task_recovery[task_id]['local_status'] = 'LOCAL_EVIDENCE_UNRESOLVED'
+                    elif task_impact['status'] == 'MAINLINE_IMPACT_UNKNOWN':
+                        blocker = 'MAINLINE_IMPACT_UNKNOWN'
+                        if blocker not in task_recovery[task_id]['blockers']:
+                            task_recovery[task_id]['blockers'].append(blocker)
+                            task_recovery[task_id]['local_status'] = 'LOCAL_EVIDENCE_UNRESOLVED'
         if handover_consistency['conflicts']:
             handover_consistency['status'] = 'DISCREPANCIES_NEED_REVIEW'
         elif stale_current_summaries:
@@ -2723,6 +2887,7 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
                     task_verification=task_verification, unknown_tasks=unknown_tasks,
                     task_recovery=task_recovery,
                     task_pr_reconciliation=task_pr_reconciliation,
+                    mainline_advancements=mainline_advancements,
                     test_results={k: v['result'] for k, v in snapshot['tests'].items()},
                     test_evidence=test_evidence, historical_evidence=archive, stale_tests=stale_tests,
                     unknown_tests=unknown_tests, failed_tests=failed_tests, unresolved_tests=unresolved_tests,

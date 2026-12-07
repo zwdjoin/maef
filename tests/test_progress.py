@@ -1986,6 +1986,23 @@ Branch feature/actual merge_sha: `{merge}`
                                                    [{'name': 'origin/main', 'commit': second_commit}])
         self.assertEqual(results['A'][0]['status'], 'PR_OPEN')
         self.assertEqual(results['B'][0]['status'], 'PR_STATE_CONFIRMED')
+        snapshot['tasks']['A']['pull_requests'].append(
+            {'repository': 'owner/repo', 'number': 18, 'base_branch': 'main'})
+        results = progress._task_pr_reconciliation(snapshot, query, histories, self.root,
+                                                   [{'name': 'origin/main', 'commit': second_commit}])
+        self.assertEqual(len(results['A']), 2)
+
+    def test_task_pr_from_truncated_listing_uses_one_targeted_live_record(self):
+        snapshot = {'tasks': {'TASK-1': {'stage': 'DONE', 'implementation_commit': self.commit,
+                    'pull_requests': [{'repository': 'owner/repo', 'number': 17, 'base_branch': 'main'}]}}}
+        query = {'status': 'AVAILABLE', 'repository': 'owner/repo', 'items': [], 'truncated': True}
+        pr = {'number': 17, 'state': 'MERGED', 'baseRefName': 'main', 'headRefOid': self.commit,
+              'mergeCommit': {'oid': self.commit}}
+        histories = {17: {'status': 'AVAILABLE', 'commit_shas': [self.commit], 'pr': pr}}
+        result = progress._task_pr_reconciliation(snapshot, query, histories, self.root,
+                                                  [{'name': 'origin/main', 'commit': self.commit}])
+        self.assertEqual(result['TASK-1'][0]['status'], 'PR_STATE_CONFIRMED')
+        self.assertEqual(result['TASK-1'][0]['mainline_integration'], 'VERIFIED')
 
     def test_task_pr_link_validation_is_optional_and_compatible(self):
         self.initialize()
@@ -2020,6 +2037,132 @@ Branch feature/actual merge_sha: `{merge}`
         self.assertEqual(self.git('rev-parse', 'HEAD'), head_before)
         self.assertEqual(self.git('for-each-ref', '--format=%(refname) %(objectname)'), refs_before)
 
+    def test_mainline_change_classification_and_input_semantics(self):
+        base = self.commit
+        self.write('notes/unrelated.md', 'unrelated change\n')
+        unrelated_sha = self.make_commit('unrelated mainline change', 'notes/unrelated.md')
+        task = {'tasks': {'TASK-1': {'verification_inputs': ['src/**'], 'dependencies': []}}}
+        unrelated = progress._mainline_impact(self.root, base, unrelated_sha, task)
+        self.assertEqual(unrelated['status'], 'MAINLINE_ADVANCED_UNRELATED')
+        self.write('src/app.py', 'value = 2\n')
+        affected_sha = self.make_commit('declared input changed', 'src/app.py')
+        affected = progress._mainline_impact(self.root, unrelated_sha, affected_sha, task)
+        self.assertEqual(affected['task_impacts']['TASK-1']['status'], 'MAINLINE_ADVANCED_AFFECTED')
+        empty = {'tasks': {'TASK-1': {'verification_inputs': [], 'dependencies': []}}}
+        self.assertEqual(progress._mainline_impact(self.root, unrelated_sha, affected_sha, empty)['status'],
+                         'MAINLINE_ADVANCED_UNRELATED')
+        missing = {'tasks': {'TASK-1': {'dependencies': []}}}
+        self.assertEqual(progress._mainline_impact(self.root, unrelated_sha, affected_sha, missing)['status'],
+                         'MAINLINE_IMPACT_UNKNOWN')
+        self.assertEqual(progress._mainline_impact(self.root, base, base, task)['status'], 'MAINLINE_UNCHANGED')
+
+    def test_mainline_dependency_and_task_impacts_do_not_cross_attribute(self):
+        base = self.commit
+        self.write('docs/requirements.md', 'new requirement\n')
+        changed = self.make_commit('requirement change', 'docs/requirements.md')
+        tasks = {'tasks': {
+            'TASK-A': {'verification_inputs': ['src/**'], 'dependencies': []},
+            'TASK-B': {'verification_inputs': ['docs/**'], 'dependencies': []},
+            'TASK-C': {'verification_inputs': [], 'dependencies': ['TASK-B']},
+        }}
+        result = progress._mainline_impact(self.root, base, changed, tasks)
+        self.assertEqual(result['task_impacts']['TASK-A']['status'], 'MAINLINE_ADVANCED_UNRELATED')
+        self.assertEqual(result['task_impacts']['TASK-B']['status'], 'MAINLINE_ADVANCED_AFFECTED')
+        self.assertEqual(result['task_impacts']['TASK-C']['status'], 'MAINLINE_ADVANCED_AFFECTED')
+
+    def test_mainline_task_verification_baseline_changes_are_detected_from_ledger(self):
+        self.make_commit('track fixture evidence', 'quality/test.stdout')
+        self.initialize()
+        data = self.snapshot(stage='VERIFYING')
+        self.record(data)
+        baseline = self.make_commit('save task baseline', '.maef/progress.json')
+        old_tasks = copy.deepcopy(data['tasks'])
+        stage_only = copy.deepcopy(data)
+        stage_only['tasks']['TASK-1']['stage'] = 'IN_PROGRESS'
+        self.record(stage_only, revision=1)
+        stage_commit = self.make_commit('advance task stage', '.maef/progress.json')
+        stage_result = progress._mainline_impact(self.root, baseline, stage_commit,
+                                                 {'tasks': old_tasks})
+        self.assertEqual(stage_result['status'], 'MAINLINE_ADVANCED_UNRELATED')
+        changed_basis = copy.deepcopy(stage_only)
+        changed_basis['tasks']['TASK-1']['verification_inputs'] = ['docs/**']
+        self.record(changed_basis, revision=2)
+        basis_commit = self.make_commit('change task verification basis', '.maef/progress.json')
+        basis_result = progress._mainline_impact(self.root, stage_commit, basis_commit,
+                                                 {'tasks': old_tasks})
+        self.assertEqual(basis_result['task_impacts']['TASK-1']['status'],
+                         'MAINLINE_ADVANCED_AFFECTED')
+
+    def test_mainline_divergence_missing_objects_deleted_and_renamed_paths(self):
+        base = self.commit
+        self.write('docs/config.yml', 'mode: old\n')
+        base_with_file = self.make_commit('add config', 'docs/config.yml')
+        self.git('mv', 'docs/config.yml', 'docs/renamed.yml')
+        renamed = self.make_commit('rename config', 'docs/renamed.yml')
+        inputs = {'tasks': {'TASK-1': {'verification_inputs': ['docs/config.yml'], 'dependencies': []}}}
+        result = progress._mainline_impact(self.root, base_with_file, renamed, inputs)
+        self.assertEqual(result['task_impacts']['TASK-1']['status'], 'MAINLINE_ADVANCED_AFFECTED')
+        self.git('rm', 'docs/renamed.yml')
+        self.git('-c', 'user.name=Progress fixture', '-c', 'user.email=fixture@example.invalid',
+                 '-c', 'commit.gpgsign=false', 'commit', '-m', 'delete renamed config')
+        deleted = self.git('rev-parse', 'HEAD')
+        deleted_impact = progress._mainline_impact(self.root, renamed, deleted,
+                                                   {'tasks': {'TASK-1': {'verification_inputs':
+                                                                         ['docs/renamed.yml'],
+                                                                         'dependencies': []}}})
+        self.assertEqual(deleted_impact['task_impacts']['TASK-1']['status'],
+                         'MAINLINE_ADVANCED_AFFECTED')
+        self.assertEqual(progress._mainline_impact(self.root, 'f' * 40, renamed, inputs)['status'],
+                         'MAINLINE_IMPACT_UNKNOWN')
+        tree = self.git('rev-parse', 'HEAD^{tree}')
+        disconnected = subprocess.run(
+            ['git', '-C', str(self.root), 'commit-tree', tree, '-m', 'separate history'],
+            text=True, capture_output=True,
+            env=dict(os.environ, GIT_AUTHOR_NAME='Progress fixture', GIT_AUTHOR_EMAIL='fixture@example.invalid',
+                     GIT_COMMITTER_NAME='Progress fixture', GIT_COMMITTER_EMAIL='fixture@example.invalid'),
+            timeout=15)
+        self.assertEqual(disconnected.returncode, 0, disconnected.stderr)
+        self.assertEqual(progress._mainline_impact(self.root, base, disconnected.stdout.strip(), inputs)['status'],
+                         'MAINLINE_HISTORY_DIVERGED')
+        self.write('notes/uncommitted.md', 'dirty\n')
+        self.assertEqual(progress._mainline_impact(self.root, base_with_file, renamed, inputs,
+                                                   ['notes/uncommitted.md'])['status'],
+                         'MAINLINE_IMPACT_UNKNOWN')
+
+    def test_recover_mainline_advancement_uses_checkpoint_inputs(self):
+        self.make_commit('track fixture evidence', 'quality/test.stdout')
+        self.initialize()
+        task_snapshot = self.snapshot(stage='IN_PROGRESS')
+        self.record(task_snapshot)
+        baseline = self.commit
+        self.write('HANDOVER.md', f"# Current handover\n\n<!-- maef:current -->\n\n"
+                   f"Recorded origin/main: `{baseline}`\n\nNext action: continue work.\n")
+        self.make_commit('record recovery checkpoint', 'HANDOVER.md')
+        self.write('notes/unrelated.md', 'independent change\n')
+        live_main = self.make_commit('advance main on unrelated file', 'notes/unrelated.md')
+        live_refs = [{'name': 'origin/main', 'commit': live_main, 'remote': 'origin',
+                      'is_symbolic_head': False, 'live': True}]
+        ref_query = {'status': 'AVAILABLE', 'remotes': [
+            {'remote': 'origin', 'status': 'AVAILABLE', 'object_status': 'AVAILABLE'}]}
+
+        @contextmanager
+        def remote_snapshot(_root, requested):
+            self.assertTrue(requested)
+            yield self.root, live_refs, ref_query
+
+        query = {'requested': True, 'status': 'AVAILABLE', 'repository': 'owner/repo',
+                 'items': [], 'truncated': False}
+        with patch.object(progress, '_remote_refs', return_value=[]), \
+             patch.object(progress, '_pull_requests', return_value=query), \
+             patch.object(progress, '_remote_snapshot', remote_snapshot):
+            recovered = progress.recover(str(self.root), remote=True)
+            summary = _progress_recovery_summary(recovered)
+        self.assertEqual(recovered['mainline_advancements'][0]['status'],
+                         'MAINLINE_ADVANCED_UNRELATED')
+        self.assertTrue(recovered['ready_to_resume'], recovered)
+        self.assertEqual(summary['mainline_advancements'][0]['status'],
+                         'MAINLINE_ADVANCED_UNRELATED')
+        self.assertEqual(recovered['test_results']['TEST-1'], 'PASS')
 
 
 if __name__ == '__main__': unittest.main()

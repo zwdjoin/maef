@@ -73,3 +73,11 @@ recover按`task.required_tests`判断当前要求的测试：原始FAIL始终列
 check核对当前snapshot结构、引用、提交和证据；v1还校验整段旧history和保留关系。recover额外读取当前HEAD/工作区，不写入；输出任务阶段、任务验证状态、原始测试结果、证据适用性、checkpoint下一步和blockers。对每个已有implementation_commit的task，用git diff --name-only实现SHA→当前HEAD及工作区变动，与可选`verification_inputs`模式匹配；命中已声明输入则标`STALE`，未命中则为`CURRENT`，存在变化但缺少声明或Git差异不可读则为`UNKNOWN_NEEDS_REVIEW`。`allowed_paths`不参与此判定。元数据单独提交不自动作废有效证据；无checkpoint必须标明不能恢复，不假造下一步。recover的所有错误响应（含结构或读取错误2）都须显式ready_to_resume=false、revalidation_required=true。任何缺失/篡改证据或未解决stale/unknown均不应报告可直接继续；ready_to_resume仅表示记录/工作区一致，不构成执行授权。
 
 任务可用可选`pull_requests`显式关联一个或多个GitHub PR；recover复用实时PR列表，并仅为关联PR读取一次提交SHA清单。输出逐任务诊断`PR_OPEN`、`PR_MERGED_TASK_NOT_DONE`、`PR_MERGED_NOT_IN_MAINLINE`、`PR_HEAD_MISMATCH`、`PR_STATE_UNKNOWN`或`PR_REFERENCE_INVALID`。合并状态、实现提交归属和目标主线集成分别核验；任何结论都不写回账本，也不自动把任务设为DONE或推导测试/正式验收通过。PR查询不可用、列表被截断或提交关系无法验证时保留UNKNOWN。
+
+如果最新交接记录包含`origin/main` SHA，recover先验证提交对象和祖先关系，再读取该SHA到实时main的变更路径。确认记录SHA是当前main祖先后，按任务自身及显式依赖闭包中的`verification_inputs`评估：无命中为`MAINLINE_ADVANCED_UNRELATED`，命中为`MAINLINE_ADVANCED_AFFECTED`并要求针对性复核；输入未声明、脏工作区、Git对象/差异不可用时为`MAINLINE_IMPACT_UNKNOWN`；记录SHA不属于当前main祖先链为`MAINLINE_HISTORY_DIVERGED`。显式空输入仍与缺失声明不同；`allowed_paths`不参与判断。PR与主线诊断仅影响派生恢复结果，不改写历史测试PASS/FAIL或账本。
+
+主Agent在接收需求变化、分工/接口变化、测试结束、实现提交、阻塞、交接和结束时更新记录。只在发生有意义进展时记录；先收集子Agent准确提交/命令/退出码/证据，再写账本，不能从“完成”自述推导PASS。更新需expected-revision，冲突后重读，不盲目覆盖。未提交实现不能写已验证DONE；先保存差异并保持IN_PROGRESS/BLOCKED，稳定实现提交后再关联测试。记录提交可后于实现提交，不要求证据自包含自身SHA。
+
+沿用现有TASK/STATUS/WORKLOG/HANDOVER：填写变更/任务/测试/实现SHA与progress revision引用，不维护第二套自动状态机。账本是原生协调记录；若项目已有数据库正式状态权威，继续遵循它，不能以本记录冒充已领取或验收。已有project-sidecar引用变化仍按原规则报告，不能手改部署锁消除漂移。
+
+边界：Unix本地合作文件锁，不宣称Windows、网络文件系统或断电事务保证。输入、v1历史和单文件大小有明确上限；超限应先保留归档再受控处理。检查不是可信安全审批或签名证明；`init`默认创建v3，显式`--schema-version 2`可创建v2，不会自动迁移任何已有项目账本。v2/v3不提供逐revision完整历史；任务与测试历史需按需从Git/PR/CI/项目证据恢复。身份索引只记录ID及初次摘要，不可替代对象；对象缺失会使检查返回结构错误。v3同一目录进程使用本地文件锁，不保证跨worktree、跨设备互斥，不提供远端CAS。项目必须保留重要未解决失败和当前有效证据引用。
