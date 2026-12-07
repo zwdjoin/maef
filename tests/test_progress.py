@@ -2004,6 +2004,64 @@ Branch feature/actual merge_sha: `{merge}`
         self.assertEqual(result['TASK-1'][0]['status'], 'PR_STATE_CONFIRMED')
         self.assertEqual(result['TASK-1'][0]['mainline_integration'], 'VERIFIED')
 
+    def _test_integration_result(self, *, source=None, merge=None, history_status='AVAILABLE',
+                                 commits=None, implementation=None, snapshot=True):
+        source = source or self.commit
+        merge = merge or source
+        task = {'implementation_commit': implementation or source,
+                'pull_requests': [{'repository': 'owner/repo', 'number': 17, 'base_branch': 'main'}]}
+        test = {'commit': source, 'task_ids': ['TASK-1']}
+        if snapshot:
+            test['evidence_snapshot'] = {'source_commit': source,
+                                         'tasks': {'TASK-1': {'implementation_commit': source}}}
+        evidence = [{'test_id': 'TEST-1', 'commit': source}]
+        reconciliation = {'TASK-1': [dict(number=17, state='MERGED', merge_sha=merge,
+                                           mainline_integration='VERIFIED')]}
+        histories = {17: {'status': history_status, 'commit_shas': commits or [source]}}
+        return progress._test_integration_relationship(
+            {'tests': {'TEST-1': test}, 'tasks': {'TASK-1': task}}, evidence,
+            histories, reconciliation, self.root)['TEST-1']
+
+    def test_test_commit_integration_relation_merge_squash_unknown_and_mismatch(self):
+        # Ordinary merge ancestry, including the test SHA being the PR head.
+        ancestor = self._test_integration_result()
+        self.assertEqual(ancestor['status'], 'ANCESTOR_VERIFIED')
+
+        # A squash commit has a different commit identity but an exactly matching tree.
+        squash = subprocess.run(
+            ['git', '-C', str(self.root), 'commit-tree', self.git('rev-parse', f'{self.commit}^{{tree}}'),
+             '-m', 'squash fixture'], text=True, capture_output=True,
+            env=dict(os.environ, GIT_AUTHOR_NAME='Progress fixture', GIT_AUTHOR_EMAIL='fixture@example.invalid',
+                     GIT_COMMITTER_NAME='Progress fixture', GIT_COMMITTER_EMAIL='fixture@example.invalid'),
+            timeout=15)
+        self.assertEqual(squash.returncode, 0, squash.stderr)
+        content = self._test_integration_result(merge=squash.stdout.strip())
+        self.assertEqual(content['status'], 'CONTENT_INTEGRATION_VERIFIED')
+        code, _, _ = progress._git_optional(self.root, 'merge-base', '--is-ancestor',
+                                             self.commit, squash.stdout.strip())
+        self.assertEqual(code, 1)
+
+        # PR history membership without identical integrated content is not enough.
+        self.write('src/app.py', 'value = 2\n')
+        self.make_commit('different tree fixture', 'src/app.py')
+        different_tree = subprocess.run(
+            ['git', '-C', str(self.root), 'commit-tree', self.git('rev-parse', 'HEAD^{tree}'),
+             '-m', 'different squash fixture'], text=True, capture_output=True,
+            env=dict(os.environ, GIT_AUTHOR_NAME='Progress fixture', GIT_AUTHOR_EMAIL='fixture@example.invalid',
+                     GIT_COMMITTER_NAME='Progress fixture', GIT_COMMITTER_EMAIL='fixture@example.invalid'),
+            timeout=15)
+        self.assertEqual(different_tree.returncode, 0, different_tree.stderr)
+        unknown = self._test_integration_result(merge=different_tree.stdout.strip())
+        self.assertEqual(unknown['status'], 'UNKNOWN_NEEDS_REVIEW')
+        no_history = self._test_integration_result(history_status='UNKNOWN')
+        self.assertEqual(no_history['status'], 'UNKNOWN_NEEDS_REVIEW')
+        missing_snapshot = self._test_integration_result(snapshot=False)
+        self.assertEqual(missing_snapshot['status'], 'UNKNOWN_NEEDS_REVIEW')
+        missing_object = self._test_integration_result(source='0' * 40, implementation='0' * 40)
+        self.assertEqual(missing_object['status'], 'UNKNOWN_NEEDS_REVIEW')
+        mismatch = self._test_integration_result(implementation='0' * 40)
+        self.assertEqual(mismatch['status'], 'MISMATCH')
+
     def test_task_pr_link_validation_is_optional_and_compatible(self):
         self.initialize()
         legacy = self.snapshot(stage='IN_PROGRESS')
@@ -2033,6 +2091,11 @@ Branch feature/actual merge_sha: `{merge}`
             recovered = progress.recover(str(self.root))
         self.assertEqual(recovered['task_pr_reconciliation']['TASK-1'][0]['status'], 'PR_OPEN')
         self.assertEqual(recovered['test_results']['TEST-1'], 'PASS')
+        self.assertEqual(recovered['test_integration']['TEST-1']['status'], 'UNKNOWN_NEEDS_REVIEW')
+        self.assertEqual(recovered['test_evidence'][0]['result'], 'PASS')
+        summary = _progress_recovery_summary(recovered)
+        self.assertEqual(summary['test_integration']['TEST-1']['status'], 'UNKNOWN_NEEDS_REVIEW')
+        self.assertEqual(summary['test_evidence'][0]['test_integration']['status'], 'UNKNOWN_NEEDS_REVIEW')
         self.assertEqual(self.ledger.read_bytes(), ledger_before)
         self.assertEqual(self.git('rev-parse', 'HEAD'), head_before)
         self.assertEqual(self.git('for-each-ref', '--format=%(refname) %(objectname)'), refs_before)
