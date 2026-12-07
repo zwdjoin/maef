@@ -1,12 +1,12 @@
-## 当前状态（2026-12-07：验证证据不可变快照修复）
+## 当前状态（2026-12-07：Framework Closure P1-A / P1-B 已集成）
 <!-- maef:current -->
 
-- 基线：MAEF 0.3.3，已记录 main/origin/main `cddf49d56004bd4a4a8d522dfbded2a3fc1361e0`。实施 worktree `/Users/zwd/.codex/worktrees/maef/progress-evidence-snapshots`，分支 `codex/progress-evidence-snapshots`；候选版本 0.3.4。ADR-STATE-004 已批准并通过设计评审；最终代码复评绑定 `c6b4d71b18606876e629662cf3c2c9bae9a9d51e` 无阻断，按建议统一了传递依赖与 NOT_RUN 文档措辞。文档修订后的最终 SHA 仍需复评。
-- 已实现候选：未声明 `verification_inputs` 在 v1/v2/v3 保守报告 UNKNOWN；显式空数组与缺失区分；新测试记录保存绑定任务/验证修订、输入声明、提交、测试契约及传递依赖的快照；更新声明不能让旧 PASS 复活；原始 PASS 不改写。
-- Progress 专项 94 项通过；整仓回归 298 项通过、40 个子测试通过。首次整仓运行捕获并修复了一个由状态文档引入的通用性回归。13 个历史隔离探针在候选实现上复现；最终打包、CLI及评审结果见 `quality/reports/verification-evidence-snapshots/validation.md`，不得将候选视为主线能力。
-- 本轮测试、Skill 同步、源码外 wheel/CLI 和包资源验证均已通过，具体结果见 `quality/reports/verification-evidence-snapshots/validation.md`。当前需对最终文档修订提交复评、推送功能分支并创建 PR；之后等待 PR 必需 CI 和仓库门禁，再按 Merge Commit 集成并验证 PR head 进入 main。尚无 PR/CI/合并结果，不得从本地提交推断远端状态。
-- 未修改正式消费项目账本，未执行消费项目迁移，未创建 Tag/Release。
-
+- 最新 main：`805e2225cda0afa9a3976402ac15de1910cbbb84`，MAEF 0.3.6。P1-A 初始化幂等恢复通过 PR [#86](https://github.com/zwdjoin/maef/pull/86) Merge Commit 合入，merge `1aeacc73a935354a4d40bc6acb65350992f4f4fa`；P1-B Knowledge 与 SQLite 状态恢复通过 PR [#87](https://github.com/zwdjoin/maef/pull/87) Merge Commit 合入，merge `805e2225cda0afa9a3976402ac15de1910cbbb84`，Head `a75d4fec6c151eeb9f831ae90eeab5a00a6b7f9a`。
+- P1-A 独立评审无阻断。P1-B 独立只读评审无阻断，绑定 PR #87 最终 Head；结论已保存为 [PR 技术评审记录](https://github.com/zwdjoin/maef/pull/87#issuecomment-7474401686)，该评论明确不是账户正式审批。
+- P1-A 本地回归 305 项通过、40 个子测试通过；P1-B 最终本地全量测试 313 项通过、40 个子测试通过。PR #87 的 document-contract、base/contract Python 3.11、3.12、3.13 检查全部成功；PR #86 及两次合并后的主线 CI 也已成功。
+- Skill 同步、版本转换 0.3.5→0.3.6、Plugin/Skill 打包审计通过。P1-B 未修改 `storage.py`、SQLite schema、Task Engine、ADR 或公共接口；孤儿文件仅报告保留，发布状态只对精确匹配的已批准字节恢复。
+- `.maef/progress.json` 仍为历史 revision 11，当前 `progress check` 为 INVALID、`recover` 为 NEEDS_REVALIDATION，原因是若干账本引用的历史 Git commit objects 不可用。本轮保留账本不改写，也未将其状态当成正式验收；本次真实合并与验证以 PR #86/#87、CI 和上述主线提交为准。
+- 当前 P1 整改没有未完成项。历史阶段资料继续保留；后续 MAEF 工作回归实际项目问题驱动的维护。
 ## 历史快照（2026-12-06：Backlog #74/#58/#59/#71 统一验证报告初评有发现，修订后复评待完成）
 
 
