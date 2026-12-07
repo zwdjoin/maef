@@ -59,7 +59,7 @@ CLI 实际恢复为 `NEEDS_REVALIDATION`，退出码 1；这是项目既有历�
 - IMPLEMENTED：候选发现及单独诊断已实现。
 - CONSUMER_VERIFIED：PR #45 被发现；PR 集成事实确认，单个中间提交的 squash 内容关系保留 UNKNOWN。
 - REVIEWED：实现 Head `e41993241a89af31da1dce60ef029a2f9dfecba6` 已通过独立评审与所需 CI。
-- PR_READY：是，PR #98 当前 OPEN；记录结果的后续文档提交若产生新 head，需对该 head 复核门禁。
+- PR_READY：等待当前 PR Head 的必需 CI；实现 Head 的代码 CI 已通过，当前提交只更新报告。
 - MERGED：否；本授权禁止合并。
 - Issue #48 保持 OPEN / VERIFYING；#94 不变。
 
