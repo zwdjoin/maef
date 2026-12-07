@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "framework_version": "0.3.8",
+  "framework_version": "0.3.9",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
     "docs/contracts/CONTRACTS.md": "b13efa699f72bb7477a2693b066a436b34c6cb394035a8e21c3df2635e97cc56",
@@ -11,9 +11,9 @@
     "docs/contracts/PROJECT_REFERENCE_REVIEW_GAP.md": "900ce15b1b9552a84bde0d475f0af083963f55da316d7f169515913207490a42",
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "b64a966e4946a8e5c4cbe5a5e2b96ef8c57f07dac98c48b5d8578dc016c38fed",
-    "pyproject.toml": "9b798b49d0d39f5f01bf135d0917c44809ca98354c9f26a2a78b4efc8859a3be",
+    "pyproject.toml": "2af67b0bd6c3bf1d3333fe52e6a71b1f147036b303ed914748f6c90c3bfae25b",
     "scripts/verify_skill_sync.py": "63aac3abbc6016cc11933dacf14f3c1f61bafcd5a1453ee8628822a511938614",
-    "src/maef/__init__.py": "667174c27241e42aed46eca2763b5fde0a03005d0ff506f6892f03b12a5192ce",
+    "src/maef/__init__.py": "6151e38d858fb84599bc5e8459e5ffca2eae577f57972b5c71b44dd94d9a3698",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
     "src/maef/cli.py": "fccb2ac62633e66b85f523afb6adaadf03a0e72d16090828a74420a62fa7a77b",
@@ -63,7 +63,7 @@
   "skill_files": {
     "skills/maef-native-development/SKILL.md": "dc91fb3371b04a55ca7d6fea18652c60f719617fa41070c66fdba13d4cff78a7",
     "skills/maef-native-development/agents/openai.yaml": "aecb3990ccffdba5413d6b0ea6cd169ddd4b76be355873e1837f81f17d0a3712",
-    "skills/maef-native-development/references/agent-contract.md": "19e279d024edf6f423ad656224a1bde8754667869ee4b03d6889fe2da8818000",
+    "skills/maef-native-development/references/agent-contract.md": "f285697dc396006d555d845128ecb40e8230bd2054b7ad644982f9dce9238b49",
     "skills/maef-native-development/references/communication.md": "d68225d4ef25c6c2ae81502301c63778d46895628fdd6f8cdb6c68fbaa884ee3",
     "skills/maef-native-development/references/git-and-quality.md": "7073bf7645ddb92b7a21e925be9b3193f8c64a6c91d761908b5fddd59c7f0c26",
     "skills/maef-native-development/references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
