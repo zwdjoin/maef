@@ -2,6 +2,8 @@
 from __future__ import annotations
 from pathlib import Path
 import re
+import os
+import tempfile
 from .common import MAEFError, git, now, exclusive_write, dump_json, json_read, project_root, under
 from . import __version__
 
@@ -25,21 +27,108 @@ def initialize(path: str, name: str, mode: str = 'standard') -> dict:
     root = project_root(path)
     if mode not in ('simple','standard','strict'):
         raise MAEFError('模式必须为 simple / standard / strict')
-    cfg = under(root, '.maef/project.json')
-    if cfg.exists():
-        existing = json_read(cfg)
-        if existing.get('name') == name and existing.get('mode') == mode:
-            return {'already_initialized': True, 'project': str(root)}
+    cfg, directories, ignore = _init_targets(root)
+    existing = _valid_project_config(cfg) if cfg.exists() else None
+    if existing and (existing['name'] != name or existing['mode'] != mode):
         raise MAEFError('项目已初始化，禁止覆盖已有配置')
+
+    # Preflight every target first, then create and verify directories before
+    # writing the initialization record. A failed attempt can be retried.
+    _prepare_init_directories(root, directories)
+    if ignore.exists():
+        if ignore.is_symlink() or not ignore.is_file():
+            raise MAEFError('运行目录 .gitignore 不是普通文件，禁止覆盖')
+    else:
+        try:
+            exclusive_write(ignore, '*\n!.gitignore\n')
+        except OSError as exc:
+            raise MAEFError(f'无法创建运行目录 .gitignore: {exc}') from exc
+    if existing:
+        if not cfg.is_file() or cfg.is_symlink():
+            raise MAEFError('项目初始化配置不可用，禁止覆盖')
+        _valid_project_config(cfg)
+        return {'already_initialized': True, 'project': str(root)}
     data = {'schema_version': 1,'name': name,'mode': mode, 'initialized': now(),
             'knowledge_policy': 'capture-first-approval-required', 'release_gate': 'manual'}
-    exclusive_write(cfg, dump_json(data))
-    for directory in ('knowledge/inbox','knowledge/sessions','.maef/feedback','.maef/runtime'):
-        under(root, directory).mkdir(parents=True, exist_ok=True)
-    ignore = under(root, '.maef/runtime/.gitignore')
-    if not ignore.exists():
-        exclusive_write(ignore, '*\n!.gitignore\n')
+    _write_config_exclusively(cfg, dump_json(data))
+    _valid_project_config(cfg)
+    if any(not directory.is_dir() or directory.is_symlink() for directory in directories):
+        raise MAEFError('项目初始化未完成：必需目录缺失或不可用')
     return {'created': str(cfg), 'mode': mode}
+
+
+def _init_targets(root: Path) -> tuple[Path, tuple[Path, ...], Path]:
+    cfg = under(root, '.maef/project.json')
+    directories = tuple(under(root, rel) for rel in
+                        ('knowledge/inbox', 'knowledge/sessions', '.maef/feedback', '.maef/runtime'))
+    ignore = under(root, '.maef/runtime/.gitignore')
+    targets = [(path, True) for path in directories] + [(cfg, False), (ignore, False)]
+    for target, final_is_directory in targets:
+        current = root
+        parts = target.relative_to(root).parts
+        for index, part in enumerate(parts):
+            current = current / part
+            if not current.exists() and not current.is_symlink():
+                continue
+            if current.is_symlink():
+                raise MAEFError(f'初始化路径不允许符号链接: {current.relative_to(root)}')
+            final = index == len(parts) - 1
+            expected_directory = not final or final_is_directory
+            if expected_directory and not current.is_dir():
+                raise MAEFError(f'初始化目录路径被普通文件占用: {current.relative_to(root)}')
+            if not expected_directory and current.is_dir():
+                raise MAEFError(f'初始化文件路径被目录占用: {current.relative_to(root)}')
+            if not expected_directory and not current.is_file():
+                raise MAEFError(f'初始化目标不是普通文件: {current.relative_to(root)}')
+    return cfg, directories, ignore
+
+
+def _valid_project_config(path: Path) -> dict:
+    try:
+        existing = json_read(path)
+    except (OSError, ValueError, TypeError) as exc:
+        raise MAEFError('项目初始化配置损坏，禁止自动重建') from exc
+    if (not isinstance(existing, dict)
+            or not isinstance(existing.get('name'), str) or not existing['name'].strip()
+            or existing.get('mode') not in ('simple', 'standard', 'strict')
+            or ('schema_version' in existing
+                and (type(existing['schema_version']) is not int or existing['schema_version'] != 1))):
+        raise MAEFError('项目初始化配置无效或版本不受支持，禁止自动重建')
+    return existing
+
+
+def _prepare_init_directories(root: Path, directories: tuple[Path, ...]) -> None:
+    for directory in directories:
+        try:
+            directory.mkdir(parents=True, exist_ok=True)
+        except OSError as exc:
+            raise MAEFError(f'无法创建初始化目录 {directory.relative_to(root)}: {exc}') from exc
+        if directory.is_symlink() or not directory.is_dir():
+            raise MAEFError(f'初始化目录不可用: {directory.relative_to(root)}')
+
+
+def _write_config_exclusively(path: Path, content: str) -> None:
+    """Install a complete config atomically without replacing a racing file."""
+    temporary = None
+    try:
+        fd, temporary = tempfile.mkstemp(prefix=f'.{path.name}.', suffix='.tmp', dir=path.parent)
+        with os.fdopen(fd, 'w', encoding='utf-8') as handle:
+            handle.write(content)
+            handle.flush()
+            os.fsync(handle.fileno())
+        # A hard link creates the final path only if it does not already exist.
+        # This keeps concurrent or user-created configs intact.
+        os.link(temporary, path)
+    except FileExistsError as exc:
+        raise MAEFError(f'文件已存在，禁止覆盖: {path}') from exc
+    except OSError as exc:
+        raise MAEFError(f'无法安全写入项目初始化配置: {exc}') from exc
+    finally:
+        if temporary is not None:
+            try:
+                os.unlink(temporary)
+            except FileNotFoundError:
+                pass
 
 
 def _project_name(root: Path) -> str:
