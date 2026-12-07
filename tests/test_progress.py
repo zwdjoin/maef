@@ -2093,6 +2093,21 @@ Branch feature/actual merge_sha: `{merge}`
         self.assertEqual(basis_result['task_impacts']['TASK-1']['status'],
                          'MAINLINE_ADVANCED_AFFECTED')
 
+    def test_v3_mainline_task_baseline_checks_project_and_revision(self):
+        self.initialize_v3()
+        progress.project_record(str(self.root), str(self.v3_project_update()), 0, 'Authorize fixture')
+        task = self.v3_task(stage='IN_PROGRESS')
+        progress.task_record(str(self.root), 'TASK-1', str(self.json_input('v3-committed-task', task)), 0)
+        commit = self.make_commit('save v3 task baseline', '.maef')
+        self.assertIsNotNone(progress._task_at_commit(self.root, commit, 'TASK-1', 'fixture-project'))
+        self.assertIsNone(progress._task_at_commit(self.root, commit, 'TASK-1', 'different-project'))
+        task_path = self.root / progress.V3_TASKS / 'TASK-1.json'
+        wrapper = json.loads(task_path.read_text())
+        wrapper['revision'] = 0
+        task_path.write_text(json.dumps(wrapper))
+        invalid_commit = self.make_commit('invalid v3 revision', f'{progress.V3_TASKS}/TASK-1.json')
+        self.assertIsNone(progress._task_at_commit(self.root, invalid_commit, 'TASK-1', 'fixture-project'))
+
     def test_mainline_divergence_missing_objects_deleted_and_renamed_paths(self):
         base = self.commit
         self.write('docs/config.yml', 'mode: old\n')

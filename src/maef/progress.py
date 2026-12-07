@@ -2233,7 +2233,7 @@ def _task_pr_reconciliation(snapshot, query, histories, objects, live_refs):
     return result
 
 
-def _task_at_commit(objects, commit, task_id):
+def _task_at_commit(objects, commit, task_id, project_id=None):
     """Read a task record from a commit so ledger/baseline changes are not guessed from filenames."""
     task_path = f'{V3_TASKS}/{task_id}.json'
     code, size, _ = _git_optional(objects, 'cat-file', '-s', f'{commit}:{task_path}')
@@ -2246,7 +2246,11 @@ def _task_at_commit(objects, commit, task_id):
             record = json.loads(raw, object_pairs_hook=_object)
             _fields(record, ('schema_version', 'project_id', 'task_id', 'task', 'revision'),
                     f'{task_id} task record')
-            if record['schema_version'] == 1 and record['task_id'] == task_id:
+            if (record['schema_version'] == 1 and record['task_id'] == task_id and
+                    _text(record['project_id']) and
+                    (project_id is None or record['project_id'] == project_id) and
+                    type(record['revision']) is int and record['revision'] > 0 and
+                    isinstance(record['task'], dict)):
                 return record['task']
         except (ValueError, TypeError, _Malformed):
             return None
@@ -2259,6 +2263,8 @@ def _task_at_commit(objects, commit, task_id):
         return None
     try:
         ledger = _decode_ledger(raw.encode('utf-8'))
+        if project_id is not None and ledger['project_id'] != project_id:
+            return None
         snapshot = _ledger_snapshot(ledger) if ledger['schema_version'] in (1, 2) else None
         if snapshot is not None:
             task = snapshot['tasks'].get(task_id)
@@ -2268,7 +2274,7 @@ def _task_at_commit(objects, commit, task_id):
     return None
 
 
-def _mainline_impact(objects, recorded, current, snapshot, dirty_paths=()):
+def _mainline_impact(objects, recorded, current, snapshot, dirty_paths=(), project_id=None):
     """Classify mainline advancement against declared task inputs without mutating evidence."""
     for sha in (recorded, current):
         code, _, _ = _git_optional(objects, 'cat-file', '-e', f'{sha}^{{commit}}')
@@ -2333,7 +2339,7 @@ def _mainline_impact(objects, recorded, current, snapshot, dirty_paths=()):
             baseline_unknown = False
             if progress_metadata_changed:
                 for related_id in related:
-                    committed_task = _task_at_commit(objects, current, related_id)
+                    committed_task = _task_at_commit(objects, current, related_id, project_id)
                     local_task = tasks.get(related_id)
                     if committed_task is None or not isinstance(local_task, dict):
                         baseline_unknown = True
@@ -2811,7 +2817,8 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
                 continue
             recorded_main = re.search(r'(?<![A-Za-z])origin/main(?![A-Za-z/])[^\n0-9a-f]{0,12}([0-9a-f]{40})\b', selected['excerpt'])
             if recorded_main:
-                impact = (_mainline_impact(objects, recorded_main[1], live_main, snapshot, dirty_paths)
+                impact = (_mainline_impact(objects, recorded_main[1], live_main, snapshot, dirty_paths,
+                                           ledger.get('project_id') if ledger else None)
                           if live_main else dict(status='MAINLINE_IMPACT_UNKNOWN',
                                                  reason='LIVE_MAIN_REF_UNAVAILABLE',
                                                  recorded=recorded_main[1], observed=None,
