@@ -53,7 +53,9 @@ Local checks completed on Python 3.12.14:
 - `tools/history/verify.py`: **PASS_ORIGINALS_AND_BOUNDARIES**.
 - `git diff --check` and `python -m compileall -q src/maef`: **passed**.
 
-Independent review for the initial implementation commit found one blocking false-positive inference; the fix and regression test are included in the current working tree. Final-SHA independent review, GitHub PR creation, and required remote CI are pending. This report will be completed with their links and exact-head results before delivery. No merge or release is authorized by this task.
+Independent review passed on implementation commit `230e7476715849085e53542ce40844f0a49ed1b2`; it also confirmed the earlier false-positive inference was fixed and unknown state is preserved. GitHub PR [#96](https://github.com/zwdjoin/maef/pull/96) is open and unmerged.
+
+The first remote CI run (#334) passed the documentation workflow and all three base-install Python jobs. Its full-install Python 3.12 job exposed a fixture-only assumption that Git identity exists globally; fail-fast cancelled the Python 3.11 and 3.13 full-install jobs. The merge fixture now supplies a local test identity explicitly and does not alter global configuration. The updated branch has been re-tested locally; the required remote CI rerun is pending on PR #96. See the PR’s current check runs for the exact latest head. No merge or release is authorized by this task.
 
 ## Preserved boundaries and next state
 

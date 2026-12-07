@@ -184,7 +184,8 @@ class ProgressTests(unittest.TestCase):
             self.git('merge', '--squash', 'feature/issue-94-fixture')
             merge_sha = self.make_commit('squash PR integration', 'src/app.py')
         else:
-            self.git('merge', '--no-ff', '--no-edit', 'feature/issue-94-fixture')
+            self.git('-c', 'user.name=Progress fixture', '-c', 'user.email=fixture@example.invalid',
+                     'merge', '--no-ff', '--no-edit', 'feature/issue-94-fixture')
             merge_sha = self.git('rev-parse', 'HEAD')
         if not self.ledger.exists():
             self.initialize()
