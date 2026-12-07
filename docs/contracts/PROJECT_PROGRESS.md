@@ -32,7 +32,7 @@ Python模块`src/maef/progress.py`提供initialize、record、task_record、test
 ## snapshot字段（v1/v2共用，所有字段必需）
 
 - changes：按ID索引object；每项恰为title、source_ref（非空字符串）、status（PROPOSED/AUTHORIZED）。source_ref是用户消息/文档定位，不认证授权；不能把提案自动改批准。
-- tasks：按ID索引object；必需字段为title、change_ids、dependencies、allowed_paths、owner、run_id、stage、implementation_commit、required_tests；`verification_inputs`可缺失、显式为空数组或为非空安全相对fnmatch路径模式列表，分别表示NOT_DECLARED、DECLARED_EMPTY、DECLARED；缺失不得按空数组处理。内部生成的`verification_revision`为非负整数，旧记录可缺失并按legacy 0读取，不由调用方设置或回退。ID为非空ASCII字母数字/下划线/短横线；change_ids/dependencies/required_tests为唯一ID列表；allowed_paths为非空安全相对fnmatch模式（禁止绝对/..），owner和run_id为非空；stage=PLANNED/READY/IN_PROGRESS/VERIFYING/DONE/BLOCKED/CANCELLED；implementation_commit可null或真实SHA。
+- tasks：按ID索引object；必需字段为title、change_ids、dependencies、allowed_paths、owner、run_id、stage、implementation_commit、required_tests；`verification_inputs`可缺失、显式为空数组或为非空安全相对fnmatch路径模式列表，分别表示NOT_DECLARED、DECLARED_EMPTY、DECLARED；缺失不得按空数组处理。可选`pull_requests`为任务关联列表，每项含`repository`（`owner/name`）、正整数`number`和预期`base_branch`；旧任务缺字段时不迁移。恢复时只用显式远端查询取得的实时PR数据及对应提交列表判定，不从标题/分支推断关联；PR状态不会自动改变任务阶段、测试结果或验收。内部生成的`verification_revision`为非负整数，旧记录可缺失并按legacy 0读取，不由调用方设置或回退。ID为非空ASCII字母数字/下划线/短横线；change_ids/dependencies/required_tests为唯一ID列表；allowed_paths为非空安全相对fnmatch模式（禁止绝对/..），owner和run_id为非空；stage=PLANNED/READY/IN_PROGRESS/VERIFYING/DONE/BLOCKED/CANCELLED；implementation_commit可null或真实SHA。
 - tests：按ID索引object；原始字段为task_ids、commit、command（非空字符串数组）、result（PASS/FAIL/NOT_RUN）、exit_code、artifact。新记录由 MAEF 补充`test_contract_version: 1`及不可变`evidence_snapshot`；旧记录可缺少这两字段并保持原值。PASS必须exit0，FAIL必须非零整数，二者需要真实commit及artifact={path,sha256}匹配真实文件；NOT_RUN必须exit_code/commit/artifact均null。task_ids非空唯一且实际存在。历史test ID不可被改写，复跑使用新ID保留失败。
 
 `test_contract_version`的当前写入常量为1；工具读取并校验受支持版本集合。新写入只用当前常量；已知不兼容版本的证据为`STALE`，未知版本为`UNKNOWN_NEEDS_REVIEW`，不得按当前处理。
@@ -71,6 +71,10 @@ recover按`task.required_tests`判断当前要求的测试：原始FAIL始终列
 适用性决策顺序：缺少声明（`NOT_DECLARED`）或来源未知（`UNKNOWN`）一律`UNKNOWN_NEEDS_REVIEW`，即使工作区无变化；无快照历史测试同样UNKNOWN。快照、证据、受支持测试契约版本、Git差异或依赖无法读取时UNKNOWN。测试commit与快照source commit不匹配、当前任务实现commit变化、verification revision变化、任一传递上游修订/实现/基准变化、依赖图变化或快照输入模式命中路径时`STALE`。只有声明状态为`DECLARED_EMPTY`或`DECLARED`且上述不确定/失效条件均未发生，才能为`CURRENT`。空声明与字段缺失不能合并；任何适用性判断都不改写原始PASS/FAIL。
 
 check核对当前snapshot结构、引用、提交和证据；v1还校验整段旧history和保留关系。recover额外读取当前HEAD/工作区，不写入；输出任务阶段、任务验证状态、原始测试结果、证据适用性、checkpoint下一步和blockers。对每个已有implementation_commit的task，用git diff --name-only实现SHA→当前HEAD及工作区变动，与可选`verification_inputs`模式匹配；命中已声明输入则标`STALE`，未命中则为`CURRENT`，存在变化但缺少声明或Git差异不可读则为`UNKNOWN_NEEDS_REVIEW`。`allowed_paths`不参与此判定。元数据单独提交不自动作废有效证据；无checkpoint必须标明不能恢复，不假造下一步。recover的所有错误响应（含结构或读取错误2）都须显式ready_to_resume=false、revalidation_required=true。任何缺失/篡改证据或未解决stale/unknown均不应报告可直接继续；ready_to_resume仅表示记录/工作区一致，不构成执行授权。
+
+任务可用可选`pull_requests`显式关联一个或多个GitHub PR；recover复用实时PR列表，并仅为关联PR读取一次提交SHA清单。输出逐任务诊断`PR_OPEN`、`PR_MERGED_TASK_NOT_DONE`、`PR_MERGED_NOT_IN_MAINLINE`、`PR_HEAD_MISMATCH`、`PR_STATE_UNKNOWN`或`PR_REFERENCE_INVALID`。合并状态、实现提交归属和目标主线集成分别核验；任何结论都不写回账本，也不自动把任务设为DONE或推导测试/正式验收通过。PR查询不可用、列表被截断或提交关系无法验证时保留UNKNOWN。
+
+如果最新交接记录包含`origin/main` SHA，recover先验证提交对象和祖先关系，再读取该SHA到实时main的变更路径。确认记录SHA是当前main祖先后，按任务自身及显式依赖闭包中的`verification_inputs`评估：无命中为`MAINLINE_ADVANCED_UNRELATED`，命中为`MAINLINE_ADVANCED_AFFECTED`并要求针对性复核；输入未声明、脏工作区、Git对象/差异不可用时为`MAINLINE_IMPACT_UNKNOWN`；记录SHA不属于当前main祖先链为`MAINLINE_HISTORY_DIVERGED`。显式空输入仍与缺失声明不同；`allowed_paths`不参与判断。PR与主线诊断仅影响派生恢复结果，不改写历史测试PASS/FAIL或账本。
 
 主Agent在接收需求变化、分工/接口变化、测试结束、实现提交、阻塞、交接和结束时更新记录。只在发生有意义进展时记录；先收集子Agent准确提交/命令/退出码/证据，再写账本，不能从“完成”自述推导PASS。更新需expected-revision，冲突后重读，不盲目覆盖。未提交实现不能写已验证DONE；先保存差异并保持IN_PROGRESS/BLOCKED，稳定实现提交后再关联测试。记录提交可后于实现提交，不要求证据自包含自身SHA。
 

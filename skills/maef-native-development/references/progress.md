@@ -93,3 +93,5 @@ TASK/STATUS/WORKLOG/HANDOVER只放必要摘要与progress revision引用，避�
 | CI等待与重复工作耗时 | 分开记录从首个必需检查启动到最新Head全部通过的墙钟时间，以及失败后到后续通过的时间/重复CI运行时长；按PR汇总。 | GitHub Checks/Actions时间戳；这些是经过时间，不等于人工投入工时，无法关联时标未知。 |
 
 没有宿主提供的准确Token数据时，记录“不可获取”，不从消息长度或任务数推算Token成本。
+
+任务存在PR时，可在任务记录中保存`pull_requests: [{repository, number, base_branch}]`；它是可选关联，不改变项目既有状态权威。`progress recover --remote` 用实时PR状态和提交清单诊断任务与PR不一致、实现提交不匹配及主线集成状态；PR合并不会自动把任务设为DONE，也不代表测试或正式验收通过。恢复记录中的main SHA若已落后，先验证对象、祖先关系及实际变更路径，再按任务和显式依赖的`verification_inputs`区分无关、受影响和未知；缺少声明或无法验证时保留未知，要求针对性复核，不改写原始测试结果。
