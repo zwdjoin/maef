@@ -1902,11 +1902,16 @@ def _active_summary_pr_status(active_records, prs, mainline_commits, *, objects,
             if next_pr:
                 state_text = state_text[:next_pr.start()]
             recorded_state = _recorded_pr_state(state_text)
-            if recorded_state == 'UNKNOWN' and active_title:
-                recorded_state = 'ACTIVE_WORK'
             if recorded_state == 'MERGED':
                 continue
             key = (record['path'], record.get('section'), number)
+            if recorded_state == 'UNKNOWN':
+                unknown[key] = dict(kind='CURRENT_SUMMARY_PR_STATE_UNKNOWN', status='UNKNOWN',
+                                    path=record['path'], section=record.get('section'),
+                                    line=record.get('line'), number=number,
+                                    recorded_state=recorded_state, observed=None,
+                                    reason='CURRENT_SUMMARY_DOES_NOT_STATE_THE_PR_LIFECYCLE')
+                continue
             if recorded_state == 'CONFLICTING_CLAIMS':
                 unknown[key] = dict(kind='CURRENT_SUMMARY_PR_STATE_UNKNOWN', status='UNKNOWN',
                                     path=record['path'], section=record.get('section'),

@@ -17,6 +17,8 @@ The separate pre-existing MAEF worktree was left untouched. IMU Analyzer was rea
 
 The implementation recognizes the current recovery entry and its first nested current subsection, parses common Chinese/English PR-state wording, and reports stale, conflicting, or unknown current-summary findings. A checkpoint finding now records its revision, recorded commit, explicit PR reference, final PR head, merge commit, mainline tip, PR-history membership, and Git ancestry result. Missing or ambiguous references and unavailable remote data remain `UNKNOWN`.
 
+The first independent review found that an unclassified PR mention could be inferred as active work from the section title. That inference was removed: a PR mention without lifecycle wording now stays `UNKNOWN`; explicit wording such as “in progress” remains an explicit active-state claim. Regression tests cover both cases.
+
 When explicit checkpoint/PR evidence requires missing PR objects, recovery fetches only the referenced PR head into a temporary bare object store with the existing project objects as alternates. The temporary ref and fetched objects are discarded after the read-only check. Live-mainline reconciliation now runs while its remote snapshot object store is still available. CLI `--summary` includes the checkpoint findings and unknown current PR states.
 
 No task state, test result, user authorization, or formal acceptance is inferred or modified. Version metadata and Skill digests were advanced from `0.3.12` to `0.3.13` under the repository patch-version rule.
@@ -43,7 +45,7 @@ The full summary output and stderr were captured during the run. The stdout SHA-
 
 Local checks completed on Python 3.12.14:
 
-- `python -m pytest -q tests`: **337 passed, 40 subtests passed**.
+- `python -m pytest -q tests`: **338 passed, 40 subtests passed**.
 - CI base-install workflow checks: exit code 0, including base regression tests, deployment tests, inventory example, Skill sync, environment verification, and history verifier.
 - Wheel build, packaged Skill digest verification, and installed-wheel distribution fixture: **passed**.
 - `scripts/verify_skill_sync.py`: **PASS**, version `0.3.13`.
@@ -51,7 +53,7 @@ Local checks completed on Python 3.12.14:
 - `tools/history/verify.py`: **PASS_ORIGINALS_AND_BOUNDARIES**.
 - `git diff --check` and `python -m compileall -q src/maef`: **passed**.
 
-GitHub PR creation, independent review, and required remote CI are pending. This report will be completed with their links and exact-head results before delivery. No merge or release is authorized by this task.
+Independent review for the initial implementation commit found one blocking false-positive inference; the fix and regression test are included in the current working tree. Final-SHA independent review, GitHub PR creation, and required remote CI are pending. This report will be completed with their links and exact-head results before delivery. No merge or release is authorized by this task.
 
 ## Preserved boundaries and next state
 

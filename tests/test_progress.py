@@ -318,6 +318,24 @@ PR 等待合并。
         self.assertEqual((finding['kind'], finding['status'], finding['number'], finding['recorded_state']),
                          ('CURRENT_SUMMARY_PR_REFERENCE_UNKNOWN', 'UNKNOWN', None, 'WAITING_FOR_MERGE'))
 
+    def test_current_handover_pr_mention_without_lifecycle_claim_stays_unknown(self):
+        self.write('HANDOVER.md', """# Handover
+
+## 当前恢复入口
+<!-- maef:current -->
+
+PR #45 contains the collector implementation.
+""")
+        query = dict(requested=True, status='AVAILABLE', repository='fixture/project',
+                     items=[dict(number=45, state='MERGED', baseRefName='main',
+                                 headRefOid=self.commit, mergeCommit={'oid': self.commit})], truncated=False)
+        with patch.object(progress, '_pull_requests', return_value=query):
+            recovered = progress.recover(str(self.root), remote=True)
+        self.assertEqual(recovered['handover']['consistency']['stale_current_summaries'], [])
+        finding, = recovered['handover']['consistency']['unknown_current_pr_states']
+        self.assertEqual((finding['kind'], finding['status'], finding['recorded_state']),
+                         ('CURRENT_SUMMARY_PR_STATE_UNKNOWN', 'UNKNOWN', 'UNKNOWN'))
+
     def test_checkpoint_missing_object_or_unrelated_merge_stays_unknown(self):
         snapshot = self.snapshot(stage='IN_PROGRESS', result='NOT_RUN')
         snapshot['checkpoint'].update(head_commit='f' * 40, next_action='PR #45 等待合并')
