@@ -281,6 +281,7 @@ def _progress_recovery_summary(result):
         'current_branch': result.get('current_branch'),
         'repository_root': result.get('repository_root'),
         'checkpoint': result.get('checkpoint'),
+        'checkpoint_consistency': result.get('checkpoint_consistency', []),
         'task_stages': result.get('task_stages', {}),
         'task_verification': result.get('task_verification', {}),
         'task_recovery': result.get('task_recovery', {}),
@@ -325,7 +326,8 @@ def _progress_recovery_summary(result):
         'handover': {
             'latest': latest_handover,
             'consistency': select(handover.get('consistency', {}),
-                                  ('status', 'conflicts', 'historical_conflicts', 'stale_current_summaries')),
+                                  ('status', 'conflicts', 'historical_conflicts', 'stale_current_summaries',
+                                   'unknown_current_pr_states')),
             'authorization_refs': [select(item, ('change_id', 'status', 'authenticated'))
                                    for item in handover.get('authorization_refs', [])],
             'formal_acceptance_references': handover.get('formal_acceptance_references', []),

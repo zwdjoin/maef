@@ -1510,6 +1510,65 @@ def _pr_history(query, numbers):
     return histories
 
 
+@contextmanager
+def _checkpoint_pr_objects(root, objects, query, histories, checkpoint, snapshot):
+    """Expose explicitly linked PR objects in a disposable store for read-only checks."""
+    point = checkpoint if isinstance(checkpoint, dict) else {}
+    checkpoint_sha = point.get('head_commit')
+    if not isinstance(checkpoint_sha, str) or not SHA.fullmatch(checkpoint_sha):
+        yield objects
+        return
+    task_id = point.get('current_task')
+    tasks = snapshot.get('tasks', {}) if isinstance(snapshot, dict) else {}
+    task = tasks.get(task_id, {}) if isinstance(tasks, dict) and isinstance(task_id, str) else {}
+    repo = query.get('repository') if isinstance(query, dict) else None
+    numbers = {int(value) for value in re.findall(
+        r'(?i)PR\s*#(\d+)', point.get('next_action', '') if isinstance(point.get('next_action'), str) else '')}
+    references = task.get('pull_requests') if isinstance(task, dict) else None
+    for reference in references if isinstance(references, list) else ():
+        if (isinstance(reference, dict) and isinstance(reference.get('repository'), str) and
+                isinstance(reference.get('number'), int) and repo and
+                reference['repository'].casefold() == repo.casefold()):
+            numbers.add(reference['number'])
+    relevant = []
+    for number in sorted(numbers):
+        history = histories.get(number)
+        if not isinstance(history, dict) or checkpoint_sha not in history.get('commit_shas', ()):
+            continue
+        head_sha = history.get('pr_head_sha')
+        missing = _git_optional(objects, 'cat-file', '-e', f'{checkpoint_sha}^{{commit}}')[0] != 0
+        if isinstance(head_sha, str) and SHA.fullmatch(head_sha):
+            missing = missing or _git_optional(objects, 'cat-file', '-e', f'{head_sha}^{{commit}}')[0] != 0
+        if missing:
+            relevant.append(number)
+    if (not relevant or query.get('status') != 'AVAILABLE' or not repo or
+            _github_repository(root) != repo):
+        yield objects
+        return
+    remote_code, remote_url, _ = _git_optional(root, 'remote', 'get-url', 'origin')
+    if remote_code:
+        yield objects
+        return
+    fetch_url = remote_url.strip()
+    with tempfile.TemporaryDirectory(prefix='maef-pr-objects-') as directory:
+        scratch = Path(directory)
+        try:
+            _git(scratch, 'init', '--bare')
+            object_dir = _git(objects, 'rev-parse', '--path-format=absolute', '--git-path', 'objects').strip()
+            (scratch / 'objects' / 'info' / 'alternates').write_text(object_dir + '\n', encoding='utf-8')
+        except (OSError, ValueError, subprocess.SubprocessError):
+            yield objects
+            return
+        for number in relevant:
+            try:
+                _network_git(scratch, 'fetch', '--no-tags', '--no-write-fetch-head', '--no-auto-maintenance',
+                             '--', fetch_url,
+                             f'+refs/pull/{number}/head:refs/maef/pull/{number}/head')
+            except (OSError, ValueError, subprocess.SubprocessError):
+                continue
+        yield scratch
+
+
 def _mainline_refs(branches, remote_refs):
     refs = ['main'] if any(item['name'] == 'main' for item in branches) else []
     refs.extend(sorted(item['name'] for item in remote_refs if item['name'].endswith('/main') and not item['is_symbolic_head']))
@@ -1666,7 +1725,7 @@ def _mainline_history(root, head, refs, limit=12):
 
 _RECORD_PATHS = ('HANDOVER.md', '.maef/HANDOVER.md', 'PROJECT_STATUS.md', '.maef/STATUS.md')
 _CURRENT_HEADING = re.compile(
-    r'当前(?:交接摘要|状态摘要|真实状态|状态|工作|任务|批次)|'
+    r'当前(?:交接摘要|状态摘要|真实状态|状态|工作|任务|批次|恢复入口)|'
     r'\bcurrent (?:handover|status|work|task|batch)(?: summary)?\b|'
     r'实施中|进行中|\bin progress\b', re.I)
 _DATE = re.compile(r'20\d{2}-\d{2}-\d{2}')
@@ -1698,7 +1757,27 @@ def _record(relative, content, *, commit=None, modified_at=None):
     record = dict(path=relative, commit=commit, modified_at=modified_at, selection=selection,
                   section=None, section_date=None, excerpt='')
     if selected:
-        record.update({key: selected[key] for key in ('section', 'section_date', 'excerpt', 'line')})
+        record.update({key: selected[key] for key in ('section', 'section_date', 'line')})
+        record['excerpt'] = selected['excerpt']
+        if selected['explicit'] or _CURRENT_HEADING.search(selected['section']):
+            selected_index = sections.index(selected)
+            selected_depth = len(headings[selected_index].group().split(' ', 1)[0])
+            selected_end = len(content)
+            for heading in headings[selected_index + 1:]:
+                depth = len(heading.group().split(' ', 1)[0])
+                if depth <= selected_depth:
+                    selected_end = heading.start()
+                    break
+            child_index = next((index for index in range(selected_index + 1, len(headings))
+                                if len(headings[index].group().split(' ', 1)[0]) == selected_depth + 1 and
+                                headings[index].start() < selected_end), None)
+            if child_index is not None:
+                child_depth = selected_depth + 1
+                for heading in headings[child_index + 1:]:
+                    if len(heading.group().split(' ', 1)[0]) <= child_depth:
+                        selected_end = heading.start()
+                        break
+            record['excerpt'] = content[headings[selected_index].start():selected_end].strip()[:2400]
     return record, sections
 
 
@@ -1778,34 +1857,84 @@ def _historical_pr_conflicts(records, active_records, prs):
 
 
 _ACTIVE_SUMMARY = re.compile(
-    r'当前(?:状态|工作|任务|批次)|\bcurrent (?:status|work|task|batch)\b|实施中|进行中|'
+    r'当前(?:状态|工作|任务|批次|恢复入口)|\bcurrent (?:status|work|task|batch)\b|实施中|进行中|'
     r'待(?:评审|审查|合并|CI)|\b(?:in progress|under review|pending merge)\b', re.I)
-_MERGED_CLAIM = re.compile(r'已(?:合并|合入)|\bmerged\b', re.I)
 
 
-def _active_summary_pr_status(active_records, prs, mainline_commits, *, objects):
+def _active_summary_pr_status(active_records, prs, mainline_commits, *, objects,
+                              query_status='AVAILABLE', prs_truncated=False):
     """Separate stale activity pointers from unverified PR/mainline integration."""
     by_number = {pr.get('number'): pr for pr in prs if isinstance(pr.get('number'), int)}
     mainline_tips = [sha for name, sha in mainline_commits.items()
                      if name == 'main' or name.endswith('/main')]
     stale = {}
     conflicts = {}
+    unknown = {}
     for record in active_records:
         if not record or not record.get('excerpt'):
             continue
         excerpt = record['excerpt']
         active_title = bool(_ACTIVE_SUMMARY.search(record.get('section') or ''))
+        if active_title and not re.search(r'(?i)PR\s*#\d+', excerpt):
+            for offset, line in enumerate(excerpt.splitlines()):
+                recorded_state = _recorded_pr_state(line)
+                if recorded_state not in ('WAITING_FOR_MERGE', 'WAITING_FOR_REVIEW', 'WAITING_FOR_CI',
+                                          'OPEN', 'MERGED'):
+                    continue
+                key = (record['path'], record.get('section'), None, offset)
+                unknown[key] = dict(kind='CURRENT_SUMMARY_PR_REFERENCE_UNKNOWN', status='UNKNOWN',
+                                    path=record['path'], section=record.get('section'),
+                                    line=(record.get('line') or 1) + offset, number=None,
+                                    recorded_state=recorded_state, observed=None,
+                                    reason='CURRENT_SUMMARY_PR_STATE_HAS_NO_EXPLICIT_PR_REFERENCE')
+            if any(key[0] == record['path'] and key[1] == record.get('section') for key in unknown):
+                continue
         for match in re.finditer(r'(?i)PR\s*#(\d+)', excerpt):
             number = int(match[1])
             pr = by_number.get(number)
-            if not pr or pr.get('state') != 'MERGED' or pr.get('baseRefName') != 'main':
-                continue
             line_start = excerpt.rfind('\n', 0, match.start()) + 1
             line_end = excerpt.find('\n', match.end())
             line = excerpt[line_start:] if line_end < 0 else excerpt[line_start:line_end]
-            if _MERGED_CLAIM.search(line):
-                continue
             if not (active_title or _ACTIVE_SUMMARY.search(line)):
+                continue
+            state_text = line[match.end() - line_start:]
+            next_pr = re.search(r'(?i)PR\s*#\d+', state_text)
+            if next_pr:
+                state_text = state_text[:next_pr.start()]
+            recorded_state = _recorded_pr_state(state_text)
+            if recorded_state == 'MERGED':
+                continue
+            key = (record['path'], record.get('section'), number)
+            if recorded_state == 'UNKNOWN':
+                unknown[key] = dict(kind='CURRENT_SUMMARY_PR_STATE_UNKNOWN', status='UNKNOWN',
+                                    path=record['path'], section=record.get('section'),
+                                    line=record.get('line'), number=number,
+                                    recorded_state=recorded_state, observed=None,
+                                    reason='CURRENT_SUMMARY_DOES_NOT_STATE_THE_PR_LIFECYCLE')
+                continue
+            if recorded_state == 'CONFLICTING_CLAIMS':
+                unknown[key] = dict(kind='CURRENT_SUMMARY_PR_STATE_UNKNOWN', status='UNKNOWN',
+                                    path=record['path'], section=record.get('section'),
+                                    line=record.get('line'), number=number,
+                                    recorded_state=recorded_state, observed=None,
+                                    reason='CURRENT_SUMMARY_CONTAINS_CONFLICTING_PR_STATES')
+                continue
+            if query_status != 'AVAILABLE':
+                unknown[key] = dict(kind='CURRENT_SUMMARY_PR_STATE_UNKNOWN', status='UNKNOWN',
+                                    path=record['path'], section=record.get('section'),
+                                    line=record.get('line'), number=number,
+                                    recorded_state=recorded_state, observed=None,
+                                    reason='LIVE_PR_QUERY_NOT_AVAILABLE')
+                continue
+            if not pr:
+                unknown[key] = dict(kind='CURRENT_SUMMARY_PR_STATE_UNKNOWN', status='UNKNOWN',
+                                    path=record['path'], section=record.get('section'),
+                                    line=record.get('line'), number=number,
+                                    recorded_state=recorded_state, observed=None,
+                                    reason=('PR_NOT_FOUND_IN_LIVE_QUERY_TRUNCATED' if prs_truncated else
+                                            'PR_NOT_FOUND_IN_LIVE_QUERY'))
+                continue
+            if pr.get('state') != 'MERGED' or pr.get('baseRefName') != 'main':
                 continue
             merge = pr.get('mergeCommit')
             merge_sha = merge.get('oid') if isinstance(merge, dict) else None
@@ -1813,11 +1942,14 @@ def _active_summary_pr_status(active_records, prs, mainline_commits, *, objects)
                 _git_optional(objects, 'merge-base', '--is-ancestor', merge_sha, tip)[0] == 0
                 for tip in mainline_tips
             ))
-            entry = dict(path=record['path'], section=record.get('section'), number=number,
-                         observed='MERGED', target='main', merge_sha=merge_sha,
+            entry = dict(path=record['path'], section=record.get('section'), line=record.get('line'), number=number,
+                         recorded_state=recorded_state,
+                         observed='MERGED', target='main', head_sha=pr.get('headRefOid'), merge_sha=merge_sha,
                          mainline_integration='VERIFIED' if integrated else 'UNKNOWN',
-                         formal_acceptance='UNKNOWN_NOT_INFERRED')
-            key = (record['path'], record.get('section'), number)
+                         formal_acceptance='UNKNOWN_NOT_INFERRED',
+                         reason=('The current HANDOVER summary describes pre-merge work, but GitHub confirms this PR '
+                                 'is merged into main' if integrated else
+                                 'GitHub reports merged, but the merge commit is not verified on current main'))
             if integrated:
                 entry['kind'] = 'CURRENT_SUMMARY_PR_ALREADY_MERGED'
                 entry['interpretation'] = (
@@ -1833,7 +1965,150 @@ def _active_summary_pr_status(active_records, prs, mainline_commits, *, objects)
                     'keep integration unknown and revalidate before acting.'
                 )
                 conflicts[key] = entry
-    return list(stale.values()), list(conflicts.values())
+    return list(stale.values()), list(conflicts.values()), list(unknown.values())
+
+
+_PR_RECORDED_STATES = (
+    ('WAITING_FOR_MERGE', re.compile(r'等待合并|待合并|才(?:能)?合并|尚未合并|before merge|pending merge|waiting for merge', re.I)),
+    ('WAITING_FOR_REVIEW', re.compile(r'等待(?:独立)?评审|待(?:独立)?评审|等待复评|待复评|waiting for review|under review', re.I)),
+    ('WAITING_FOR_CI', re.compile(r'等待(?:最新)?\s*CI|待(?:最新)?\s*CI|CI\s*(?:待完成|未完成|仍在运行)|waiting for CI', re.I)),
+    ('MERGED', re.compile(r'已(?:合并|合入)|\bmerged\b', re.I)),
+    ('OPEN', re.compile(r'已打开并推送|已打开|仍为\s*open|still open|\bis open\b', re.I)),
+    ('WAITING_FOR_MERGE', re.compile(r'待门禁|满足门禁后|门禁通过后|等待门禁', re.I)),
+)
+
+
+def _recorded_pr_state(text):
+    if not isinstance(text, str):
+        return 'UNKNOWN'
+    matched = {state for state, pattern in _PR_RECORDED_STATES if pattern.search(text)}
+    if 'MERGED' in matched and len(matched) > 1:
+        return 'CONFLICTING_CLAIMS'
+    if 'MERGED' in matched:
+        return 'MERGED'
+    for state in ('WAITING_FOR_MERGE', 'WAITING_FOR_CI', 'WAITING_FOR_REVIEW', 'OPEN'):
+        if state in matched:
+            return state
+    return 'ACTIVE_WORK' if _ACTIVE_SUMMARY.search(text) else 'UNKNOWN'
+
+
+def _checkpoint_pr_consistency(checkpoint, revision, snapshot, pr_query,
+                               histories, mainline_commits, *, objects):
+    """Relate a checkpoint to only explicit PR references and live Git evidence."""
+    if checkpoint is None:
+        return []
+    if not isinstance(checkpoint, dict):
+        return [dict(kind='CHECKPOINT_FRESHNESS_UNKNOWN', status='UNKNOWN', revision=revision,
+                     checkpoint_head_commit=None, current_task=None, current_mainline_sha=None,
+                     candidates=[], git_relationship='UNKNOWN', reason='CHECKPOINT_RECORD_INVALID')]
+    checkpoint_sha = checkpoint.get('head_commit')
+    task_id = checkpoint.get('current_task')
+    tasks = snapshot.get('tasks', {}) if isinstance(snapshot, dict) else {}
+    task = tasks.get(task_id, {}) if isinstance(tasks, dict) and isinstance(task_id, str) else {}
+    if not isinstance(task, dict):
+        task = {}
+    numbers = set()
+    repo = pr_query.get('repository') if isinstance(pr_query, dict) else None
+    references = task.get('pull_requests')
+    for reference in references if isinstance(references, list) else ():
+        if (isinstance(reference, dict) and isinstance(reference.get('repository'), str) and
+                isinstance(reference.get('number'), int) and repo and
+                reference['repository'].casefold() == repo.casefold()):
+            numbers.add(reference['number'])
+    next_action = checkpoint.get('next_action') if isinstance(checkpoint.get('next_action'), str) else ''
+    numbers.update(int(value) for value in re.findall(r'(?i)PR\s*#(\d+)', next_action))
+    current_mainline = next((sha for name, sha in mainline_commits.items()
+                             if name == 'origin/main' or name == 'main'), None)
+    common = dict(revision=revision, checkpoint_head_commit=checkpoint_sha,
+                  current_task=task_id, current_mainline_sha=current_mainline, candidates=sorted(numbers))
+
+    def unknown(kind, reason, *, pr_number=None, pr=None):
+        return dict(kind=kind, status='UNKNOWN', **common, pr_number=pr_number,
+                    final_pr_head=(pr or {}).get('headRefOid'), merge_commit=((pr or {}).get('mergeCommit') or {}).get('oid'),
+                    live_pr_state=(pr or {}).get('state'), git_relationship='UNKNOWN', reason=reason)
+
+    if not checkpoint_sha or not SHA.fullmatch(checkpoint_sha):
+        return [unknown('CHECKPOINT_FRESHNESS_UNKNOWN', 'CHECKPOINT_HEAD_MISSING_OR_INVALID')]
+    if pr_query.get('status') != 'AVAILABLE':
+        return [unknown('CHECKPOINT_FRESHNESS_UNKNOWN', 'REMOTE_PR_STATE_UNAVAILABLE')]
+    if not numbers:
+        return [unknown('CHECKPOINT_FRESHNESS_UNKNOWN', 'NO_EXPLICIT_PR_REFERENCE_FOR_CHECKPOINT')]
+    if _git_optional(objects, 'cat-file', '-e', f'{checkpoint_sha}^{{commit}}')[0] != 0:
+        return [unknown('CHECKPOINT_FRESHNESS_UNKNOWN', 'CHECKPOINT_GIT_OBJECT_UNAVAILABLE')]
+
+    candidates = []
+    incomplete = []
+    for number in sorted(numbers):
+        history = histories.get(number)
+        pr = (history or {}).get('pr') or next(
+            (item for item in pr_query.get('items', []) if item.get('number') == number), None)
+        if history and checkpoint_sha in history.get('commit_shas', ()):
+            candidates.append((number, history, pr))
+        elif not history or history.get('status') not in ('AVAILABLE', 'PARTIAL'):
+            incomplete.append((number, pr))
+    if len(candidates) > 1:
+        return [unknown('CHECKPOINT_FRESHNESS_UNKNOWN', 'CHECKPOINT_MATCHES_MULTIPLE_PR_HISTORIES')]
+    if not candidates:
+        if incomplete:
+            number, pr = incomplete[0]
+            return [unknown('CHECKPOINT_FRESHNESS_UNKNOWN', 'PR_COMMIT_HISTORY_UNAVAILABLE',
+                            pr_number=number, pr=pr)]
+        return [unknown('CHECKPOINT_FRESHNESS_UNKNOWN', 'CHECKPOINT_NOT_IN_REFERENCED_PR_HISTORY')]
+
+    number, history, pr = candidates[0]
+    if not pr:
+        return [unknown('CHECKPOINT_FRESHNESS_UNKNOWN', 'LIVE_PR_METADATA_UNAVAILABLE', pr_number=number)]
+    mainline_tips = [sha for name, sha in mainline_commits.items()
+                     if name == 'main' or name.endswith('/main')]
+    final_head = pr.get('headRefOid') or history.get('pr_head_sha')
+    merge = pr.get('mergeCommit') or {}
+    merge_sha = merge.get('oid') or history.get('merge_sha')
+    if not final_head or not SHA.fullmatch(final_head) or \
+            _git_optional(objects, 'cat-file', '-e', f'{final_head}^{{commit}}')[0] != 0:
+        common.update(pr_number=number, final_pr_head=final_head, merge_commit=merge_sha,
+                      live_pr_state=pr.get('state'))
+        return [dict(kind='CHECKPOINT_FRESHNESS_UNKNOWN', status='UNKNOWN', **common,
+                     git_relationship='UNKNOWN', reason='FINAL_PR_HEAD_GIT_OBJECT_UNAVAILABLE')]
+    on_main = bool(merge_sha and SHA.fullmatch(merge_sha) and any(
+        _git_optional(objects, 'merge-base', '--is-ancestor', merge_sha, tip)[0] == 0
+        for tip in mainline_tips
+    ))
+    checkpoint_to_merge_code = (_git_optional(objects, 'merge-base', '--is-ancestor',
+                                               checkpoint_sha, merge_sha)[0]
+                                if merge_sha and SHA.fullmatch(merge_sha) and
+                                _git_optional(objects, 'cat-file', '-e', f'{merge_sha}^{{commit}}')[0] == 0
+                                else None)
+    checkpoint_is_final = checkpoint_sha == final_head
+    recorded_state = _recorded_pr_state(checkpoint.get('next_action', ''))
+    common.update(pr_number=number, final_pr_head=final_head, merge_commit=merge_sha,
+                  live_pr_state=pr.get('state'), recorded_state=recorded_state,
+                  checkpoint_commit_in_pr_history='VERIFIED',
+                  merge_commit_in_mainline='VERIFIED' if on_main else 'UNKNOWN',
+                  checkpoint_commit_is_merge_ancestor=('VERIFIED' if checkpoint_to_merge_code == 0 else
+                                                       'NOT_ANCESTOR' if checkpoint_to_merge_code == 1 else 'UNKNOWN'),
+                  checkpoint_equals_final_pr_head=checkpoint_is_final)
+    if pr.get('state') == 'OPEN':
+        return [dict(kind='CHECKPOINT_PR_HEAD_DIFFERENT' if not checkpoint_is_final else
+                     'CHECKPOINT_REFERENCES_OPEN_PR', status='HEAD_OUTDATED' if not checkpoint_is_final else 'CURRENT',
+                     **common,
+                     git_relationship='CHECKPOINT_COMMIT_IN_PR_HISTORY',
+                     reason=('PR remains open; checkpoint points at an earlier PR head, not an after-merge state' if
+                              not checkpoint_is_final else
+                              'PR remains open; this is not an after-merge stale checkpoint'))]
+    if pr.get('state') != 'MERGED' or pr.get('baseRefName') != 'main':
+        return [dict(kind='CHECKPOINT_FRESHNESS_UNKNOWN', status='UNKNOWN', **common,
+                     git_relationship='UNKNOWN', reason='PR_STATE_OR_TARGET_DOES_NOT_CONFIRM_MAINLINE_MERGE')]
+    if not on_main:
+        return [dict(kind='CHECKPOINT_MERGE_NOT_IN_MAINLINE', status='UNKNOWN', **common,
+                     git_relationship='MERGE_COMMIT_NOT_VERIFIED_ON_MAINLINE',
+                     reason='GitHub reports merged, but the merge commit is not an ancestor of the current mainline')]
+    pending = recorded_state in {'WAITING_FOR_MERGE', 'WAITING_FOR_REVIEW', 'WAITING_FOR_CI', 'OPEN', 'ACTIVE_WORK'}
+    stale = pending or not checkpoint_is_final
+    return [dict(kind='CHECKPOINT_STALE_AFTER_MERGE' if stale else 'CHECKPOINT_MERGE_RECONCILED',
+                 status='STALE' if stale else 'RECONCILED', **common,
+                 git_relationship='PR_HISTORY_MATCH_AND_MERGE_ANCESTOR_VERIFIED',
+                 reason=('Checkpoint refers to pre-merge PR work or an earlier PR head; live PR merge is in main'
+                         if stale else 'Checkpoint head and recorded state agree with the verified merged PR'))]
 
 
 def _summary_predates_merged_prs(root, active_records, prs, mainline_commits, dirty_paths, *, objects, head):
@@ -2866,11 +3141,6 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
         _require(evidence_commit is None or (evidence_paths and isinstance(evidence_commit, str) and
                  SHA.fullmatch(evidence_commit)), '--evidence-commit requires evidence paths and a full SHA')
         _require(not pr_numbers or remote, '--pr requires --remote')
-        linked_pr_numbers = [reference['number'] for task in snapshot['tasks'].values()
-                             for reference in task.get('pull_requests', ())
-                             if pull_request_data.get('repository') and
-                             reference['repository'].casefold() == pull_request_data['repository'].casefold()]
-        histories = _pr_history(pull_request_data, list(pr_numbers) + linked_pr_numbers)
         task_verification = _task_verification(root, snapshot, head, dirty_paths)
         stale = sorted(ident for ident, item in task_verification.items() if item['status'] == 'STALE')
         unknown_tasks = sorted(ident for ident, item in task_verification.items()
@@ -2894,84 +3164,102 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
             status_sources = [record for record, _ in records if record['path'].endswith('STATUS.md')]
             changed_handover = _choose_record(handover_sources)
             project_status = _choose_record(status_sources)
+            linked_pr_numbers = [reference['number'] for task in snapshot['tasks'].values()
+                                 for reference in task.get('pull_requests') or ()
+                                 if pull_request_data.get('repository') and
+                                 reference['repository'].casefold() == pull_request_data['repository'].casefold()]
+            checkpoint = snapshot.get('checkpoint')
+            checkpoint_pr_numbers = (set(int(value) for value in re.findall(
+                r'(?i)PR\s*#(\d+)', checkpoint.get('next_action', ''))) if checkpoint else set())
+            histories = _pr_history(pull_request_data,
+                                    list(pr_numbers) + linked_pr_numbers + sorted(checkpoint_pr_numbers))
             handover_consistency = _handover_consistency(root, changed_handover, branches, comparison_refs,
                                                          pull_request_data['items'], objects=objects, histories=histories)
             task_pr_reconciliation = _task_pr_reconciliation(
                 snapshot, pull_request_data, histories, objects, live_refs)
             test_integration = _test_integration_relationship(
                 snapshot, test_evidence, histories, task_pr_reconciliation, objects)
+            with _checkpoint_pr_objects(root, objects, pull_request_data, histories, checkpoint, snapshot) as checkpoint_objects:
+                checkpoint_consistency = _checkpoint_pr_consistency(
+                    checkpoint, ledger['revision'] if ledger else None, snapshot,
+                    pull_request_data, histories,
+                    mainline_info['commits'], objects=checkpoint_objects)
             for item in test_evidence:
                 item['test_integration'] = test_integration[item['test_id']]
             archive = _recover_archive(objects, evidence_commit or live_main or head, evidence_paths,
                                        pull_request_data['items'], histories)
-        task_recovery = _local_task_recovery(snapshot, task_verification, test_evidence)
-        point = snapshot['checkpoint']
-        blocked = bool(issues or stale or unknown_tasks or stale_tests or unknown_tests or unresolved_tests or
-                       point is None or (point and point['blockers']))
-        no_ledger = ledger is None and progress_info['status'] == 'NOT_INITIALIZED'
-        worktree_paths = {item.get('path') for item in worktrees}
-        integrated = {'MAINLINE', 'IN_KNOWN_MAINLINE_REF', 'MERGED_PULL_REQUEST',
-                      'PATCH_EQUIVALENT_TO_KNOWN_MAINLINE', 'TREE_EQUIVALENT_TO_KNOWN_MAINLINE'}
-        dirty_branches = {item['branch'] for item in worktrees if item.get('status') == 'DIRTY'}
-        development_candidates = [
-            item for item in branches
-            if item['name'] in dirty_branches or
-            (item['name'] not in mainline_info['compared'] and item['integration_state'] not in integrated)
-        ]
-        claims = _historical_pr_conflicts(records, (changed_handover, project_status), pull_request_data['items'])
-        handover_consistency['historical_conflicts'] = [item for item in claims if item['historical']]
-        handover_consistency['conflicts'].extend(item for item in claims if not item['historical'])
-        stale_current_summaries, active_pr_conflicts = _active_summary_pr_status(
-            (changed_handover, project_status), pull_request_data['items'], mainline_info['commits'],
-            objects=objects,
-        )
-        stale_current_summaries.extend(_summary_predates_merged_prs(
-            root, (changed_handover, project_status), pull_request_data['items'], mainline_info['commits'],
-            dirty_paths, objects=objects, head=head,
-        ))
-        handover_consistency['stale_current_summaries'] = stale_current_summaries
-        handover_consistency['conflicts'].extend(active_pr_conflicts)
-        mainline_advancements = []
-        for selected in (changed_handover, project_status):
-            if not selected:
-                continue
-            recorded_main = re.search(r'(?<![A-Za-z])origin/main(?![A-Za-z/])[^\n0-9a-f]{0,12}([0-9a-f]{40})\b', selected['excerpt'])
-            if recorded_main:
-                impact = (_mainline_impact(objects, recorded_main[1], live_main, snapshot, dirty_paths,
-                                           ledger.get('project_id') if ledger else None)
-                          if live_main else dict(status='MAINLINE_IMPACT_UNKNOWN',
-                                                 reason='LIVE_MAIN_REF_UNAVAILABLE',
-                                                 recorded=recorded_main[1], observed=None,
-                                                 changed_paths=[], task_impacts={}))
-                impact['path'] = selected['path']
-                mainline_advancements.append(impact)
-                if impact['status'] in ('MAINLINE_ADVANCED_AFFECTED', 'MAINLINE_HISTORY_DIVERGED',
-                                        'MAINLINE_IMPACT_UNKNOWN'):
-                    handover_consistency['conflicts'].append(dict(
-                        kind=impact['status'], path=selected['path'], recorded=recorded_main[1],
-                        observed=live_main, value=dict(recorded=recorded_main[1], observed=live_main,
-                                                      status=impact['status']),
-                        task_impacts=impact.get('task_impacts', {}),
-                        reason=impact.get('reason'),
-                    ))
-                for task_id, task_impact in impact.get('task_impacts', {}).items():
-                    if task_impact['status'] == 'MAINLINE_ADVANCED_AFFECTED':
-                        blocker = 'MAINLINE_VERIFICATION_INPUT_CHANGED'
-                        if blocker not in task_recovery[task_id]['blockers']:
-                            task_recovery[task_id]['blockers'].append(blocker)
-                            task_recovery[task_id]['local_status'] = 'LOCAL_EVIDENCE_UNRESOLVED'
-                    elif task_impact['status'] == 'MAINLINE_IMPACT_UNKNOWN':
-                        blocker = 'MAINLINE_IMPACT_UNKNOWN'
-                        if blocker not in task_recovery[task_id]['blockers']:
-                            task_recovery[task_id]['blockers'].append(blocker)
-                            task_recovery[task_id]['local_status'] = 'LOCAL_EVIDENCE_UNRESOLVED'
-        if handover_consistency['conflicts']:
-            handover_consistency['status'] = 'DISCREPANCIES_NEED_REVIEW'
-        elif stale_current_summaries:
-            handover_consistency['status'] = 'STALE_CURRENT_SUMMARY_RECONCILED'
-        ambiguous = bool((handover_sources and not changed_handover) or (status_sources and not project_status))
-        if ambiguous and not handover_consistency['conflicts']:
-            handover_consistency['status'] = 'CURRENT_RECORD_UNKNOWN'
+            task_recovery = _local_task_recovery(snapshot, task_verification, test_evidence)
+            point = snapshot['checkpoint']
+            blocked = bool(issues or stale or unknown_tasks or stale_tests or unknown_tests or unresolved_tests or
+                           point is None or (point and point['blockers']))
+            no_ledger = ledger is None and progress_info['status'] == 'NOT_INITIALIZED'
+            worktree_paths = {item.get('path') for item in worktrees}
+            integrated = {'MAINLINE', 'IN_KNOWN_MAINLINE_REF', 'MERGED_PULL_REQUEST',
+                          'PATCH_EQUIVALENT_TO_KNOWN_MAINLINE', 'TREE_EQUIVALENT_TO_KNOWN_MAINLINE'}
+            dirty_branches = {item['branch'] for item in worktrees if item.get('status') == 'DIRTY'}
+            development_candidates = [
+                item for item in branches
+                if item['name'] in dirty_branches or
+                (item['name'] not in mainline_info['compared'] and item['integration_state'] not in integrated)
+            ]
+            claims = _historical_pr_conflicts(records, (changed_handover, project_status), pull_request_data['items'])
+            handover_consistency['historical_conflicts'] = [item for item in claims if item['historical']]
+            handover_consistency['conflicts'].extend(item for item in claims if not item['historical'])
+            stale_current_summaries, active_pr_conflicts, unknown_current_prs = _active_summary_pr_status(
+                (changed_handover, project_status), pull_request_data['items'], mainline_info['commits'],
+                objects=objects, query_status=pull_request_data['status'],
+                prs_truncated=pull_request_data.get('truncated', False),
+            )
+            stale_current_summaries.extend(_summary_predates_merged_prs(
+                root, (changed_handover, project_status), pull_request_data['items'], mainline_info['commits'],
+                dirty_paths, objects=objects, head=head,
+            ))
+            handover_consistency['stale_current_summaries'] = stale_current_summaries
+            handover_consistency['unknown_current_pr_states'] = unknown_current_prs
+            handover_consistency['conflicts'].extend(active_pr_conflicts)
+            mainline_advancements = []
+            for selected in (changed_handover, project_status):
+                if not selected:
+                    continue
+                recorded_main = re.search(r'(?<![A-Za-z])origin/main(?![A-Za-z/])[^\n0-9a-f]{0,12}([0-9a-f]{40})\b', selected['excerpt'])
+                if recorded_main:
+                    impact = (_mainline_impact(objects, recorded_main[1], live_main, snapshot, dirty_paths,
+                                               ledger.get('project_id') if ledger else None)
+                              if live_main else dict(status='MAINLINE_IMPACT_UNKNOWN',
+                                                     reason='LIVE_MAIN_REF_UNAVAILABLE',
+                                                     recorded=recorded_main[1], observed=None,
+                                                     changed_paths=[], task_impacts={}))
+                    impact['path'] = selected['path']
+                    mainline_advancements.append(impact)
+                    if impact['status'] in ('MAINLINE_ADVANCED_AFFECTED', 'MAINLINE_HISTORY_DIVERGED',
+                                            'MAINLINE_IMPACT_UNKNOWN'):
+                        handover_consistency['conflicts'].append(dict(
+                            kind=impact['status'], path=selected['path'], recorded=recorded_main[1],
+                            observed=live_main, value=dict(recorded=recorded_main[1], observed=live_main,
+                                                          status=impact['status']),
+                            task_impacts=impact.get('task_impacts', {}),
+                            reason=impact.get('reason'),
+                        ))
+                    for task_id, task_impact in impact.get('task_impacts', {}).items():
+                        if task_impact['status'] == 'MAINLINE_ADVANCED_AFFECTED':
+                            blocker = 'MAINLINE_VERIFICATION_INPUT_CHANGED'
+                            if blocker not in task_recovery[task_id]['blockers']:
+                                task_recovery[task_id]['blockers'].append(blocker)
+                                task_recovery[task_id]['local_status'] = 'LOCAL_EVIDENCE_UNRESOLVED'
+                        elif task_impact['status'] == 'MAINLINE_IMPACT_UNKNOWN':
+                            blocker = 'MAINLINE_IMPACT_UNKNOWN'
+                            if blocker not in task_recovery[task_id]['blockers']:
+                                task_recovery[task_id]['blockers'].append(blocker)
+                                task_recovery[task_id]['local_status'] = 'LOCAL_EVIDENCE_UNRESOLVED'
+            if handover_consistency['conflicts']:
+                handover_consistency['status'] = 'DISCREPANCIES_NEED_REVIEW'
+            elif stale_current_summaries:
+                handover_consistency['status'] = 'STALE_CURRENT_SUMMARY_RECONCILED'
+            ambiguous = bool((handover_sources and not changed_handover) or (status_sources and not project_status))
+            if unknown_current_prs and not handover_consistency['conflicts'] and not stale_current_summaries:
+                handover_consistency['status'] = 'CURRENT_RECORD_UNKNOWN'
+            if ambiguous and not handover_consistency['conflicts']:
+                handover_consistency['status'] = 'CURRENT_RECORD_UNKNOWN'
         refs_unverified = bool(remote) and (
             ref_query['status'] != 'AVAILABLE' or
             any(item['object_status'] != 'AVAILABLE' for item in ref_query['remotes'])
@@ -2982,7 +3270,8 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
             'PR_STATE_UNKNOWN', 'PR_REFERENCE_INVALID'
         } for entries in task_pr_reconciliation.values() for item in entries
           for diagnostic in item['diagnostics'])
-        blocked = blocked or ambiguous or refs_unverified or requested_pr_unknown or task_pr_blocking or bool(handover_consistency['conflicts'])
+        blocked = (blocked or ambiguous or refs_unverified or requested_pr_unknown or task_pr_blocking or
+                   bool(handover_consistency['conflicts']) or bool(unknown_current_prs))
         status = 'RECOVERY_INFO_ONLY' if no_ledger else ('NEEDS_REVALIDATION' if blocked else 'RECOVERED')
         authorization_refs = [{'change_id': ident, 'status': value['status'], 'source_ref': value['source_ref'],
                                'authenticated': False} for ident, value in snapshot['changes'].items()]
@@ -3004,6 +3293,8 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
         warnings.append('Formal acceptance is project-specific and is not inferred from commits, tests, sync, or ledger status.')
         if stale_current_summaries:
             warnings.append('A current summary still points to an already integrated PR; use the verified PR/mainline facts and reconcile the existing summary during the next normal record update, without creating a merge-only PR.')
+        if unknown_current_prs:
+            warnings.append('One or more PR states explicitly referenced by the current summary could not be verified live; keep them UNKNOWN until a live query succeeds.')
         exit_code = 0 if no_ledger else (2 if progress_info['status'] == 'UNREADABLE' else (1 if blocked else 0))
         return dict(status=status, exit_code=exit_code,
                     revision=ledger['revision'] if ledger else None, current_head=head, current_branch=current_branch,
@@ -3015,6 +3306,7 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
                     task_recovery=task_recovery,
                     task_pr_reconciliation=task_pr_reconciliation,
                     test_integration=test_integration,
+                    checkpoint_consistency=checkpoint_consistency,
                     mainline_advancements=mainline_advancements,
                     test_results={k: v['result'] for k, v in snapshot['tests'].items()},
                     test_evidence=test_evidence, historical_evidence=archive, stale_tests=stale_tests,

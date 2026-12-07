@@ -159,6 +159,7 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(summary.returncode, full.returncode, (summary.stdout, summary.stderr))
         full_data, summary_data = json.loads(full.stdout), json.loads(summary.stdout)
         for field in ('status', 'exit_code', 'revision', 'current_head', 'checkpoint', 'task_stages',
+                      'checkpoint_consistency',
                       'schema_version', 'task_revisions', 'task_verification', 'task_recovery',
                       'unknown_tasks', 'test_results', 'test_evidence', 'issues',
                       'progress_ledger', 'stale_tasks', 'stale_tests', 'unknown_tests', 'failed_tests',
@@ -172,6 +173,319 @@ class ProgressTests(unittest.TestCase):
         self.assertNotIn('pr_commit_history', summary_data['remote_sync'])
         self.assertLess(len(summary.stdout.encode()), len(full.stdout.encode()))
         self.assertEqual(self.filesystem(), before)
+
+    def _record_pr45_checkpoint(self, *, squash=False, pr_state='MERGED', handover=None):
+        base = self.commit
+        self.git('switch', '-c', 'feature/issue-94-fixture')
+        self.write('src/app.py', 'value = 2\n')
+        pr_head = self.make_commit('PR implementation', 'src/app.py')
+        self.git('switch', 'main')
+        if squash:
+            self.git('merge', '--squash', 'feature/issue-94-fixture')
+            merge_sha = self.make_commit('squash PR integration', 'src/app.py')
+        else:
+            self.git('-c', 'user.name=Progress fixture', '-c', 'user.email=fixture@example.invalid',
+                     'merge', '--no-ff', '--no-edit', 'feature/issue-94-fixture')
+            merge_sha = self.git('rev-parse', 'HEAD')
+        if not self.ledger.exists():
+            self.initialize()
+        snapshot = self.snapshot(stage='IN_PROGRESS', result='NOT_RUN')
+        snapshot['checkpoint'].update(head_commit=pr_head, current_task='TASK-1',
+                                      next_action='PR #45 已打开并推送，等待复评后才合并')
+        self.assertEqual(self.record(snapshot)['exit_code'], 0)
+        if handover is not None:
+            self.write('HANDOVER.md', handover)
+        pr = dict(number=45, title='fixture feature', state=pr_state,
+                  url='https://github.com/fixture/project/pull/45',
+                  headRefName='feature/issue-94-fixture', headRefOid=pr_head,
+                  headRepository=None, baseRefName='main', mergedAt='2026-12-07T00:00:00Z' if pr_state == 'MERGED' else None,
+                  updatedAt=None, mergeCommit={'oid': merge_sha} if pr_state == 'MERGED' else None)
+        history = {45: dict(status='AVAILABLE', commit_shas=[base, pr_head], pr_head_sha=pr_head,
+                            merge_sha=merge_sha if pr_state == 'MERGED' else None,
+                            target='main', state=pr_state)}
+        return snapshot, pr, history, (base, pr_head, merge_sha)
+
+    def test_chinese_current_handover_and_checkpoint_report_merged_pr_staleness_read_only(self):
+        handover = """# Handover
+
+## 当前恢复入口（M4）
+<!-- maef:current -->
+
+### Collector 记录文件修复
+
+PR #45 已打开并推送；等待复评后满足门禁才合并。
+
+"""
+        snapshot, pr, history, (base, pr_head, merge_sha) = self._record_pr45_checkpoint(handover=handover)
+        before = self.filesystem()
+        refs_before = self.git('for-each-ref', '--format=%(refname) %(objectname)')
+        query = dict(requested=True, status='AVAILABLE', repository='fixture/project', items=[pr],
+                     message='fixture', truncated=False)
+        with patch.object(progress, '_pull_requests', return_value=query), \
+                patch.object(progress, '_pr_history', return_value=history):
+            recovered = progress.recover(str(self.root), remote=True)
+        consistency = recovered['handover']['consistency']
+        stale, = consistency['stale_current_summaries']
+        self.assertEqual((consistency['status'], stale['kind'], stale['path'], stale['section'],
+                          stale['number'], stale['recorded_state'], stale['observed'], stale['head_sha'],
+                          stale['merge_sha'], stale['mainline_integration']),
+                         ('STALE_CURRENT_SUMMARY_RECONCILED', 'CURRENT_SUMMARY_PR_ALREADY_MERGED',
+                          'HANDOVER.md', '当前恢复入口（M4）', 45, 'WAITING_FOR_MERGE', 'MERGED',
+                          pr_head, merge_sha, 'VERIFIED'))
+        checkpoint, = recovered['checkpoint_consistency']
+        self.assertEqual((checkpoint['kind'], checkpoint['status'], checkpoint['revision'],
+                          checkpoint['checkpoint_head_commit'], checkpoint['current_task'],
+                          checkpoint['pr_number'], checkpoint['final_pr_head'], checkpoint['merge_commit'],
+                          checkpoint['current_mainline_sha'], checkpoint['merge_commit_in_mainline']),
+                         ('CHECKPOINT_STALE_AFTER_MERGE', 'STALE', 1, pr_head, 'TASK-1', 45,
+                          pr_head, merge_sha, merge_sha, 'VERIFIED'))
+        self.assertEqual(checkpoint['checkpoint_commit_in_pr_history'], 'VERIFIED')
+        self.assertEqual(checkpoint['checkpoint_commit_is_merge_ancestor'], 'VERIFIED')
+        self.assertEqual(recovered['task_stages']['TASK-1'], 'IN_PROGRESS')
+        self.assertEqual(recovered['formal_acceptance']['status'], 'UNKNOWN_NOT_INFERRED')
+        self.assertEqual(self.filesystem(), before)
+        self.assertEqual(self.git('for-each-ref', '--format=%(refname) %(objectname)'), refs_before)
+
+    def test_historical_pending_handover_is_not_reported_as_current_stale(self):
+        handover = """# Handover
+
+## 当前恢复入口（M4）
+<!-- maef:current -->
+
+### 已完成的当前工作
+
+PR #45 已合并；当前继续 TBOX 验收。
+
+### 旧的交接说明
+
+PR #45 等待复评和合并。
+
+"""
+        self._record_pr45_checkpoint(handover=handover)
+        query = dict(requested=True, status='AVAILABLE', repository='fixture/project',
+                     items=[dict(number=45, state='MERGED', baseRefName='main',
+                                 headRefOid=self.git('rev-parse', 'feature/issue-94-fixture'),
+                                 mergeCommit={'oid': self.git('rev-parse', 'HEAD')})], truncated=False)
+        with patch.object(progress, '_pull_requests', return_value=query), \
+                patch.object(progress, '_pr_history', return_value={45: dict(status='AVAILABLE',
+                    commit_shas=[self.commit, self.git('rev-parse', 'feature/issue-94-fixture')],
+                    pr_head_sha=self.git('rev-parse', 'feature/issue-94-fixture'))}):
+            recovered = progress.recover(str(self.root), remote=True)
+        self.assertEqual(recovered['handover']['consistency']['stale_current_summaries'], [])
+        self.assertEqual(recovered['checkpoint_consistency'][0]['status'], 'STALE')
+
+    def test_open_pr_is_not_reported_as_after_merge_checkpoint_stale(self):
+        _, pr, history, (_, pr_head, _) = self._record_pr45_checkpoint(pr_state='OPEN')
+        query = dict(requested=True, status='AVAILABLE', repository='fixture/project', items=[pr], truncated=False)
+        with patch.object(progress, '_pull_requests', return_value=query), \
+                patch.object(progress, '_pr_history', return_value=history):
+            recovered = progress.recover(str(self.root), remote=True)
+        finding, = recovered['checkpoint_consistency']
+        self.assertEqual((finding['kind'], finding['status'], finding['live_pr_state'],
+                          finding['checkpoint_equals_final_pr_head']),
+                         ('CHECKPOINT_REFERENCES_OPEN_PR', 'CURRENT', 'OPEN', True))
+        self.assertNotEqual(finding['kind'], 'CHECKPOINT_STALE_AFTER_MERGE')
+
+    def test_current_handover_open_pr_is_not_reported_stale(self):
+        self.write('HANDOVER.md', """# Handover
+
+## 当前恢复入口（M4）
+<!-- maef:current -->
+
+PR #45 已打开并推送，等待 CI。
+""")
+        pr = dict(number=45, state='OPEN', baseRefName='main', headRefOid=self.commit, mergeCommit=None)
+        query = dict(requested=True, status='AVAILABLE', repository='fixture/project', items=[pr], truncated=False)
+        with patch.object(progress, '_pull_requests', return_value=query):
+            recovered = progress.recover(str(self.root), remote=True)
+        self.assertEqual(recovered['handover']['consistency']['stale_current_summaries'], [])
+        self.assertEqual(recovered['handover']['consistency']['unknown_current_pr_states'], [])
+
+    def test_current_handover_without_explicit_pr_reference_stays_unknown(self):
+        self.write('HANDOVER.md', """# Handover
+
+## 当前恢复入口
+<!-- maef:current -->
+
+PR 等待合并。
+""")
+        query = dict(requested=True, status='AVAILABLE', repository='fixture/project',
+                     items=[dict(number=45, state='MERGED', baseRefName='main',
+                                 headRefOid=self.commit, mergeCommit={'oid': self.commit})], truncated=False)
+        with patch.object(progress, '_pull_requests', return_value=query):
+            recovered = progress.recover(str(self.root), remote=True)
+        self.assertEqual(recovered['handover']['consistency']['stale_current_summaries'], [])
+        finding, = recovered['handover']['consistency']['unknown_current_pr_states']
+        self.assertEqual((finding['kind'], finding['status'], finding['number'], finding['recorded_state']),
+                         ('CURRENT_SUMMARY_PR_REFERENCE_UNKNOWN', 'UNKNOWN', None, 'WAITING_FOR_MERGE'))
+
+    def test_current_handover_pr_mention_without_lifecycle_claim_stays_unknown(self):
+        self.write('HANDOVER.md', """# Handover
+
+## 当前恢复入口
+<!-- maef:current -->
+
+PR #45 contains the collector implementation.
+""")
+        query = dict(requested=True, status='AVAILABLE', repository='fixture/project',
+                     items=[dict(number=45, state='MERGED', baseRefName='main',
+                                 headRefOid=self.commit, mergeCommit={'oid': self.commit})], truncated=False)
+        with patch.object(progress, '_pull_requests', return_value=query):
+            recovered = progress.recover(str(self.root), remote=True)
+        self.assertEqual(recovered['handover']['consistency']['stale_current_summaries'], [])
+        finding, = recovered['handover']['consistency']['unknown_current_pr_states']
+        self.assertEqual((finding['kind'], finding['status'], finding['recorded_state']),
+                         ('CURRENT_SUMMARY_PR_STATE_UNKNOWN', 'UNKNOWN', 'UNKNOWN'))
+
+    def test_checkpoint_missing_object_or_unrelated_merge_stays_unknown(self):
+        snapshot = self.snapshot(stage='IN_PROGRESS', result='NOT_RUN')
+        snapshot['checkpoint'].update(head_commit='f' * 40, next_action='PR #45 等待合并')
+        query = dict(requested=True, status='AVAILABLE', repository='fixture/project', items=[], truncated=False)
+        missing, = progress._checkpoint_pr_consistency(
+            snapshot['checkpoint'], 87, snapshot, query,
+            {45: dict(status='AVAILABLE', commit_shas=['f' * 40])}, {'main': self.commit}, objects=self.root)
+        self.assertEqual((missing['status'], missing['reason']),
+                         ('UNKNOWN', 'CHECKPOINT_GIT_OBJECT_UNAVAILABLE'))
+
+        checkpoint_sha = self.commit
+        self.git('switch', '-c', 'feature/unmerged-pr')
+        self.write('src/app.py', 'value = 2\n')
+        feature_head = self.make_commit('unmerged PR implementation', 'src/app.py')
+        snapshot['checkpoint'].update(head_commit=checkpoint_sha, next_action='PR #45 等待合并')
+        pr = dict(number=45, state='MERGED', baseRefName='main', headRefOid=feature_head,
+                  mergeCommit={'oid': feature_head})
+        query['items'] = [pr]
+        unknown, = progress._checkpoint_pr_consistency(
+            snapshot['checkpoint'], 87, snapshot, query,
+            {45: dict(status='AVAILABLE', commit_shas=[checkpoint_sha, feature_head],
+                      pr_head_sha=feature_head, merge_sha=feature_head)},
+            {'main': self.commit}, objects=self.root)
+        self.assertEqual((unknown['kind'], unknown['status'], unknown['merge_commit_in_mainline']),
+                         ('CHECKPOINT_MERGE_NOT_IN_MAINLINE', 'UNKNOWN', 'UNKNOWN'))
+
+    def test_remote_checkpoint_objects_are_read_from_disposable_store_only(self):
+        bare = Path(self.tmp.name) / 'pr-remote.git'
+        work = Path(self.tmp.name) / 'pr-work'
+        subprocess.run(['git', 'init', '--bare', str(bare)], check=True, capture_output=True, text=True)
+        subprocess.run(['git', 'clone', str(self.root), str(work)], check=True, capture_output=True, text=True)
+        subprocess.run(['git', '-C', str(work), 'switch', '-c', 'pr-45'], check=True,
+                       capture_output=True, text=True)
+        (work / 'src/app.py').write_text('value = 2\n')
+        subprocess.run(['git', '-C', str(work), 'add', 'src/app.py'], check=True,
+                       capture_output=True, text=True)
+        subprocess.run(['git', '-C', str(work), '-c', 'user.name=Fixture',
+                        '-c', 'user.email=fixture@example.invalid', 'commit', '-m', 'PR commit'],
+                       check=True, capture_output=True, text=True)
+        checkpoint_sha = subprocess.run(['git', '-C', str(work), 'rev-parse', 'HEAD'], check=True,
+                                        capture_output=True, text=True).stdout.strip()
+        subprocess.run(['git', '-C', str(work), 'push', str(bare),
+                        'HEAD:refs/pull/45/head'], check=True, capture_output=True, text=True)
+        self.git('remote', 'add', 'origin', str(bare))
+        snapshot = self.snapshot(stage='IN_PROGRESS', result='NOT_RUN')
+        snapshot['checkpoint'].update(head_commit=checkpoint_sha, next_action='PR #45 等待合并')
+        query = dict(status='AVAILABLE', repository='fixture/project')
+        histories = {45: dict(status='AVAILABLE', commit_shas=[checkpoint_sha],
+                               pr_head_sha=checkpoint_sha)}
+        self.assertNotEqual(progress._git_optional(self.root, 'cat-file', '-e',
+                                                   f'{checkpoint_sha}^{{commit}}')[0], 0)
+        refs_before = self.git('for-each-ref', '--format=%(refname) %(objectname)')
+        with patch.object(progress, '_github_repository', return_value='fixture/project'):
+            with patch.object(progress, '_network_git',
+                              side_effect=subprocess.TimeoutExpired('git fetch', 30)):
+                with progress._checkpoint_pr_objects(self.root, self.root, query, histories,
+                                                     snapshot['checkpoint'], snapshot) as unavailable_objects:
+                    self.assertNotEqual(progress._git_optional(unavailable_objects, 'cat-file', '-e',
+                                                               f'{checkpoint_sha}^{{commit}}')[0], 0)
+                    unknown, = progress._checkpoint_pr_consistency(
+                        snapshot['checkpoint'], 87, snapshot, query, histories,
+                        {'main': self.commit}, objects=unavailable_objects)
+                    self.assertEqual(unknown['status'], 'UNKNOWN')
+            with progress._checkpoint_pr_objects(self.root, self.root, query, histories,
+                                                 snapshot['checkpoint'], snapshot) as objects:
+                self.assertEqual(progress._git_optional(objects, 'cat-file', '-e',
+                                                        f'{checkpoint_sha}^{{commit}}')[0], 0)
+                self.assertNotEqual(objects, self.root)
+        self.assertNotEqual(progress._git_optional(self.root, 'cat-file', '-e',
+                                                   f'{checkpoint_sha}^{{commit}}')[0], 0)
+        self.assertEqual(self.git('for-each-ref', '--format=%(refname) %(objectname)'), refs_before)
+
+    def test_live_mainline_objects_remain_available_during_current_handover_reconciliation(self):
+        bare = Path(self.tmp.name) / 'live-main.git'
+        work = Path(self.tmp.name) / 'live-main-work'
+        subprocess.run(['git', 'init', '--bare', str(bare)], check=True, capture_output=True, text=True)
+        subprocess.run(['git', 'clone', str(self.root), str(work)], check=True, capture_output=True, text=True)
+        subprocess.run(['git', '-C', str(work), 'switch', '-c', 'pr-45'], check=True,
+                       capture_output=True, text=True)
+        (work / 'src/app.py').write_text('value = 2\n')
+        subprocess.run(['git', '-C', str(work), 'add', 'src/app.py'], check=True,
+                       capture_output=True, text=True)
+        subprocess.run(['git', '-C', str(work), '-c', 'user.name=Fixture',
+                        '-c', 'user.email=fixture@example.invalid', 'commit', '-m', 'PR implementation'],
+                       check=True, capture_output=True, text=True)
+        pr_head = subprocess.run(['git', '-C', str(work), 'rev-parse', 'HEAD'], check=True,
+                                 capture_output=True, text=True).stdout.strip()
+        subprocess.run(['git', '-C', str(work), 'switch', 'main'], check=True,
+                       capture_output=True, text=True)
+        subprocess.run(['git', '-C', str(work), '-c', 'user.name=Fixture',
+                        '-c', 'user.email=fixture@example.invalid', 'merge', '--no-ff', '--no-edit', 'pr-45'],
+                       check=True, capture_output=True, text=True)
+        merge_sha = subprocess.run(['git', '-C', str(work), 'rev-parse', 'HEAD'], check=True,
+                                   capture_output=True, text=True).stdout.strip()
+        subprocess.run(['git', '-C', str(work), 'push', str(bare),
+                        'HEAD:refs/heads/main'], check=True, capture_output=True, text=True)
+        subprocess.run(['git', '-C', str(work), 'push', str(bare),
+                        'pr-45:refs/pull/45/head'], check=True, capture_output=True, text=True)
+        self.git('remote', 'add', 'origin', str(bare))
+        self.initialize()
+        snapshot = self.snapshot(stage='IN_PROGRESS', result='NOT_RUN')
+        snapshot['checkpoint'].update(head_commit=self.commit, current_task='TASK-1',
+                                      next_action='PR #45 等待合并')
+        self.assertEqual(self.record(snapshot)['exit_code'], 0)
+        self.write('HANDOVER.md', '## 当前恢复入口\n<!-- maef:current -->\n\nPR #45 等待合并。\n')
+        query = dict(requested=True, status='AVAILABLE', repository='fixture/project',
+                     items=[dict(number=45, state='MERGED', baseRefName='main', headRefOid=pr_head,
+                                 mergeCommit={'oid': merge_sha})], truncated=False)
+        history = {45: dict(status='AVAILABLE', commit_shas=[self.commit, pr_head],
+                             pr_head_sha=pr_head, merge_sha=merge_sha, target='main', state='MERGED')}
+        with patch.object(progress, '_pull_requests', return_value=query), \
+                patch.object(progress, '_pr_history', return_value=history):
+            recovered = progress.recover(str(self.root), remote=True)
+        stale, = recovered['handover']['consistency']['stale_current_summaries']
+        self.assertEqual((stale['number'], stale['observed'], stale['mainline_integration']),
+                         (45, 'MERGED', 'VERIFIED'))
+        self.assertEqual(recovered['handover']['consistency']['status'],
+                         'STALE_CURRENT_SUMMARY_RECONCILED')
+
+    def test_squash_merge_does_not_claim_checkpoint_is_merge_ancestor(self):
+        _, pr, history, (_, pr_head, merge_sha) = self._record_pr45_checkpoint(squash=True)
+        query = dict(requested=True, status='AVAILABLE', repository='fixture/project', items=[pr], truncated=False)
+        with patch.object(progress, '_pull_requests', return_value=query), \
+                patch.object(progress, '_pr_history', return_value=history):
+            recovered = progress.recover(str(self.root), remote=True)
+        finding, = recovered['checkpoint_consistency']
+        self.assertEqual((finding['kind'], finding['status'], finding['merge_commit_in_mainline'],
+                          finding['checkpoint_commit_in_pr_history'], finding['checkpoint_commit_is_merge_ancestor']),
+                         ('CHECKPOINT_STALE_AFTER_MERGE', 'STALE', 'VERIFIED', 'VERIFIED', 'NOT_ANCESTOR'))
+        self.assertNotEqual(pr_head, merge_sha)
+
+    def test_unavailable_pr_query_keeps_current_handover_and_checkpoint_unknown(self):
+        handover = """# Handover
+
+## 当前恢复入口（M4）
+<!-- maef:current -->
+
+PR #45 等待合并。
+"""
+        self._record_pr45_checkpoint(handover=handover)
+        query = dict(requested=True, status='UNAVAILABLE', repository='fixture/project', items=[],
+                     message='fixture unavailable')
+        with patch.object(progress, '_pull_requests', return_value=query), \
+                patch.object(progress, '_pr_history', return_value={45: dict(status='UNKNOWN', commit_shas=[])}):
+            recovered = progress.recover(str(self.root), remote=True)
+        self.assertEqual(recovered['handover']['consistency']['unknown_current_pr_states'][0]['status'], 'UNKNOWN')
+        self.assertEqual(recovered['checkpoint_consistency'][0]['status'], 'UNKNOWN')
+        self.assertEqual(recovered['checkpoint_consistency'][0]['reason'], 'REMOTE_PR_STATE_UNAVAILABLE')
+
 
     def test_recovery_summary_keeps_pr_head_bound_check_statuses(self):
         result = {
