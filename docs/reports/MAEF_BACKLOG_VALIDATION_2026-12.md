@@ -114,7 +114,7 @@ IMU 临时副本在只含 main 对象时 `progress check` 为 `INVALID`，原因
 
 跨会话判断：现有入口能暴露大部分账本、GitHub 和验收边界，但陈旧信息可精确定位为 IMU 根目录 `HANDOVER.md` 的“当前恢复入口（M4）”段落第18–21行：它仍写 main `669fcc2...`、PR #36 待门禁；实时 main 是 `12d473...` 且 #36 已合并。CLI `recover --remote` 能发现实时 PR 差异，但仍输出 `NEEDS_REVALIDATION`，且账本 next_action 仍陈旧。本轮没有做一个独立 ChatGPT 新会话实验；因此 #59 所需的新会话恢复成功不宣称通过。
 
-结论：追溯已有实际价值，需求、具体功能 PR、测试、head/merge 和 CI 可定位；需求状态更新滞后一次，恢复入口目前过期，且正式验收清楚地保持未完成。#59 不满足完整验收，建议继续验证恢复入口与同批状态回写，不关闭 Issue。
+结论（验收前）：需求追溯样本已形成；当时独立恢复演练尚未归档，故先保持待验证。以下记录 2026-12-07 后续冷启动式恢复演练的 PASS WITH ISSUES 结论。
 
 本轮同时核对到 GitHub #59 正文首行仍写 `PROPOSED/待实施授权`，而当前标签及最后评论 [7436063404](https://github.com/zwdjoin/maef/issues/59#issuecomment-7436063404) 记录为 `status:blocked`，原因是缺消费项目的真实 PR 与独立新会话恢复证据。#71 正文也保留 `PROPOSED`，其当前标签和最后评论 [7437722645](https://github.com/zwdjoin/maef/issues/71#issuecomment-7437722645) 则说明保持 `status:verifying`。这些摘要字段不一致已记为维护事项；本轮没有通过其它途径更新 Issue。
 
@@ -122,6 +122,29 @@ IMU 临时副本在只含 main 对象时 `progress check` 为 `INVALID`，原因
 
 恢复摘要分工：GitHub PR、Actions、review 和目标分支祖先关系属于实时事实；项目快照保留任务阶段、已完成/未完成范围、阻塞和下一步等 GitHub 不提供的内容。Skill 的 `references/progress.md` 第50–52行已明确这一区分，并要求下一次正常授权记录时校准 stale 摘要，不为复制实时状态制造 commit。独立新会话应读该摘要并执行 `progress recover --remote --pr ...`；若远端不可达则保留 UNKNOWN。当前恢复命令识别了 #36 已合并，但仍提示 NEEDS_REVALIDATION，因此要把账本的旧 next_action 在下一次正常状态写入机会更新，而不能把实时 GitHub 状态覆盖成“正式验收”。
 
+
+### 2026-12-07 验收归档：PASS WITH ISSUES
+
+依据 MAEF Issue #59 的只读 IMU Analyzer 恢复记录（[需求与 PR 追溯复核](https://github.com/zwdjoin/maef/issues/59#issuecomment-7476334318)、[main 状态重建](https://github.com/zwdjoin/maef/issues/59#issuecomment-7476385184)、[冷启动式恢复演练](https://github.com/zwdjoin/maef/issues/59#issuecomment-7476495434)），验收结果为 **PASS WITH ISSUES**：
+
+- 新接手 Agent 仅依据当前项目权威文件、GitHub PR 和进度记录，恢复 IMU Analyzer 的已交付范围、未完成项和当前授权边界。
+- 正确发现 C4 已由 PR #41 集成，但 Progress 任务仍为 `IN_PROGRESS`；不据此重复开发，也不把 PR 合并自动等同任务 DONE。
+- 发现恢复 checkpoint 的 main SHA 落后于当前主线，需要明确提示并对账。
+- 正确区分 Progress Check 的结构/引用有效与 Progress Recovery 的证据适用性/是否可继续；`VALID` 不等于 `RECOVERED` 或正式验收。
+- 正确恢复真实硬件操作边界：不得写 sysfs/ODR/scale、访问 mirror raw、启停 buffer、停止 HAL、修改驱动或进行实车操作；Collector 网络只可在可信隔离 LAN 或受保护隧道使用。
+- 下一步定位为 M4 真实硬件验证，而不是重复实现软件已集成的 C4。
+
+演练边界：这是从当前仓库权威资料进行的冷启动式恢复，不是另一个真实 ChatGPT 会话的宿主级端到端实验；未在 IMU 仓库运行 MAEF 本地 CLI，也未执行真实硬件测试。故不宣称已验证这些宿主/硬件执行能力。IMU 的正式 M4 验收仍未完成，M5/M6 未授权。本归档不修改 IMU 仓库、账本、产品状态或硬件授权。
+
+### 遗留问题登记（复用已有 Issue，不重复创建）
+
+| 遗留项 | 关联 Issue | 跟踪内容 |
+|---|---|---|
+| A. 已合并 PR 与任务阶段不一致 | [#48](https://github.com/zwdjoin/maef/issues/48)（重新打开，`status:proposed`） | PR 合并后仍核对交付范围、测试证据和验收条件；不能仅凭合并把任务标为 DONE。 |
+| B. 原始测试提交与最终集成提交关系 | [#57](https://github.com/zwdjoin/maef/issues/57)（重新打开，`status:proposed`） | 保留原始测试 SHA、执行环境、结果；核验测试提交是否属于最终集成提交祖先链，不伪称在 merge SHA 上重跑。 |
+| C. 恢复 checkpoint 新鲜度 | [#48](https://github.com/zwdjoin/maef/issues/48)（与 A 同属集成/恢复状态对账，不另建重复 Issue） | 提示 checkpoint main SHA 落后；区分普通主线推进和影响恢复判断的变化，不强制每次提交人工重新验收。 |
+
+上述两项既有问题均已加上本次 IMU 验收证据并重新打开为待规划状态；本轮没有修复代码。#59 以 PASS WITH ISSUES 归档并关闭，不代表 IMU 正式产品验收完成。
 ## 6. Issue #71：交付开销评估
 
 ### 可核对统计
