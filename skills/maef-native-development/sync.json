@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "framework_version": "0.3.13",
+  "framework_version": "0.3.14",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
     "docs/contracts/CONTRACTS.md": "b13efa699f72bb7477a2693b066a436b34c6cb394035a8e21c3df2635e97cc56",
@@ -11,9 +11,9 @@
     "docs/contracts/PROJECT_REFERENCE_REVIEW_GAP.md": "900ce15b1b9552a84bde0d475f0af083963f55da316d7f169515913207490a42",
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "b64a966e4946a8e5c4cbe5a5e2b96ef8c57f07dac98c48b5d8578dc016c38fed",
-    "pyproject.toml": "a3ed0a8a09fbe35cf2f73204d297f161101b6f534cdd8becc4d5b6cb4f43cc24",
+    "pyproject.toml": "aa4866311c1859cfbfb133fdd852af3efe059b6e82119ad56d34601a4c6959c5",
     "scripts/verify_skill_sync.py": "63aac3abbc6016cc11933dacf14f3c1f61bafcd5a1453ee8628822a511938614",
-    "src/maef/__init__.py": "f5becdf555be70656af652c6d26a4dd501f17e5192400eb55f0d7c80f2db592a",
+    "src/maef/__init__.py": "8d762e602b3badb3c0486ccd0fec5dadecc7b02dee5a4b925756122ee4f29247",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
     "src/maef/cli.py": "0084a5857e3b42f3cba8ffbd082b011050b5da35754e030a57e0114ecebb683a",
@@ -76,5 +76,5 @@
     "skills/maef-native-development/references/startup.md": "d65d76db2d3ea45c7743d498d0b87b1d69acfb905fb0aaaafc2c55bbd655db89",
     "skills/maef-native-development/references/task-routing.md": "12834fd50d57454ae9cd1aba7a9b43427aae1b3fbe63e5e812042846b1fc8381"
   },
-  "review_note": "Issue #94: only explicit pending/active lifecycle claims can conflict with a merged PR; unclassified mentions stay UNKNOWN."
+  "review_note": "Post-merge integration report for Issue #94; MAEF 0.3.13 consumer recovery validation is recorded under docs/reports/issue-94-integration/."
 }
