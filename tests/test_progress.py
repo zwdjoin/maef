@@ -2100,6 +2100,35 @@ Branch feature/actual merge_sha: `{merge}`
         self.assertEqual(self.git('rev-parse', 'HEAD'), head_before)
         self.assertEqual(self.git('for-each-ref', '--format=%(refname) %(objectname)'), refs_before)
 
+    def test_recover_classifies_test_commit_through_merged_pr_to_mainline(self):
+        self.initialize_v3()
+        progress.project_record(str(self.root), str(self.v3_project_update()), 0, 'Add authorized change')
+        task = self.v3_task(stage='VERIFYING')
+        task['pull_requests'] = [{'repository': 'owner/repo', 'number': 17, 'base_branch': 'main'}]
+        progress.task_record(str(self.root), 'TASK-1', str(self.json_input('linked-v3-task', task)), 0)
+        progress.test_record(str(self.root), 'TEST-1', str(self.json_input('linked-v3-test', self.v3_test())))
+        query = {'requested': True, 'status': 'AVAILABLE', 'repository': 'owner/repo', 'truncated': False,
+                 'items': [{'number': 17, 'state': 'MERGED', 'baseRefName': 'main', 'headRefOid': self.commit,
+                            'mergeCommit': {'oid': self.commit}}]}
+
+        @contextmanager
+        def remote_snapshot(root, requested):
+            self.assertTrue(requested)
+            yield root, [{'name': 'origin/main', 'commit': self.commit, 'live': True,
+                          'is_symbolic_head': False}], {
+                              'status': 'AVAILABLE',
+                              'remotes': [{'remote': 'origin', 'status': 'AVAILABLE',
+                                           'object_status': 'AVAILABLE'}]}
+
+        with patch.object(progress, '_pull_requests', return_value=query), \
+             patch.object(progress, '_pr_history', return_value={17: {'status': 'AVAILABLE',
+                                                                       'commit_shas': [self.commit]}}), \
+             patch.object(progress, '_remote_snapshot', remote_snapshot):
+            recovered = progress.recover(str(self.root), remote=True)
+        self.assertEqual(recovered['task_pr_reconciliation']['TASK-1'][0]['mainline_integration'], 'VERIFIED')
+        self.assertEqual(recovered['test_integration']['TEST-1']['status'], 'ANCESTOR_VERIFIED')
+        self.assertEqual(recovered['test_results']['TEST-1'], 'PASS')
+
     def test_mainline_change_classification_and_input_semantics(self):
         base = self.commit
         self.write('notes/unrelated.md', 'unrelated change\n')
