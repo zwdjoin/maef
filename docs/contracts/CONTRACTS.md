@@ -6,6 +6,8 @@
 
 生命周期：`CAPTURED → PROPOSED → APPROVED → PUBLISHED`。审批以真实 actor/evidence 记录，必须与源摘要匹配；发布操作禁止覆盖目标文件。需求/架构文件批准还应接入项目既有审查门禁，目前未完成。
 
+`knowledge reconcile` 会识别受管捕获目录中具有 MAEF 文件标记但没有 SQLite 记录的孤儿文件；保留并报告，不删除、不补造 `source_ref`、不自动批准。现有文件头未持久化 `source_ref`，因此无法安全自动重建对应记录。对于 `APPROVED` 记录，仅当发布目标字节与当前已批准正文及 approval evidence 完全一致时，reconcile 才能幂等补记 `PUBLISHED` 及事件；目标冲突时停止且不覆盖。`PUBLISHED` 目标缺失或被修改时保留历史状态并报告，不自动重写。
+
 ## Task
 
 `id`、`title`、`requirement`、`status`、`revision`、`updated`。
