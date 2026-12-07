@@ -1,9 +1,9 @@
 ## 最新交接（2026-12-07：Framework Closure P1-A / P1-B 已完成）
 <!-- maef:current -->
 
-- 恢复入口：从仓库最新 `main` `805e2225cda0afa9a3976402ac15de1910cbbb84`、MAEF 0.3.6 开始。P1-A 由 PR #86 合入，merge `1aeacc73a935354a4d40bc6acb65350992f4f4fa`；P1-B 由 PR #87 合入，merge `805e2225cda0afa9a3976402ac15de1910cbbb84`，PR Head `a75d4fec6c151eeb9f831ae90eeab5a00a6b7f9a`。
+- 恢复入口：从仓库最新 `main` `805e2225cda0afa9a3976402ac15de1910cbbb84`（P1-B 合入时版本 0.3.6；本状态记录 PR 按版本门禁升至 0.3.7，不改运行逻辑）。P1-A 由 PR #86 合入，merge `1aeacc73a935354a4d40bc6acb65350992f4f4fa`；P1-B 由 PR #87 合入，merge `805e2225cda0afa9a3976402ac15de1910cbbb84`，PR Head `a75d4fec6c151eeb9f831ae90eeab5a00a6b7f9a`。
 - P1-A 修复项目初始化目标预检、配置最后原子创建及失败后安全重试。P1-B 识别并保留无法安全重建的 Knowledge 孤儿文件；只在目标字节与有效批准内容完全一致时恢复 PUBLISHED 与事件。冲突和已发布内容缺失/变化仅报告，不覆盖。没有数据库 schema、Task Engine、ADR 或公共 API 变更。
-- 最终验证：P1-B 全量测试 313 passed、40 subtests；Skill 同步和 0.3.5→0.3.6 版本门禁通过；Plugin/Skill 构建及审计通过。PR #87 的文档检查、基础矩阵和 contracts 矩阵在 Python 3.11/3.12/3.13 均成功；合并后的 main Python CI 与文档 CI 成功。独立评审无阻断，GitHub 记录见 https://github.com/zwdjoin/maef/pull/87#issuecomment-7474401686。
+- 最终验证：P1-B 全量测试 313 passed、40 subtests；Skill 同步和代码修复版本 0.3.5→0.3.6 门禁通过；本状态记录 PR 再按门禁将元数据升至 0.3.7；Plugin/Skill 构建及审计通过。PR #87 的文档检查、基础矩阵和 contracts 矩阵在 Python 3.11/3.12/3.13 均成功；合并后的 main Python CI 与文档 CI 成功。独立评审无阻断，GitHub 记录见 https://github.com/zwdjoin/maef/pull/87#issuecomment-7474401686。
 - 进度账本：`.maef/progress.json` revision 11 的 `progress check` 当前 INVALID，`recover` 为 NEEDS_REVALIDATION，原因是若干历史提交对象缺失。账本未修改，避免在无法验证历史引用时重写；它不代表本次 PR 未完成。项目状态与集成证据以 PROJECT_STATUS、PR #86/#87 及主线 CI 为准。
 - 本批两项缺陷均已完成，不需要恢复任何未合入实现。后续若开展 MAEF 工作，先以实时 main、PR 和具体产品问题为准；不重复运行已通过的 P1 测试，除非代码再次变化。
 ## 历史交接快照（2026-12-06：P0 规则按需加载）
@@ -78,7 +78,6 @@
 - `--summary` 输出实测从 51,205 降至 20,804 bytes，关键恢复字段及 exit code 与完整输出一致。它仍执行完整恢复，因此只证明首轮上下文输出减少，不证明扫描耗时降低；准确 token 数未知。- 下一步：将本分支两项提交推送并建立 PR #63；针对最终 head 完成一次独立只读评审并等待全部七项必需检查。符合门禁后显式使用 Merge Commit，验证双父与原始 PR head 祖先关系。合并后 #60 的长序列/存储迁移验收仍未完成；任何 Schema、迁移或历史改写须等用户决策。#58/#59 保持开放，消费项目的真实验证需等消费项目自身授权。
 
 ## 当前状态（2026-12-05：第二批 Issue #58/#59）
-
 - 最新 main 基线：`65e58ef6a7220240e0430978fdf6f9cf7c3a6417`。首批 PR #61 使用 Merge Commit，原 head 可达；PR #61 七项 CI 和合并后主线 Python/Docs CI 成功，#57/#54/#56 已关闭。PR body 有新克隆和账本诊断结果。
 - 当前分支：`codex/feature/58-59-requirement-delivery`，目录 `/Users/zwd/work/project/maef`；开始时基线与 `origin/main` 相同、工作区干净。已确认 PR #61 远端功能分支自动删除且无未集成提交；本地清理已集成短期分支。
 - 当前授权：用户指令批量授权 #58/#59，issue comments 记录了来源和范围；#58/#59 为 `status:in-progress`，#60 仍 `status:proposed`。#60 获批的只是第三批基线/上下文读取优化/方案评估；任何 Schema、迁移、历史账本写回需独立决定。
@@ -157,7 +156,6 @@ PR #43 的独立 Codex Desktop 工程/验收依据恢复记录已合入 main（m
 ## 最新检查点：FA-T06 已合并，待独立新会话核验
 
 PR #39 `docs/fa-t06-authorized` 已按精确 head `605613e91e22c3f7ebda489f2f4c7cc2fd3040fc` 合入 main；Squash merge commit/current main `9689fc60bc71778252fecabd9a401ef37e66ae43`。七项PR必需检查、合并后 `MAEF Python CI` 和 `MAEF Docs` 均成功；独立Reviewer复核最终实现/证据，无阻断。只修改Worktree测试和MAEF项目记录；运行时源码、Skill、Schema、消费项目及产品数据未变。最终实现SHA `026a25fdd9dd87813ddb458640915c6c4ff956bb` 的定向1项、进度模块41项/10 subtests、全量229项/38 subtests通过。原始失败、依赖缺失及修复输出在`quality/reports/requirement-management-20261205/`，GitHub集成快照为`github-integration.json`。本次FA-T06编码/验证/评审/集成闭环已记录；独立ChatGPT新会话尚未运行，后续可按下列恢复入口核验，不把此项或局部试点当作REQ-001整体验收。
-
 PR #40 `codex/fa-t06-merge-checkpoint` head `043ce3ef74c8d4b738c838f2fe5ca351aafae0dd` 已合入 main，合并提交为 `037e53b61536b8f59e3cf0d77f2ac0658d1bf6f5`。首次 CI 因通用状态文档含消费项目专名而失败；保持测试门禁不变，仅修正文案。修订后的 PR 检查、合并后主线 Python CI 与文档检查均通过；失败摘录及本地全量229项/38 subtests通过的输出均归档在 `quality/reports/requirement-management-20261205/`。集成检查快照见 `pr40-github-integration.json`。
 
 新会话恢复顺序：先读根 `AGENTS.md`、`CONTEXT.md`、`PROJECT_STATUS.md`、本文件；再读 `management/tasks/DEVLOOP-001-实施与验收计划.md` 的 FA-T06、`docs/requirements/README.md` 的 REQ-001、`quality/reports/requirement-management-20261205/fa-t06-closure.md`、`final-validation.txt` 和 `github-integration.json`。只核验已声明的授权、测试/失败证据、评审、PR合并和未完成项；不要求重新扫描全仓。REQ-001整体仍PROPOSED。
