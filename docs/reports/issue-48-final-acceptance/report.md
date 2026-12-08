@@ -88,6 +88,7 @@ python -m maef progress recover --project . --remote --summary
 ## 7. 本次 MAEF 文档记录 PR
 
 - PR #100 合并后 main 基线：`0a55933d22194e496468733562597d73db305f84`，0.3.17。
-- 本报告、当前状态和交接更新随独立记录 PR 提交；依据 MAEF 每个变更 PR 一次补丁版本的门禁，版本元数据同步到 0.3.18，不改变运行逻辑，不创建 Tag/Release。
+- 本报告、当前状态和交接更新通过 PR [#101](https://github.com/zwdjoin/maef/pull/101) 提交；依据 MAEF 每个变更 PR 一次补丁版本的门禁，版本元数据同步到 0.3.18，不改变运行逻辑，不创建 Tag/Release。
+- PR #101 的首次 CI 检查发现通用 `PROJECT_STATUS.md`/`HANDOVER.md` 摘要包含消费项目专名，触发既有消费项目隔离回归。已将具体案例留在本报告、把通用状态入口改为项目无关表述；修订后 `test_maef.py` 41 项通过。最终 PR Head 的完整 CI 结果以 GitHub 检查为准。
 - 当前 MAEF `.maef/progress.json` 的 revision 11 是历史账本；本次不改写其历史记录或状态。
-- 本文档提交 PR 后须按其最终 Head 重跑 CI；本报告记录的消费项目验证绑定于 MAEF 0.3.17 的合并后 main 源码，不把文档版本 0.3.18描述为恢复器新功能版本。
+- 本报告记录的消费项目验证绑定于 MAEF 0.3.17 的合并后 main 源码，不把文档版本 0.3.18 描述为恢复器新功能版本。

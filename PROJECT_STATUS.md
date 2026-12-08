@@ -2,12 +2,11 @@
 <!-- maef:current -->
 
 - PR [#100](https://github.com/zwdjoin/maef/pull/100) 以 Merge Commit `0a55933d22194e496468733562597d73db305f84` 合入；PR 最终 Head `9927771f28fde8cb01828c2ae35a5af09350c223` 是 `main` 祖先，合并提交有两个父提交。当前 main 为 `0a55933d22194e496468733562597d73db305f84`，版本 0.3.17。PR 的 7 项必需 CI 和合并后 Python CI、Docs CI 均成功。
-- PR #100 最终 Head 的独立只读技术评审为 PASS，无阻断；评审记录明确不是 GitHub 账户审批。GitHub Review submissions 为空；普通 Merge Commit 执行成功，未传入绕过参数。分支保护查询 API 对当前集成身份返回 403，因此本记录不推断具体保护配置。
-- 使用合并后 main 源码对 IMU Analyzer main `dd8483d0f2926d8de47dcf49c8ce3395a8c74648` 执行只读恢复：识别 PR #45 MERGED、最终 Head `a6e298811882a48d547c0c7f8d59b4a3dbc7b912`、Merge/main `dd8483d0f2926d8de47dcf49c8ce3395a8c74648`；HANDOVER 当前摘要及 revision 87 checkpoint 均标记过期。C4 仍 `IN_PROGRESS`，正式验收 `UNKNOWN_NOT_INFERRED`；未证明 squash 中间提交的内容集成关系，继续保留 `UNKNOWN_NEEDS_REVIEW`。recover 返回 `NEEDS_REVALIDATION`/exit 1，表示仍有历史证据需复核，不是本次功能测试失败。
-- 使用合并后 main 源码对 UIM main `ad464d1be500d92afe95cc4b1bbbf2075ff5d3d5` 执行只读恢复：PR #31、#32 的 MERGED 状态及合并关系可查；HANDOVER 中 PR #31/#32 旧状态被标为当前过期，历史段落另列历史差异，PR #29/#30 不确定状态继续为 UNKNOWN；checkpoint 因无明确 PR 引用保持 `CHECKPOINT_FRESHNESS_UNKNOWN`，M0 仍 `NOT_RUN`，正式验收仍 `UNKNOWN_NOT_INFERRED`。但 PROJECT_STATUS.md 首段仍称 PR #31 OPEN，恢复输出将其放在历史差异中，没有标记为当前过期摘要，这是 #48 尚未满足的 MAEF 诊断缺口。
-- 两个消费项目的恢复命令均返回 `NEEDS_REVALIDATION`/exit 1。命令前后 HEAD、refs、干净工作区和任务/状态文件 SHA-256 一致；未修改 IMU/UIM 资料、Progress、任务授权、M0 或验收状态，也未执行硬件操作。
-- 框架验收结论：**PARTIAL**。Issue #48 保持 OPEN / `status:verifying`，不把产品正式验收 UNKNOWN 当作 MAEF 缺陷，也不把 PR 集成等同于产品验收。剩余点及完整证据见 [`docs/reports/issue-48-final-acceptance/report.md`](docs/reports/issue-48-final-acceptance/report.md)。
-- 下一步建议：只围绕 PROJECT_STATUS 当前入口识别做最小缺口确认/整改及消费项目复验；Issue #75 独立新会话试验仍未启动，需另行授权，不在本批自动开始。
+- PR #100 最终 Head 的独立只读技术评审为 PASS，无阻断；评审记录明确不是 GitHub 账户审批。GitHub Review submissions 为空；普通 Merge Commit 执行成功，未传入绕过参数。分支保护查询 API 对当前集成身份返回 403，因此不推断具体保护配置。
+- 对两个真实消费项目执行合并后 main 的只读恢复探针：发现当前 HANDOVER 的已合并 PR 描述过期、主线 checkpoint 过期或关联未知；任务阶段和正式验收未被自动提升。详细 PR/Head/Merge 事实、状态及文件哈希见 [`Issue #48 最终验收报告`](docs/reports/issue-48-final-acceptance/report.md)。
+- 验收仍为 **PARTIAL**：其中一个项目的 PROJECT_STATUS 当前入口仍声称 PR 未合并，恢复结果将其归为历史差异而未报告为当前摘要过期。该框架诊断缺口待后续最小处理。Issue #48 保持 OPEN / `status:verifying`；产品验收未知不等同于框架失败。
+- 两个消费项目的恢复命令均返回 `NEEDS_REVALIDATION`/exit 1；HEAD、refs、干净工作区及关键文件哈希前后未变，没有修改项目数据或执行硬件操作。
+- Issue #75 的独立新会话试验未启动，需独立授权；本轮不开始新功能。
 
 ## 历史快照（PR #100 合并前的 MAEF 0.3.16 状态）
 

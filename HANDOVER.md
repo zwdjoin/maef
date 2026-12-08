@@ -3,12 +3,10 @@
 
 - MAEF main `0a55933d22194e496468733562597d73db305f84`，版本 0.3.17；PR #100 Head `9927771f28fde8cb01828c2ae35a5af09350c223` 经 Merge Commit `0a55933d22194e496468733562597d73db305f84` 集成，双父与 head 祖先验证通过。合并后 Python CI run `47975104581`、Docs CI run `47975104609` 均成功。
 - PR #100 技术独立评审绑定最终 Head 并 PASS；GitHub 正式 Review submissions 为空，不能混称账户审批。正常 Merge Commit 被 GitHub 接受，无绕过参数；保护设置 API 对当前身份不可读（403）。
-- Issue #48：OPEN / `status:verifying`。IMU 和 UIM 只读恢复诊断证明框架可识别 HANDOVER 过期、checkpoint 过期或未知，并保留任务/产品验收边界；当前仍有一个具体缺口：UIM `PROJECT_STATUS.md` 当前首段称 PR #31 OPEN，但 recover 仅将其列入历史差异，没有标记为当前摘要过期。不要修改消费项目文件，不要关闭 #48。
-- IMU main `dd8483d0f2926d8de47dcf49c8ce3395a8c74648`：PR #45 MERGED，head `a6e298811882a48d547c0c7f8d59b4a3dbc7b912`，merge `dd8483d0f2926d8de47dcf49c8ce3395a8c74648`。HANDOVER 与 revision 87 checkpoint 标 stale；C4 保持 `IN_PROGRESS`；正式验收 `UNKNOWN_NOT_INFERRED`；squash 中间提交内容关系仍 `UNKNOWN_NEEDS_REVIEW`；未进行 TBOX 验收。
-- UIM main `ad464d1be500d92afe95cc4b1bbbf2075ff5d3d5`：PR #31 MERGED（head `7ad49bfb0076ce5e593a64042d3702ac378e3e64`，merge `835d89e52097f89652c1e0182c53e277a49f33a4`）；PR #32 MERGED（head `facb0ba0c5b880e01696bf585b05269afd34c2ee`，merge/main `ad464d1be500d92afe95cc4b1bbbf2075ff5d3d5`）。HANDOVER 对 PR #31/#32 的过期已报告；PR #29/#30 继续 UNKNOWN；checkpoint 关联 UNKNOWN；M0 `NOT_RUN`、正式验收 `UNKNOWN_NOT_INFERRED`。
-- 只读证据：IMU HEAD/refs/status 及 HANDOVER、Progress SHA-256 前后不变；UIM HEAD/refs/status 及 HANDOVER、PROJECT_STATUS、Progress、M0 SHA-256 前后不变。recover 的两个进程退出码都是 1，状态 `NEEDS_REVALIDATION`；不等同于 CI/产品测试失败。
-- 本批详细验收和哈希见 [`docs/reports/issue-48-final-acceptance/report.md`](docs/reports/issue-48-final-acceptance/report.md)。原 `.maef/progress.json` revision 11 是历史账本，保持不改；本次状态由 PR、CI 和消费项目只读输出支撑。
-- 下一步只确认 PROJECT_STATUS 当前入口诊断的最小修复范围；Issue #75 的新会话试验未启动，需独立授权。先核对最新 main、worktree 和 GitHub 状态，不重做已完成复验，不修改 IMU/UIM。
+- Issue #48：OPEN / `status:verifying`。真实消费项目探针验证了 HANDOVER 当前过期摘要、checkpoint stale/unknown 诊断和任务/验收边界；仍有一个框架缺口：一个项目的 PROJECT_STATUS 当前入口中，已合并 PR 仍写作 OPEN，但 recover 只将其列为历史差异，未列为当前摘要过期。具体项目信息仅在验收报告中记录；不修改消费项目文件，不关闭 #48。
+- 恢复探针前后两个消费项目的 HEAD、refs、工作区及指定状态文件哈希均未变化；产品任务、正式验收和未知状态没有被改写。两条 recover 命令 exit 1 / `NEEDS_REVALIDATION`，不等于本次测试失败。
+- 本批验收及可复核哈希见 [`docs/reports/issue-48-final-acceptance/report.md`](docs/reports/issue-48-final-acceptance/report.md)。MAEF `.maef/progress.json` revision 11 历史账本保持不改。
+- 下一步只确认 PROJECT_STATUS 当前入口诊断的最小修复范围；Issue #75 独立新会话试验未启动，需另行授权。先核对最新 main、worktree 和 GitHub 状态，不重复已完成复验。
 
 ## 历史快照（PR #100 集成前）
 
