@@ -52,6 +52,20 @@ def _validated_relations(relations: list[dict] | None) -> list[dict]:
     return relations
 
 
+def _decision_payload(payload: str, kind: str) -> dict:
+    """Decode a lifecycle event without letting corrupt local state crash recovery."""
+    try:
+        decision = json.loads(payload)
+    except (json.JSONDecodeError, TypeError) as exc:
+        raise MAEFError(f'知识{kind}事件 JSON 无效，无法核对可移植快照') from exc
+    if (not isinstance(decision, dict)
+            or not isinstance(decision.get('actor'), str)
+            or not isinstance(decision.get('evidence'), str)
+            or ('related_id' in decision and not isinstance(decision['related_id'], str))):
+        raise MAEFError(f'知识{kind}事件结构无效，无法核对可移植快照')
+    return decision
+
+
 def _record_header(data: dict, state: str, captured: str | None = None, *, actor: str = '',
                    evidence: str = '', related_ids: list[str] | None = None) -> str:
     relations = data.get('relations')
@@ -194,20 +208,14 @@ def _portable_snapshot(store: Store, root: Path, data: dict) -> tuple[str | None
                                   'ORDER BY id DESC LIMIT 1', (data['id'], 'knowledge.rejected')).fetchone()
         if event is None:
             raise MAEFError('缺少否决事件，无法核对可移植快照')
-        try:
-            decision = json.loads(event['payload'])
-        except (json.JSONDecodeError, TypeError) as exc:
-            raise MAEFError('知识否决事件 JSON 无效，无法核对可移植快照') from exc
+        decision = _decision_payload(event['payload'], '否决')
         actor, evidence = decision.get('actor', ''), decision.get('evidence', '')
     elif data['state'] == 'CONFLICT':
         event = store.con.execute('SELECT payload FROM events WHERE entity_id=? AND event_type=? '
                                   'ORDER BY id DESC LIMIT 1', (data['id'], 'knowledge.conflict')).fetchone()
         if event is None:
             raise MAEFError('缺少冲突事件，无法核对可移植快照')
-        try:
-            decision = json.loads(event['payload'])
-        except (json.JSONDecodeError, TypeError) as exc:
-            raise MAEFError('知识冲突事件 JSON 无效，无法核对可移植快照') from exc
+        decision = _decision_payload(event['payload'], '冲突')
         actor, evidence = decision.get('actor', ''), decision.get('evidence', '')
         if decision.get('related_id'):
             related_ids = [decision['related_id']]

@@ -643,6 +643,19 @@ class KnowledgeTests(Base):
         self.assertTrue(any('知识否决事件 JSON 无效' in issue for issue in report['issues']))
         self.assertEqual(knowledge.get(self.store,item['id'])['state'],'REJECTED')
 
+    def test_reconcile_reports_malformed_decision_event_shape_without_crashing(self):
+        item=knowledge.capture(self.store,self.root,'body',category='decision',source='chatgpt',
+                               source_ref='malformed-decision-shape',topic_id='malformed-decision-shape',
+                               title='事件结构')
+        knowledge.propose(self.store,item['id'],'docs/decisions/malformed-decision-shape.md')
+        knowledge.reject(self.store,item['id'],'maintainer','valid evidence')
+        self.store.con.execute("UPDATE events SET payload='[]' WHERE entity_id=? AND event_type='knowledge.rejected'",
+                               (item['id'],))
+        report=knowledge.reconcile(self.store,self.root)
+        self.assertFalse(report['ok'])
+        self.assertTrue(any('知识否决事件结构无效' in issue for issue in report['issues']))
+        self.assertEqual(knowledge.get(self.store,item['id'])['state'],'REJECTED')
+
     def test_capture_transaction_failure_is_reported_and_retry_stops_before_duplicate(self):
         original = Store.event
         failed = False
