@@ -1,5 +1,17 @@
-## 当前状态（2026-12-08：PR #98 已集成，Issue #95 候选关联验证完成）
+## 当前恢复入口（2026-12-08：PR #100 已合入；Issue #48 部分验收）
 <!-- maef:current -->
+
+- MAEF main `0a55933d22194e496468733562597d73db305f84`，版本 0.3.17；PR #100 Head `9927771f28fde8cb01828c2ae35a5af09350c223` 经 Merge Commit `0a55933d22194e496468733562597d73db305f84` 集成，双父与 head 祖先验证通过。合并后 Python CI run `47975104581`、Docs CI run `47975104609` 均成功。
+- PR #100 技术独立评审绑定最终 Head 并 PASS；GitHub 正式 Review submissions 为空，不能混称账户审批。正常 Merge Commit 被 GitHub 接受，无绕过参数；保护设置 API 对当前身份不可读（403）。
+- Issue #48：OPEN / `status:verifying`。真实消费项目探针验证了 HANDOVER 当前过期摘要、checkpoint stale/unknown 诊断和任务/验收边界；仍有一个框架缺口：一个项目的 PROJECT_STATUS 当前入口中，已合并 PR 仍写作 OPEN，但 recover 只将其列为历史差异，未列为当前摘要过期。具体项目信息仅在验收报告中记录；不修改消费项目文件，不关闭 #48。
+- 恢复探针前后两个消费项目的 HEAD、refs、工作区及指定状态文件哈希均未变化；产品任务、正式验收和未知状态没有被改写。两条 recover 命令 exit 1 / `NEEDS_REVALIDATION`，不等于本次测试失败。
+- 本批验收及可复核哈希见 [`docs/reports/issue-48-final-acceptance/report.md`](docs/reports/issue-48-final-acceptance/report.md)。MAEF `.maef/progress.json` revision 11 历史账本保持不改。
+- 下一步只确认 PROJECT_STATUS 当前入口诊断的最小修复范围；Issue #75 独立新会话试验未启动，需另行授权。先核对最新 main、worktree 和 GitHub 状态，不重复已完成复验。
+
+## 历史快照（PR #100 集成前）
+
+## 当前状态（2026-12-08：PR #98 已集成，Issue #95 候选关联验证完成）
+<!-- maef:historical -->
 
 - PR [#98](https://github.com/zwdjoin/maef/pull/98) 以 Merge Commit 合入：PR head `5dcadcdfd65eff967dea69fdbaec7d720b39d645`，merge/main `2a91e0b2bcbcaec904f2f83bd87b2900dc1c954d`；双父提交、原始 PR head 主线祖先检查通过。PR 7 项必需 CI 和合并后 Python CI、Docs CI 均通过。功能交付版本为 0.3.15；本次文档归档按仓库版本规则仅递增元数据到 0.3.16，不改变运行逻辑。无 Tag/Release。
 - 独立 Agent 技术评审对最终 head 无阻断；GitHub 正式 Review submissions 为空，二者未混称。PR 在不绕过门禁的情况下以 Merge Commit 成功。
