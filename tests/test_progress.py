@@ -308,6 +308,7 @@ PR #45 已打开并推送，等待 CI。
             'CLOSED': 'CLOSED', '已关闭': 'CLOSED',
             '已集成': 'INTEGRATED', '待集成': 'WAITING_FOR_MERGE',
             '等待合并': 'WAITING_FOR_MERGE',
+            'OPEN且未合并': 'OPEN', '已关闭但未合并': 'CLOSED', '未合并': 'UNKNOWN',
             '已提交': 'UNKNOWN', '已完成': 'UNKNOWN',
             '已合并，但仍等待合并': 'CONFLICTING_CLAIMS',
         }
@@ -332,7 +333,7 @@ PR #31 已提交评审、OPEN且未合并。
         finding, = recovered['handover']['consistency']['stale_current_summaries']
         self.assertEqual((finding['number'], finding['recorded_state'], finding['observed'],
                           finding['mainline_integration']),
-                         (31, 'WAITING_FOR_MERGE', 'MERGED', 'VERIFIED'))
+                         (31, 'OPEN', 'MERGED', 'VERIFIED'))
 
     def test_current_summary_integrated_matches_verified_pr_without_acceptance_inference(self):
         self.initialize()

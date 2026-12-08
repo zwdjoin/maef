@@ -2258,13 +2258,13 @@ def _active_summary_pr_status(active_records, prs, mainline_commits, *, objects,
 
 
 _PR_RECORDED_STATES = (
-    ('WAITING_FOR_MERGE', re.compile(r'等待合并|待(?:合并|集成)|才(?:能)?合并|尚未合并|未合并|before merge|pending (?:merge|integration)|waiting for (?:merge|integration)|not yet merged', re.I)),
+    ('WAITING_FOR_MERGE', re.compile(r'等待合并|待(?:合并|集成)|尚待合并|才(?:能)?合并|before merge|pending (?:merge|integration)|waiting for (?:merge|integration)', re.I)),
     ('WAITING_FOR_REVIEW', re.compile(r'等待(?:独立)?评审|待(?:独立)?评审|等待复评|待复评|waiting for review|under review', re.I)),
     ('WAITING_FOR_CI', re.compile(r'等待(?:最新)?\s*CI|待(?:最新)?\s*CI|CI\s*(?:待完成|未完成|仍在运行)|waiting for CI', re.I)),
-    ('INTEGRATED', re.compile(r'已集成|已整合|\bintegrated\b', re.I)),
-    ('MERGED', re.compile(r'已(?:合并|合入)|\bmerged\b', re.I)),
-    ('CLOSED', re.compile(r'已关闭|\bclosed\b', re.I)),
-    ('OPEN', re.compile(r'已打开并推送|已打开|仍为\s*open|\bopen\b|still open', re.I)),
+    ('INTEGRATED', re.compile(r'已集成|已整合|(?<![A-Za-z])integrated(?![A-Za-z])', re.I)),
+    ('MERGED', re.compile(r'已(?:合并|合入)|(?<![A-Za-z])merged(?![A-Za-z])', re.I)),
+    ('CLOSED', re.compile(r'已关闭|(?<![A-Za-z])closed(?![A-Za-z])', re.I)),
+    ('OPEN', re.compile(r'已打开并推送|已打开|仍为\s*open|(?<![A-Za-z])open(?![A-Za-z])|still open', re.I)),
     ('WAITING_FOR_MERGE', re.compile(r'待门禁|满足门禁后|门禁通过后|等待门禁', re.I)),
 )
 
