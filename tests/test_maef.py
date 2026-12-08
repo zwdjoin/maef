@@ -487,7 +487,8 @@ class KnowledgeTests(Base):
         self.assertEqual(match.group('capture_state'),'CAPTURED')
         self.assertEqual(match.group('state'),'REJECTED')
         self.assertEqual(knowledge.unquote(match.group('evidence')),'https://example.invalid/veto')
-        self.assertEqual(knowledge._portable_lifecycle_state(self.root,knowledge.get(self.store,item['id'])),'REJECTED')
+        self.assertEqual(knowledge._portable_snapshot(self.store,self.root,
+                                                      knowledge.get(self.store,item['id']))[0],'REJECTED')
 
     def test_conflict_marks_both_unapproved_topic_records_without_losing_sources(self):
         left=knowledge.capture(self.store,self.root,'方案 A',category='decision',source='chatgpt',
@@ -554,12 +555,66 @@ class KnowledgeTests(Base):
         path.write_text(tampered,encoding='utf-8')
         report=knowledge.reconcile(self.store,self.root)
         self.assertFalse(report['ok'])
-        self.assertTrue(any('本地状态与可提交捕获文件状态不一致' in issue for issue in report['issues']))
+        self.assertTrue(any('可移植知识快照与本地状态/来源/依据/关联不一致' in issue
+                            for issue in report['issues']))
         self.assertEqual(knowledge.get(self.store,item['id'])['state'],'CAPTURED')
         self.assertEqual(path.read_text(encoding='utf-8'),tampered)
-        with self.assertRaisesRegex(MAEFError,'生命周期状态已变化'):
+        with self.assertRaisesRegex(MAEFError,'可移植知识快照'):
             knowledge.propose(self.store,item['id'],'docs/decisions/state-mismatch.md')
         self.assertEqual(knowledge.get(self.store,item['id'])['state'],'CAPTURED')
+
+    def test_reconcile_checks_approval_evidence_and_target_before_publish_recovery(self):
+        for index, (old, new) in enumerate((
+                ('evidence=confirmed;', 'evidence=falsified;'),
+                ('target=docs/decisions/approval-1.md;', 'target=docs/decisions/other.md;'))):
+            item=knowledge.capture(self.store,self.root,'approval body '+str(index),category='decision',
+                                   source='chatgpt',source_ref='approval-'+str(index),
+                                   topic_id='approval-'+str(index),title='审批核对')
+            target=f'docs/decisions/approval-{index}.md'
+            knowledge.propose(self.store,item['id'],target)
+            knowledge.approve(self.store,self.root,item['id'],'maintainer','confirmed')
+            path=self.root/item['path']
+            original=path.read_text(encoding='utf-8')
+            self.assertIn(old,original)
+            path.write_text(original.replace(old,new,1),encoding='utf-8')
+            report=knowledge.reconcile(self.store,self.root)
+            self.assertFalse(report['ok'])
+            self.assertTrue(any('可移植知识快照无法核对' in issue for issue in report['issues']))
+            self.assertEqual(knowledge.get(self.store,item['id'])['state'],'APPROVED')
+            self.assertFalse((self.root/target).exists())
+
+    def test_reconcile_detects_changed_rejection_and_conflict_bodies(self):
+        rejected=knowledge.capture(self.store,self.root,'rejected original',category='decision',source='chatgpt',
+                                   source_ref='rejected-body',topic_id='rejected-body',title='已否决')
+        knowledge.propose(self.store,rejected['id'],'docs/decisions/rejected-body.md')
+        knowledge.reject(self.store,rejected['id'],'maintainer','veto-evidence')
+        rejected_path=self.root/rejected['path']
+        rejected_path.write_text(rejected_path.read_text().replace('rejected original','changed rejected body'),
+                                 encoding='utf-8')
+        report=knowledge.reconcile(self.store,self.root)
+        self.assertFalse(report['ok'])
+        self.assertTrue(any('正文 SHA256 与记录不一致' in issue for issue in report['issues']))
+        self.assertEqual(knowledge.get(self.store,rejected['id'])['state'],'REJECTED')
+
+        left=knowledge.capture(self.store,self.root,'conflict left',category='decision',source='chatgpt',
+                               source_ref='conflict-left-body',topic_id='conflict-body',title='冲突')
+        right=knowledge.capture(self.store,self.root,'conflict right',category='decision',source='codex',
+                                source_ref='conflict-right-body',topic_id='conflict-body',title='冲突')
+        knowledge.mark_conflict(self.store,left['id'],right['id'],'reviewer','conflict-evidence')
+        left_path=self.root/left['path']
+        original_left=left_path.read_text(encoding='utf-8')
+        tampered_relations=original_left.replace('related_ids=%5B%22'+right['id']+'%22%5D',
+                                                  'related_ids=%5B%5D',1)
+        left_path.write_text(tampered_relations,encoding='utf-8')
+        report=knowledge.reconcile(self.store,self.root)
+        self.assertFalse(report['ok'])
+        self.assertTrue(any('可移植知识快照与本地状态/来源/依据/关联不一致' in issue
+                            for issue in report['issues']))
+        left_path.write_text(original_left.replace('conflict left','changed conflict left'),encoding='utf-8')
+        report=knowledge.reconcile(self.store,self.root)
+        self.assertFalse(report['ok'])
+        self.assertTrue(any('正文 SHA256 与记录不一致' in issue for issue in report['issues']))
+        self.assertEqual(knowledge.get(self.store,left['id'])['state'],'CONFLICT')
 
     def test_capture_transaction_failure_is_reported_and_retry_stops_before_duplicate(self):
         original = Store.event

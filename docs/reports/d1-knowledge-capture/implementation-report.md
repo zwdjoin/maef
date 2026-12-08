@@ -21,7 +21,7 @@
 
 ## 状态与来源边界
 
-沿用现有 `CAPTURED → PROPOSED → APPROVED → PUBLISHED` 生命周期，补充 `UNKNOWN`、`REJECTED`、`CONFLICT` 的显式处理。文件头同时区分不可变捕获状态与当前生命周期状态；拒绝/冲突主体、依据和关联因此可以随知识文件提交到 GitHub。SQLite 事件仍是本地完整操作日志，文件状态与 SQLite 不一致时 `knowledge reconcile` 报告冲突并保留两边，不自动选边。GitHub 写入需要独立的 Git 提交/推送或远程工具操作；本地捕获不代表已同步。来源和批准证据用于追溯，不认证账号身份或实施授权。CI、需求批准、实施授权和正式验收保持各自独立。
+沿用现有 `CAPTURED → PROPOSED → APPROVED → PUBLISHED` 生命周期，补充 `UNKNOWN`、`REJECTED`、`CONFLICT` 的显式处理。文件头同时区分不可变捕获状态与当前生命周期状态；拒绝/冲突主体、依据和关联因此可以随知识文件提交到 GitHub。`knowledge reconcile` 会把版本 2 的完整状态头（含来源、关系、目标、主体、依据、关联 ID）与 SQLite 当前记录比较，并核验所有状态下的正文 SHA256；发现差异就保留双方、报告问题并跳过该记录的自动发布/状态恢复。旧版本头仍按其可验证字段兼容读取。GitHub 写入需要独立的 Git 提交/推送或远程工具操作；本地捕获不代表已同步。来源和批准证据用于追溯，不认证账号身份或实施授权。CI、需求批准、实施授权和正式验收保持各自独立。
 
 ## D1-C：GitHub Draft PR 能力核对
 
@@ -38,8 +38,8 @@
 
 在 Python 3.12.14 环境执行：
 
-- `PYTHONPATH=src python -m pytest -q tests/test_maef.py`：54 passed，4 subtests passed（修复后）。
-- `PYTHONPATH=src python -m pytest -q tests`：372 passed，66 subtests passed（修复后）。
+- `PYTHONPATH=src python -m pytest -q tests/test_maef.py`：56 passed，4 subtests passed（完整快照校验修复后）。
+- `PYTHONPATH=src python -m pytest -q tests`：374 passed，66 subtests passed（完整快照校验修复后）。
 - `PYTHONPATH=src python -m pytest -q tests/test_skill_sync.py`：25 passed，7 subtests passed。
 - `python scripts/verify_skill_sync.py`：PASS，Skill 同步记录与实际文件一致。
 - `python scripts/verify_environment.py`：PASS；工具自身提示没有正式 JSON Schema validator，也未验证消费项目或真实 Runner。
@@ -53,9 +53,9 @@
 
 ## 评审与集成状态
 
-- 独立评审：首轮发现 1 项阻断，修复后已请求针对最终提交复评，结论待回。
-- PR #105：OPEN / Draft；初始 Head `15e5e6c`，修复提交推送后以新 Head 为准。
-- 远程 CI：首轮检查针对初始 Head；修复提交后的最新 Head 检查待完成。
+- 独立评审：首轮发现“否决/冲突依据只在本地”；第二轮发现状态快照未校验全部字段且未覆盖 REJECTED/CONFLICT 正文摘要。两项均已修复并增加专项测试；对最终修复提交的复评待完成。
+- PR #105：OPEN / Draft；最新已推送 Head 为 `3a00ad6`。本报告中的完整快照校验修复尚待提交并推送，最终 Head 以 PR 实时状态为准。
+- 远程 CI：`3a00ad6` 上的基础 CI 和 Docs CI 已通过；该 Head 的 contracts 检查有部分仍在运行。最终修复提交的必需 CI 待完成。
 - 合并：未授权且未执行。
 - Issue #75：保持 OPEN / `status:proposed`。
 
