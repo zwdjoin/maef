@@ -46,7 +46,9 @@
 | 来源追溯与批准状态 | PASS：关键决策链接 ADR、Issue、PR、源文件或实验报告；候选/批准/实现/未知边界已分开 |
 | 敏感信息检查 | PASS：未发现疑似访问令牌、Bearer 凭据或私钥文本 |
 | `git diff --check` | PASS |
-| MAEF Doc CI | PR 创建后记录实际检查状态 |
+| MAEF Doc CI | PR #104 的 `document-contract` 检查通过 |
+| Python/Contracts CI | PR #104 的 contracts 3.11/3.12/3.13 均通过；base 矩阵未通过，因为“Changed PR increments patch version”对纯文档 PR 仍要求递增版本。Python 基础测试步骤通过，但版本门禁失败/矩阵取消 |
+| 版本门禁复现 | 本地运行 `python scripts/verify_skill_sync.py --check-version-transition --base-ref origin/main --head-ref HEAD`，因 base/head 都是 0.3.20 且改动为文档而退出 1；规则要求每个有文件变化的 PR 恰好递增 PATCH |
 | 代码/Skill/运行时版本变更 | 无；不修改源码、Skill、配置或版本，不触发运行时发布 |
 
 ## 5. 阶段 B 准备情况
@@ -58,10 +60,10 @@
 ## 6. PR 与交付状态
 
 - 文档分支：`docs/issue-75-phase-a`。
-- PR 链接：待创建后填写。
-- 最终 PR Head：待创建后填写。
-- CI：待 PR 检查运行后填写。
-- 合并状态：本阶段交付要求为文档 PR 归档；本报告不预先宣称已合并。
+- PR 链接：[PR #104](https://github.com/zwdjoin/maef/pull/104)。PR 的当前 head SHA 以该链接的 live PR metadata 为准；不在同一提交内重复嵌入自身 SHA。
+- PR 创建时 Head：`3b0ed377a0b03e0242c00825faf784969bab3af6`。阶段报告更新后产生的新 Head 必须再次核对；其最终值及对应检查状态由 PR #104 的当前提交/Checks 记录。
+- CI：初始 Head 的 `document-contract` 与 contracts 3.11/3.12/3.13 通过；Base 版本门禁失败，见上表。由于用户明确要求本轮不改运行时版本，未通过修改版本或放宽门禁处理。
+- 合并状态：PR #104 保持 OPEN，不合并。文档已通过 GitHub PR 归档；完整必需 CI 门禁仍被纯文档 PR 的版本检查阻塞。
 
 ## 7. 未解决事项
 
