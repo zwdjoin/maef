@@ -616,6 +616,33 @@ class KnowledgeTests(Base):
         self.assertTrue(any('正文 SHA256 与记录不一致' in issue for issue in report['issues']))
         self.assertEqual(knowledge.get(self.store,left['id'])['state'],'CONFLICT')
 
+    def test_reconcile_reports_malformed_portable_json_without_crashing(self):
+        item=knowledge.capture(self.store,self.root,'body',category='decision',source='chatgpt',
+                               source_ref='malformed-relations',topic_id='malformed-relations',title='关系元数据')
+        path=self.root/item['path']
+        original=path.read_text(encoding='utf-8')
+        self.assertIn('relations=%5B%5D;', original)
+        path.write_text(original.replace('relations=%5B%5D;', 'relations=%5Bbroken;', 1),
+                        encoding='utf-8')
+        report=knowledge.reconcile(self.store,self.root)
+        self.assertFalse(report['ok'])
+        self.assertTrue(any('捕获文件关系元数据无效' in issue for issue in report['issues']))
+        self.assertEqual(knowledge.get(self.store,item['id'])['state'],'CAPTURED')
+        with self.assertRaisesRegex(MAEFError,'捕获文件关系元数据无效'):
+            knowledge.propose(self.store,item['id'],'docs/decisions/malformed-relations.md')
+
+    def test_reconcile_reports_malformed_decision_event_without_crashing(self):
+        item=knowledge.capture(self.store,self.root,'body',category='decision',source='chatgpt',
+                               source_ref='malformed-decision',topic_id='malformed-decision',title='事件元数据')
+        knowledge.propose(self.store,item['id'],'docs/decisions/malformed-decision.md')
+        knowledge.reject(self.store,item['id'],'maintainer','valid evidence')
+        self.store.con.execute("UPDATE events SET payload='{' WHERE entity_id=? AND event_type='knowledge.rejected'",
+                               (item['id'],))
+        report=knowledge.reconcile(self.store,self.root)
+        self.assertFalse(report['ok'])
+        self.assertTrue(any('知识否决事件 JSON 无效' in issue for issue in report['issues']))
+        self.assertEqual(knowledge.get(self.store,item['id'])['state'],'REJECTED')
+
     def test_capture_transaction_failure_is_reported_and_retry_stops_before_duplicate(self):
         original = Store.event
         failed = False

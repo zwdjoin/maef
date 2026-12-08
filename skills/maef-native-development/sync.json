@@ -52,7 +52,7 @@
     "src/maef/deployment_templates/codex-config.toml": "cd8dd887d219b85809da5411029eb5f543e2aebc1b740377a754d7e3e80ce4d3",
     "src/maef/deployment_templates/maef-coordinator.toml": "cb4215d7c10b96e772552cef8cbf2941854bba35c511cae4affffa14c00d410d",
     "src/maef/feedback.py": "00803ff98418773bd618aad21c90c00de5a33c059f4d8c6678c9d28d342e9e57",
-    "src/maef/knowledge.py": "4d5bb0d3397572d2e63c035b71b3510c42ccc9c409ef35a21ca2693a1611bfff",
+    "src/maef/knowledge.py": "94136a18b3db533238ef10c520c1d5b525fa007858c781ff7cb25fd9fe5b5352",
     "src/maef/progress.py": "22d34b09b7758c174fba81490d9275f9e889ac78d759208fed4eac6b22a3db02",
     "src/maef/projects.py": "ebf7f02c72c3bdf322f57d0605e2984e73769e194f8c16b543205243de879cbc",
     "src/maef/reference_review.py": "4138f48a2197125db0390e93acde7abd318ccea714b8286d46e67cb96d8b5288",
@@ -78,5 +78,5 @@
     "skills/maef-native-development/references/startup.md": "d65d76db2d3ea45c7743d498d0b87b1d69acfb905fb0aaaafc2c55bbd655db89",
     "skills/maef-native-development/references/task-routing.md": "12834fd50d57454ae9cd1aba7a9b43427aae1b3fbe63e5e812042846b1fc8381"
   },
-  "review_note": "Complete D1 portable lifecycle snapshot validation, evidence and conflict integrity checks"
+  "review_note": "Refreshed source SHA256 after final review finding caused edits to knowledge snapshot error handling and regression tests; semantic independent review pending for final HEAD."
 }

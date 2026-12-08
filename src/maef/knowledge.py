@@ -108,10 +108,16 @@ def _write_lifecycle_snapshot(root: Path, data: dict, state: str, *, actor: str 
                 raise MAEFError('捕获文件主题与本地记录不一致，未覆盖文件')
             if (unquote(header.group('title')) or None) != data.get('title'):
                 raise MAEFError('捕获文件标题与本地记录不一致，未覆盖文件')
-            file_relations = _validated_relations(json.loads(unquote(header.group('relations'))))
+            try:
+                file_relations = _validated_relations(json.loads(unquote(header.group('relations'))))
+            except (json.JSONDecodeError, TypeError) as exc:
+                raise MAEFError('捕获文件关系元数据无效') from exc
             db_relations = data.get('relations')
             if db_relations is None:
-                db_relations = json.loads(data.get('relations_json') or '[]')
+                try:
+                    db_relations = json.loads(data.get('relations_json') or '[]')
+                except (json.JSONDecodeError, TypeError) as exc:
+                    raise MAEFError('本地知识关系元数据无效') from exc
             if file_relations != db_relations:
                 raise MAEFError('捕获文件关系与本地记录不一致，未覆盖文件')
     new_text = _record_header(data, state, data.get('created'), actor=actor,
@@ -159,10 +165,16 @@ def _portable_snapshot(store: Store, root: Path, data: dict) -> tuple[str | None
                 raise MAEFError('捕获文件主题与本地记录不一致')
             if (unquote(header.group('title')) or None) != data.get('title'):
                 raise MAEFError('捕获文件标题与本地记录不一致')
-            file_relations = _validated_relations(json.loads(unquote(header.group('relations'))))
+            try:
+                file_relations = _validated_relations(json.loads(unquote(header.group('relations'))))
+            except (json.JSONDecodeError, TypeError) as exc:
+                raise MAEFError('捕获文件关系元数据无效') from exc
             db_relations = data.get('relations')
             if db_relations is None:
-                db_relations = json.loads(data.get('relations_json') or '[]')
+                try:
+                    db_relations = json.loads(data.get('relations_json') or '[]')
+                except (json.JSONDecodeError, TypeError) as exc:
+                    raise MAEFError('本地知识关系元数据无效') from exc
             if file_relations != db_relations:
                 raise MAEFError('捕获文件关系与本地记录不一致')
     if 'capture_state' not in header.groupdict():
@@ -182,14 +194,20 @@ def _portable_snapshot(store: Store, root: Path, data: dict) -> tuple[str | None
                                   'ORDER BY id DESC LIMIT 1', (data['id'], 'knowledge.rejected')).fetchone()
         if event is None:
             raise MAEFError('缺少否决事件，无法核对可移植快照')
-        decision = json.loads(event['payload'])
+        try:
+            decision = json.loads(event['payload'])
+        except (json.JSONDecodeError, TypeError) as exc:
+            raise MAEFError('知识否决事件 JSON 无效，无法核对可移植快照') from exc
         actor, evidence = decision.get('actor', ''), decision.get('evidence', '')
     elif data['state'] == 'CONFLICT':
         event = store.con.execute('SELECT payload FROM events WHERE entity_id=? AND event_type=? '
                                   'ORDER BY id DESC LIMIT 1', (data['id'], 'knowledge.conflict')).fetchone()
         if event is None:
             raise MAEFError('缺少冲突事件，无法核对可移植快照')
-        decision = json.loads(event['payload'])
+        try:
+            decision = json.loads(event['payload'])
+        except (json.JSONDecodeError, TypeError) as exc:
+            raise MAEFError('知识冲突事件 JSON 无效，无法核对可移植快照') from exc
         actor, evidence = decision.get('actor', ''), decision.get('evidence', '')
         if decision.get('related_id'):
             related_ids = [decision['related_id']]
