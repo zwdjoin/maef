@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "framework_version": "0.3.14",
+  "framework_version": "0.3.15",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
     "docs/contracts/CONTRACTS.md": "b13efa699f72bb7477a2693b066a436b34c6cb394035a8e21c3df2635e97cc56",
@@ -11,12 +11,12 @@
     "docs/contracts/PROJECT_REFERENCE_REVIEW_GAP.md": "900ce15b1b9552a84bde0d475f0af083963f55da316d7f169515913207490a42",
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "b64a966e4946a8e5c4cbe5a5e2b96ef8c57f07dac98c48b5d8578dc016c38fed",
-    "pyproject.toml": "aa4866311c1859cfbfb133fdd852af3efe059b6e82119ad56d34601a4c6959c5",
+    "pyproject.toml": "0a053a933b44a61ab994180555c7348bc111b6984db3c4c80e309c4a12d8541a",
     "scripts/verify_skill_sync.py": "63aac3abbc6016cc11933dacf14f3c1f61bafcd5a1453ee8628822a511938614",
-    "src/maef/__init__.py": "8d762e602b3badb3c0486ccd0fec5dadecc7b02dee5a4b925756122ee4f29247",
+    "src/maef/__init__.py": "eda2418257d6303dc783e0a20cc8244d7c73a66f1e9bdc74c877f5780c697aec",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
-    "src/maef/cli.py": "0084a5857e3b42f3cba8ffbd082b011050b5da35754e030a57e0114ecebb683a",
+    "src/maef/cli.py": "14d428fb4a54adfbf643059e200f039c4c745815610890880cd481c0a47c6729",
     "src/maef/common.py": "142d6ea97019718ad2d941e718a4bf415bf464f4997ea01e874b13e51bd4b461",
     "src/maef/context.py": "c3a5a49f7478e60cc02ceeac67c36433390a054695670b92b1f6dfe9c3477408",
     "src/maef/contract_schemas/v1_1/agent-attempt.schema.json": "7708ba02e51f3ff1820a5a2fa67030f0b13d18ccb9ba0cf9bd20e8e30cf1aa17",
@@ -52,7 +52,7 @@
     "src/maef/deployment_templates/maef-coordinator.toml": "cb4215d7c10b96e772552cef8cbf2941854bba35c511cae4affffa14c00d410d",
     "src/maef/feedback.py": "00803ff98418773bd618aad21c90c00de5a33c059f4d8c6678c9d28d342e9e57",
     "src/maef/knowledge.py": "9b13f464042578b752c4c2a1e426f5e2e9f0610845709aa9bf4abacbb3b05969",
-    "src/maef/progress.py": "8b3217df18e29c8006d6543bea215114c14edeb0abba7d029e5f1979757cbc6c",
+    "src/maef/progress.py": "a15cf36273674894473c016f57e6aaba6467fe43acf67221d22fd9f3987dffc6",
     "src/maef/projects.py": "ebf7f02c72c3bdf322f57d0605e2984e73769e194f8c16b543205243de879cbc",
     "src/maef/reference_review.py": "4138f48a2197125db0390e93acde7abd318ccea714b8286d46e67cb96d8b5288",
     "src/maef/requirements.py": "4f959d38f21f3376abd523acae8ba11b84ae098a46c49f733d313e240b38c5e6",
@@ -76,5 +76,5 @@
     "skills/maef-native-development/references/startup.md": "d65d76db2d3ea45c7743d498d0b87b1d69acfb905fb0aaaafc2c55bbd655db89",
     "skills/maef-native-development/references/task-routing.md": "12834fd50d57454ae9cd1aba7a9b43427aae1b3fbe63e5e812042846b1fc8381"
   },
-  "review_note": "Post-merge integration report for Issue #94; MAEF 0.3.13 consumer recovery validation is recorded under docs/reports/issue-94-integration/."
+  "review_note": "Issue #95 candidate PR discovery; exact commit membership and integration are reported separately."
 }

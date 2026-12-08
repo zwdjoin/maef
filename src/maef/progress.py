@@ -1419,8 +1419,11 @@ def _pull_requests(root, requested):
         return dict(requested=True, status='UNAVAILABLE', repository=None, items=[], message='origin is not a plain github.com URL')
     fields = ('number', 'title', 'state', 'url', 'headRefName', 'headRefOid', 'headRepository',
               'baseRefName', 'mergedAt', 'updatedAt', 'mergeCommit', 'statusCheckRollup')
+    query_count = 0
 
     def query(state, limit):
+        nonlocal query_count
+        query_count += 1
         proc = subprocess.run(
             [cli, 'pr', 'list', '--repo', repository, '--state', state, '--limit', str(limit),
              '--json', ','.join(fields)], capture_output=True, text=True, timeout=20,
@@ -1436,6 +1439,7 @@ def _pull_requests(root, requested):
         history = query('all', 100)
     except (OSError, ValueError, subprocess.SubprocessError):
         return dict(requested=True, status='UNAVAILABLE', repository=repository, items=[],
+                    query_command_count=query_count,
                     message='Remote PR lookup failed, timed out, or returned unreadable data')
     by_number = {pr['number']: pr for pr in history}
     open_complete = len(history) < 100
@@ -1455,7 +1459,7 @@ def _pull_requests(root, requested):
                                    checks=checks if reported else [])
         items.append(item)
     return dict(requested=True, status='AVAILABLE', repository=repository, items=items,
-                truncated=len(history) >= 100, open_complete=open_complete,
+                truncated=len(history) >= 100, open_complete=open_complete, query_command_count=query_count,
                 message='Live PR data returned by GitHub CLI')
 
 
@@ -1463,7 +1467,7 @@ def _pr_history(query, numbers):
     """Read bounded, explicitly selected PR history without changing Git refs."""
     histories = {}
     for number in sorted(set(numbers)):
-        result = dict(status='UNKNOWN', commit_shas=[])
+        result = {'status': 'UNKNOWN', 'commit_shas': [], 'query_command_count': 0}
         histories[number] = result
         if query['status'] != 'AVAILABLE' or not query.get('repository'):
             continue
@@ -1488,6 +1492,7 @@ def _pr_history(query, numbers):
             continue
         for _ in range(2):
             try:
+                result['query_command_count'] += 1
                 proc = subprocess.run(
                     ['gh', 'api', '--paginate', '--jq', '.[].sha',
                      f"repos/{query['repository']}/pulls/{number}/commits?per_page=100"],
@@ -1508,6 +1513,224 @@ def _pr_history(query, numbers):
             except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
                 continue
     return histories
+
+
+def _commit_pull_requests(repository, commits):
+    """Find PRs containing exact commits; failures remain unknown, never empty."""
+    results = {}
+    request_count = 0
+    cli = shutil.which('gh')
+    for commit in sorted(set(commits)):
+        results[commit] = {'status': 'UNKNOWN', 'pull_request_numbers': []}
+        if not cli or not repository or not isinstance(commit, str) or not SHA.fullmatch(commit):
+            continue
+        try:
+            proc = subprocess.run(
+                [cli, 'api', '--paginate', '--include', '--jq', '.[].number',
+                 f'repos/{repository}/commits/{commit}/pulls?per_page=100'],
+                check=False, capture_output=True, text=True, timeout=20,
+            )
+            responses = len(re.findall(r'^HTTP/[^\r\n]+', proc.stdout, re.MULTILINE))
+            request_count += responses
+            if proc.returncode:
+                results[commit]['reason'] = 'GITHUB_QUERY_FAILED_OR_RATE_LIMITED'
+                continue
+            if responses == 0:
+                results[commit]['reason'] = 'GITHUB_RESPONSE_STATUS_UNAVAILABLE'
+                continue
+            numbers = []
+            valid = True
+            for line in proc.stdout.splitlines():
+                if not line.isdigit():
+                    continue
+                try:
+                    number = int(line)
+                except ValueError:
+                    valid = False
+                    break
+                if number < 1:
+                    valid = False
+                    break
+                numbers.append(number)
+            if not valid:
+                results[commit]['reason'] = 'GITHUB_RESPONSE_INVALID'
+                continue
+            results[commit] = {'status': 'AVAILABLE', 'pull_request_numbers': sorted(set(numbers))}
+        except (OSError, ValueError, subprocess.SubprocessError):
+            results[commit]['reason'] = 'GITHUB_QUERY_FAILED_OR_TIMED_OUT'
+    return results, request_count
+
+
+@contextmanager
+def _candidate_pr_objects(root, objects, query, histories, candidates):
+    """Fetch missing candidate PR history into a disposable object store only."""
+    repo = query.get('repository') if isinstance(query, dict) else None
+    if query.get('status') != 'AVAILABLE' or not repo or _github_repository(root) != repo:
+        yield objects
+        return
+    relevant = []
+    for number, commit in candidates:
+        history = histories.get(number, {})
+        if history.get('status') not in ('AVAILABLE', 'PARTIAL') or commit not in history.get('commit_shas', ()):
+            continue
+        head = history.get('pr_head_sha')
+        if (_git_optional(objects, 'cat-file', '-e', f'{commit}^{{commit}}')[0] != 0 or
+                (isinstance(head, str) and SHA.fullmatch(head) and
+                 _git_optional(objects, 'cat-file', '-e', f'{head}^{{commit}}')[0] != 0)):
+            relevant.append(number)
+    relevant = sorted(set(relevant))
+    if not relevant:
+        yield objects
+        return
+    remote_code, remote_url, _ = _git_optional(root, 'remote', 'get-url', 'origin')
+    if remote_code:
+        yield objects
+        return
+    with tempfile.TemporaryDirectory(prefix='maef-candidate-pr-objects-') as directory:
+        scratch = Path(directory)
+        try:
+            _git(scratch, 'init', '--bare')
+            object_dir = _git(objects, 'rev-parse', '--path-format=absolute', '--git-path', 'objects').strip()
+            (scratch / 'objects' / 'info' / 'alternates').write_text(object_dir + '\n', encoding='utf-8')
+            for number in relevant:
+                _network_git(scratch, 'fetch', '--no-tags', '--no-write-fetch-head', '--no-auto-maintenance',
+                             '--', remote_url.strip(),
+                             f'+refs/pull/{number}/head:refs/maef/candidate/{number}/head')
+        except (OSError, ValueError, subprocess.SubprocessError):
+            pass
+        yield scratch
+
+
+def _task_pr_candidates(snapshot, query, histories, lookup, objects, live_refs, *, requested):
+    """Report inferred PR candidates separately from authoritative task links."""
+    tasks = snapshot.get('tasks', {}) if isinstance(snapshot, dict) else {}
+    eligible = {}
+    for task_id, task in tasks.items():
+        if task.get('pull_requests') is not None:
+            continue
+        commit = task.get('implementation_commit')
+        if isinstance(commit, str) and SHA.fullmatch(commit):
+            eligible[task_id] = commit
+    metrics = {'task_count': len(tasks), 'eligible_task_count': len(eligible),
+               'unique_implementation_sha_count': len(set(eligible.values())),
+               'commit_to_pr_http_response_count': 0, 'pr_listing_query_command_count': 0,
+               'pr_commit_history_query_command_count': 0,
+               'candidate_pr_count': 0, 'unknown_association_count': 0, 'query_failure_count': 0}
+    if not requested:
+        return {'status': 'NOT_REQUESTED', 'tasks': {}, 'metrics': metrics}
+    shared = {}
+    for task_id, commit in eligible.items():
+        shared.setdefault(commit, []).append(task_id)
+    by_task = {}
+    refs_by_name = {item.get('name'): item.get('commit') for item in live_refs}
+    mainline_names = {name.rsplit('/', 1)[-1] for name in refs_by_name if name.endswith('/main')}
+    for task_id, commit in eligible.items():
+        if lookup.get(commit, {}).get('status') != 'AVAILABLE':
+            reason = lookup.get(commit, {}).get('reason', 'LIVE_COMMIT_PR_QUERY_UNAVAILABLE')
+            by_task[task_id] = {'status': 'UNKNOWN_NEEDS_REVIEW', 'implementation_commit': commit,
+                                'candidates': [], 'reason': reason}
+            metrics['unknown_association_count'] += 1
+            metrics['query_failure_count'] += 1
+            continue
+        numbers = lookup[commit].get('pull_request_numbers', [])
+        candidates = []
+        for number in numbers:
+            history = histories.get(number, {})
+            pr = history.get('pr') or next((item for item in query.get('items', [])
+                                             if item.get('number') == number), None)
+            entry = {'number': number, 'repository': query.get('repository'), 'state': None,
+                     'base_branch': None, 'head_sha': None, 'merge_sha': None,
+                     'pr_integration_relation': 'UNKNOWN',
+                     'commit_membership': 'UNKNOWN', 'git_integration_relation': 'UNKNOWN_NEEDS_REVIEW',
+                     'classification': 'UNKNOWN_NEEDS_REVIEW', 'reason': None}
+            if not isinstance(pr, dict):
+                entry['reason'] = 'LIVE_PR_METADATA_UNAVAILABLE'
+            else:
+                entry.update(state=pr.get('state'), base_branch=pr.get('baseRefName'),
+                             head_sha=pr.get('headRefOid'),
+                             merge_sha=((pr.get('mergeCommit') or {}).get('oid')
+                                        if isinstance(pr.get('mergeCommit'), dict) else None))
+                if history.get('status') not in ('AVAILABLE', 'PARTIAL'):
+                    entry['reason'] = 'PR_COMMIT_LIST_UNAVAILABLE_OR_HEAD_CHANGED'
+                elif commit not in history.get('commit_shas', ()):
+                    if history.get('status') == 'PARTIAL':
+                        entry['reason'] = 'IMPLEMENTATION_SHA_NOT_FOUND_IN_TRUNCATED_PR_HISTORY'
+                    else:
+                        entry.update(commit_membership='NOT_PRESENT',
+                                     reason='IMPLEMENTATION_SHA_NOT_IN_PR_HISTORY')
+                elif not entry['base_branch'] or entry['base_branch'] not in mainline_names:
+                    entry.update(commit_membership='VERIFIED', reason='PR_BASE_NOT_A_VERIFIED_MAINLINE')
+                else:
+                    entry.update(commit_membership='VERIFIED', classification='CANDIDATE_LINK_VERIFIED')
+                    if entry['state'] == 'OPEN':
+                        entry.update(pr_integration_relation='NOT_MERGED',
+                                     git_integration_relation='NOT_MERGED', reason='PR_IS_OPEN')
+                    elif entry['state'] != 'MERGED' or not entry['merge_sha']:
+                        entry['reason'] = 'PR_NOT_MERGED_OR_MERGE_SHA_UNAVAILABLE'
+                    else:
+                        target = refs_by_name.get(f"origin/{entry['base_branch']}")
+                        if not target:
+                            entry['reason'] = 'LIVE_TARGET_BRANCH_UNAVAILABLE'
+                        else:
+                            merge_code, _, _ = _git_optional(objects, 'cat-file', '-e',
+                                                              f"{entry['merge_sha']}^{{commit}}")
+                            source_code, _, _ = _git_optional(objects, 'cat-file', '-e', f'{commit}^{{commit}}')
+                            if merge_code or source_code:
+                                entry['reason'] = 'GIT_OBJECT_UNAVAILABLE'
+                            else:
+                                target_code, _, _ = _git_optional(objects, 'merge-base', '--is-ancestor',
+                                                                  entry['merge_sha'], target)
+                                if target_code != 0:
+                                    entry['pr_integration_relation'] = ('NOT_IN_TARGET' if target_code == 1
+                                                                        else 'UNKNOWN')
+                                    entry['git_integration_relation'] = ('NOT_IN_TARGET' if target_code == 1
+                                                                         else 'UNKNOWN_NEEDS_REVIEW')
+                                    entry['reason'] = ('MERGE_SHA_NOT_IN_LIVE_TARGET' if target_code == 1
+                                                       else 'TARGET_ANCESTRY_UNAVAILABLE')
+                                else:
+                                    entry['pr_integration_relation'] = 'VERIFIED_IN_MAINLINE'
+                                    source_code, _, _ = _git_optional(objects, 'merge-base', '--is-ancestor',
+                                                                      commit, entry['merge_sha'])
+                                    if source_code == 0:
+                                        entry.update(git_integration_relation='ANCESTOR_VERIFIED',
+                                                     reason='IMPLEMENTATION_COMMIT_IS_MERGE_ANCESTOR')
+                                    elif source_code == 1:
+                                        source_tree_code, source_tree, _ = _git_optional(
+                                            objects, 'rev-parse', '--verify', f'{commit}^{{tree}}')
+                                        merge_tree_code, merge_tree, _ = _git_optional(
+                                            objects, 'rev-parse', '--verify', f"{entry['merge_sha']}^{{tree}}")
+                                        if (source_tree_code == 0 and merge_tree_code == 0 and
+                                                source_tree.strip() == merge_tree.strip()):
+                                            entry.update(git_integration_relation='CONTENT_INTEGRATION_VERIFIED',
+                                                         reason='EXACT_TREE_MATCH_WITH_MERGE_COMMIT')
+                                        else:
+                                            entry['reason'] = 'SQUASH_OR_REWRITE_CONTENT_RELATION_UNPROVEN'
+                                    else:
+                                        entry['reason'] = 'IMPLEMENTATION_ANCESTRY_UNAVAILABLE'
+            candidates.append(entry)
+        if not candidates:
+            by_task[task_id] = {'status': 'NO_CANDIDATE_FOUND', 'implementation_commit': commit,
+                                'candidates': [], 'reason': 'LIVE_LOOKUP_RETURNED_NO_PULL_REQUESTS'}
+        elif len(candidates) > 1 or len(shared.get(commit, [])) > 1:
+            for item in candidates:
+                item['classification'] = 'AMBIGUOUS'
+                item['reason'] = 'MULTIPLE_CANDIDATE_PULL_REQUESTS_OR_TASKS_SHARE_IMPLEMENTATION_SHA'
+            by_task[task_id] = {'status': 'AMBIGUOUS', 'implementation_commit': commit,
+                                'candidates': candidates, 'shared_tasks': shared.get(commit, [])}
+            metrics['unknown_association_count'] += 1
+        elif len(candidates) == 1 and candidates[0]['classification'] == 'CANDIDATE_LINK_VERIFIED':
+            by_task[task_id] = {'status': 'CANDIDATE_LINK_VERIFIED', 'implementation_commit': commit,
+                                'candidates': candidates}
+        else:
+            by_task[task_id] = {'status': 'UNKNOWN_NEEDS_REVIEW', 'implementation_commit': commit,
+                                'candidates': candidates}
+            metrics['unknown_association_count'] += 1
+    metrics['candidate_pr_count'] = len({entry['number'] for item in by_task.values()
+                                         for entry in item.get('candidates', [])})
+    metrics['query_failure_count'] = len({commit for task_id, commit in eligible.items()
+                                          if lookup.get(commit, {}).get('status') != 'AVAILABLE'})
+    status = 'PARTIAL' if metrics['unknown_association_count'] or metrics['query_failure_count'] else 'AVAILABLE'
+    return {'status': status, 'tasks': by_task, 'metrics': metrics}
 
 
 @contextmanager
@@ -3168,15 +3391,45 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
                                  for reference in task.get('pull_requests') or ()
                                  if pull_request_data.get('repository') and
                                  reference['repository'].casefold() == pull_request_data['repository'].casefold()]
+            candidate_tasks = {task_id: task for task_id, task in snapshot['tasks'].items()
+                               if task.get('pull_requests') is None and
+                               isinstance(task.get('implementation_commit'), str) and
+                               SHA.fullmatch(task['implementation_commit'])}
+            candidate_commits = sorted({task['implementation_commit'] for task in candidate_tasks.values()})
+            if pull_request_data.get('status') == 'AVAILABLE':
+                candidate_lookup, candidate_request_count = _commit_pull_requests(
+                    pull_request_data.get('repository'), candidate_commits)
+            elif remote:
+                candidate_lookup = {commit: dict(status='UNKNOWN', pull_request_numbers=[],
+                                                  reason='LIVE_PR_QUERY_UNAVAILABLE_OR_NOT_REQUESTED')
+                                    for commit in candidate_commits}
+                candidate_request_count = 0
+            else:
+                candidate_lookup, candidate_request_count = {}, 0
             checkpoint = snapshot.get('checkpoint')
             checkpoint_pr_numbers = (set(int(value) for value in re.findall(
                 r'(?i)PR\s*#(\d+)', checkpoint.get('next_action', ''))) if checkpoint else set())
+            candidate_numbers = [number for item in candidate_lookup.values()
+                                 for number in item.get('pull_request_numbers', [])]
             histories = _pr_history(pull_request_data,
-                                    list(pr_numbers) + linked_pr_numbers + sorted(checkpoint_pr_numbers))
+                                    list(pr_numbers) + linked_pr_numbers + sorted(checkpoint_pr_numbers) +
+                                    candidate_numbers)
             handover_consistency = _handover_consistency(root, changed_handover, branches, comparison_refs,
                                                          pull_request_data['items'], objects=objects, histories=histories)
             task_pr_reconciliation = _task_pr_reconciliation(
                 snapshot, pull_request_data, histories, objects, live_refs)
+            with _candidate_pr_objects(root, objects, pull_request_data, histories,
+                                       [(number, task['implementation_commit'])
+                                        for number in candidate_numbers for task in candidate_tasks.values()
+                                        if task['implementation_commit'] in histories.get(number, {}).get('commit_shas', ())]) as candidate_objects:
+                task_pr_candidates = _task_pr_candidates(snapshot, pull_request_data, histories,
+                                                         candidate_lookup, candidate_objects, live_refs,
+                                                         requested=bool(remote))
+            task_pr_candidates['metrics']['commit_to_pr_http_response_count'] = candidate_request_count
+            task_pr_candidates['metrics']['pr_listing_query_command_count'] = pull_request_data.get(
+                'query_command_count', 0)
+            task_pr_candidates['metrics']['pr_commit_history_query_command_count'] = sum(
+                value.get('query_command_count', 0) for value in histories.values())
             test_integration = _test_integration_relationship(
                 snapshot, test_evidence, histories, task_pr_reconciliation, objects)
             with _checkpoint_pr_objects(root, objects, pull_request_data, histories, checkpoint, snapshot) as checkpoint_objects:
@@ -3305,6 +3558,7 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
                     task_verification=task_verification, unknown_tasks=unknown_tasks,
                     task_recovery=task_recovery,
                     task_pr_reconciliation=task_pr_reconciliation,
+                    task_pr_candidates=task_pr_candidates,
                     test_integration=test_integration,
                     checkpoint_consistency=checkpoint_consistency,
                     mainline_advancements=mainline_advancements,
@@ -3322,6 +3576,7 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
                                      other_device_results='UNKNOWN',
                                      pull_requests=pull_request_data['items'],
                                      pull_request_query=pull_request_data, pr_commit_history=histories, tracking_refs=remote_refs,
+                                     task_pr_candidate_metrics=task_pr_candidates.get('metrics', {}),
                                      local_fetch=local_fetch,
                                      branch_sync=[{key: item.get(key) for key in ('name', 'upstream', 'sync_state',
                                                                                  'ahead_of_cached_upstream', 'behind_cached_upstream',
