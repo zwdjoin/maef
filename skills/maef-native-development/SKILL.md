@@ -29,6 +29,7 @@ MAEF 提供通用工程协作能力；消费项目拥有自己的产品需求、
 | 委派子 Agent | [Agent 输入输出契约](references/agent-contract.md)；按角色读取对应 `.agents/roles` |
 | 新项目启动 | [项目启动与产品演化](references/project-bootstrap.md) |
 | 复盘真实协作问题 | [经验沉淀](references/learning.md)；只在存在真实工具缺口时考虑[维护规则](references/maintenance.md) |
+| 用户汇报 | [面向用户的沟通约定](references/communication.md) |
 
 若任务跨类型，先加载直接相关规则，遇到依赖或冲突再扩展；类型不确定时保守读取受影响的安全、授权和验收规则。
 

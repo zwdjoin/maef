@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "framework_version": "0.3.22",
+  "framework_version": "0.3.23",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
     "docs/contracts/CONTRACTS.md": "b13efa699f72bb7477a2693b066a436b34c6cb394035a8e21c3df2635e97cc56",
@@ -11,9 +11,9 @@
     "docs/contracts/PROJECT_REFERENCE_REVIEW_GAP.md": "900ce15b1b9552a84bde0d475f0af083963f55da316d7f169515913207490a42",
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "b64a966e4946a8e5c4cbe5a5e2b96ef8c57f07dac98c48b5d8578dc016c38fed",
-    "pyproject.toml": "15f4610989ee27dd70fbee69709ac342c8a061cd8f8bb9e40547eb1c6fc727c0",
+    "pyproject.toml": "e7c2dc4012c5c22be0560cda0abafbe7b23f0067ba971172130518e92b48a2bd",
     "scripts/verify_skill_sync.py": "63aac3abbc6016cc11933dacf14f3c1f61bafcd5a1453ee8628822a511938614",
-    "src/maef/__init__.py": "a576f4263aa83bc8f6bbc49a45b68e2b089a2c474acd5b51dbe74b56b15174a8",
+    "src/maef/__init__.py": "11d9506c2b1e6ff6137613f2ec018b652e850c3968f21ea8051d4e455513a8a3",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
     "src/maef/cli.py": "14d428fb4a54adfbf643059e200f039c4c745815610890880cd481c0a47c6729",
@@ -61,7 +61,7 @@
     "src/maef/tasks.py": "4b46beef9b207bc4c4e2f6a7896ee3935f61e4a96210af340a2b32bf7e2498f1"
   },
   "skill_files": {
-    "skills/maef-native-development/SKILL.md": "dc91fb3371b04a55ca7d6fea18652c60f719617fa41070c66fdba13d4cff78a7",
+    "skills/maef-native-development/SKILL.md": "9995cf769a25ae80d90e74823e4b9156a824b66d69dc677e8af60bcb697ad25b",
     "skills/maef-native-development/agents/openai.yaml": "08bde3d22ce84f7981cf336142c9ec55e66932bf351f803860fea2652f3bc145",
     "skills/maef-native-development/references/agent-contract.md": "f285697dc396006d555d845128ecb40e8230bd2054b7ad644982f9dce9238b49",
     "skills/maef-native-development/references/communication.md": "d68225d4ef25c6c2ae81502301c63778d46895628fdd6f8cdb6c68fbaa884ee3",
@@ -76,5 +76,5 @@
     "skills/maef-native-development/references/startup.md": "13bbf0aca6ca8733b3fe1ec307eba74b8b7f096cdec94219be3128df3ff64ed7",
     "skills/maef-native-development/references/task-routing.md": "95c34bb3fedd6ddd2f87a7a3488903893f6d05c5b099fb677923f4f7ad02d1a7"
   },
-  "review_note": "Remove duplicate task routing and recovery instructions; eliminate reference cycle; validate sync and package."
+  "review_note": "Restore the explicit on-demand communication reference after consolidating task routing; no policy change."
 }
