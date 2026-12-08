@@ -1,15 +1,16 @@
 """Small, dependency-free MAEF CLI. Explicit actions only; no unattended model calls."""
 from __future__ import annotations
+
 import argparse
 import json
-from pathlib import Path
 import shutil
 import subprocess
 import sys
-from . import __version__
+from pathlib import Path
+
+from . import __version__, context, feedback, knowledge, projects, tasks
 from .common import MAEFError, project_root
 from .storage import Store
-from . import projects, tasks, knowledge, feedback, context
 
 
 def make_parser():
@@ -83,12 +84,18 @@ def make_parser():
     v = ks.add_parser('capture'); v.add_argument('--project', required=True)
     v.add_argument('--category', required=True, choices=sorted(knowledge.CATEGORIES))
     v.add_argument('--source', required=True); v.add_argument('--source-ref', required=True)
+    v.add_argument('--topic-id'); v.add_argument('--title')
+    v.add_argument('--relation', action='append', default=[], metavar='TYPE=REFERENCE',
+                   help='关联 requirement/decision/issue/document/knowledge；可重复指定')
     inp = v.add_mutually_exclusive_group(required=True)
     inp.add_argument('--input'); inp.add_argument('--text')
-    for cmd in ('show','propose','approve','publish'):
+    v = ks.add_parser('topic'); v.add_argument('--project', required=True); v.add_argument('--topic-id', required=True)
+    for cmd in ('show','propose','approve','publish','reject'):
         v = ks.add_parser(cmd); v.add_argument('--project', required=True); v.add_argument('--id', required=True)
         if cmd == 'propose': v.add_argument('--target', required=True)
-        if cmd == 'approve': v.add_argument('--actor', required=True); v.add_argument('--evidence', required=True)
+        if cmd in ('approve','reject'): v.add_argument('--actor', required=True); v.add_argument('--evidence', required=True)
+    v = ks.add_parser('conflict'); v.add_argument('--project', required=True); v.add_argument('--id', required=True)
+    v.add_argument('--with-id', required=True); v.add_argument('--actor', required=True); v.add_argument('--evidence', required=True)
     v = ks.add_parser('reconcile'); v.add_argument('--project', required=True)
 
     task = sub.add_parser('task'); ts = task.add_subparsers(dest='cmd', required=True)
@@ -207,11 +214,22 @@ def execute(a):
         if a.area == 'knowledge':
             if a.cmd == 'capture':
                 body = Path(a.input).read_text(encoding='utf-8') if a.input else a.text
-                return knowledge.capture(store,root,body,category=a.category,source=a.source,source_ref=a.source_ref)
+                relations = []
+                for value in a.relation:
+                    kind, separator, reference = value.partition('=')
+                    if not separator:
+                        raise MAEFError('--relation 格式应为 TYPE=REFERENCE')
+                    relations.append({'type': kind, 'reference': reference})
+                return knowledge.capture(store,root,body,category=a.category,source=a.source,source_ref=a.source_ref,
+                                         topic_id=a.topic_id,title=a.title,relations=relations)
             if a.cmd == 'show': return knowledge.get(store,a.id)
+            if a.cmd == 'topic': return knowledge.list_topic(store,a.topic_id)
             if a.cmd == 'propose': return knowledge.propose(store,a.id,a.target)
             if a.cmd == 'approve': return knowledge.approve(store,root,a.id,a.actor,a.evidence)
             if a.cmd == 'publish': return knowledge.publish(store,root,a.id)
+            if a.cmd == 'reject': return knowledge.reject(store,a.id,a.actor,a.evidence)
+            if a.cmd == 'conflict':
+                return knowledge.mark_conflict(store,a.id,a.with_id,a.actor,a.evidence)
             if a.cmd == 'reconcile': return knowledge.reconcile(store,root)
         if a.area == 'session':
             return knowledge.capture(store,root,Path(a.input).read_text(encoding='utf-8'),

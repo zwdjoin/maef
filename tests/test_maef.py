@@ -1,21 +1,23 @@
 from __future__ import annotations
+
 import json
 import os
-from pathlib import Path
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
 import threading
 import time
 import unittest
-from unittest.mock import patch
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from unittest.mock import patch
 
+from maef import context, feedback, knowledge, projects, requirements, tasks
+from maef.cli import execute, make_parser
 from maef.common import MAEFError, under
 from maef.storage import Store
-from maef import projects, knowledge, tasks, feedback, context, requirements
-from maef.cli import make_parser
 
 
 class Base(unittest.TestCase):
@@ -319,7 +321,8 @@ class KnowledgeTests(Base):
         knowledge.approve(self.store,self.root,item['id'],'user','chat-confirmation-abc')
         knowledge.publish(self.store,self.root,item['id'])
         self.assertTrue((self.root/'docs/vision/VISION-001.md').is_file())
-        self.assertTrue(knowledge.reconcile(self.store,self.root)['ok'])
+        reconciled=knowledge.reconcile(self.store,self.root)
+        self.assertTrue(reconciled['ok'],reconciled['issues'])
         with self.assertRaises(MAEFError): knowledge.publish(self.store,self.root,item['id'])
 
     def test_changed_evidence_invalidates_approval(self):
@@ -339,6 +342,319 @@ class KnowledgeTests(Base):
         knowledge.capture(self.store,self.root,'hello',category='general',source='chatgpt',source_ref='turn-1')
         with self.assertRaises(MAEFError):
             knowledge.capture(self.store,self.root,'hello',category='general',source='chatgpt',source_ref='turn-1')
+
+    def test_concurrent_identical_capture_is_idempotently_rejected(self):
+        barrier=threading.Barrier(2)
+        def writer():
+            store=Store(self.root)
+            try:
+                barrier.wait(timeout=5)
+                return knowledge.capture(store,self.root,'same body',category='general',source='chatgpt',
+                                         source_ref='same-turn')
+            except MAEFError as exc:
+                return str(exc)
+            finally:
+                store.close()
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results=list(pool.map(lambda _:writer(),range(2)))
+        self.assertEqual(sum(isinstance(value,dict) for value in results),1)
+        self.assertEqual(sum(isinstance(value,str) and '重复知识已归档' in value for value in results),1)
+        self.assertEqual(self.store.con.execute('SELECT COUNT(*) FROM knowledge WHERE source_ref=?',
+                                                ('same-turn',)).fetchone()[0],1)
+
+    def test_topic_history_is_append_only_and_capture_metadata_is_durable(self):
+        first = knowledge.capture(self.store,self.root,'事实：第一版',category='decision',source='chatgpt',
+                                  source_ref='https://example.invalid/chat/1?x=a;b',
+                                  topic_id='auth-policy',title='认证;策略',
+                                  relations=[{'type':'issue','reference':'75'},
+                                             {'type':'document','reference':'docs/architecture/auth.md'}])
+        second = knowledge.capture(self.store,self.root,'推导：第二版',category='decision',source='chatgpt',
+                                   source_ref='https://example.invalid/chat/2',
+                                   topic_id='auth-policy',title='认证;策略')
+        self.assertEqual(len(knowledge.list_topic(self.store,'auth-policy')),2)
+        self.assertEqual({r['id'] for r in knowledge.list_topic(self.store,'auth-policy')},
+                         {first['id'],second['id']})
+        first_record=next(r for r in knowledge.list_topic(self.store,'auth-policy') if r['id']==first['id'])
+        self.assertEqual(first_record['relations'],[
+            {'type':'issue','reference':'75'},
+            {'type':'document','reference':'docs/architecture/auth.md'}])
+        self.assertEqual(knowledge.get(self.store,second['id'])['topic_id'],'auth-policy')
+        header = (self.root/first['path']).read_text(encoding='utf-8').splitlines()[0]
+        self.assertIn('source_ref=https://example.invalid/chat/1?x=a%3Bb',header)
+        self.assertIn('title=%E8%AE%A4%E8%AF%81%3B%E7%AD%96%E7%95%A5',header)
+        orphans=knowledge._capture_orphans(self.root,set())
+        orphan=next(r for r in orphans if r['id']==first['id'])
+        self.assertEqual(orphan['source_ref'],'https://example.invalid/chat/1?x=a;b')
+        self.assertEqual(orphan['relations'],first['relations'])
+
+    def test_published_topic_document_retains_portable_record_metadata(self):
+        item=knowledge.capture(self.store,self.root,'# 决策\n正文',category='decision',source='chatgpt',
+                               source_ref='https://example.invalid/session/42',topic_id='retry-policy',
+                               title='重试策略',relations=[{'type':'issue','reference':'75'}])
+        target='docs/decisions/retry-policy.md'
+        knowledge.propose(self.store,item['id'],target)
+        knowledge.approve(self.store,self.root,item['id'],'maintainer','https://example.invalid/approval/42')
+        approved_head=(self.root/item['path']).read_text(encoding='utf-8').splitlines()[0]
+        self.assertIn('state=APPROVED; actor=maintainer;',approved_head)
+        published=knowledge.publish(self.store,self.root,item['id'])
+        text=(self.root/target).read_text(encoding='utf-8')
+        self.assertIn('MAEF: '+item['id']+'; version=2; category=decision; capture_state=CAPTURED; state=PUBLISHED;',text)
+        self.assertIn('actor=maintainer; evidence=https://example.invalid/approval/42;',text)
+        self.assertIn('topic_id=retry-policy; title=%E9%87%8D%E8%AF%95%E7%AD%96%E7%95%A5;',text)
+        self.assertIn('source_ref=https://example.invalid/session/42;',text)
+        self.assertIn('relations=%5B%7B%22reference%22:%2275%22%2C%22type%22:%22issue%22%7D%5D',text)
+        self.assertEqual(published['state'],'PUBLISHED')
+        reconciled=knowledge.reconcile(self.store,self.root)
+        self.assertTrue(reconciled['ok'],reconciled['issues'])
+
+    def test_topic_capture_requires_both_valid_id_and_title(self):
+        with self.assertRaisesRegex(MAEFError,'必须同时提供'):
+            knowledge.capture(self.store,self.root,'body',category='general',source='codex',
+                              source_ref='run-1',topic_id='design')
+        with self.assertRaisesRegex(MAEFError,'topic_id'):
+            knowledge.capture(self.store,self.root,'body',category='general',source='codex',
+                              source_ref='run-2',topic_id='../escape',title='Design')
+
+    def test_relations_are_explicit_validated_and_can_link_prior_knowledge(self):
+        prior=knowledge.capture(self.store,self.root,'旧方案',category='decision',source='chatgpt',
+                                source_ref='chat-1',topic_id='cache-policy',title='缓存策略')
+        revised=knowledge.capture(self.store,self.root,'重新提出的方案',category='decision',source='chatgpt',
+                                  source_ref='chat-2',topic_id='cache-policy',title='缓存策略',
+                                  relations=[{'type':'knowledge','reference':prior['id']}])
+        self.assertEqual(knowledge.get(self.store,revised['id'])['relations'],
+                         [{'type':'knowledge','reference':prior['id']}])
+        for invalid in ([{'type': [], 'reference': 'x'}],
+                        [{'type': 'issue', 'reference': '75', 'approved': True}],
+                        [{'type': 'task', 'reference': 'T-1'}],
+                        [{'type': 'issue', 'reference': '75'}, {'type': 'issue', 'reference': '75'}]):
+            with self.subTest(invalid=invalid), self.assertRaises(MAEFError):
+                knowledge.capture(self.store,self.root,'invalid relation',category='decision',source='chatgpt',
+                                  source_ref='invalid-'+str(invalid),relations=invalid)
+
+    def test_cli_capture_contract_is_explicit_and_topic_can_be_queried(self):
+        parsed=make_parser().parse_args([
+            'knowledge','capture','--project',str(self.root), '--category','decision','--source','chatgpt',
+            '--source-ref','UNKNOWN','--topic-id','roadmap','--title','Roadmap',
+            '--relation','issue=75','--text','body'])
+        self.assertEqual(parsed.cmd,'capture')
+        self.assertEqual(parsed.source_ref,'UNKNOWN')
+        self.assertEqual(parsed.topic_id,'roadmap')
+        captured=execute(parsed)
+        self.assertEqual(captured['state'],'UNKNOWN')
+        self.assertEqual(captured['relations'],[{'type':'issue','reference':'75'}])
+        queried=make_parser().parse_args(['knowledge','topic','--project',str(self.root),'--topic-id','roadmap'])
+        self.assertEqual(queried.cmd,'topic')
+        self.assertEqual(execute(queried)[0]['source_ref'],'UNKNOWN')
+        missing_title=make_parser().parse_args(['knowledge','capture','--project','.', '--category','decision',
+                                                '--source','chatgpt','--source-ref','chat-1',
+                                                '--topic-id','roadmap','--text','body'])
+        with self.assertRaisesRegex(MAEFError,'必须同时提供'):
+            knowledge.capture(self.store,self.root,missing_title.text,category=missing_title.category,
+                              source=missing_title.source,source_ref=missing_title.source_ref,
+                              topic_id=missing_title.topic_id,title=missing_title.title)
+
+    def test_skill_workflow_requires_explicit_capture_and_separates_remote_sync(self):
+        skill=Path(__file__).resolve().parents[1]/'skills/maef-native-development/references/knowledge-capture.md'
+        text=skill.read_text(encoding='utf-8')
+        self.assertIn('普通对话不自动持久化',text)
+        self.assertIn('本地捕获',text)
+        self.assertIn('GitHub 不可用',text)
+        self.assertIn('Draft PR 只是待评审变更',text)
+
+    def test_unknown_source_is_retained_but_cannot_be_proposed(self):
+        item = knowledge.capture(self.store,self.root,'原始内容',category='research',source='chatgpt',
+                                 source_ref='UNKNOWN',topic_id='unknown-origin',title='未定位来源')
+        self.assertEqual(item['state'],'UNKNOWN')
+        self.assertEqual(knowledge.get(self.store,item['id'])['source_ref'],'UNKNOWN')
+        with self.assertRaisesRegex(MAEFError,'只有 CAPTURED'):
+            knowledge.propose(self.store,item['id'],'docs/research/unknown.md')
+
+    def test_rejection_is_audited_and_cannot_be_approved_or_published(self):
+        item=knowledge.capture(self.store,self.root,'候选方案',category='decision',source='chatgpt',
+                               source_ref='conversation-1',topic_id='retention',title='保留策略')
+        knowledge.propose(self.store,item['id'],'docs/decisions/retention.md')
+        rejected=knowledge.reject(self.store,item['id'],'maintainer','https://example.invalid/veto')
+        self.assertEqual(rejected['state'],'REJECTED')
+        event=self.store.con.execute('SELECT payload FROM events WHERE entity_id=? AND event_type=?',
+                                     (item['id'],'knowledge.rejected')).fetchone()
+        self.assertIn('https://example.invalid/veto',event['payload'])
+        with self.assertRaises(MAEFError):
+            knowledge.approve(self.store,self.root,item['id'],'maintainer','later')
+        with self.assertRaises(MAEFError):
+            knowledge.publish(self.store,self.root,item['id'])
+        header=(self.root/item['path']).read_text(encoding='utf-8').splitlines()[0]
+        match=knowledge._CAPTURE_HEADER.fullmatch(header)
+        self.assertEqual(match.group('capture_state'),'CAPTURED')
+        self.assertEqual(match.group('state'),'REJECTED')
+        self.assertEqual(knowledge.unquote(match.group('evidence')),'https://example.invalid/veto')
+        self.assertEqual(knowledge._portable_snapshot(self.store,self.root,
+                                                      knowledge.get(self.store,item['id']))[0],'REJECTED')
+
+    def test_conflict_marks_both_unapproved_topic_records_without_losing_sources(self):
+        left=knowledge.capture(self.store,self.root,'方案 A',category='decision',source='chatgpt',
+                               source_ref='conversation-a',topic_id='cache-policy',title='缓存策略')
+        right=knowledge.capture(self.store,self.root,'方案 B',category='decision',source='codex',
+                                source_ref='review-b',topic_id='cache-policy',title='缓存策略')
+        result=knowledge.mark_conflict(self.store,left['id'],right['id'],'reviewer','两份提案互斥')
+        self.assertEqual(result['state'],'CONFLICT')
+        self.assertEqual([r['state'] for r in knowledge.list_topic(self.store,'cache-policy')],
+                         ['CONFLICT','CONFLICT'])
+        self.assertEqual({r['source_ref'] for r in knowledge.list_topic(self.store,'cache-policy')},
+                         {'conversation-a','review-b'})
+        left_head=(self.root/knowledge.get(self.store,left['id'])['rel_path']).read_text().splitlines()[0]
+        right_head=(self.root/knowledge.get(self.store,right['id'])['rel_path']).read_text().splitlines()[0]
+        self.assertIn('state=CONFLICT;',left_head)
+        self.assertIn('state=CONFLICT;',right_head)
+        self.assertIn('related_ids=%5B%22'+right['id']+'%22%5D',left_head)
+        self.assertIn('related_ids=%5B%22'+left['id']+'%22%5D',right_head)
+        with self.assertRaises(MAEFError):
+            knowledge.approve(self.store,self.root,left['id'],'reviewer','resolve')
+        with self.assertRaises(MAEFError):
+            knowledge.mark_conflict(self.store,left['id'],right['id'],'reviewer','repeat')
+
+    def test_legacy_knowledge_rows_survive_additive_topic_migration(self):
+        path=Path(self.tmp.name)/'legacy-product'
+        path.mkdir()
+        (path/'.maef/runtime').mkdir(parents=True)
+        (path/'.maef/project.json').write_text('{}',encoding='utf-8')
+        db=path/'.maef/runtime/state.sqlite3'
+        con=sqlite3.connect(db)
+        con.execute('CREATE TABLE knowledge (id TEXT PRIMARY KEY, category TEXT NOT NULL, source TEXT NOT NULL, '
+                    'source_ref TEXT NOT NULL, sha256 TEXT NOT NULL, rel_path TEXT NOT NULL, state TEXT NOT NULL, '
+                    'proposed_target TEXT, created TEXT NOT NULL)')
+        con.execute('INSERT INTO knowledge VALUES(?,?,?,?,?,?,?,?,?)',
+                    ('KNOW-0123456789AB','research','codex','legacy-ref','abc','knowledge/inbox/KNOW-0123456789AB.md',
+                     'CAPTURED',None,'2026-12-01T00:00:00+00:00'))
+        con.commit(); con.close()
+        migrated=Store(path)
+        self.addCleanup(migrated.close)
+        row=migrated.con.execute('SELECT * FROM knowledge WHERE id=?',('KNOW-0123456789AB',)).fetchone()
+        self.assertEqual(row['source_ref'],'legacy-ref')
+        self.assertIsNone(row['topic_id'])
+        self.assertIsNone(row['title'])
+        self.assertIsNone(row['relations_json'])
+
+    def test_legacy_capture_header_remains_readable(self):
+        ident='KNOW-ABCDEF123456'
+        directory=self.root/'knowledge/inbox'
+        directory.mkdir(parents=True,exist_ok=True)
+        (directory/f'{ident}.md').write_text(
+            f'<!-- MAEF: {ident}; category=research; source=codex; captured=2026-12-01T00:00:00+00:00 -->\n\nold body\n',
+            encoding='utf-8')
+        orphan=knowledge._capture_orphans(self.root,set())[0]
+        self.assertEqual(orphan['id'],ident)
+        self.assertEqual(orphan['source'],'codex')
+        self.assertNotIn('source_ref',orphan)
+
+    def test_reconcile_reports_portable_state_mismatch_without_changing_either_record(self):
+        item=knowledge.capture(self.store,self.root,'body',category='decision',source='chatgpt',
+                               source_ref='state-mismatch',topic_id='state-mismatch',title='状态差异')
+        path=self.root/item['path']
+        original=path.read_text(encoding='utf-8')
+        tampered=original.replace(' state=CAPTURED;', ' state=PROPOSED;', 1)
+        path.write_text(tampered,encoding='utf-8')
+        report=knowledge.reconcile(self.store,self.root)
+        self.assertFalse(report['ok'])
+        self.assertTrue(any('可移植知识快照与本地状态/来源/依据/关联不一致' in issue
+                            for issue in report['issues']))
+        self.assertEqual(knowledge.get(self.store,item['id'])['state'],'CAPTURED')
+        self.assertEqual(path.read_text(encoding='utf-8'),tampered)
+        with self.assertRaisesRegex(MAEFError,'可移植知识快照'):
+            knowledge.propose(self.store,item['id'],'docs/decisions/state-mismatch.md')
+        self.assertEqual(knowledge.get(self.store,item['id'])['state'],'CAPTURED')
+
+    def test_reconcile_checks_approval_evidence_and_target_before_publish_recovery(self):
+        for index, (old, new) in enumerate((
+                ('evidence=confirmed;', 'evidence=falsified;'),
+                ('target=docs/decisions/approval-1.md;', 'target=docs/decisions/other.md;'))):
+            item=knowledge.capture(self.store,self.root,'approval body '+str(index),category='decision',
+                                   source='chatgpt',source_ref='approval-'+str(index),
+                                   topic_id='approval-'+str(index),title='审批核对')
+            target=f'docs/decisions/approval-{index}.md'
+            knowledge.propose(self.store,item['id'],target)
+            knowledge.approve(self.store,self.root,item['id'],'maintainer','confirmed')
+            path=self.root/item['path']
+            original=path.read_text(encoding='utf-8')
+            self.assertIn(old,original)
+            path.write_text(original.replace(old,new,1),encoding='utf-8')
+            report=knowledge.reconcile(self.store,self.root)
+            self.assertFalse(report['ok'])
+            self.assertTrue(any('可移植知识快照无法核对' in issue for issue in report['issues']))
+            self.assertEqual(knowledge.get(self.store,item['id'])['state'],'APPROVED')
+            self.assertFalse((self.root/target).exists())
+
+    def test_reconcile_detects_changed_rejection_and_conflict_bodies(self):
+        rejected=knowledge.capture(self.store,self.root,'rejected original',category='decision',source='chatgpt',
+                                   source_ref='rejected-body',topic_id='rejected-body',title='已否决')
+        knowledge.propose(self.store,rejected['id'],'docs/decisions/rejected-body.md')
+        knowledge.reject(self.store,rejected['id'],'maintainer','veto-evidence')
+        rejected_path=self.root/rejected['path']
+        rejected_path.write_text(rejected_path.read_text().replace('rejected original','changed rejected body'),
+                                 encoding='utf-8')
+        report=knowledge.reconcile(self.store,self.root)
+        self.assertFalse(report['ok'])
+        self.assertTrue(any('正文 SHA256 与记录不一致' in issue for issue in report['issues']))
+        self.assertEqual(knowledge.get(self.store,rejected['id'])['state'],'REJECTED')
+
+        left=knowledge.capture(self.store,self.root,'conflict left',category='decision',source='chatgpt',
+                               source_ref='conflict-left-body',topic_id='conflict-body',title='冲突')
+        right=knowledge.capture(self.store,self.root,'conflict right',category='decision',source='codex',
+                                source_ref='conflict-right-body',topic_id='conflict-body',title='冲突')
+        knowledge.mark_conflict(self.store,left['id'],right['id'],'reviewer','conflict-evidence')
+        left_path=self.root/left['path']
+        original_left=left_path.read_text(encoding='utf-8')
+        tampered_relations=original_left.replace('related_ids=%5B%22'+right['id']+'%22%5D',
+                                                  'related_ids=%5B%5D',1)
+        left_path.write_text(tampered_relations,encoding='utf-8')
+        report=knowledge.reconcile(self.store,self.root)
+        self.assertFalse(report['ok'])
+        self.assertTrue(any('可移植知识快照与本地状态/来源/依据/关联不一致' in issue
+                            for issue in report['issues']))
+        left_path.write_text(original_left.replace('conflict left','changed conflict left'),encoding='utf-8')
+        report=knowledge.reconcile(self.store,self.root)
+        self.assertFalse(report['ok'])
+        self.assertTrue(any('正文 SHA256 与记录不一致' in issue for issue in report['issues']))
+        self.assertEqual(knowledge.get(self.store,left['id'])['state'],'CONFLICT')
+
+    def test_reconcile_reports_malformed_portable_json_without_crashing(self):
+        item=knowledge.capture(self.store,self.root,'body',category='decision',source='chatgpt',
+                               source_ref='malformed-relations',topic_id='malformed-relations',title='关系元数据')
+        path=self.root/item['path']
+        original=path.read_text(encoding='utf-8')
+        self.assertIn('relations=%5B%5D;', original)
+        path.write_text(original.replace('relations=%5B%5D;', 'relations=%5Bbroken;', 1),
+                        encoding='utf-8')
+        report=knowledge.reconcile(self.store,self.root)
+        self.assertFalse(report['ok'])
+        self.assertTrue(any('捕获文件关系元数据无效' in issue for issue in report['issues']))
+        self.assertEqual(knowledge.get(self.store,item['id'])['state'],'CAPTURED')
+        with self.assertRaisesRegex(MAEFError,'捕获文件关系元数据无效'):
+            knowledge.propose(self.store,item['id'],'docs/decisions/malformed-relations.md')
+
+    def test_reconcile_reports_malformed_decision_event_without_crashing(self):
+        item=knowledge.capture(self.store,self.root,'body',category='decision',source='chatgpt',
+                               source_ref='malformed-decision',topic_id='malformed-decision',title='事件元数据')
+        knowledge.propose(self.store,item['id'],'docs/decisions/malformed-decision.md')
+        knowledge.reject(self.store,item['id'],'maintainer','valid evidence')
+        self.store.con.execute("UPDATE events SET payload='{' WHERE entity_id=? AND event_type='knowledge.rejected'",
+                               (item['id'],))
+        report=knowledge.reconcile(self.store,self.root)
+        self.assertFalse(report['ok'])
+        self.assertTrue(any('知识否决事件 JSON 无效' in issue for issue in report['issues']))
+        self.assertEqual(knowledge.get(self.store,item['id'])['state'],'REJECTED')
+
+    def test_reconcile_reports_malformed_decision_event_shape_without_crashing(self):
+        item=knowledge.capture(self.store,self.root,'body',category='decision',source='chatgpt',
+                               source_ref='malformed-decision-shape',topic_id='malformed-decision-shape',
+                               title='事件结构')
+        knowledge.propose(self.store,item['id'],'docs/decisions/malformed-decision-shape.md')
+        knowledge.reject(self.store,item['id'],'maintainer','valid evidence')
+        self.store.con.execute("UPDATE events SET payload='[]' WHERE entity_id=? AND event_type='knowledge.rejected'",
+                               (item['id'],))
+        report=knowledge.reconcile(self.store,self.root)
+        self.assertFalse(report['ok'])
+        self.assertTrue(any('知识否决事件结构无效' in issue for issue in report['issues']))
+        self.assertEqual(knowledge.get(self.store,item['id'])['state'],'REJECTED')
 
     def test_capture_transaction_failure_is_reported_and_retry_stops_before_duplicate(self):
         original = Store.event
@@ -362,8 +678,8 @@ class KnowledgeTests(Base):
         second = knowledge.reconcile(self.store,self.root)
         self.assertEqual(first,second)
         self.assertFalse(first['ok'])
-        self.assertIn('source_ref 未持久化',first['issues'][0])
-        with self.assertRaisesRegex(MAEFError,'source_ref 未保存在文件中'):
+        self.assertIn('来源引用已保存在文件头',first['issues'][0])
+        with self.assertRaisesRegex(MAEFError,'未登记知识文件'):
             knowledge.capture(self.store,self.root,'capture body',category='research',
                               source='codex',source_ref='capture-failure')
         self.assertEqual(len(list((self.root/'knowledge/inbox').glob('KNOW-*.md'))),1)
@@ -477,10 +793,10 @@ class KnowledgeTests(Base):
             knowledge.publish(self.store,self.root,item['id'])
         self.assertIn('guessed',target.read_text())
 
-    def test_knowledge_storage_schema_is_unchanged(self):
+    def test_knowledge_storage_schema_has_additive_topic_fields(self):
         columns = [row['name'] for row in self.store.con.execute('PRAGMA table_info(knowledge)')]
         self.assertEqual(columns,['id','category','source','source_ref','sha256','rel_path',
-                                  'state','proposed_target','created'])
+                                  'state','proposed_target','created','topic_id','title','relations_json'])
 
     def test_symlink_escape_rejected(self):
         external = Path(self.tmp.name) / 'outside'

@@ -6,7 +6,7 @@
 - 交接恢复：`maef project handover --create/--recover`保存/读取获授权交接，不自动批准任务；部署中断按现有recover/clean契约处理，先核对外部状态，不盲目重放。
 - 范围检查：`maef project scope-audit --path ... --base ... --head ... --task-id TASK-001`读取base中的任务定义，核对实际提交路径。PASS只表示路径匹配；base可信性、任务批准及业务验收另行核实，不能伪造approved字段让检查通过。
 - 参考契约：`maef contract validate --path ... --schema-version 1.1`为显式只读校验；需要contracts可选依赖，缺依赖应明确失败，不临时放宽断言。
-- 知识与上下文：产品知识仍由项目自有文档/Skill维护；发现与加载由Skill引导Agent按需完成。`context build`当前只读取固定入口和可选任务需求路径，不是通用仓库爬虫或语义检索器。`project init`按需创建MAEF记录及捕获/会话目录，不扫描、导入或重组产品知识。已有session archive、knowledge capture/propose/approve/publish/reconcile保留原行为：capture需显式来源输入，不等于自动发现、正式需求或发布；记录、提案、批准与发布不混同，不能凭本Skill创造审批来源。
+- 知识与上下文：产品知识仍由项目自有文档/Skill维护；发现与加载由Skill引导Agent按需完成。`context build`当前只读取固定入口和可选任务需求路径，不是通用仓库爬虫或语义检索器。`project init`按需创建MAEF记录及捕获/会话目录，不扫描、导入或重组产品知识。`knowledge capture` 只在用户明确要求保存时调用，支持 `--topic-id/--title`、来源引用、正文摘要和显式 `--relation TYPE=REFERENCE`；`knowledge topic` 查看同主题保留的全部捕获；`knowledge reject/conflict` 显式记录否决/冲突，不删除原文。当前生命周期快照和否决/冲突依据随同一捕获文件记录，正文哈希保持不变；本地 SQLite 仍保存事件日志。捕获写到当前项目工作树及本地 SQLite，**不自动提交或同步 GitHub**。来源为 `UNKNOWN` 的记录只能查看，不可提案/批准。记录、提案、批准、发布、推送和产品验收互不等同；详见[知识记录与显式捕获](knowledge-capture.md)及仓库契约 `docs/contracts/KNOWLEDGE_RECORD.md`。
 - 任务状态与反馈：已有task/revision/lease/fencing原语、events、feedback等CLI仍保留。已过期的`LEASED`、`RUNNING`或`VERIFYING`任务可显式执行`maef task recover --project ROOT --id ID --reason REASON`；该操作在事务中递增fencing token并将任务置为`BLOCKED`。随后需按当前revision显式转回`READY`、重新领取并使用新token；恢复不代表任务自动重跑、证据通过或产品验收。并发恢复仅允许一个调用成功，旧token继续被拒。它不认证Agent身份，也不提供自动调度。任务/状态工具不表示完整scheduler/runner/Bridge或可信无人值守闭环已接入。原生工作流不自动创建或迁移真实数据库；确需使用这些机制时遵循项目授权和已有接口。
 
 源码与精确版本以本次MAEF交付为准。Skill同目录sync.json绑定框架版本、维护文件与技能文件摘要，只证明同步快照，不认证身份或证明语义正确。CI发现漂移后应审查相关说明、测试和边界，再显式刷新记录；不得在CI中自动刷新来掩盖变化。
