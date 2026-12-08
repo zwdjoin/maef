@@ -1,12 +1,11 @@
-## 当前状态（2026-12-07：PR #96 已集成，Issue #94 消费恢复场景通过）
+## 当前状态（2026-12-08：PR #98 已集成，Issue #95 候选关联验证完成）
 <!-- maef:current -->
 
-- PR [#96](https://github.com/zwdjoin/maef/pull/96) 已使用 Merge Commit 合入。合并提交 `e89ca1ab957ca6d97bc9641628c4d05082920d66` 的父提交为 base `b279b1fb4ae11f17ce8cfedbd6c91c37c22cb986` 和 PR Head `81fd8545b40fe7afe5fd9e123f8615c577a8996f`；PR Head 已验证为 main 祖先。合并后 main Python CI 与 Docs CI（run #337）均通过。
-- 主线交付版本为 MAEF 0.3.13：pyproject、运行时包和 Skill manifest 版本一致；57 个 runtime 文件摘要一致，`verify_skill_sync.py` 通过。没有创建 Tag 或 Release。 PR #97 是这批合并后的状态归档 PR；按 MAEF 每个含文件变更 PR 的补丁版本规则，它只将元数据同步到 0.3.14，不改运行逻辑。PR #96 的恢复功能交付版本仍为 0.3.13；该版本差异不代表新增产品功能或发布。
-- 独立 Agent 技术评审结论通过并绑定 PR 最终 Head `81fd8545...`；GitHub 正式 Review submissions 列表为空，因此未把 Agent 技术评审表述为账户审批。经典分支保护接口对当前连接返回 403；GitHub Merge API 在未绕过规则的情况下接受了合并。
-- 使用 MAEF 0.3.13 对 IMU Analyzer PR #45 场景执行只读恢复：发现 HANDOVER 当前入口对 PR #45 的 OPEN/等待合并描述过期，并发现 Progress revision 87 checkpoint 落后；PR #45 已 MERGED，Final Head `a6e298811882a48d547c0c7f8d59b4a3dbc7b912`、Merge Commit/main `dd8483d0f2926d8de47dcf49c8ce3395a8c74648` 及主线集成关系被识别。C4 仍为 `IN_PROGRESS`，正式验收仍为 `UNKNOWN_NOT_INFERRED`，没有执行真实 TBOX 操作。
-- IMU 仓库只读复验前后 HEAD、main 分支、refs、工作区均不变；HANDOVER SHA-256 `41cbc5342c82af890028ad5965bb641d4b3d027992748bf3bd43d96b1ca6530e` 和 Progress SHA-256 `b80ba6a77f283111ec3186b044acf484692603b13f6cc88d9bb23edcbba8c92c` 不变。MAEF Progress v1 revision 11 也未修改；其既有历史对象问题保持原样。
-- Issue #94 已关闭（实现、集成及指定消费恢复场景验证完成）；#48 保持 OPEN / VERIFYING；#95 保持 OPEN / PROPOSED，未实施。下一步只在获得 #95 实施授权后开展候选 PR 发现能力。
+- PR [#98](https://github.com/zwdjoin/maef/pull/98) 以 Merge Commit 合入：PR head `5dcadcdfd65eff967dea69fdbaec7d720b39d645`，merge/main `2a91e0b2bcbcaec904f2f83bd87b2900dc1c954d`；双父提交、原始 PR head 主线祖先检查通过。PR 7 项必需 CI 和合并后 Python CI、Docs CI 均通过。功能交付版本为 0.3.15；本次文档归档按仓库版本规则仅递增元数据到 0.3.16，不改变运行逻辑。无 Tag/Release。
+- 独立 Agent 技术评审对最终 head 无阻断；GitHub 正式 Review submissions 为空，二者未混称。PR 在不绕过门禁的情况下以 Merge Commit 成功。
+- 使用合并后 MAEF 0.3.15 只读复验 IMU PR #45：发现 C4 的精确提交成员关系、候选关联、PR MERGED、最终 head `a6e298811882a48d547c0c7f8d59b4a3dbc7b912`、merge/main `dd8483d0f2926d8de47dcf49c8ce3395a8c74648` 和 PR 主线集成。squash 中间提交内容关系保持 `UNKNOWN_NEEDS_REVIEW`。恢复返回 `NEEDS_REVALIDATION` / exit 1，指出 HANDOVER 当前摘要和 revision 87 checkpoint 过期；C4 仍 `IN_PROGRESS`，正式验收 `UNKNOWN_NOT_INFERRED`。
+- 只读性通过：IMU HEAD `dd8483d0f2926d8de47dcf49c8ce3395a8c74648`、main、refs、干净工作区及 Progress/HANDOVER SHA-256（分别 `b80ba6a77f283111ec3186b044acf484692603b13f6cc88d9bb23edcbba8c92c`、`41cbc5342c82af890028ad5965bb641d4b3d027992748bf3bd43d96b1ca6530e`）运行前后不变。未修改 IMU 文件或执行 TBOX 操作。
+- Issue #95 已记录集成及复验结果并关闭；#48 仍 OPEN / VERIFYING。完整记录：`docs/reports/issue-95-integration/report.md`。不启动其他 Issue；后续由消费项目维护者完成 TBOX 验收和记录修订。
 
 ## 历史状态
 
