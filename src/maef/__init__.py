@@ -1,2 +1,2 @@
 """MAEF (Multi-Agent Engineering Framework) bootstrap core."""
-__version__ = "0.3.18"
+__version__ = "0.3.19"

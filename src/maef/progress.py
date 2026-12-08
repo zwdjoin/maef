@@ -1947,11 +1947,22 @@ def _mainline_history(root, head, refs, limit=12):
 
 
 _RECORD_PATHS = ('HANDOVER.md', '.maef/HANDOVER.md', 'PROJECT_STATUS.md', '.maef/STATUS.md')
+_HISTORICAL_HEADING = re.compile(
+    r'(?:^|[\s:：（(])(?:历史(?:快照|章节|状态|交接|记录)?|histor(?:ical|y)\b|archiv(?:e|ed)\b)', re.IGNORECASE)
 _CURRENT_HEADING = re.compile(
-    r'当前(?:交接摘要|状态摘要|真实状态|状态|工作|任务|批次|恢复入口)|'
+    r'当前(?:交接摘要|状态摘要|真实状态|状态|工作|任务|批次|恢复入口|阶段检查点)|'
     r'\bcurrent (?:handover|status|work|task|batch)(?: summary)?\b|'
+    r'\bcurrent (?:phase|stage) checkpoint\b|'
     r'实施中|进行中|\bin progress\b', re.I)
 _DATE = re.compile(r'20\d{2}-\d{2}-\d{2}')
+
+
+def _historical_heading(title):
+    return bool(_HISTORICAL_HEADING.search(title))
+
+
+def _current_heading(title):
+    return bool(_CURRENT_HEADING.search(title) and not _historical_heading(title))
 
 
 def _record(relative, content, *, commit=None, modified_at=None):
@@ -1965,10 +1976,11 @@ def _record(relative, content, *, commit=None, modified_at=None):
         explicit = bool(re.match(r'<!--\s*maef:current\s*-->', body))
         sections.append(dict(section=title, section_date=date.group() if date else None,
                              excerpt=content[heading.start():end].strip()[:2400], line=content.count('\n', 0, heading.start()) + 1,
-                             explicit=explicit, top_summary=index <= 1 and bool(_CURRENT_HEADING.search(title))))
+                             explicit=explicit, historical=_historical_heading(title),
+                             top_summary=index <= 1 and _current_heading(title)))
     explicit = [section for section in sections if section['explicit']]
     top = [section for section in sections if section['top_summary']]
-    dated = [section for section in sections if section['section_date']]
+    dated = [section for section in sections if section['section_date'] and not section['historical']]
     newest = [section for section in dated if section['section_date'] == max(item['section_date'] for item in dated)]
     # A leading current summary supersedes a leftover marker in an older
     # section. Otherwise, an explicit marker remains the strongest signal.
@@ -1982,7 +1994,7 @@ def _record(relative, content, *, commit=None, modified_at=None):
     if selected:
         record.update({key: selected[key] for key in ('section', 'section_date', 'line')})
         record['excerpt'] = selected['excerpt']
-        if selected['explicit'] or _CURRENT_HEADING.search(selected['section']):
+        if selected['explicit'] or _current_heading(selected['section']):
             selected_index = sections.index(selected)
             selected_depth = len(headings[selected_index].group().split(' ', 1)[0])
             selected_end = len(content)
@@ -2097,7 +2109,8 @@ def _historical_pr_conflicts(records, active_records, prs):
 
 
 _ACTIVE_SUMMARY = re.compile(
-    r'当前(?:状态|工作|任务|批次|交接|恢复入口)|\bcurrent (?:status|work|task|batch|handover)\b|实施中|进行中|'
+    r'当前(?:状态|工作|任务|批次|交接|恢复入口|阶段检查点)|'
+    r'\bcurrent (?:status|work|task|batch|handover|(?:phase|stage) checkpoint)\b|实施中|进行中|'
     r'待(?:评审|审查|合并|CI)|\b(?:in progress|under review|pending merge)\b', re.I)
 
 
@@ -2114,7 +2127,8 @@ def _active_summary_pr_status(active_records, prs, mainline_commits, *, objects,
         if not record or not record.get('excerpt'):
             continue
         excerpt = record['excerpt']
-        active_title = bool(_ACTIVE_SUMMARY.search(record.get('section') or ''))
+        active_title = bool(_ACTIVE_SUMMARY.search(record.get('section') or '') and
+                            not _historical_heading(record.get('section') or ''))
         if active_title and not re.search(r'(?i)PR\s*#\d+', excerpt):
             for offset, line in enumerate(excerpt.splitlines()):
                 recorded_state = _recorded_pr_state(line)
