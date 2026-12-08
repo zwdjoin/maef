@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "framework_version": "0.3.16",
+  "framework_version": "0.3.17",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
     "docs/contracts/CONTRACTS.md": "b13efa699f72bb7477a2693b066a436b34c6cb394035a8e21c3df2635e97cc56",
@@ -11,9 +11,9 @@
     "docs/contracts/PROJECT_REFERENCE_REVIEW_GAP.md": "900ce15b1b9552a84bde0d475f0af083963f55da316d7f169515913207490a42",
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "b64a966e4946a8e5c4cbe5a5e2b96ef8c57f07dac98c48b5d8578dc016c38fed",
-    "pyproject.toml": "283a1fafbf2c535365241b197e2ca195d7df0c7c934d4691c645ffff0a4dc000",
+    "pyproject.toml": "9745691ce2024f678d667caf6b8f6f0bac6c5e51683bff1a7e1a013a927f2825",
     "scripts/verify_skill_sync.py": "63aac3abbc6016cc11933dacf14f3c1f61bafcd5a1453ee8628822a511938614",
-    "src/maef/__init__.py": "4352ee43eaec8a65f6ca685ae7b1ccf7db082bf90a466e9515320286a3a1117a",
+    "src/maef/__init__.py": "441af0ab04eaec0443236b074a3e8e3ba6ccd787bf3a43465c6aeaadc0e1173c",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
     "src/maef/cli.py": "14d428fb4a54adfbf643059e200f039c4c745815610890880cd481c0a47c6729",
@@ -52,7 +52,7 @@
     "src/maef/deployment_templates/maef-coordinator.toml": "cb4215d7c10b96e772552cef8cbf2941854bba35c511cae4affffa14c00d410d",
     "src/maef/feedback.py": "00803ff98418773bd618aad21c90c00de5a33c059f4d8c6678c9d28d342e9e57",
     "src/maef/knowledge.py": "9b13f464042578b752c4c2a1e426f5e2e9f0610845709aa9bf4abacbb3b05969",
-    "src/maef/progress.py": "a15cf36273674894473c016f57e6aaba6467fe43acf67221d22fd9f3987dffc6",
+    "src/maef/progress.py": "1aff7f21998fb48c571fc51e61a7c87fc2d0e0c07d1aa1b1050b55150ab64314",
     "src/maef/projects.py": "ebf7f02c72c3bdf322f57d0605e2984e73769e194f8c16b543205243de879cbc",
     "src/maef/reference_review.py": "4138f48a2197125db0390e93acde7abd318ccea714b8286d46e67cb96d8b5288",
     "src/maef/requirements.py": "4f959d38f21f3376abd523acae8ba11b84ae098a46c49f733d313e240b38c5e6",
@@ -76,5 +76,5 @@
     "skills/maef-native-development/references/startup.md": "d65d76db2d3ea45c7743d498d0b87b1d69acfb905fb0aaaafc2c55bbd655db89",
     "skills/maef-native-development/references/task-routing.md": "12834fd50d57454ae9cd1aba7a9b43427aae1b3fbe63e5e812042846b1fc8381"
   },
-  "review_note": "Update MAEF Issue #95 integration report and current handover; no Skill content changes."
+  "review_note": "Issue #48: bilingual PR lifecycle state parsing and current handover reconciliation; no Skill content changes."
 }

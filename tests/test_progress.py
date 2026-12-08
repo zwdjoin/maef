@@ -301,6 +301,151 @@ PR #45 已打开并推送，等待 CI。
         self.assertEqual(recovered['handover']['consistency']['stale_current_summaries'], [])
         self.assertEqual(recovered['handover']['consistency']['unknown_current_pr_states'], [])
 
+    def test_pr_lifecycle_vocabulary_is_bilingual_and_keeps_ambiguous_words_unknown(self):
+        cases = {
+            'OPEN': 'OPEN', 'PR is open': 'OPEN', '已打开': 'OPEN',
+            'MERGED': 'MERGED', '已合并': 'MERGED',
+            'CLOSED': 'CLOSED', '已关闭': 'CLOSED',
+            '已集成': 'INTEGRATED', '待集成': 'WAITING_FOR_MERGE',
+            '等待合并': 'WAITING_FOR_MERGE',
+            'OPEN且未合并': 'OPEN', '已关闭但未合并': 'CLOSED', '未合并': 'UNKNOWN',
+            '已提交': 'UNKNOWN', '已完成': 'UNKNOWN',
+            '已合并，但仍等待合并': 'CONFLICTING_CLAIMS',
+        }
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(progress._recorded_pr_state(text), expected)
+
+    def test_current_summary_open_and_unmerged_is_stale_after_real_merge(self):
+        self.initialize()
+        self.assertEqual(self.record(self.snapshot(stage='IN_PROGRESS', result='NOT_RUN'))['exit_code'], 0)
+        self.write('HANDOVER.md', """# Handover
+
+## M1 阶段当前交接（2026-12-03）
+
+PR #31 已提交评审、OPEN且未合并。
+""")
+        pr = dict(number=31, state='MERGED', baseRefName='main', headRefOid=self.commit,
+                  mergeCommit={'oid': self.commit})
+        with patch.object(progress, '_pull_requests', return_value=dict(
+                requested=True, status='AVAILABLE', repository='fixture/project', items=[pr], truncated=False)):
+            recovered = progress.recover(str(self.root), remote=True, pr_numbers=(31,))
+        finding, = recovered['handover']['consistency']['stale_current_summaries']
+        self.assertEqual((finding['number'], finding['recorded_state'], finding['observed'],
+                          finding['mainline_integration']),
+                         (31, 'OPEN', 'MERGED', 'VERIFIED'))
+
+    def test_current_summary_integrated_matches_verified_pr_without_acceptance_inference(self):
+        self.initialize()
+        self.assertEqual(self.record(self.snapshot(stage='IN_PROGRESS', result='NOT_RUN'))['exit_code'], 0)
+        self.write('HANDOVER.md', """# Handover
+
+## Current work: PR #45
+
+PR #45 已集成。
+""")
+        pr = dict(number=45, state='MERGED', baseRefName='main', headRefOid=self.commit,
+                  mergeCommit={'oid': self.commit})
+        with patch.object(progress, '_pull_requests', return_value=dict(
+                requested=True, status='AVAILABLE', repository='fixture/project', items=[pr], truncated=False)):
+            recovered = progress.recover(str(self.root), remote=True, pr_numbers=(45,))
+        consistency = recovered['handover']['consistency']
+        self.assertEqual(consistency['stale_current_summaries'], [])
+        self.assertEqual(consistency['conflicts'], [])
+        self.assertEqual(recovered['formal_acceptance']['status'], 'UNKNOWN_NOT_INFERRED')
+        self.assertEqual(recovered['task_stages']['TASK-1'], 'IN_PROGRESS')
+
+    def test_current_summary_integrated_conflicts_with_open_pr(self):
+        self.initialize()
+        self.assertEqual(self.record(self.snapshot(stage='IN_PROGRESS', result='NOT_RUN'))['exit_code'], 0)
+        self.write('HANDOVER.md', """# Handover
+
+## Current work: PR #45
+
+PR #45 已集成。
+""")
+        pr = dict(number=45, state='OPEN', baseRefName='main', headRefOid=self.commit, mergeCommit=None)
+        with patch.object(progress, '_pull_requests', return_value=dict(
+                requested=True, status='AVAILABLE', repository='fixture/project', items=[pr], truncated=False)):
+            recovered = progress.recover(str(self.root), remote=True, pr_numbers=(45,))
+        finding, = recovered['handover']['consistency']['conflicts']
+        self.assertEqual((finding['kind'], finding['recorded_state'], finding['observed']),
+                         ('CURRENT_SUMMARY_PR_STATE_DIFFERS', 'INTEGRATED', 'OPEN'))
+        self.assertEqual(recovered['formal_acceptance']['status'], 'UNKNOWN_NOT_INFERRED')
+
+    def test_closed_pr_claims_are_checked_without_treating_closed_as_merged(self):
+        self.initialize()
+        self.assertEqual(self.record(self.snapshot(stage='IN_PROGRESS', result='NOT_RUN'))['exit_code'], 0)
+        pr = dict(number=45, state='CLOSED', baseRefName='main', headRefOid=self.commit, mergeCommit=None)
+        query = dict(requested=True, status='AVAILABLE', repository='fixture/project', items=[pr], truncated=False)
+        self.write('HANDOVER.md', '## Current work: PR #45\n\nPR #45 已关闭。\n')
+        with patch.object(progress, '_pull_requests', return_value=query):
+            closed = progress.recover(str(self.root), remote=True, pr_numbers=(45,))
+        self.assertEqual(closed['handover']['consistency']['conflicts'], [])
+        self.write('HANDOVER.md', '## Current work: PR #45\n\nPR #45 已合并。\n')
+        with patch.object(progress, '_pull_requests', return_value=query):
+            merged_claim = progress.recover(str(self.root), remote=True, pr_numbers=(45,))
+        finding, = merged_claim['handover']['consistency']['conflicts']
+        self.assertEqual((finding['kind'], finding['recorded_state'], finding['observed']),
+                         ('CURRENT_SUMMARY_PR_STATE_DIFFERS', 'MERGED', 'CLOSED'))
+        self.assertEqual(merged_claim['formal_acceptance']['status'], 'UNKNOWN_NOT_INFERRED')
+
+    def test_current_summary_conflicting_lifecycle_claims_stays_unknown(self):
+        self.initialize()
+        self.assertEqual(self.record(self.snapshot(stage='IN_PROGRESS', result='NOT_RUN'))['exit_code'], 0)
+        self.write('HANDOVER.md', """# Handover
+
+## Current work: PR #45
+
+PR #45 已合并，但仍等待合并。
+""")
+        pr = dict(number=45, state='MERGED', baseRefName='main', headRefOid=self.commit,
+                  mergeCommit={'oid': self.commit})
+        with patch.object(progress, '_pull_requests', return_value=dict(
+                requested=True, status='AVAILABLE', repository='fixture/project', items=[pr], truncated=False)):
+            recovered = progress.recover(str(self.root), remote=True, pr_numbers=(45,))
+        finding, = recovered['handover']['consistency']['unknown_current_pr_states']
+        self.assertEqual((finding['recorded_state'], finding['status']), ('CONFLICTING_CLAIMS', 'UNKNOWN'))
+
+    def test_completed_or_submitted_summary_is_not_treated_as_pr_merge_or_acceptance(self):
+        self.initialize()
+        self.assertEqual(self.record(self.snapshot(stage='IN_PROGRESS', result='NOT_RUN'))['exit_code'], 0)
+        for phrase in ('已提交', '已完成'):
+            with self.subTest(phrase=phrase):
+                self.write('HANDOVER.md', f"""# Handover
+
+## Current work: PR #45
+
+PR #45 {phrase}。
+""")
+                pr = dict(number=45, state='OPEN', baseRefName='main', headRefOid=self.commit,
+                          mergeCommit=None)
+                with patch.object(progress, '_pull_requests', return_value=dict(
+                        requested=True, status='AVAILABLE', repository='fixture/project',
+                        items=[pr], truncated=False)):
+                    recovered = progress.recover(str(self.root), remote=True, pr_numbers=(45,))
+                finding, = recovered['handover']['consistency']['unknown_current_pr_states']
+                self.assertEqual((finding['status'], finding['recorded_state']), ('UNKNOWN', 'UNKNOWN'))
+                self.assertEqual(recovered['formal_acceptance']['status'], 'UNKNOWN_NOT_INFERRED')
+
+    def test_integrated_summary_without_verified_mainline_relation_stays_unknown(self):
+        self.initialize()
+        self.assertEqual(self.record(self.snapshot(stage='IN_PROGRESS', result='NOT_RUN'))['exit_code'], 0)
+        self.write('HANDOVER.md', """# Handover
+
+## Current work: PR #45
+
+PR #45 已集成。
+""")
+        pr = dict(number=45, state='MERGED', baseRefName='main', headRefOid=self.commit,
+                  mergeCommit={'oid': 'a' * 40})
+        with patch.object(progress, '_pull_requests', return_value=dict(
+                requested=True, status='AVAILABLE', repository='fixture/project', items=[pr], truncated=False)):
+            recovered = progress.recover(str(self.root), remote=True, pr_numbers=(45,))
+        finding, = recovered['handover']['consistency']['conflicts']
+        self.assertEqual((finding['kind'], finding['mainline_integration'], finding['formal_acceptance']),
+                         ('CURRENT_SUMMARY_PR_INTEGRATION_NOT_VERIFIED', 'UNKNOWN', 'UNKNOWN_NOT_INFERRED'))
+
     def test_current_handover_without_explicit_pr_reference_stays_unknown(self):
         self.write('HANDOVER.md', """# Handover
 
