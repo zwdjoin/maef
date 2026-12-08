@@ -1,5 +1,7 @@
 # D1-A / D1-B 知识记录契约与显式捕获实施记录
 
+> 状态快照：2026-12-08 15:04（Asia/Shanghai）。下述评审和 CI 结论均绑定各自列出的精确 Head；报告-only 更新后的当前 Head 状态另行注明。
+
 ## 范围与基线
 
 - 基线：MAEF `main` `774ec5aa159e67860b48537a32b1be681b158814`，版本 0.3.20。
@@ -53,12 +55,12 @@
 
 ## 评审与集成状态
 
-- 独立评审：首轮发现“否决/冲突依据只在本地”；后续评审发现完整快照未校验全部元数据、损坏 JSON/错误事件结构可能导致恢复崩溃。已补可移植完整快照校验、正文摘要检查及事件 JSON 语法/结构错误回归测试。`09e3c27cb1104e3a51761afc95b43991fbf60fcd` 的独立复评与必需 CI 正在进行，最终结论以 PR 实时 Head 的证据为准。
-- PR #105：OPEN / Draft；当前已推送 Head 为 `09e3c27cb1104e3a51761afc95b43991fbf60fcd`。
-- 远程 CI：当前 Head 的 `document-contract` 已通过，Python 3.13 base 已通过，其余 Python 3.11/3.12 base 和 3.11/3.12/3.13 contracts 在本报告生成时仍运行中。不得使用旧 Head CI 代替最终 Head 结果。
+- 独立评审：首轮发现“否决/冲突依据只在本地”；后续评审发现完整快照未校验全部元数据、损坏 JSON/错误事件结构可能导致恢复崩溃。已补可移植完整快照校验、正文摘要检查及事件 JSON 语法/结构错误回归测试。代码评审通过，绑定实现 Head `09e3c27cb1104e3a51761afc95b43991fbf60fcd`；Reviewer 确认随后仅有本报告文档修改，未改动实现/测试。报告-only 后的当前 PR Head 整体门禁仍待新 Head CI 完成。
+- PR #105：OPEN / Draft；截至本报告快照的当前 Head 为 `ba5b3c6767c0f9f3f1bb3b1dafe1983bb9e4dbc3`。
+- 远程 CI：对实现 Head `09e3c27`，独立 Reviewer 当时记录 base 3.11/3.12/3.13、document-contract 均通过，但 contracts 检查仍 pending。报告-only Head `ba5b3c6767c0f9f3f1bb3b1dafe1983bb9e4dbc3` 的必需检查截至 2026-12-08 15:04 已全部通过：document-contract、base 与 contracts 的 Python 3.11/3.12/3.13。
 - 合并：未授权且未执行。
 - Issue #75：保持 OPEN / `status:proposed`。
 
 ## 后续建议
 
-PR #105 保持 Draft 且不合并。若本报告本身发生修改，必须对新 Head 重新执行文档检查、CI 和独立复评。若后续需要验证 GitHub 写入能力，应先提供明确授权的隔离测试仓库，并验证工具真实返回的 PR Head 与错误行为。D2/D3 另行授权前不启动。
+PR #105 保持 Draft 且不合并。若本报告本身再次发生修改，必须对新 Head 重新执行文档检查、CI 和独立复评。若后续需要验证 GitHub 写入能力，应先提供明确授权的隔离测试仓库，并验证工具真实返回的 PR Head 与错误行为。D2/D3 另行授权前不启动。
