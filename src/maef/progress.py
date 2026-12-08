@@ -1948,7 +1948,7 @@ def _mainline_history(root, head, refs, limit=12):
 
 _RECORD_PATHS = ('HANDOVER.md', '.maef/HANDOVER.md', 'PROJECT_STATUS.md', '.maef/STATUS.md')
 _HISTORICAL_HEADING = re.compile(
-    r'(?:^|[\s:：（(])(?:历史(?:快照|章节|状态|交接|记录)?|histor(?:ical|y)\b|archiv(?:e|ed)\b)', re.I)
+    r'(?:^|[\s:：（(])(?:历史(?:快照|章节|状态|交接|记录)?|histor(?:ical|y)\b|archiv(?:e|ed)\b)', re.IGNORECASE)
 _CURRENT_HEADING = re.compile(
     r'当前(?:交接摘要|状态摘要|真实状态|状态|工作|任务|批次|恢复入口|阶段检查点)|'
     r'\bcurrent (?:handover|status|work|task|batch)(?: summary)?\b|'
