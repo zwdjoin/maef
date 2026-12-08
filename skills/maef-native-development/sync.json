@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "framework_version": "0.3.20",
+  "framework_version": "0.3.21",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
     "docs/contracts/CONTRACTS.md": "b13efa699f72bb7477a2693b066a436b34c6cb394035a8e21c3df2635e97cc56",
@@ -11,9 +11,9 @@
     "docs/contracts/PROJECT_REFERENCE_REVIEW_GAP.md": "900ce15b1b9552a84bde0d475f0af083963f55da316d7f169515913207490a42",
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "b64a966e4946a8e5c4cbe5a5e2b96ef8c57f07dac98c48b5d8578dc016c38fed",
-    "pyproject.toml": "d3c7fd5aca98491c50cedc967db340f9fab4f6f51af61fd44908a93dd68160f0",
+    "pyproject.toml": "68cb86172a1c67a4d5b442ce2acf8147eab91e81212dc68ed8d4a44fc528a9b6",
     "scripts/verify_skill_sync.py": "63aac3abbc6016cc11933dacf14f3c1f61bafcd5a1453ee8628822a511938614",
-    "src/maef/__init__.py": "e2f6cecd4190f78e196e61537be17fdd093bc0c80b9dfcaaa2f385c5bad20421",
+    "src/maef/__init__.py": "27eff13d9de4768967da47568f0b79dcd3d651806e3dd4c34b1e56100d396190",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
     "src/maef/cli.py": "14d428fb4a54adfbf643059e200f039c4c745815610890880cd481c0a47c6729",
@@ -62,7 +62,7 @@
   },
   "skill_files": {
     "skills/maef-native-development/SKILL.md": "dc91fb3371b04a55ca7d6fea18652c60f719617fa41070c66fdba13d4cff78a7",
-    "skills/maef-native-development/agents/openai.yaml": "aecb3990ccffdba5413d6b0ea6cd169ddd4b76be355873e1837f81f17d0a3712",
+    "skills/maef-native-development/agents/openai.yaml": "08bde3d22ce84f7981cf336142c9ec55e66932bf351f803860fea2652f3bc145",
     "skills/maef-native-development/references/agent-contract.md": "f285697dc396006d555d845128ecb40e8230bd2054b7ad644982f9dce9238b49",
     "skills/maef-native-development/references/communication.md": "d68225d4ef25c6c2ae81502301c63778d46895628fdd6f8cdb6c68fbaa884ee3",
     "skills/maef-native-development/references/git-and-quality.md": "7073bf7645ddb92b7a21e925be9b3193f8c64a6c91d761908b5fddd59c7f0c26",
@@ -72,9 +72,9 @@
     "skills/maef-native-development/references/progress.md": "58f0f7aa2267389a0472587c0dd4ed4da4ab78714ddad930fba5bdb513cfd23d",
     "skills/maef-native-development/references/project-bootstrap.md": "1040f2c4ea8598cbdaaea5c0371479913256c9f9cc6cff6bfa3d2f250e04ba8f",
     "skills/maef-native-development/references/requirements.md": "9d4d250b4715ae5f48346a98ce0c612e18adba0f8c3f007420b68b92ba40a187",
-    "skills/maef-native-development/references/rule-sources.md": "ba212b7c494427fcfc497bf74a5febce3e458c688d1e6dd2c20c3d6976f337e1",
+    "skills/maef-native-development/references/rule-sources.md": "6ab8fc4687dbf4b13bffa42703fe48737e4745d9166f38be7f6825942f672208",
     "skills/maef-native-development/references/startup.md": "d65d76db2d3ea45c7743d498d0b87b1d69acfb905fb0aaaafc2c55bbd655db89",
-    "skills/maef-native-development/references/task-routing.md": "12834fd50d57454ae9cd1aba7a9b43427aae1b3fbe63e5e812042846b1fc8381"
+    "skills/maef-native-development/references/task-routing.md": "95c34bb3fedd6ddd2f87a7a3488903893f6d05c5b099fb677923f4f7ad02d1a7"
   },
-  "review_note": "Archive completed Issue #48 PROJECT_STATUS recovery validation for MAEF 0.3.19."
+  "review_note": "Remove duplicate task-routing table and clarify Skill metadata; authority and behavior unchanged."
 }

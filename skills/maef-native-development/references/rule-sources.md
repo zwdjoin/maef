@@ -10,7 +10,6 @@
 | 新项目/复杂任务的启动与分析 | `references/startup.md`、新产品启动细节 `references/project-bootstrap.md` | 按任务类型加载，不默认加载 |
 | 进度、证据和跨会话恢复 | `references/progress.md` | `SKILL.md` 仅规定何时需要恢复 |
 | PR、分支、评审和 Issue 状态 | `references/git-and-quality.md` | 根 `AGENTS.md` 只保留 MAEF 仓库专属合并约定 |
-| 通用需求批准与实施授权区别 | `references/requirements.md` | `SKILL.md` 按任务路由 |
 | MAEF 仓库内额外的可信审批约束 | `.agents/policies/approval.md` | 仅适用于 MAEF 仓库；消费项目不继承，需求状态定义仍由 `requirements.md` 负责 |
 | Simple/Standard/Strict 复杂度选择 | `references/startup.md` | `.agents/workflows/simple-standard-strict.md` 只提供该权威规则的入口，不维护第二份定义 |
 | 子 Agent 委派与 Reviewer 工作边界 | `references/agent-contract.md` | `.agents/roles/*.md` 仅维护该角色的专属任务输入/输出，不覆盖通用边界 |
