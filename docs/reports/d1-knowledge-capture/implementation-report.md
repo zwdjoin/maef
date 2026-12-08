@@ -38,27 +38,27 @@
 
 在 Python 3.12.14 环境执行：
 
-- `PYTHONPATH=src python -m pytest -q tests/test_maef.py`：56 passed，4 subtests passed（完整快照校验修复后）。
-- `PYTHONPATH=src python -m pytest -q tests`：374 passed，66 subtests passed（完整快照校验修复后）。
+- `PYTHONPATH=src python -m pytest -q tests/test_maef.py`：59 passed，4 subtests passed（事件 JSON 结构校验后）。
+- `PYTHONPATH=src python -m pytest -q tests`：377 passed，66 subtests passed（事件 JSON 结构校验后）。
 - `PYTHONPATH=src python -m pytest -q tests/test_skill_sync.py`：25 passed，7 subtests passed。
 - `python scripts/verify_skill_sync.py`：PASS，Skill 同步记录与实际文件一致。
 - `python scripts/verify_environment.py`：PASS；工具自身提示没有正式 JSON Schema validator，也未验证消费项目或真实 Runner。
 - `python tools/history/verify.py`：PASS_ORIGINALS_AND_BOUNDARIES。
-- Ruff：`src/maef/knowledge.py`、`src/maef/storage.py` 通过。
+- Ruff：`src/maef/knowledge.py` 通过；本次知识模块修复使用该范围的定向检查。
 - `git diff --check`：通过。
-- 新增/修改的 Markdown 相对链接检查：无断链（前一文档版本检查了 17 个文件；最终报告版本待复核）。
-- MAEF 版本入口为 `0.3.21`；初始实现提交的版本门禁由 `0.3.20` 到 `0.3.21` 通过。最终修复提交后的版本门禁待复核。
+- 新增/修改的 Markdown 相对链接检查：前一版本 17 个 Markdown 文件无断链；最终报告更新后的链接检查待复核。
+- MAEF 版本入口为 `0.3.21`；版本门禁已针对当前实现分支验证为 `0.3.20 → 0.3.21`，PATCH 递增一次。
 
 本机没有 Python 3.11；Python 3.13 可执行文件缺少 pip/venv，因此未在本机完成 3.11/3.13 安装矩阵。独立评审发现状态/否决/冲突仅保存在被忽略的 SQLite 事件中的阻断缺口，已改为可提交文件头快照并增加不一致只报告、不自动覆盖的检查；修复后的专项与完整测试通过，最终评审和修复提交 CI 仍待完成。
 
 ## 评审与集成状态
 
-- 独立评审：首轮发现“否决/冲突依据只在本地”；第二轮发现状态快照未校验全部字段且未覆盖 REJECTED/CONFLICT 正文摘要。两项均已修复并增加专项测试；对最终修复提交的复评待完成。
-- PR #105：OPEN / Draft；最新已推送 Head 为 `3a00ad6`。本报告中的完整快照校验修复尚待提交并推送，最终 Head 以 PR 实时状态为准。
-- 远程 CI：`3a00ad6` 上的基础 CI 和 Docs CI 已通过；该 Head 的 contracts 检查有部分仍在运行。最终修复提交的必需 CI 待完成。
+- 独立评审：首轮发现“否决/冲突依据只在本地”；后续评审发现完整快照未校验全部元数据、损坏 JSON/错误事件结构可能导致恢复崩溃。已补可移植完整快照校验、正文摘要检查及事件 JSON 语法/结构错误回归测试。`09e3c27cb1104e3a51761afc95b43991fbf60fcd` 的独立复评与必需 CI 正在进行，最终结论以 PR 实时 Head 的证据为准。
+- PR #105：OPEN / Draft；当前已推送 Head 为 `09e3c27cb1104e3a51761afc95b43991fbf60fcd`。
+- 远程 CI：当前 Head 的 `document-contract` 已通过，Python 3.13 base 已通过，其余 Python 3.11/3.12 base 和 3.11/3.12/3.13 contracts 在本报告生成时仍运行中。不得使用旧 Head CI 代替最终 Head 结果。
 - 合并：未授权且未执行。
 - Issue #75：保持 OPEN / `status:proposed`。
 
 ## 后续建议
 
-PR #105 保持 Draft 且不合并。修复提交后必须由独立 Reviewer 核对最终 Head，并等待该 Head 的全部必需 CI。若后续需要验证 GitHub 写入能力，应先提供明确授权的隔离测试仓库，并验证工具真实返回的 PR Head 与错误行为。D2/D3 另行授权前不启动。
+PR #105 保持 Draft 且不合并。若本报告本身发生修改，必须对新 Head 重新执行文档检查、CI 和独立复评。若后续需要验证 GitHub 写入能力，应先提供明确授权的隔离测试仓库，并验证工具真实返回的 PR Head 与错误行为。D2/D3 另行授权前不启动。
