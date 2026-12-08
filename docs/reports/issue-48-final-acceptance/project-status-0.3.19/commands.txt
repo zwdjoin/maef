@@ -1,0 +1,6 @@
+MAEF source version 0.3.19, source commit 771355ef2ba87c263231faa8adae25e623ff1107.
+In each consumer repository root, executed:
+
+PYTHONPATH=<MAEF source>/src python -m maef progress recover --project . --remote --summary
+
+The captured stdout files are the complete JSON outputs; stderr files are empty. Both commands exited 1 with NEEDS_REVALIDATION because consumer progress contains unresolved historical/acceptance evidence. That exit status is not a MAEF test failure.
