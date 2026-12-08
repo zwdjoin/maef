@@ -394,9 +394,12 @@ class KnowledgeTests(Base):
         target='docs/decisions/retry-policy.md'
         knowledge.propose(self.store,item['id'],target)
         knowledge.approve(self.store,self.root,item['id'],'maintainer','https://example.invalid/approval/42')
+        approved_head=(self.root/item['path']).read_text(encoding='utf-8').splitlines()[0]
+        self.assertIn('state=APPROVED; actor=maintainer;',approved_head)
         published=knowledge.publish(self.store,self.root,item['id'])
         text=(self.root/target).read_text(encoding='utf-8')
-        self.assertIn('MAEF: '+item['id']+'; version=1; category=decision; state=PUBLISHED;',text)
+        self.assertIn('MAEF: '+item['id']+'; version=2; category=decision; capture_state=CAPTURED; state=PUBLISHED;',text)
+        self.assertIn('actor=maintainer; evidence=https://example.invalid/approval/42;',text)
         self.assertIn('topic_id=retry-policy; title=%E9%87%8D%E8%AF%95%E7%AD%96%E7%95%A5;',text)
         self.assertIn('source_ref=https://example.invalid/session/42;',text)
         self.assertIn('relations=%5B%7B%22reference%22:%2275%22%2C%22type%22:%22issue%22%7D%5D',text)
@@ -479,6 +482,12 @@ class KnowledgeTests(Base):
             knowledge.approve(self.store,self.root,item['id'],'maintainer','later')
         with self.assertRaises(MAEFError):
             knowledge.publish(self.store,self.root,item['id'])
+        header=(self.root/item['path']).read_text(encoding='utf-8').splitlines()[0]
+        match=knowledge._CAPTURE_HEADER.fullmatch(header)
+        self.assertEqual(match.group('capture_state'),'CAPTURED')
+        self.assertEqual(match.group('state'),'REJECTED')
+        self.assertEqual(knowledge.unquote(match.group('evidence')),'https://example.invalid/veto')
+        self.assertEqual(knowledge._portable_lifecycle_state(self.root,knowledge.get(self.store,item['id'])),'REJECTED')
 
     def test_conflict_marks_both_unapproved_topic_records_without_losing_sources(self):
         left=knowledge.capture(self.store,self.root,'方案 A',category='decision',source='chatgpt',
@@ -491,6 +500,12 @@ class KnowledgeTests(Base):
                          ['CONFLICT','CONFLICT'])
         self.assertEqual({r['source_ref'] for r in knowledge.list_topic(self.store,'cache-policy')},
                          {'conversation-a','review-b'})
+        left_head=(self.root/knowledge.get(self.store,left['id'])['rel_path']).read_text().splitlines()[0]
+        right_head=(self.root/knowledge.get(self.store,right['id'])['rel_path']).read_text().splitlines()[0]
+        self.assertIn('state=CONFLICT;',left_head)
+        self.assertIn('state=CONFLICT;',right_head)
+        self.assertIn('related_ids=%5B%22'+right['id']+'%22%5D',left_head)
+        self.assertIn('related_ids=%5B%22'+left['id']+'%22%5D',right_head)
         with self.assertRaises(MAEFError):
             knowledge.approve(self.store,self.root,left['id'],'reviewer','resolve')
         with self.assertRaises(MAEFError):
@@ -529,6 +544,22 @@ class KnowledgeTests(Base):
         self.assertEqual(orphan['id'],ident)
         self.assertEqual(orphan['source'],'codex')
         self.assertNotIn('source_ref',orphan)
+
+    def test_reconcile_reports_portable_state_mismatch_without_changing_either_record(self):
+        item=knowledge.capture(self.store,self.root,'body',category='decision',source='chatgpt',
+                               source_ref='state-mismatch',topic_id='state-mismatch',title='状态差异')
+        path=self.root/item['path']
+        original=path.read_text(encoding='utf-8')
+        tampered=original.replace(' state=CAPTURED;', ' state=PROPOSED;', 1)
+        path.write_text(tampered,encoding='utf-8')
+        report=knowledge.reconcile(self.store,self.root)
+        self.assertFalse(report['ok'])
+        self.assertTrue(any('本地状态与可提交捕获文件状态不一致' in issue for issue in report['issues']))
+        self.assertEqual(knowledge.get(self.store,item['id'])['state'],'CAPTURED')
+        self.assertEqual(path.read_text(encoding='utf-8'),tampered)
+        with self.assertRaisesRegex(MAEFError,'生命周期状态已变化'):
+            knowledge.propose(self.store,item['id'],'docs/decisions/state-mismatch.md')
+        self.assertEqual(knowledge.get(self.store,item['id'])['state'],'CAPTURED')
 
     def test_capture_transaction_failure_is_reported_and_retry_stops_before_duplicate(self):
         original = Store.event

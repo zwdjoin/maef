@@ -3,9 +3,9 @@
   "framework_version": "0.3.21",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
-    "docs/contracts/CONTRACTS.md": "fab1be5a4ea16f901a585ea0e89c134c85e441199a6964489c9553175c5eb139",
+    "docs/contracts/CONTRACTS.md": "bd8329d79f4fa45607fd8769c923ce01e73abd46b4e04eea4fbf8e996114b901",
     "docs/contracts/CONTRACT_VALIDATION.md": "4657b8aad4e07a4a9d4f2ced7f936baa930e835c3f965ea59bc9506d8178b029",
-    "docs/contracts/KNOWLEDGE_RECORD.md": "371ef17f952791feb4db10f4c569cbc76a3f2fefe6a107bf7ae83658ce753950",
+    "docs/contracts/KNOWLEDGE_RECORD.md": "6cc07218c8a14be5342a57d4d39c4f9325e4d3fe2313e1679be7fed8adc98fa1",
     "docs/contracts/PROJECT_DEPLOYMENT.md": "21f5beb823a866853f7debb940e768662c0d7f9f0efc468de706792d7bd72002",
     "docs/contracts/PROJECT_PROGRESS.md": "51503303e4241608b6327221caadcdcdde8b90bea849598472b8e75f36baa62d",
     "docs/contracts/PROJECT_REFERENCE_REVIEW.md": "64797282780bff30f31448f0ec82c6459333abb137aa81692f0e2446d0801f96",
@@ -52,7 +52,7 @@
     "src/maef/deployment_templates/codex-config.toml": "cd8dd887d219b85809da5411029eb5f543e2aebc1b740377a754d7e3e80ce4d3",
     "src/maef/deployment_templates/maef-coordinator.toml": "cb4215d7c10b96e772552cef8cbf2941854bba35c511cae4affffa14c00d410d",
     "src/maef/feedback.py": "00803ff98418773bd618aad21c90c00de5a33c059f4d8c6678c9d28d342e9e57",
-    "src/maef/knowledge.py": "a8b89b23e8360460af41381971f3277ad5335fcaaa24bd4692e34992896ae481",
+    "src/maef/knowledge.py": "f17afb340b20bdf7f10e01c7a7e2f26fbd58257367024bed8740b252612edff8",
     "src/maef/progress.py": "22d34b09b7758c174fba81490d9275f9e889ac78d759208fed4eac6b22a3db02",
     "src/maef/projects.py": "ebf7f02c72c3bdf322f57d0605e2984e73769e194f8c16b543205243de879cbc",
     "src/maef/reference_review.py": "4138f48a2197125db0390e93acde7abd318ccea714b8286d46e67cb96d8b5288",
@@ -67,9 +67,9 @@
     "skills/maef-native-development/references/agent-contract.md": "f285697dc396006d555d845128ecb40e8230bd2054b7ad644982f9dce9238b49",
     "skills/maef-native-development/references/communication.md": "d68225d4ef25c6c2ae81502301c63778d46895628fdd6f8cdb6c68fbaa884ee3",
     "skills/maef-native-development/references/git-and-quality.md": "7073bf7645ddb92b7a21e925be9b3193f8c64a6c91d761908b5fddd59c7f0c26",
-    "skills/maef-native-development/references/knowledge-capture.md": "ee194ff02c50483bc4514884e531cd19c2892c2a04892b9c7451b3ad58ce961f",
+    "skills/maef-native-development/references/knowledge-capture.md": "4133b5be0ad95a1e1d2d51e41014af3ad8f3e8dcd6a93eaae19d90c2ec02a04d",
     "skills/maef-native-development/references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
-    "skills/maef-native-development/references/maef-tools.md": "840f887393ee6c27bd45921b2720b3fbb431110097563ced5dc97d42afc91e74",
+    "skills/maef-native-development/references/maef-tools.md": "bb60c16600a636cd506a394b189b103b929b5fb8a55ee53a0ee1e07b1f6651ff",
     "skills/maef-native-development/references/maintenance.md": "64c19008af8eec7ca6136ff6297a50e75b1ec249cafb5b4f5dd445b2108f06b6",
     "skills/maef-native-development/references/progress.md": "58f0f7aa2267389a0472587c0dd4ed4da4ab78714ddad930fba5bdb513cfd23d",
     "skills/maef-native-development/references/project-bootstrap.md": "1040f2c4ea8598cbdaaea5c0371479913256c9f9cc6cff6bfa3d2f250e04ba8f",
@@ -78,5 +78,5 @@
     "skills/maef-native-development/references/startup.md": "d65d76db2d3ea45c7743d498d0b87b1d69acfb905fb0aaaafc2c55bbd655db89",
     "skills/maef-native-development/references/task-routing.md": "12834fd50d57454ae9cd1aba7a9b43427aae1b3fbe63e5e812042846b1fc8381"
   },
-  "review_note": "D1-A/D1-B knowledge contract and explicit capture workflow, MAEF 0.3.21"
+  "review_note": "Persist portable knowledge lifecycle state and review evidence for D1-A/D1-B"
 }

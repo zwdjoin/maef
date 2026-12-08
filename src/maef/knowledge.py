@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 from urllib.parse import quote, unquote
@@ -12,11 +13,17 @@ from .storage import Store
 CATEGORIES = {'vision','requirement','research','architecture','decision','verification','session','general'}
 _CAPTURE_FILE = re.compile(r'^KNOW-[A-F0-9]{12}\.md$')
 _CAPTURE_HEADER = re.compile(
+    r'^<!-- MAEF: (?P<id>KNOW-[A-F0-9]{12}); version=2; category=(?P<category>[^;]+); '
+    r'capture_state=(?P<capture_state>[^;]+); state=(?P<state>[^;]+); actor=(?P<actor>[^;]*); '
+    r'evidence=(?P<evidence>[^;]*); related_ids=(?P<related_ids>[^;]*); target=(?P<target>[^;]*); '
+    r'source=(?P<source>[^;]*); source_ref=(?P<source_ref>[^;]*); '
+    r'topic_id=(?P<topic_id>[^;]*); title=(?P<title>[^;]*); relations=(?P<relations>[^;]*); '
+    r'sha256=(?P<sha256>[0-9a-f]{64}); captured=(?P<captured>[^>]+) -->$')
+_CAPTURE_HEADER_V1 = re.compile(
     r'^<!-- MAEF: (?P<id>KNOW-[A-F0-9]{12}); version=1; category=(?P<category>[^;]+); '
     r'state=(?P<state>[^;]+); source=(?P<source>[^;]*); source_ref=(?P<source_ref>[^;]*); '
     r'topic_id=(?P<topic_id>[^;]*); title=(?P<title>[^;]*); relations=(?P<relations>[^;]*); '
-    r'sha256=(?P<sha256>[0-9a-f]{64}); '
-    r'captured=(?P<captured>[^>]+) -->$')
+    r'sha256=(?P<sha256>[0-9a-f]{64}); captured=(?P<captured>[^>]+) -->$')
 _LEGACY_CAPTURE_HEADER = re.compile(
     r'^<!-- MAEF: (?P<id>KNOW-[A-F0-9]{12}); category=(?P<category>[^;]+); '
     r'source=(?P<source>.*); captured=(?P<captured>[^>]+) -->$')
@@ -45,19 +52,128 @@ def _validated_relations(relations: list[dict] | None) -> list[dict]:
     return relations
 
 
-def _record_header(data: dict, state: str, captured: str | None = None) -> str:
+def _record_header(data: dict, state: str, captured: str | None = None, *, actor: str = '',
+                   evidence: str = '', related_ids: list[str] | None = None) -> str:
     relations = data.get('relations')
     if relations is None and data.get('relations_json'):
         relations = json.loads(data['relations_json'])
     relations_value = json.dumps(relations or [], ensure_ascii=False, sort_keys=True,
                                  separators=(',', ':'))
-    return (f'<!-- MAEF: {data["id"]}; version=1; category={_header_value(data["category"])}; '
-            f'state={state}; source={_header_value(data["source"])}; '
+    capture_state = 'UNKNOWN' if data['source_ref'].strip().upper() == 'UNKNOWN' else 'CAPTURED'
+    return (f'<!-- MAEF: {data["id"]}; version=2; category={_header_value(data["category"])}; '
+            f'capture_state={capture_state}; state={state}; actor={_header_value(actor)}; '
+            f'evidence={_header_value(evidence)}; '
+            f'related_ids={_header_value(json.dumps(sorted(related_ids or []), separators=(",", ":")))}; '
+            f'target={_header_value(data.get("proposed_target") or "")}; '
+            f'source={_header_value(data["source"])}; '
             f'source_ref={_header_value(data["source_ref"])}; topic_id={_header_value(data.get("topic_id") or "")}; '
             f'title={_header_value(data.get("title") or "")}; '
             f'relations={_header_value(relations_value)}; '
             f'sha256={data["sha256"]}; '
             f'captured={captured or data.get("created") or now()} -->')
+
+
+def _write_lifecycle_snapshot(root: Path, data: dict, state: str, *, actor: str = '', evidence: str = '',
+                              related_ids: list[str] | None = None,
+                              expected_state: str | None = None) -> None:
+    """Persist lifecycle evidence in the same Git-trackable capture, preserving its body/hash."""
+    path = under(root, data['rel_path'])
+    if path.is_symlink() or not path.is_file():
+        raise MAEFError('知识捕获文件缺失或不是普通文件，未写入生命周期快照')
+    original = path.read_bytes()
+    try:
+        text = original.decode('utf-8')
+    except UnicodeError as exc:
+        raise MAEFError('知识捕获文件不是有效 UTF-8，未写入生命周期快照') from exc
+    first, separator, body = text.partition('\n\n')
+    header = (_CAPTURE_HEADER.fullmatch(first) or _CAPTURE_HEADER_V1.fullmatch(first)
+              or _LEGACY_CAPTURE_HEADER.fullmatch(first))
+    if not separator or not header or header.group('id') != data['id']:
+        raise MAEFError('知识捕获文件头无效或记录 ID 不一致，未覆盖文件')
+    if 'sha256' in header.groupdict() and header.group('sha256') != data['sha256']:
+        raise MAEFError('捕获文件头摘要与本地记录不一致，未覆盖文件')
+    if ('capture_state' in header.groupdict() and expected_state is not None
+            and header.group('state') != expected_state):
+        raise MAEFError('捕获文件生命周期状态已变化，拒绝覆盖并要求人工核对')
+    if digest(body.rstrip('\n').encode('utf-8')) != data['sha256']:
+        raise MAEFError('知识正文已变化，未覆盖捕获文件')
+    if 'source_ref' in header.groupdict():
+        if unquote(header.group('source_ref')) != data['source_ref']:
+            raise MAEFError('捕获文件来源引用与本地记录不一致，未覆盖文件')
+        if unquote(header.group('source')) != data['source']:
+            raise MAEFError('捕获文件来源与本地记录不一致，未覆盖文件')
+        if unquote(header.group('category')) != data['category']:
+            raise MAEFError('捕获文件类别与本地记录不一致，未覆盖文件')
+        if 'topic_id' in header.groupdict():
+            if (unquote(header.group('topic_id')) or None) != data.get('topic_id'):
+                raise MAEFError('捕获文件主题与本地记录不一致，未覆盖文件')
+            if (unquote(header.group('title')) or None) != data.get('title'):
+                raise MAEFError('捕获文件标题与本地记录不一致，未覆盖文件')
+            file_relations = _validated_relations(json.loads(unquote(header.group('relations'))))
+            db_relations = data.get('relations')
+            if db_relations is None:
+                db_relations = json.loads(data.get('relations_json') or '[]')
+            if file_relations != db_relations:
+                raise MAEFError('捕获文件关系与本地记录不一致，未覆盖文件')
+    new_text = _record_header(data, state, data.get('created'), actor=actor,
+                              evidence=evidence, related_ids=related_ids) + '\n\n' + body
+    if new_text.encode('utf-8') == original:
+        return
+    temporary = path.with_name(f'.{path.name}.{uid("TMP")}')
+    exclusive_write(temporary, new_text)
+    try:
+        if path.read_bytes() != original:
+            raise MAEFError('知识捕获文件在更新期间发生变化，保留现有内容并停止')
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def _preflight_lifecycle_snapshot(root: Path, data: dict, expected_state: str) -> None:
+    """Fail before changing SQLite if an existing portable snapshot was edited or advanced elsewhere."""
+    path = under(root, data['rel_path'])
+    if path.is_symlink() or not path.is_file():
+        raise MAEFError('知识捕获文件缺失或不是普通文件')
+    first, separator, body = path.read_text(encoding='utf-8').partition('\n\n')
+    header = (_CAPTURE_HEADER.fullmatch(first) or _CAPTURE_HEADER_V1.fullmatch(first)
+              or _LEGACY_CAPTURE_HEADER.fullmatch(first))
+    if not separator or not header or header.group('id') != data['id']:
+        raise MAEFError('知识捕获文件头无效或记录 ID 不一致')
+    if digest(body.rstrip('\n').encode('utf-8')) != data['sha256']:
+        raise MAEFError('知识正文已变化，请重新捕获并评审，拒绝更改状态')
+    if 'source_ref' in header.groupdict():
+        if unquote(header.group('source_ref')) != data['source_ref']:
+            raise MAEFError('捕获文件来源引用与本地记录不一致')
+        if unquote(header.group('source')) != data['source']:
+            raise MAEFError('捕获文件来源与本地记录不一致')
+        if unquote(header.group('category')) != data['category']:
+            raise MAEFError('捕获文件类别与本地记录不一致')
+        if 'topic_id' in header.groupdict():
+            if (unquote(header.group('topic_id')) or None) != data.get('topic_id'):
+                raise MAEFError('捕获文件主题与本地记录不一致')
+            if (unquote(header.group('title')) or None) != data.get('title'):
+                raise MAEFError('捕获文件标题与本地记录不一致')
+            file_relations = _validated_relations(json.loads(unquote(header.group('relations'))))
+            db_relations = data.get('relations')
+            if db_relations is None:
+                db_relations = json.loads(data.get('relations_json') or '[]')
+            if file_relations != db_relations:
+                raise MAEFError('捕获文件关系与本地记录不一致')
+        if 'capture_state' in header.groupdict() and header.group('state') != expected_state:
+            raise MAEFError('捕获文件生命周期状态已变化，拒绝更改本地状态')
+
+
+def _portable_lifecycle_state(root: Path, data: dict) -> str | None:
+    path = under(root, data['rel_path'])
+    if path.is_symlink() or not path.is_file():
+        return None
+    first = path.read_text(encoding='utf-8').partition('\n\n')[0]
+    header = _CAPTURE_HEADER.fullmatch(first)
+    if header is None and first.startswith('<!-- MAEF: '):
+        if _CAPTURE_HEADER_V1.fullmatch(first) or _LEGACY_CAPTURE_HEADER.fullmatch(first):
+            return None
+        raise MAEFError('捕获文件元数据头格式无效')
+    return header.group('state') if header else None
 
 
 def _capture_orphans(root: Path, registered: set[str]) -> list[dict]:
@@ -86,7 +202,8 @@ def _capture_orphans(root: Path, registered: set[str]) -> list[dict]:
                 try:
                     text = path.read_text(encoding='utf-8')
                     first, separator, body = text.partition('\n\n')
-                    header = _CAPTURE_HEADER.fullmatch(first) or _LEGACY_CAPTURE_HEADER.fullmatch(first)
+                    header = (_CAPTURE_HEADER.fullmatch(first) or _CAPTURE_HEADER_V1.fullmatch(first)
+                              or _LEGACY_CAPTURE_HEADER.fullmatch(first))
                     if not separator or not header or header.group('id') != ident:
                         item['error'] = '捕获文件头无效，不能安全关联数据库记录'
                     else:
@@ -103,9 +220,14 @@ def _capture_orphans(root: Path, registered: set[str]) -> list[dict]:
                             item.update(source_ref=unquote(header.group('source_ref')),
                                         topic_id=unquote(header.group('topic_id')) or None,
                                         title=unquote(header.group('title')) or None,
-                                        state=header.group('state'),
-                                        relations=_validated_relations(
-                                            json.loads(unquote(header.group('relations')))))
+                                        state=(header.group('state')),
+                                        relations=_validated_relations(json.loads(
+                                            unquote(header.group('relations')))))
+                            if 'capture_state' in header.groupdict():
+                                item['capture_state'] = header.group('capture_state')
+                                item['actor'] = unquote(header.group('actor'))
+                                item['evidence'] = unquote(header.group('evidence'))
+                                item['related_ids'] = json.loads(unquote(header.group('related_ids')))
                 except (OSError, UnicodeError, ValueError, MAEFError) as exc:
                     item['error'] = f'无法读取疑似捕获文件: {exc}'
             found.append(item)
@@ -132,10 +254,11 @@ def _target_state(root: Path, data: dict, expected: str) -> tuple[str, Path]:
     return ('matches' if matches else 'conflict'), dest
 
 
-def _published_text(ident: str, evidence: str, content: str, data: dict | None = None) -> str:
+def _published_text(ident: str, evidence: str, content: str, data: dict | None = None,
+                    actor: str = '') -> str:
     header = f'<!-- Knowledge: {ident}; Approval: {evidence} -->\n'
     if data and data.get('topic_id'):
-        header += _record_header(data, 'PUBLISHED') + '\n'
+        header += _record_header(data, 'PUBLISHED', actor=actor, evidence=evidence) + '\n'
     return header + '\n' + content
 
 
@@ -151,17 +274,20 @@ def _complete_publish(store: Store, root: Path, ident: str) -> None:
             if not approval or approval['sha256'] != data['sha256']:
                 raise MAEFError('已发布知识缺少匹配的批准记录')
             content = _body(root, data)
-            status, _ = _target_state(root, data, _published_text(ident, approval['evidence'], content, data))
+            status, _ = _target_state(root, data, _published_text(ident, approval['evidence'], content,
+                                                                   data, approval['actor']))
             if status != 'matches':
                 raise MAEFError('已发布目标缺失或内容已变化')
             return
         if data['state'] != 'APPROVED':
             raise MAEFError('只有 APPROVED 知识可以恢复发布状态')
+        _preflight_lifecycle_snapshot(root, data, 'APPROVED')
         approval = con.execute('SELECT * FROM approvals WHERE knowledge_id=?', (ident,)).fetchone()
         if not approval or approval['sha256'] != data['sha256']:
             raise MAEFError('知识尚未获得与内容匹配的正式批准')
         content = _body(root, data)
-        status, _ = _target_state(root, data, _published_text(ident, approval['evidence'], content, data))
+        status, _ = _target_state(root, data, _published_text(ident, approval['evidence'], content,
+                                                               data, approval['actor']))
         if status != 'matches':
             raise MAEFError('发布目标与已批准内容不完全一致，拒绝更新状态')
         updated = con.execute('UPDATE knowledge SET state="PUBLISHED" WHERE id=? AND state="APPROVED"',
@@ -169,6 +295,8 @@ def _complete_publish(store: Store, root: Path, ident: str) -> None:
         if updated.rowcount != 1:
             raise MAEFError('知识状态已并发变化，请重新检查')
         Store.event(con, 'knowledge.published', ident, {'path': data['proposed_target']})
+    _write_lifecycle_snapshot(root, get(store, ident), 'PUBLISHED', actor=approval['actor'],
+                              evidence=approval['evidence'], expected_state='APPROVED')
 
 
 def capture(store: Store, root: Path, content: str, *, category: str, source: str, source_ref: str,
@@ -258,10 +386,14 @@ def reject(store: Store, ident: str, actor: str, evidence: str) -> dict:
             raise MAEFError('只有 PROPOSED 知识可以记录否决')
         if row['source_ref'].strip().upper() == 'UNKNOWN':
             raise MAEFError('来源未知的知识不能进入否决流程')
+        _preflight_lifecycle_snapshot(store.db.parents[2], dict(row), 'PROPOSED')
         con.execute('UPDATE knowledge SET state="REJECTED" WHERE id=? AND state="PROPOSED"', (ident,))
         Store.event(con, 'knowledge.rejected', ident, {'actor': actor, 'evidence': evidence,
                                                        'sha256': row['sha256']})
-    return get(store, ident)
+    result = get(store, ident)
+    _write_lifecycle_snapshot(store.db.parents[2], result, 'REJECTED', actor=actor, evidence=evidence,
+                              expected_state='PROPOSED')
+    return result
 
 
 def mark_conflict(store: Store, left_id: str, right_id: str, actor: str, evidence: str) -> dict:
@@ -277,10 +409,19 @@ def mark_conflict(store: Store, left_id: str, right_id: str, actor: str, evidenc
             raise MAEFError('只有同一已识别主题的记录可以标记为冲突')
         if any(row['state'] not in ('CAPTURED', 'PROPOSED') for row in rows):
             raise MAEFError('只有未批准的 CAPTURED/PROPOSED 记录可以标记为冲突')
+        root = store.db.parents[2]
+        for row in rows:
+            _preflight_lifecycle_snapshot(root, dict(row), row['state'])
+        previous_states = {left_id: left['state'], right_id: right['state']}
         for ident, related in ((left_id, right_id), (right_id, left_id)):
             con.execute('UPDATE knowledge SET state="CONFLICT" WHERE id=?', (ident,))
             Store.event(con, 'knowledge.conflict', ident,
                         {'related_id': related, 'actor': actor, 'evidence': evidence})
+    root = store.db.parents[2]
+    _write_lifecycle_snapshot(root, get(store, left_id), 'CONFLICT', actor=actor, evidence=evidence,
+                              related_ids=[right_id], expected_state=previous_states[left_id])
+    _write_lifecycle_snapshot(root, get(store, right_id), 'CONFLICT', actor=actor, evidence=evidence,
+                              related_ids=[left_id], expected_state=previous_states[right_id])
     return {'topic_id': left['topic_id'], 'records': [get(store, left_id), get(store, right_id)],
             'state': 'CONFLICT'}
 
@@ -294,9 +435,12 @@ def propose(store: Store, ident: str, target: str) -> dict:
         data = get(store, ident)
         if data['state'] != 'CAPTURED':
             raise MAEFError('只有 CAPTURED 知识可提交为提案')
+        _preflight_lifecycle_snapshot(store.db.parents[2], data, 'CAPTURED')
         con.execute('UPDATE knowledge SET state="PROPOSED",proposed_target=? WHERE id=?', (target, ident))
         Store.event(con, 'knowledge.proposed', ident, {'target': target})
-    return get(store, ident)
+    result = get(store, ident)
+    _write_lifecycle_snapshot(store.db.parents[2], result, 'PROPOSED', expected_state='CAPTURED')
+    return result
 
 
 def _body(root: Path, data: dict) -> str:
@@ -321,12 +465,16 @@ def approve(store: Store, root: Path, ident: str, actor: str, evidence: str) -> 
         if data['state'] != 'PROPOSED':
             raise MAEFError('只有 PROPOSED 知识可批准')
         _body(root, data)
+        _preflight_lifecycle_snapshot(root, data, 'PROPOSED')
         con.execute('INSERT INTO approvals VALUES(?,?,?,?,?)', (ident, actor, evidence, data['sha256'], now()))
         updated = con.execute('UPDATE knowledge SET state="APPROVED" WHERE id=? AND state="PROPOSED"', (ident,))
         if updated.rowcount != 1:
             raise MAEFError('知识状态已并发变化，拒绝沿用旧批准动作')
         Store.event(con, 'knowledge.approved', ident, {'actor': actor, 'evidence': evidence})
-    return get(store, ident)
+    result = get(store, ident)
+    _write_lifecycle_snapshot(root, result, 'APPROVED', actor=actor, evidence=evidence,
+                              expected_state='PROPOSED')
+    return result
 
 
 def publish(store: Store, root: Path, ident: str) -> dict:
@@ -335,7 +483,8 @@ def publish(store: Store, root: Path, ident: str) -> dict:
     if data['state'] != 'APPROVED' or not approval or approval['sha256'] != data['sha256']:
         raise MAEFError('知识尚未获得与内容匹配的正式批准')
     content = _body(root, data)
-    expected = _published_text(ident, approval['evidence'], content, data)
+    _preflight_lifecycle_snapshot(root, data, 'APPROVED')
+    expected = _published_text(ident, approval['evidence'], content, data, approval['actor'])
     status, dest = _target_state(root, data, expected)
     if status == 'conflict':
         raise MAEFError(f'发布目标已存在且内容不同，禁止覆盖: {data["proposed_target"]}')
@@ -383,7 +532,15 @@ def reconcile(store: Store, root: Path) -> dict:
             continue
         if not path.is_file():
             issues.append(f'{data["id"]} 缺少知识文件 {data["rel_path"]}')
-        elif data['state'] in ('PROPOSED', 'APPROVED', 'PUBLISHED'):
+        else:
+            try:
+                portable_state = _portable_lifecycle_state(root, data)
+                if portable_state is not None and portable_state != data['state']:
+                    issues.append(f'{data["id"]} 本地状态与可提交捕获文件状态不一致: '
+                                  f'{data["state"]} != {portable_state}；保留两者并人工核对')
+            except (MAEFError, OSError, UnicodeError) as exc:
+                issues.append(f'{data["id"]} 无法核对可提交生命周期快照: {exc}')
+        if path.is_file() and data['state'] in ('PROPOSED', 'APPROVED', 'PUBLISHED'):
             try:
                 _body(root, dict(data))
             except MAEFError as exc:
@@ -396,7 +553,8 @@ def reconcile(store: Store, root: Path) -> dict:
                 continue
             try:
                 content = _body(root, data)
-                expected = _published_text(data['id'], approval['evidence'], content, data)
+                expected = _published_text(data['id'], approval['evidence'], content, data,
+                                           approval['actor'])
                 target_status, _ = _target_state(root, data, expected)
             except (MAEFError, OSError, TypeError) as exc:
                 issues.append(f'{data["id"]} 发布目标无效: {exc}')

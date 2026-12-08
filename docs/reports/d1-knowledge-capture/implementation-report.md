@@ -12,16 +12,16 @@
 ## 实际改动
 
 1. 为现有 `knowledge` SQLite 表增加可选 `topic_id`、`title`、`relations_json` 列和主题索引。旧行只增加空字段，不推测主题或关系。
-2. 新捕获文件增加可移植元数据头：捕获时状态、来源引用、主题、标题、显式关系、正文 SHA256 和捕获时间；旧文件头仍可读取，正文摘要仍只计算正文。
+2. 新捕获文件使用版本 2 可移植元数据头：不可变的捕获状态、当前生命周期状态、否决/批准依据、冲突关联、来源、主题、关系、正文 SHA256 和捕获时间；旧文件头仍可读取，正文摘要仍只计算正文。
 3. 同一主题的不同捕获按时间追加并可查询。关系由调用者显式提供，支持 requirement、decision、issue、document 和 knowledge 引用；不会推断新旧主题关系。
 4. 重复检测在现有 SQLite `BEGIN IMMEDIATE` 事务中完成，按相同正文摘要与来源引用拒绝重复；并发本地写入不会各自产生一条重复记录。数据库事务失败留下的捕获文件保留为可核对证据，不自动删除或注册。
-5. 来源引用为 `UNKNOWN` 时记录保持只读未知状态。否决和冲突需要显式主体及依据；冲突只允许标记同一主题的两条未批准记录，并保留两边来源。不会自动判定语义冲突，也不能把拒绝/冲突内容重新批准。
+5. 来源引用为 `UNKNOWN` 时记录保持只读未知状态。否决和冲突需要显式主体及依据；当前生命周期快照写回同一 Git 跟踪的捕获文件头，冲突双方各保存对方 ID，正文和正文摘要不变。冲突只允许标记同一主题的两条未批准记录；不会自动判定语义冲突，也不能把拒绝/冲突内容重新批准。
 6. 带主题知识发布后，正式文档保留同一元数据头；未提供主题元数据的历史发布格式保持兼容。发布仍要求原有明确批准，且不覆盖目标内容。
 7. CLI 增加主题查询、来源/主题元数据、显式关系、否决及冲突入口；Skill 说明只有用户明确要求保存时才捕获，并区分本地捕获、批准、正式文档写入、远程 GitHub PR 和产品验收。
 
 ## 状态与来源边界
 
-沿用现有 `CAPTURED → PROPOSED → APPROVED → PUBLISHED` 生命周期，补充 `UNKNOWN`、`REJECTED`、`CONFLICT` 的显式处理。捕获文件头状态是捕获时快照；SQLite 记录本地当前生命周期。来源和批准证据用于追溯，不认证账号身份或实施授权。GitHub 提交/PR、CI、需求批准、实施授权和正式验收保持各自独立。
+沿用现有 `CAPTURED → PROPOSED → APPROVED → PUBLISHED` 生命周期，补充 `UNKNOWN`、`REJECTED`、`CONFLICT` 的显式处理。文件头同时区分不可变捕获状态与当前生命周期状态；拒绝/冲突主体、依据和关联因此可以随知识文件提交到 GitHub。SQLite 事件仍是本地完整操作日志，文件状态与 SQLite 不一致时 `knowledge reconcile` 报告冲突并保留两边，不自动选边。GitHub 写入需要独立的 Git 提交/推送或远程工具操作；本地捕获不代表已同步。来源和批准证据用于追溯，不认证账号身份或实施授权。CI、需求批准、实施授权和正式验收保持各自独立。
 
 ## D1-C：GitHub Draft PR 能力核对
 
@@ -38,26 +38,27 @@
 
 在 Python 3.12.14 环境执行：
 
-- `PYTHONPATH=src python -m pytest -q tests/test_maef.py`：53 passed，4 subtests passed。
-- `PYTHONPATH=src python -m pytest -q tests`：371 passed，66 subtests passed。
+- `PYTHONPATH=src python -m pytest -q tests/test_maef.py`：54 passed，4 subtests passed（修复后）。
+- `PYTHONPATH=src python -m pytest -q tests`：372 passed，66 subtests passed（修复后）。
 - `PYTHONPATH=src python -m pytest -q tests/test_skill_sync.py`：25 passed，7 subtests passed。
 - `python scripts/verify_skill_sync.py`：PASS，Skill 同步记录与实际文件一致。
 - `python scripts/verify_environment.py`：PASS；工具自身提示没有正式 JSON Schema validator，也未验证消费项目或真实 Runner。
 - `python tools/history/verify.py`：PASS_ORIGINALS_AND_BOUNDARIES。
 - Ruff：`src/maef/knowledge.py`、`src/maef/storage.py` 通过。
 - `git diff --check`：通过。
-- 新增/修改的五份 Markdown 内相对链接检查：无断链。
-- MAEF 版本入口计划为 `0.3.21`；PR 版本门禁将在提交后按真实 base/head 再核验。
+- 新增/修改的 Markdown 相对链接检查：无断链（前一文档版本检查了 17 个文件；最终报告版本待复核）。
+- MAEF 版本入口为 `0.3.21`；初始实现提交的版本门禁由 `0.3.20` 到 `0.3.21` 通过。最终修复提交后的版本门禁待复核。
 
-本机没有 Python 3.11；Python 3.13 可执行文件缺少 pip/venv，因此未在本机完成 3.11/3.13 安装矩阵。仓库 CI 结果、独立评审和 PR 尚待完成，当前不能报告 D1-A/D1-B 的最终交付门禁全部通过。
+本机没有 Python 3.11；Python 3.13 可执行文件缺少 pip/venv，因此未在本机完成 3.11/3.13 安装矩阵。独立评审发现状态/否决/冲突仅保存在被忽略的 SQLite 事件中的阻断缺口，已改为可提交文件头快照并增加不一致只报告、不自动覆盖的检查；修复后的专项与完整测试通过，最终评审和修复提交 CI 仍待完成。
 
 ## 评审与集成状态
 
-- 独立评审：待完成。
-- PR 和远程 CI：待创建/运行。
+- 独立评审：首轮发现 1 项阻断，修复后已请求针对最终提交复评，结论待回。
+- PR #105：OPEN / Draft；初始 Head `15e5e6c`，修复提交推送后以新 Head 为准。
+- 远程 CI：首轮检查针对初始 Head；修复提交后的最新 Head 检查待完成。
 - 合并：未授权且未执行。
 - Issue #75：保持 OPEN / `status:proposed`。
 
 ## 后续建议
 
-在独立评审和 PR 必需 CI 通过后，按任务授权提交 D1-A/D1-B 的实施 PR；不自动合并。若后续需要验证 GitHub 写入能力，应先提供明确授权的隔离测试仓库，并验证工具真实返回的 PR Head 与错误行为。D2/D3 另行授权前不启动。
+PR #105 保持 Draft 且不合并。修复提交后必须由独立 Reviewer 核对最终 Head，并等待该 Head 的全部必需 CI。若后续需要验证 GitHub 写入能力，应先提供明确授权的隔离测试仓库，并验证工具真实返回的 PR Head 与错误行为。D2/D3 另行授权前不启动。
