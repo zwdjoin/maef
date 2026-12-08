@@ -473,6 +473,31 @@ PR #45 OPEN、未合并。
                                                recovered['handover']['consistency']['stale_current_summaries']])
         self.assertFalse(recovered['ready_to_resume'])
 
+    def test_project_status_historical_current_wording_is_not_promoted(self):
+        self.initialize()
+        self.assertEqual(self.record(self.snapshot(stage='IN_PROGRESS', result='NOT_RUN'))['exit_code'], 0)
+        pr = {'number': 45, 'state': 'MERGED', 'baseRefName': 'main', 'headRefOid': self.commit,
+              'mergeCommit': {'oid': self.commit}}
+        query = {'requested': True, 'status': 'AVAILABLE', 'repository': 'fixture/project',
+                 'items': [pr], 'truncated': False}
+        for heading in ('Historical current phase checkpoint (2026-12-03)',
+                        '历史当前阶段检查点（2026-12-03）'):
+            with self.subTest(heading=heading):
+                self.write('PROJECT_STATUS.md', f"""# Project status
+
+## {heading}
+
+PR #45 is OPEN.
+""")
+                with patch.object(progress, '_pull_requests', return_value=query):
+                    recovered = progress.recover(str(self.root), remote=True, pr_numbers=(45,))
+                consistency = recovered['handover']['consistency']
+                self.assertNotIn('PROJECT_STATUS.md', [item['path'] for item in
+                                                       consistency['stale_current_summaries']])
+                history, = consistency['historical_conflicts']
+                self.assertEqual((history['path'], history['number'], history['recorded'], history['observed']),
+                                 ('PROJECT_STATUS.md', 45, 'OPEN', 'MERGED'))
+
     def test_current_summary_integrated_matches_verified_pr_without_acceptance_inference(self):
         self.initialize()
         self.assertEqual(self.record(self.snapshot(stage='IN_PROGRESS', result='NOT_RUN'))['exit_code'], 0)
