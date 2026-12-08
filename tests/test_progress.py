@@ -481,7 +481,9 @@ PR #45 OPEN、未合并。
         query = {'requested': True, 'status': 'AVAILABLE', 'repository': 'fixture/project',
                  'items': [pr], 'truncated': False}
         for heading in ('Historical current phase checkpoint (2026-12-03)',
-                        '历史当前阶段检查点（2026-12-03）'):
+                        '历史当前阶段检查点（2026-12-03）',
+                        '2026-12-03 Historical current phase checkpoint',
+                        '当前阶段检查点（历史快照）'):
             with self.subTest(heading=heading):
                 self.write('PROJECT_STATUS.md', f"""# Project status
 

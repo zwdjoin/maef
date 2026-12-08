@@ -52,7 +52,7 @@
     "src/maef/deployment_templates/maef-coordinator.toml": "cb4215d7c10b96e772552cef8cbf2941854bba35c511cae4affffa14c00d410d",
     "src/maef/feedback.py": "00803ff98418773bd618aad21c90c00de5a33c059f4d8c6678c9d28d342e9e57",
     "src/maef/knowledge.py": "9b13f464042578b752c4c2a1e426f5e2e9f0610845709aa9bf4abacbb3b05969",
-    "src/maef/progress.py": "143c705a8ab522709912bde7fb4cba4bd87bc2cf7273a1b55590f816c1c6954e",
+    "src/maef/progress.py": "ff850ea5c854096983add1e1200e26876a1d6eb3c31fa8201be4d35419c3e353",
     "src/maef/projects.py": "ebf7f02c72c3bdf322f57d0605e2984e73769e194f8c16b543205243de879cbc",
     "src/maef/reference_review.py": "4138f48a2197125db0390e93acde7abd318ccea714b8286d46e67cb96d8b5288",
     "src/maef/requirements.py": "4f959d38f21f3376abd523acae8ba11b84ae098a46c49f733d313e240b38c5e6",
@@ -76,5 +76,5 @@
     "skills/maef-native-development/references/startup.md": "d65d76db2d3ea45c7743d498d0b87b1d69acfb905fb0aaaafc2c55bbd655db89",
     "skills/maef-native-development/references/task-routing.md": "12834fd50d57454ae9cd1aba7a9b43427aae1b3fbe63e5e812042846b1fc8381"
   },
-  "review_note": "Recognize explicit current phase checkpoints while keeping headings labeled historical out of current selection."
+  "review_note": "Treat historical labels anywhere in status headings as historical, even if current-status wording is also present."
 }

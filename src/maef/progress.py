@@ -1958,9 +1958,7 @@ _DATE = re.compile(r'20\d{2}-\d{2}-\d{2}')
 
 
 def _historical_heading(title):
-    historical = _HISTORICAL_HEADING.search(title)
-    current = _CURRENT_HEADING.search(title)
-    return bool(historical and (not current or historical.start() < current.start()))
+    return bool(_HISTORICAL_HEADING.search(title))
 
 
 def _current_heading(title):
