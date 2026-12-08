@@ -2058,21 +2058,38 @@ def _historical_pr_conflicts(records, active_records, prs):
     known = {pr.get('number'): pr.get('state') for pr in prs}
     conflicts = []
     seen = set()
-    pattern = re.compile(r'(?i)(?<![A-Za-z])PR\s*#(\d+)[^\n。；;#]{0,65}?'
-                         r'(仍\s*(?:为|是)?\s*open|still open|is open|已合入|已合并|has been merged|is merged)')
+    pattern = re.compile(r'(?i)(?<![A-Za-z])PR\s*#(\d+)')
     for record, sections in records:
         for section in sections:
-            for match in pattern.finditer(section['excerpt']):
+            excerpt = section['excerpt']
+            for match in pattern.finditer(excerpt):
                 number = int(match[1])
-                claim = 'OPEN' if 'open' in match[2].lower() else 'MERGED'
+                line_start = excerpt.rfind('\n', 0, match.start()) + 1
+                line_end = excerpt.find('\n', match.end())
+                line = excerpt[line_start:] if line_end < 0 else excerpt[line_start:line_end]
+                state_text = line[match.start() - line_start:]
+                next_pr = re.search(r'(?i)PR\s*#\d+', state_text[1:])
+                if next_pr:
+                    state_text = state_text[:next_pr.start() + 1]
+                claim = _recorded_pr_state(state_text)
+                if claim not in ('OPEN', 'MERGED', 'INTEGRATED', 'CLOSED', 'WAITING_FOR_MERGE',
+                                 'WAITING_FOR_REVIEW', 'WAITING_FOR_CI'):
+                    continue
                 actual = known.get(number)
-                if actual not in ('OPEN', 'CLOSED', 'MERGED') or actual == claim:
+                matches = (actual == 'OPEN' if claim in ('OPEN', 'WAITING_FOR_MERGE', 'WAITING_FOR_REVIEW',
+                                                         'WAITING_FOR_CI') else
+                           actual == 'MERGED' if claim in ('MERGED', 'INTEGRATED') else
+                           actual in ('CLOSED', 'MERGED') if claim == 'CLOSED' else False)
+                if actual not in ('OPEN', 'CLOSED', 'MERGED') or matches:
+                    continue
+                current = any(record is selected and section['line'] == selected.get('line')
+                              for selected in active_records)
+                if current:
                     continue
                 key = record['path'], section['section'], number, claim
                 if key in seen:
                     continue
                 seen.add(key)
-                current = any(record is selected and section['line'] == selected.get('line') for selected in active_records)
                 conflicts.append(dict(kind='HANDOVER_PR_STATE_DIFFERS', path=record['path'], commit=record['commit'],
                                       section=section['section'], line=section['line'], historical=not current,
                                       number=number, recorded=claim, observed=actual))
@@ -2080,7 +2097,7 @@ def _historical_pr_conflicts(records, active_records, prs):
 
 
 _ACTIVE_SUMMARY = re.compile(
-    r'当前(?:状态|工作|任务|批次|恢复入口)|\bcurrent (?:status|work|task|batch)\b|实施中|进行中|'
+    r'当前(?:状态|工作|任务|批次|交接|恢复入口)|\bcurrent (?:status|work|task|batch|handover)\b|实施中|进行中|'
     r'待(?:评审|审查|合并|CI)|\b(?:in progress|under review|pending merge)\b', re.I)
 
 
@@ -2125,8 +2142,6 @@ def _active_summary_pr_status(active_records, prs, mainline_commits, *, objects,
             if next_pr:
                 state_text = state_text[:next_pr.start()]
             recorded_state = _recorded_pr_state(state_text)
-            if recorded_state == 'MERGED':
-                continue
             key = (record['path'], record.get('section'), number)
             if recorded_state == 'UNKNOWN':
                 unknown[key] = dict(kind='CURRENT_SUMMARY_PR_STATE_UNKNOWN', status='UNKNOWN',
@@ -2157,11 +2172,62 @@ def _active_summary_pr_status(active_records, prs, mainline_commits, *, objects,
                                     reason=('PR_NOT_FOUND_IN_LIVE_QUERY_TRUNCATED' if prs_truncated else
                                             'PR_NOT_FOUND_IN_LIVE_QUERY'))
                 continue
-            if pr.get('state') != 'MERGED' or pr.get('baseRefName') != 'main':
+            observed_state = pr.get('state')
+            if observed_state not in ('OPEN', 'CLOSED', 'MERGED'):
+                unknown[key] = dict(kind='CURRENT_SUMMARY_PR_STATE_UNKNOWN', status='UNKNOWN',
+                                    path=record['path'], section=record.get('section'),
+                                    line=record.get('line'), number=number,
+                                    recorded_state=recorded_state, observed=observed_state,
+                                    reason='LIVE_PR_STATE_IS_NOT_RECOGNIZED')
+                continue
+            if recorded_state in ('MERGED', 'INTEGRATED', 'CLOSED'):
+                matches_lifecycle = (
+                    observed_state == 'MERGED' if recorded_state in ('MERGED', 'INTEGRATED') else
+                    observed_state in ('CLOSED', 'MERGED')
+                )
+                if not matches_lifecycle:
+                    conflicts[key] = dict(
+                        kind='CURRENT_SUMMARY_PR_STATE_DIFFERS', status='CONFLICT',
+                        path=record['path'], section=record.get('section'), line=record.get('line'),
+                        number=number, recorded_state=recorded_state, observed=observed_state,
+                        head_sha=pr.get('headRefOid'),
+                        merge_sha=((pr.get('mergeCommit') or {}).get('oid')
+                                   if isinstance(pr.get('mergeCommit'), dict) else None),
+                        reason='CURRENT_SUMMARY_CLAIMS_A_PR_STATE_NOT_CONFIRMED_BY_LIVE_GITHUB',
+                    )
+                    continue
+                if recorded_state == 'INTEGRATED':
+                    merge = pr.get('mergeCommit')
+                    merge_sha = merge.get('oid') if isinstance(merge, dict) else None
+                    integrated = bool(pr.get('baseRefName') == 'main' and merge_sha and
+                                      SHA.fullmatch(merge_sha) and any(
+                        _git_optional(objects, 'merge-base', '--is-ancestor', merge_sha, tip)[0] == 0
+                        for tip in mainline_tips
+                    ))
+                    if not integrated:
+                        conflicts[key] = dict(
+                            kind='CURRENT_SUMMARY_PR_INTEGRATION_NOT_VERIFIED', status='UNKNOWN',
+                            path=record['path'], section=record.get('section'), line=record.get('line'),
+                            number=number, recorded_state=recorded_state, observed='MERGED',
+                            target=pr.get('baseRefName'), head_sha=pr.get('headRefOid'),
+                            merge_sha=merge_sha, mainline_integration='UNKNOWN',
+                            formal_acceptance='UNKNOWN_NOT_INFERRED',
+                            reason='GITHUB_CONFIRMS_MERGE_BUT_TARGET_MAINLINE_INTEGRATION_IS_NOT_VERIFIED',
+                        )
+                continue
+            if observed_state == 'CLOSED':
+                conflicts[key] = dict(
+                    kind='CURRENT_SUMMARY_PR_STATE_DIFFERS', status='CONFLICT',
+                    path=record['path'], section=record.get('section'), line=record.get('line'),
+                    number=number, recorded_state=recorded_state, observed=observed_state,
+                    reason='CURRENT_SUMMARY_CLAIMS_ACTIVE_PR_WORK_BUT_LIVE_GITHUB_PR_IS_CLOSED_UNMERGED',
+                )
+                continue
+            if observed_state != 'MERGED':
                 continue
             merge = pr.get('mergeCommit')
             merge_sha = merge.get('oid') if isinstance(merge, dict) else None
-            integrated = bool(merge_sha and SHA.fullmatch(merge_sha) and any(
+            integrated = bool(pr.get('baseRefName') == 'main' and merge_sha and SHA.fullmatch(merge_sha) and any(
                 _git_optional(objects, 'merge-base', '--is-ancestor', merge_sha, tip)[0] == 0
                 for tip in mainline_tips
             ))
@@ -2192,11 +2258,13 @@ def _active_summary_pr_status(active_records, prs, mainline_commits, *, objects,
 
 
 _PR_RECORDED_STATES = (
-    ('WAITING_FOR_MERGE', re.compile(r'等待合并|待合并|才(?:能)?合并|尚未合并|before merge|pending merge|waiting for merge', re.I)),
+    ('WAITING_FOR_MERGE', re.compile(r'等待合并|待(?:合并|集成)|才(?:能)?合并|尚未合并|未合并|before merge|pending (?:merge|integration)|waiting for (?:merge|integration)|not yet merged', re.I)),
     ('WAITING_FOR_REVIEW', re.compile(r'等待(?:独立)?评审|待(?:独立)?评审|等待复评|待复评|waiting for review|under review', re.I)),
     ('WAITING_FOR_CI', re.compile(r'等待(?:最新)?\s*CI|待(?:最新)?\s*CI|CI\s*(?:待完成|未完成|仍在运行)|waiting for CI', re.I)),
+    ('INTEGRATED', re.compile(r'已集成|已整合|\bintegrated\b', re.I)),
     ('MERGED', re.compile(r'已(?:合并|合入)|\bmerged\b', re.I)),
-    ('OPEN', re.compile(r'已打开并推送|已打开|仍为\s*open|still open|\bis open\b', re.I)),
+    ('CLOSED', re.compile(r'已关闭|\bclosed\b', re.I)),
+    ('OPEN', re.compile(r'已打开并推送|已打开|仍为\s*open|\bopen\b|still open', re.I)),
     ('WAITING_FOR_MERGE', re.compile(r'待门禁|满足门禁后|门禁通过后|等待门禁', re.I)),
 )
 
@@ -2205,10 +2273,16 @@ def _recorded_pr_state(text):
     if not isinstance(text, str):
         return 'UNKNOWN'
     matched = {state for state, pattern in _PR_RECORDED_STATES if pattern.search(text)}
-    if 'MERGED' in matched and len(matched) > 1:
+    active_states = matched.intersection({'WAITING_FOR_MERGE', 'WAITING_FOR_REVIEW', 'WAITING_FOR_CI', 'OPEN'})
+    terminal_states = matched.intersection({'MERGED', 'INTEGRATED', 'CLOSED'})
+    if active_states and terminal_states:
         return 'CONFLICTING_CLAIMS'
+    if 'INTEGRATED' in matched:
+        return 'INTEGRATED'
     if 'MERGED' in matched:
         return 'MERGED'
+    if 'CLOSED' in matched:
+        return 'CLOSED'
     for state in ('WAITING_FOR_MERGE', 'WAITING_FOR_CI', 'WAITING_FOR_REVIEW', 'OPEN'):
         if state in matched:
             return state
