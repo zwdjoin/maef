@@ -1948,8 +1948,9 @@ def _mainline_history(root, head, refs, limit=12):
 
 _RECORD_PATHS = ('HANDOVER.md', '.maef/HANDOVER.md', 'PROJECT_STATUS.md', '.maef/STATUS.md')
 _CURRENT_HEADING = re.compile(
-    r'当前(?:交接摘要|状态摘要|真实状态|状态|工作|任务|批次|恢复入口)|'
+    r'当前(?:交接摘要|状态摘要|真实状态|状态|工作|任务|批次|恢复入口|阶段检查点)|'
     r'\bcurrent (?:handover|status|work|task|batch)(?: summary)?\b|'
+    r'\bcurrent (?:phase|stage) checkpoint\b|'
     r'实施中|进行中|\bin progress\b', re.I)
 _DATE = re.compile(r'20\d{2}-\d{2}-\d{2}')
 
@@ -2097,7 +2098,8 @@ def _historical_pr_conflicts(records, active_records, prs):
 
 
 _ACTIVE_SUMMARY = re.compile(
-    r'当前(?:状态|工作|任务|批次|交接|恢复入口)|\bcurrent (?:status|work|task|batch|handover)\b|实施中|进行中|'
+    r'当前(?:状态|工作|任务|批次|交接|恢复入口|阶段检查点)|'
+    r'\bcurrent (?:status|work|task|batch|handover|(?:phase|stage) checkpoint)\b|实施中|进行中|'
     r'待(?:评审|审查|合并|CI)|\b(?:in progress|under review|pending merge)\b', re.I)
 
 

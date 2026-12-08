@@ -335,6 +335,144 @@ PR #31 已提交评审、OPEN且未合并。
                           finding['mainline_integration']),
                          (31, 'OPEN', 'MERGED', 'VERIFIED'))
 
+    def test_project_status_current_phase_checkpoint_reports_merged_pr_staleness(self):
+        self.initialize()
+        self.assertEqual(self.record(self.snapshot(stage='IN_PROGRESS', result='NOT_RUN'))['exit_code'], 0)
+        self.write('PROJECT_STATUS.md', """# Project status
+
+## 当前阶段检查点（2026-12-03，main abc1234）
+
+PR #45 OPEN、未合并。
+
+## 历史状态快照（2026-11-30）
+
+PR #45 OPEN、未合并。
+""")
+        pr = {'number': 45, 'state': 'MERGED', 'baseRefName': 'main', 'headRefOid': self.commit,
+              'mergeCommit': {'oid': self.commit}}
+        with patch.object(progress, '_pull_requests', return_value={
+                'requested': True, 'status': 'AVAILABLE', 'repository': 'fixture/project',
+                'items': [pr], 'truncated': False}):
+            recovered = progress.recover(str(self.root), remote=True, pr_numbers=(45,))
+        consistency = recovered['handover']['consistency']
+        finding, = consistency['stale_current_summaries']
+        project_status = recovered['handover']['project_status']
+        self.assertEqual((project_status['selection'], project_status['section'],
+                          finding['kind'], finding['path'], finding['number'], finding['recorded_state'],
+                          finding['observed'], finding['mainline_integration']),
+                         ('EXPLICIT_CURRENT', '当前阶段检查点（2026-12-03，main abc1234）',
+                          'CURRENT_SUMMARY_PR_ALREADY_MERGED', 'PROJECT_STATUS.md', 45, 'OPEN', 'MERGED',
+                          'VERIFIED'))
+        historical = consistency['historical_conflicts']
+        self.assertEqual([(item['path'], item['section'], item['number']) for item in historical],
+                         [('PROJECT_STATUS.md', '历史状态快照（2026-11-30）', 45)])
+        self.assertEqual(recovered['task_stages']['TASK-1'], 'IN_PROGRESS')
+        self.assertEqual(recovered['formal_acceptance']['status'], 'UNKNOWN_NOT_INFERRED')
+
+    def test_project_status_current_phase_checkpoint_conflict_is_not_acceptance(self):
+        self.initialize()
+        self.assertEqual(self.record(self.snapshot(stage='IN_PROGRESS', result='NOT_RUN'))['exit_code'], 0)
+        self.write('PROJECT_STATUS.md', """# Project status
+
+## 当前阶段检查点
+
+PR #45 已合并。
+""")
+        pr = {'number': 45, 'state': 'OPEN', 'baseRefName': 'main', 'headRefOid': self.commit, 'mergeCommit': None}
+        with patch.object(progress, '_pull_requests', return_value={
+                'requested': True, 'status': 'AVAILABLE', 'repository': 'fixture/project',
+                'items': [pr], 'truncated': False}):
+            recovered = progress.recover(str(self.root), remote=True, pr_numbers=(45,))
+        finding, = recovered['handover']['consistency']['conflicts']
+        self.assertEqual((finding['kind'], finding['path'], finding['recorded_state'], finding['observed']),
+                         ('CURRENT_SUMMARY_PR_STATE_DIFFERS', 'PROJECT_STATUS.md', 'MERGED', 'OPEN'))
+        self.assertEqual(recovered['task_stages']['TASK-1'], 'IN_PROGRESS')
+        self.assertEqual(recovered['formal_acceptance']['status'], 'UNKNOWN_NOT_INFERRED')
+
+    def test_project_status_english_current_phase_checkpoint_is_selected(self):
+        self.initialize()
+        self.assertEqual(self.record(self.snapshot(stage='IN_PROGRESS', result='NOT_RUN'))['exit_code'], 0)
+        self.write('PROJECT_STATUS.md', """# Project status
+
+## Current phase checkpoint
+
+PR #45 is OPEN.
+""")
+        pr = {'number': 45, 'state': 'MERGED', 'baseRefName': 'main', 'headRefOid': self.commit,
+              'mergeCommit': {'oid': self.commit}}
+        with patch.object(progress, '_pull_requests', return_value={
+                'requested': True, 'status': 'AVAILABLE', 'repository': 'fixture/project',
+                'items': [pr], 'truncated': False}):
+            recovered = progress.recover(str(self.root), remote=True, pr_numbers=(45,))
+        finding, = recovered['handover']['consistency']['stale_current_summaries']
+        project_status = recovered['handover']['project_status']
+        self.assertEqual((project_status['selection'], finding['path'], finding['recorded_state'],
+                          finding['observed']), ('EXPLICIT_CURRENT', 'PROJECT_STATUS.md', 'OPEN', 'MERGED'))
+
+    def test_project_status_current_merged_claim_matches_live_pr_without_staleness(self):
+        self.initialize()
+        self.assertEqual(self.record(self.snapshot(stage='IN_PROGRESS', result='NOT_RUN'))['exit_code'], 0)
+        self.write('PROJECT_STATUS.md', """# Project status
+
+## 当前阶段检查点
+
+PR #45 已合并。
+""")
+        pr = {'number': 45, 'state': 'MERGED', 'baseRefName': 'main', 'headRefOid': self.commit,
+              'mergeCommit': {'oid': self.commit}}
+        with patch.object(progress, '_pull_requests', return_value={
+                'requested': True, 'status': 'AVAILABLE', 'repository': 'fixture/project',
+                'items': [pr], 'truncated': False}):
+            recovered = progress.recover(str(self.root), remote=True, pr_numbers=(45,))
+        self.assertEqual(recovered['handover']['consistency']['stale_current_summaries'], [])
+        self.assertEqual(recovered['handover']['consistency']['conflicts'], [])
+        self.assertEqual(recovered['task_stages']['TASK-1'], 'IN_PROGRESS')
+        self.assertEqual(recovered['formal_acceptance']['status'], 'UNKNOWN_NOT_INFERRED')
+
+    def test_project_status_current_pr_query_failure_remains_unknown(self):
+        self.initialize()
+        self.assertEqual(self.record(self.snapshot(stage='IN_PROGRESS', result='NOT_RUN'))['exit_code'], 0)
+        self.write('PROJECT_STATUS.md', """# Project status
+
+## 当前阶段检查点
+
+PR #45 OPEN、未合并。
+""")
+        with patch.object(progress, '_pull_requests', return_value={
+                'requested': True, 'status': 'UNKNOWN', 'repository': 'fixture/project',
+                'items': [], 'truncated': False}):
+            recovered = progress.recover(str(self.root), remote=True, pr_numbers=(45,))
+        consistency = recovered['handover']['consistency']
+        finding, = consistency['unknown_current_pr_states']
+        self.assertEqual((finding['path'], finding['number'], finding['recorded_state'], finding['status']),
+                         ('PROJECT_STATUS.md', 45, 'OPEN', 'UNKNOWN'))
+        self.assertEqual(consistency['stale_current_summaries'], [])
+        self.assertEqual(recovered['formal_acceptance']['status'], 'UNKNOWN_NOT_INFERRED')
+
+    def test_project_status_ambiguous_snapshot_remains_unknown(self):
+        self.initialize()
+        self.assertEqual(self.record(self.snapshot(stage='IN_PROGRESS', result='NOT_RUN'))['exit_code'], 0)
+        self.write('PROJECT_STATUS.md', """# Project status
+
+## 2026-12-03 checkpoint A
+
+PR #45 OPEN、未合并。
+
+## 2026-12-03 checkpoint B
+
+PR #45 OPEN、未合并。
+""")
+        pr = {'number': 45, 'state': 'MERGED', 'baseRefName': 'main', 'headRefOid': self.commit,
+              'mergeCommit': {'oid': self.commit}}
+        with patch.object(progress, '_pull_requests', return_value={
+                'requested': True, 'status': 'AVAILABLE', 'repository': 'fixture/project',
+                'items': [pr], 'truncated': False}):
+            recovered = progress.recover(str(self.root), remote=True, pr_numbers=(45,))
+        self.assertIsNone(recovered['handover']['project_status'])
+        self.assertNotIn('PROJECT_STATUS.md', [item['path'] for item in
+                                               recovered['handover']['consistency']['stale_current_summaries']])
+        self.assertFalse(recovered['ready_to_resume'])
+
     def test_current_summary_integrated_matches_verified_pr_without_acceptance_inference(self):
         self.initialize()
         self.assertEqual(self.record(self.snapshot(stage='IN_PROGRESS', result='NOT_RUN'))['exit_code'], 0)
