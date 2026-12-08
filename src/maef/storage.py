@@ -1,9 +1,11 @@
 """SQLite state, atomic events and outbox; runtime DB is local, never committed to Git."""
 from __future__ import annotations
+
+import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
-import sqlite3
-from .common import MAEFError, now, dump_json, under
+
+from .common import MAEFError, dump_json, now, under
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS tasks (
@@ -17,7 +19,8 @@ CREATE TABLE IF NOT EXISTS leases (
 CREATE TABLE IF NOT EXISTS knowledge (
  id TEXT PRIMARY KEY, category TEXT NOT NULL, source TEXT NOT NULL,
  source_ref TEXT NOT NULL, sha256 TEXT NOT NULL, rel_path TEXT NOT NULL,
- state TEXT NOT NULL, proposed_target TEXT, created TEXT NOT NULL
+ state TEXT NOT NULL, proposed_target TEXT, created TEXT NOT NULL,
+ topic_id TEXT, title TEXT, relations_json TEXT
 );
 CREATE TABLE IF NOT EXISTS approvals (
  knowledge_id TEXT PRIMARY KEY REFERENCES knowledge(id), actor TEXT NOT NULL,
@@ -49,6 +52,16 @@ class Store:
         self.con.execute('PRAGMA foreign_keys=ON')
         self.con.execute('PRAGMA journal_mode=WAL')
         self.con.executescript(_SCHEMA)
+        # Additive migration: old Knowledge rows remain readable and unassigned
+        # to a topic until a maintainer explicitly links them.
+        columns = {row['name'] for row in self.con.execute('PRAGMA table_info(knowledge)')}
+        if 'topic_id' not in columns:
+            self.con.execute('ALTER TABLE knowledge ADD COLUMN topic_id TEXT')
+        if 'title' not in columns:
+            self.con.execute('ALTER TABLE knowledge ADD COLUMN title TEXT')
+        if 'relations_json' not in columns:
+            self.con.execute('ALTER TABLE knowledge ADD COLUMN relations_json TEXT')
+        self.con.execute('CREATE INDEX IF NOT EXISTS knowledge_topic_idx ON knowledge(topic_id, created, id)')
 
     @contextmanager
     def transaction(self):

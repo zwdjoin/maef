@@ -2,11 +2,11 @@
 
 ## Knowledge
 
-`id`、`category`、`source`、`source_ref`、`sha256`、`rel_path`、`state`、`proposed_target`、`created`。
+`id`、`category`、`source`、`source_ref`、`sha256`、`rel_path`、`state`、`proposed_target`、`created`，以及可选 `topic_id`/`title`/显式 `relations`。详细的字段、状态与兼容规则见 [KNOWLEDGE_RECORD.md](KNOWLEDGE_RECORD.md)。
 
-生命周期：`CAPTURED → PROPOSED → APPROVED → PUBLISHED`。审批以真实 actor/evidence 记录，必须与源摘要匹配；发布操作禁止覆盖目标文件。需求/架构文件批准还应接入项目既有审查门禁，目前未完成。
+生命周期：`CAPTURED → PROPOSED → APPROVED → PUBLISHED`，另有只读待查 `UNKNOWN`、经显式否决的 `REJECTED` 和显式标记的 `CONFLICT`。审批以 actor/evidence 记录，必须与源摘要匹配；发布操作禁止覆盖目标文件。actor/evidence 不认证账号身份或实施授权。需求/架构文件批准还应接入项目既有审查门禁，目前未完成。
 
-`knowledge reconcile` 会识别受管捕获目录中具有 MAEF 文件标记但没有 SQLite 记录的孤儿文件；保留并报告，不删除、不补造 `source_ref`、不自动批准。现有文件头未持久化 `source_ref`，因此无法安全自动重建对应记录。对于 `APPROVED` 记录，仅当发布目标字节与当前已批准正文及 approval evidence 完全一致时，reconcile 才能幂等补记 `PUBLISHED` 及事件；目标冲突时停止且不覆盖。`PUBLISHED` 目标缺失或被修改时保留历史状态并报告，不自动重写。
+`knowledge reconcile` 会识别受管捕获目录中具有 MAEF 文件标记但没有 SQLite 记录的孤儿文件；保留并报告，不删除、不自动注册或批准。新格式文件头包含来源引用、主题 ID 与标题，旧文件头仍可读取；旧格式孤儿缺少来源引用，必须人工核对。对于 `APPROVED` 记录，仅当发布目标字节与当前已批准正文及 approval evidence 完全一致时，reconcile 才能幂等补记 `PUBLISHED` 及事件；目标冲突时停止且不覆盖。`PUBLISHED` 目标缺失或被修改时保留历史状态并报告，不自动重写。
 
 ## Task
 
