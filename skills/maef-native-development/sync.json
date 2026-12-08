@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "framework_version": "0.3.21",
+  "framework_version": "0.3.22",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
     "docs/contracts/CONTRACTS.md": "b13efa699f72bb7477a2693b066a436b34c6cb394035a8e21c3df2635e97cc56",
@@ -11,9 +11,9 @@
     "docs/contracts/PROJECT_REFERENCE_REVIEW_GAP.md": "900ce15b1b9552a84bde0d475f0af083963f55da316d7f169515913207490a42",
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "b64a966e4946a8e5c4cbe5a5e2b96ef8c57f07dac98c48b5d8578dc016c38fed",
-    "pyproject.toml": "68cb86172a1c67a4d5b442ce2acf8147eab91e81212dc68ed8d4a44fc528a9b6",
+    "pyproject.toml": "15f4610989ee27dd70fbee69709ac342c8a061cd8f8bb9e40547eb1c6fc727c0",
     "scripts/verify_skill_sync.py": "63aac3abbc6016cc11933dacf14f3c1f61bafcd5a1453ee8628822a511938614",
-    "src/maef/__init__.py": "27eff13d9de4768967da47568f0b79dcd3d651806e3dd4c34b1e56100d396190",
+    "src/maef/__init__.py": "a576f4263aa83bc8f6bbc49a45b68e2b089a2c474acd5b51dbe74b56b15174a8",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
     "src/maef/cli.py": "14d428fb4a54adfbf643059e200f039c4c745815610890880cd481c0a47c6729",
@@ -70,11 +70,11 @@
     "skills/maef-native-development/references/maef-tools.md": "8c8190a82650ea9dd85d64c505b3e000e9bc80a9e7fb919b358a35dfe4fbd171",
     "skills/maef-native-development/references/maintenance.md": "64c19008af8eec7ca6136ff6297a50e75b1ec249cafb5b4f5dd445b2108f06b6",
     "skills/maef-native-development/references/progress.md": "58f0f7aa2267389a0472587c0dd4ed4da4ab78714ddad930fba5bdb513cfd23d",
-    "skills/maef-native-development/references/project-bootstrap.md": "1040f2c4ea8598cbdaaea5c0371479913256c9f9cc6cff6bfa3d2f250e04ba8f",
+    "skills/maef-native-development/references/project-bootstrap.md": "8fccc3ffdbaa69a599b3a75e51f26e50ca84be41209da455ef3d73f520eaf1be",
     "skills/maef-native-development/references/requirements.md": "9d4d250b4715ae5f48346a98ce0c612e18adba0f8c3f007420b68b92ba40a187",
     "skills/maef-native-development/references/rule-sources.md": "6ab8fc4687dbf4b13bffa42703fe48737e4745d9166f38be7f6825942f672208",
-    "skills/maef-native-development/references/startup.md": "d65d76db2d3ea45c7743d498d0b87b1d69acfb905fb0aaaafc2c55bbd655db89",
+    "skills/maef-native-development/references/startup.md": "13bbf0aca6ca8733b3fe1ec307eba74b8b7f096cdec94219be3128df3ff64ed7",
     "skills/maef-native-development/references/task-routing.md": "95c34bb3fedd6ddd2f87a7a3488903893f6d05c5b099fb677923f4f7ad02d1a7"
   },
-  "review_note": "Remove duplicate task-routing table and clarify Skill metadata; authority and behavior unchanged."
+  "review_note": "Remove duplicate task routing and recovery instructions; eliminate reference cycle; validate sync and package."
 }
