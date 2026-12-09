@@ -20,9 +20,9 @@ MAEF 提供通用工程协作能力；消费项目拥有自己的产品需求、
 | 当前任务 | 必要参考 |
 | --- | --- |
 | 普通 Bug 修复 | [任务分类与短路径](references/task-routing.md)；涉及 PR 时再读[Git 与质量门禁](references/git-and-quality.md) |
-| 新需求或功能 | [需求、状态与授权](references/requirements.md)、[开发前约定](references/startup.md)；再读本批直接依赖的契约/ADR |
+| 新需求或功能 | [需求、状态与授权](references/requirements.md)、[开发前约定](references/startup.md)；再读本批直接依赖的契约/ADR。复杂或高风险技术设计、公共接口或数据模型变更时加读[技术设计原则](references/design-principles.md) |
 | 授权/审批审查 | [需求、状态与授权](references/requirements.md)；仅在 MAEF 仓库适用时再读 `.agents/policies/approval.md` |
-| 架构评审 | 相关架构、契约和 ADR；复杂分析使用[开发前约定](references/startup.md) |
+| 架构评审 | 相关架构、契约和 ADR；复杂技术设计评审使用[开发前约定](references/startup.md)及[技术设计原则](references/design-principles.md) |
 | 跨会话恢复 | [进度与恢复](references/progress.md)；仅在冲突时查看对应原始记录 |
 | PR 评审或集成 | [Git 与质量门禁](references/git-and-quality.md)及本次 diff、验收条件和测试 |
 | 版本、Skill 同步或打包 | [MAEF 工具入口](references/maef-tools.md)及相关版本/打包配置 |

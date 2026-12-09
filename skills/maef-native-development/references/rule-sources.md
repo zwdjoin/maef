@@ -8,6 +8,7 @@
 | 通用任务分类与普通 Bug 短路径 | `references/task-routing.md` | `SKILL.md` 仅提供任务路由 |
 | 需求、状态与授权规则 | `references/requirements.md` | `SKILL.md` 指明何时加载 |
 | 新项目/复杂任务的启动与分析 | `references/startup.md`、新产品启动细节 `references/project-bootstrap.md` | 按任务类型加载，不默认加载 |
+| 复杂技术设计的通用建议 | `references/design-principles.md` | `SKILL.md` 仅在复杂设计及架构评审时路由；不替代项目契约和验收规则 |
 | 进度、证据和跨会话恢复 | `references/progress.md` | `SKILL.md` 仅规定何时需要恢复 |
 | PR、分支、评审和 Issue 状态 | `references/git-and-quality.md` | 根 `AGENTS.md` 只保留 MAEF 仓库专属合并约定 |
 | MAEF 仓库内额外的可信审批约束 | `.agents/policies/approval.md` | 仅适用于 MAEF 仓库；消费项目不继承，需求状态定义仍由 `requirements.md` 负责 |
