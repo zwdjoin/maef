@@ -1291,9 +1291,11 @@ def check(project):
 def tasks(project, task_ids=(), limit=50, offset=0, evidence_limit=50, max_bytes=1024 * 1024):
     """Return a bounded, read-only projection of authoritative progress task records."""
     def diagnostic(kind, message):
-        text = str(message)
-        return dict(kind=kind, message=text[:256] + ('…' if len(text) > 256 else ''),
-                    truncated=len(text) > 256)
+        text = ''.join(char if char.isprintable() else '?' for char in str(message))
+        raw = text.encode('utf-8', errors='replace')
+        truncated = len(raw) > 128
+        bounded = raw[:128].decode('utf-8', errors='ignore')
+        return dict(kind=kind, message=bounded + ('…' if truncated else ''), truncated=truncated)
     try:
         _require(isinstance(task_ids, (list, tuple)) and len(task_ids) <= 100 and
                  all(isinstance(value, str) and ID.fullmatch(value) for value in task_ids),

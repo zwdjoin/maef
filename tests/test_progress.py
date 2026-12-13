@@ -3306,13 +3306,14 @@ Branch feature/actual merge_sha: `{merge}`
         (self.root / '.maef').mkdir()
         (self.root / '.maef/progress.json').write_text('{}')
         before = self.filesystem()
-        with patch.object(progress, '_path', side_effect=OSError('unavailable ' + 'x' * 5000)):
+        long_error = '路径 "quoted" \\ unavailable ' * 500
+        with patch.object(progress, '_path', side_effect=OSError(long_error)):
             result = progress.tasks(str(self.root), max_bytes=1024)
         encoded = (json.dumps(result, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
         self.assertEqual(result['status'], 'MALFORMED')
         self.assertLessEqual(len(encoded), 1024)
         self.assertTrue(result['diagnostics'][0]['truncated'])
-        self.assertLessEqual(len(result['diagnostics'][0]['message']), 257)
+        self.assertLessEqual(len(result['diagnostics'][0]['message'].encode('utf-8')), 131)
         self.assertEqual(self.filesystem(), before)
 
 
