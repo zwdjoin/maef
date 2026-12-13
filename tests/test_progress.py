@@ -3164,5 +3164,142 @@ Branch feature/actual merge_sha: `{merge}`
                          'MAINLINE_ADVANCED_UNRELATED')
         self.assertEqual(recovered['test_results']['TEST-1'], 'PASS')
 
+    def test_task_query_projects_v1_v2_v3_records_without_inference(self):
+        for schema_version in (1, 2, 3):
+            with self.subTest(schema_version=schema_version):
+                root = self.root if schema_version == 3 else Path(self.tmp.name) / f'v{schema_version}'
+                if schema_version != 3:
+                    root.mkdir()
+                    subprocess.run(['git', '-C', str(root), 'init', '-b', 'main'], check=True,
+                                   capture_output=True, text=True)
+                    (root / 'src').mkdir()
+                    (root / 'src/app.py').write_text('value=1\n')
+                    (root / 'quality').mkdir()
+                    (root / 'quality/test.stdout').write_text('fixture test output\n')
+                    subprocess.run(['git', '-C', str(root), 'add', 'src/app.py', 'quality/test.stdout'], check=True,
+                                   capture_output=True, text=True)
+                    subprocess.run(['git', '-C', str(root), '-c', 'user.name=Fixture', '-c',
+                                    'user.email=fixture@example.invalid', 'commit', '-m', 'initial'],
+                                   check=True, capture_output=True, text=True)
+                    local_commit = subprocess.run(['git', '-C', str(root), 'rev-parse', 'HEAD'],
+                                                  check=True, capture_output=True, text=True).stdout.strip()
+                    local_snapshot = self.snapshot(stage='VERIFYING')
+                    local_snapshot['tasks']['TASK-1']['implementation_commit'] = local_commit
+                    local_snapshot['tests']['TEST-1']['commit'] = local_commit
+                    local_snapshot['checkpoint']['head_commit'] = local_commit
+                if schema_version == 1:
+                    snap = local_snapshot
+                    ledger = dict(schema_version=1, project_id=f'fixture-v{schema_version}', revision=1,
+                                  history=[dict(revision=1, note='fixture', snapshot=snap)])
+                    (root / '.maef').mkdir()
+                    (root / '.maef/progress.json').write_text(json.dumps(ledger))
+                elif schema_version == 2:
+                    progress.initialize(str(root), f'fixture-v{schema_version}', schema_version=2)
+                    snap = local_snapshot
+                    input_path = self.json_input(f'v2-{schema_version}', snap)
+                    progress.record(str(root), str(input_path), 0, 'fixture')
+                else:
+                    self.initialize_v3()
+                    change = self.json_input('query-v3-change', dict(
+                        changes={'CHG-1': dict(title='Requirement R-1', source_ref='spec.md#R-1',
+                                               status='AUTHORIZED')}, checkpoint=None))
+                    progress.project_record(str(root), str(change), 0, 'authorize query fixture')
+                    task = self.v3_task(inputs=(), stage='VERIFYING')
+                    task_input = self.json_input('query-v3-task', task)
+                    progress.task_record(str(root), 'TASK-1', str(task_input), 0)
+                    test = self.v3_test()
+                    test_input = self.json_input('query-v3-test', test)
+                    progress.test_record(str(root), 'TEST-1', str(test_input))
+                    task['required_tests'] = ['TEST-1']
+                    task_input = self.json_input('query-v3-task-required', task)
+                    progress.task_record(str(root), 'TASK-1', str(task_input), 1)
+                before = self.filesystem() if root == self.root else {
+                    str(path.relative_to(root)): (path.read_bytes(), path.stat().st_mtime_ns)
+                    for path in root.rglob('*') if path.is_file() and not path.is_symlink()}
+                if root == self.root:
+                    before = self.filesystem()
+                result = progress.tasks(str(root))
+                self.assertIn(result['status'], ('OK', 'OK_WITH_VALIDATION_ISSUES'))
+                self.assertEqual(result['ledger_schema_version'], schema_version)
+                self.assertEqual(len(result['tasks']), 1)
+                item = result['tasks'][0]
+                self.assertEqual(item['task_id'], 'TASK-1')
+                self.assertEqual(item['stage'], 'VERIFYING')
+                self.assertEqual(item['dependencies'], [])
+                self.assertEqual(item['change_references'][0]['source_ref'], 'user-request-1' if schema_version < 3 else 'spec.md#R-1')
+                self.assertEqual(item['description']['state'], 'NOT_PROVIDED_BY_LEDGER_SCHEMA')
+                self.assertEqual(len(item['test_evidence']), 1)
+                self.assertEqual(item['test_evidence'][0]['test_id'], 'TEST-1')
+                self.assertEqual(item['test_evidence'][0]['evidence_status'],
+                                 'REQUIRED_UNKNOWN' if schema_version == 1 else 'REQUIRED_CURRENT')
+                self.assertNotIn('approval_status', item)
+                self.assertNotIn('formal_acceptance', item)
+                after = self.filesystem() if root == self.root else {
+                    str(path.relative_to(root)): (path.read_bytes(), path.stat().st_mtime_ns)
+                    for path in root.rglob('*') if path.is_file() and not path.is_symlink()}
+                self.assertEqual(after, before)
+
+    def test_task_query_empty_unsupported_malformed_and_missing_records(self):
+        no_ledger = progress.tasks(str(self.root))
+        self.assertEqual(no_ledger['status'], 'NO_LEDGER')
+        (self.root / '.maef').mkdir()
+        ledger_path = self.root / '.maef/progress.json'
+        ledger_path.write_text('{"schema_version":99,"project_id":"x","revision":0}')
+        self.assertEqual(progress.tasks(str(self.root))['status'], 'UNSUPPORTED_VERSION')
+        ledger_path.write_text('{broken')
+        self.assertEqual(progress.tasks(str(self.root))['status'], 'MALFORMED')
+        ledger_path.unlink()
+        self.initialize_v3()
+        self.assertEqual(progress.tasks(str(self.root))['status'], 'EMPTY')
+        index_dir = self.root / '.maef/progress/task-index'
+        marker = progress._v3_index_payload('fixture-project', 'task_id', 'TASK-MISSING', '0' * 64)
+        (index_dir / 'TASK-MISSING.json').write_bytes(progress._json_bytes(marker))
+        missing = progress.tasks(str(self.root))
+        self.assertEqual(missing['status'], 'MISSING_RECORDS')
+        self.assertEqual(missing['exit_code'], 2)
+        (index_dir / 'TASK-MISSING.json').unlink()
+        malformed_task = progress._v3_task_payload('fixture-project', 'TASK-BAD', {'title': 'bad'})
+        task_bytes = progress._json_bytes(malformed_task)
+        (self.root / '.maef/progress/tasks/TASK-BAD.json').write_bytes(task_bytes)
+        bad_marker = progress._v3_index_payload('fixture-project', 'task_id', 'TASK-BAD',
+                                                hashlib.sha256(task_bytes).hexdigest())
+        (index_dir / 'TASK-BAD.json').write_bytes(progress._json_bytes(bad_marker))
+        malformed_record = progress.tasks(str(self.root))
+        self.assertEqual(malformed_record['status'], 'MALFORMED')
+        self.assertEqual(malformed_record['exit_code'], 2)
+
+    def test_task_query_filters_and_bounds_output_and_cli_is_read_only(self):
+        self.initialize_v3()
+        authorized = self.json_input('query-authorized', dict(
+            changes={'CHG-1': dict(title='Query requirement', source_ref='request-1', status='AUTHORIZED')},
+            checkpoint=None))
+        progress.project_record(str(self.root), str(authorized), 0, 'authorize')
+        task = self.v3_task(stage='VERIFYING')
+        task_input = self.json_input('query-task', task)
+        progress.task_record(str(self.root), 'TASK-1', str(task_input), 0)
+        task_two = self.v3_task(stage='READY')
+        task_two['title'] = 'Second query task'
+        task_two_input = self.json_input('query-task-two', task_two)
+        progress.task_record(str(self.root), 'TASK-2', str(task_two_input), 0)
+        page = progress.tasks(str(self.root), limit=1, offset=1)
+        self.assertEqual([item['task_id'] for item in page['tasks']], ['TASK-2'])
+        self.assertIsNone(page['pagination']['next_offset'])
+        filtered = progress.tasks(str(self.root), task_ids=['TASK-1', 'NOT-FOUND'])
+        self.assertEqual(filtered['missing_task_ids'], ['NOT-FOUND'])
+        no_match = progress.tasks(str(self.root), task_ids=['NOT-FOUND'])
+        self.assertEqual(no_match['status'], 'NO_MATCHES')
+        limited = progress.tasks(str(self.root), max_bytes=1024)
+        self.assertEqual(limited['status'], 'OUTPUT_LIMIT')
+        before = self.filesystem()
+        refs_before = self.git('show-ref')
+        cli = subprocess.run([sys.executable, '-m', 'maef', 'progress', 'tasks', '--project', str(self.root),
+                              '--task-id', 'TASK-1', '--format', 'json'],
+                             env=dict(os.environ, PYTHONPATH=str(SOURCE)), text=True,
+                             capture_output=True, timeout=30)
+        self.assertEqual(cli.returncode, 0, cli.stderr)
+        self.assertEqual(json.loads(cli.stdout)['tasks'][0]['task_id'], 'TASK-1')
+        self.assertEqual(self.filesystem(), before)
+        self.assertEqual(self.git('show-ref'), refs_before)
+
 
 if __name__ == '__main__': unittest.main()

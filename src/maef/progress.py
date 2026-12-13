@@ -1288,6 +1288,180 @@ def check(project):
         return _error(exc)
 
 
+def tasks(project, task_ids=(), limit=50, offset=0, evidence_limit=50, max_bytes=1024 * 1024):
+    """Return a bounded, read-only projection of authoritative progress task records."""
+    def diagnostic(kind, message):
+        text = str(message)
+        return dict(kind=kind, message=text[:256] + ('…' if len(text) > 256 else ''),
+                    truncated=len(text) > 256)
+    try:
+        _require(isinstance(task_ids, (list, tuple)) and len(task_ids) <= 100 and
+                 all(isinstance(value, str) and ID.fullmatch(value) for value in task_ids),
+                 'Select at most 100 valid task IDs')
+        _require(type(limit) is int and 1 <= limit <= 100, 'limit must be between 1 and 100')
+        _require(type(offset) is int and 0 <= offset <= 1_000_000, 'offset must be between 0 and 1000000')
+        _require(type(evidence_limit) is int and 0 <= evidence_limit <= 100,
+                 'evidence-limit must be between 0 and 100')
+        _require(type(max_bytes) is int and 1024 <= max_bytes <= 4 * 1024 * 1024,
+                 'max-bytes must be between 1024 and 4194304')
+        root = _root(project)
+        ledger_rel = '.maef/progress.json'
+        ledger_path = root / ledger_rel
+        if not ledger_path.exists() and not ledger_path.is_symlink():
+            return dict(query_schema_version=1, status='NO_LEDGER', exit_code=0,
+                        ledger_schema_version=None, ledger_revision=None, tasks=[],
+                        pagination=dict(offset=offset, limit=limit, total=0, returned=0),
+                        notice=NOTICE)
+        try:
+            raw = _path(root, ledger_rel).read_bytes()
+            ledger = _decode_ledger(raw)
+        except _Malformed as exc:
+            try:
+                candidate = json.loads(raw.decode('utf-8'))
+            except (UnboundLocalError, UnicodeError, ValueError, TypeError):
+                candidate = None
+            if isinstance(candidate, dict) and type(candidate.get('schema_version')) is int and candidate['schema_version'] not in (1, 2, 3):
+                status = 'UNSUPPORTED_VERSION'
+            else:
+                status = ('MISSING_RECORDS' if 'Managed ' in str(exc) and ' file missing:' in str(exc)
+                          else 'MALFORMED')
+            return dict(query_schema_version=1, status=status, exit_code=2,
+                        ledger_schema_version=(candidate.get('schema_version') if isinstance(candidate, dict) else None),
+                        ledger_revision=(candidate.get('revision') if isinstance(candidate, dict) else None),
+                        tasks=[], diagnostics=[diagnostic(status, exc)], notice=NOTICE)
+        except (OSError, ValueError) as exc:
+            return dict(query_schema_version=1, status='MALFORMED', exit_code=2,
+                        ledger_schema_version=None, ledger_revision=None, tasks=[],
+                        diagnostics=[dict(kind='LEDGER_READ_FAILED', message=str(exc))], notice=NOTICE)
+
+        try:
+            snapshot = _snapshot(root, ledger)
+        except _Malformed as exc:
+            message = str(exc)
+            status = 'MISSING_RECORDS' if 'Managed ' in message and ' file missing:' in message else 'MALFORMED'
+            return dict(query_schema_version=1, status=status, exit_code=2,
+                        ledger_schema_version=ledger['schema_version'], ledger_revision=ledger['revision'],
+                        tasks=[], diagnostics=[diagnostic(status, message)], notice=NOTICE)
+
+        checked = check(root)
+        if checked.get('exit_code') == 2:
+            return dict(query_schema_version=1, status='MALFORMED', exit_code=2,
+                        ledger_schema_version=ledger['schema_version'], ledger_revision=ledger['revision'],
+                        tasks=[], diagnostics=[dict(kind='MALFORMED_RECORD',
+                                                    message=diagnostic('MALFORMED_RECORD', checked.get(
+                                                        'error', 'Progress validation failed'))['message'])],
+                        notice=NOTICE)
+        issues = checked.get('issues', [])
+        historical_warnings = checked.get('historical_evidence_warnings', [])
+        recovery_status = 'UNKNOWN_NEEDS_REVIEW'
+        task_verification = {}
+        evidence_by_id = {}
+        task_recovery = {}
+        try:
+            head = _git(root, 'rev-parse', 'HEAD').strip()
+            dirty_paths = _status_paths(root)
+            task_verification = _task_verification(root, snapshot, head, dirty_paths)
+            test_evidence, _, _, _, _ = _test_evidence(root, snapshot, task_verification, head, dirty_paths)
+            evidence_by_id = {item['test_id']: item for item in test_evidence}
+            task_recovery = _local_task_recovery(snapshot, task_verification, test_evidence)
+            recovery_status = 'LOCAL_EVIDENCE_ASSESSED'
+        except (OSError, ValueError, TypeError, KeyError, RecursionError, subprocess.SubprocessError):
+            pass
+
+        all_ids = sorted(snapshot['tasks'])
+        if task_ids:
+            wanted = set(task_ids)
+            selected_ids = [ident for ident in all_ids if ident in wanted]
+            missing_ids = sorted(wanted - set(all_ids))
+        else:
+            selected_ids = all_ids
+            missing_ids = []
+        page_ids = selected_ids[offset:offset + limit]
+        revisions = _task_revisions(root, ledger)
+        projected = []
+        for ident in page_ids:
+            task = snapshot['tasks'][ident]
+            source = (f'{V3_TASKS}/{ident}.json#/task' if ledger['schema_version'] == 3 else
+                      f'{ledger_rel}#/snapshot/tasks/{ident}' if ledger['schema_version'] == 2 else
+                      f'{ledger_rel}#/history/{ledger["revision"] - 1}/snapshot/tasks/{ident}')
+            change_refs = []
+            for change_id in task.get('change_ids', ()):
+                change = snapshot['changes'].get(change_id)
+                change_refs.append(dict(change_id=change_id, status='PRESENT' if change else 'RECORD_MISSING',
+                                        title=change.get('title') if change else None,
+                                        source_ref=change.get('source_ref') if change else None,
+                                        proposal_status=change.get('status') if change else None))
+            associated = [(test_id, item) for test_id, item in snapshot['tests'].items()
+                          if ident in item.get('task_ids', ())]
+            associated.sort(key=lambda pair: pair[0])
+            task_tests = []
+            for test_id, test in associated[:evidence_limit]:
+                evidence = evidence_by_id.get(test_id, {})
+                task_tests.append(dict(test_id=test_id, required=test_id in task.get('required_tests', ()),
+                                       result=test.get('result'), commit=test.get('commit'),
+                                       artifact=test.get('artifact'),
+                                       applicability_status=evidence.get('applicability_status', 'UNKNOWN_NEEDS_REVIEW'),
+                                       evidence_status=evidence.get('evidence_status', 'UNKNOWN_NEEDS_REVIEW'),
+                                       evidence_snapshot_sha256=evidence.get('evidence_snapshot_sha256'),
+                                       test_integration_status='NOT_QUERIED'))
+            def optional_field(name):
+                present = name in task
+                return dict(value=copy.deepcopy(task.get(name)) if present else None,
+                            state='PRESENT' if present else 'NOT_PROVIDED')
+            projected.append(dict(
+                task_id=ident,
+                source_record=dict(path=source, ledger_schema_version=ledger['schema_version'],
+                                   ledger_revision=ledger['revision'],
+                                   task_revision=revisions.get(ident),
+                                   task_sha256=_canonical_digest(task)),
+                title=task.get('title'),
+                description=dict(value=task.get('description'),
+                                 state='PRESENT' if 'description' in task else 'NOT_PROVIDED_BY_LEDGER_SCHEMA'),
+                stage=task.get('stage'), stage_source='DECLARED_TASK_RECORD',
+                dependencies=[dict(task_id=dependency,
+                                   state='PRESENT' if dependency in snapshot['tasks'] else 'RECORD_MISSING',
+                                   stage=snapshot['tasks'].get(dependency, {}).get('stage'))
+                              for dependency in task.get('dependencies', ())],
+                change_references=change_refs,
+                implementation_commit=optional_field('implementation_commit'),
+                pull_requests=optional_field('pull_requests'),
+                verification_inputs=optional_field('verification_inputs'),
+                required_test_ids=list(task.get('required_tests', ())),
+                test_evidence=task_tests,
+                test_evidence_truncated=max(0, len(associated) - len(task_tests)),
+                verification=task_verification.get(ident, dict(status='UNKNOWN_NEEDS_REVIEW', reason='LOCAL_GIT_ASSESSMENT_UNAVAILABLE')),
+                recovery=task_recovery.get(ident, dict(local_status='UNKNOWN_NEEDS_REVIEW', blockers=[])),
+                authority_note='Read-only record projection; stage is declared project data, not authenticated authorization or formal acceptance.'
+            ))
+
+        status = ('EMPTY' if not all_ids else 'NO_MATCHES' if task_ids and not selected_ids else
+                  'EMPTY_PAGE' if not page_ids else
+                  'OK_WITH_VALIDATION_ISSUES' if checked.get('exit_code', 2) else 'OK')
+        result = dict(query_schema_version=1, status=status, exit_code=checked.get('exit_code', 2),
+                      ledger_schema_version=ledger['schema_version'], ledger_revision=ledger['revision'],
+                      ledger_validation=dict(status=checked.get('status', 'UNKNOWN'),
+                                             issues=issues, historical_evidence_warnings=historical_warnings),
+                      recovery_assessment=recovery_status, diagnostics=[], tasks=projected,
+                      missing_task_ids=missing_ids,
+                      pagination=dict(offset=offset, limit=limit, total=len(selected_ids),
+                                      returned=len(projected), next_offset=(offset + len(page_ids)
+                                                                           if offset + len(page_ids) < len(selected_ids)
+                                                                           else None)),
+                      notice=NOTICE)
+        encoded = json.dumps(result, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+        if len(encoded) > max_bytes:
+            return dict(query_schema_version=1, status='OUTPUT_LIMIT', exit_code=1,
+                        ledger_schema_version=ledger['schema_version'], ledger_revision=ledger['revision'],
+                        tasks=[], pagination=dict(offset=offset, limit=limit, total=len(selected_ids), returned=0),
+                        required_bytes=len(encoded), max_bytes=max_bytes,
+                        hint='Reduce --limit, use --task-id, or lower --evidence-limit.', notice=NOTICE)
+        return result
+    except (OSError, ValueError, TypeError, KeyError, RecursionError, subprocess.SubprocessError) as exc:
+        return dict(query_schema_version=1, status='MALFORMED', exit_code=2,
+                    ledger_schema_version=None, ledger_revision=None, tasks=[],
+                    diagnostics=[diagnostic('QUERY_FAILED', type(exc).__name__)], notice=NOTICE)
+
+
 def _status_paths(root):
     raw = _git(root, 'status', '--porcelain=v1', '-z', '--untracked-files=all')
     tokens = raw.split('\x00')
