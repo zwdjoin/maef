@@ -9,7 +9,11 @@
 `maef progress migrate --project ROOT --to 2|3 --expected-revision N`是显式格式迁移，不会由 init/check/recover/record 自动触发。v1→v2 沿用原规则。v1/v2→v3 先保留 `.maef/progress.pre-v3.backup.json` 原始字节和摘要，再将任务与测试写入 `.maef/progress/tasks/<TASK-ID>.json`、`.maef/progress/test-runs/<TEST-ID>.json`；完成文件及迁移清单后，最后切换项目清单。中断时旧清单仍是权威，可对相同源重试；已有目标只在字节与预期完全一致时复用。`.maef/progress.migration.json`记录源摘要与迁移生成文件摘要。`rollback`仅在源备份、迁移清单、项目级revision和所有生成文件都与迁移时一致时恢复原账本并清理这些文件；检测到后续任务更新、额外文件、摘要不符或用户修改即拒绝，保留当前数据。该顺序不是多文件原子事务。消费项目不得自动迁移，需项目所有者显式执行。
 
 v1 顶层字段为 `schema_version/project_id/revision/history`；v2 顶层字段为 `schema_version/project_id/revision/snapshot/last_note/migration_backup_sha256`。新建v2的迁移摘要字段为空；从v1迁移后绑定精确备份SHA。v2 不包含 revision 快照数组。若状态检查已有缺失Git对象、旧失败或证据问题，迁移会原样保留该当前状态，并在迁移结果中返回 `source_state_status=INVALID_PRESERVED` 和问题列表，不会将其升级为有效。迁移是格式操作，不等于 check/recover 或正式验收通过。
-`maef progress check --project ROOT`和`recover --project ROOT`只读，不初始化目录/数据库，不执行记录中的测试命令或重放外部操作。JSON含exit_code：有效0、证据/关联不一致1、读取/结构错误2。record无效输入抛MAEFError由CLI映射exit2。
+`maef progress check --project ROOT`和`recover --project ROOT`只读，不初始化目录/数据库，不执行记录中的测试命令或重放外部操作。JSON含exit_code：有效0、当前证据/关联不一致1、读取/结构错误2。record无效输入抛MAEFError由CLI映射exit2。
+
+v1/v2/v3检查会区分当前所需证据问题和不再被任何任务 `required_tests` 引用的历史测试证据完整性问题。当前所需测试的提交对象缺失、工件缺失或摘要不符仍为阻断错误；未被当前要求的历史测试如果提交对象已不可用或原工件已变化/缺失，则保留原始记录并通过 `historical_evidence_warnings` 报告，不使新的验证周期整体失效。此时 `check.status` 为 `VALID_WITH_HISTORICAL_WARNINGS`、`exit_code=0`；任务/证据结构、ID索引、快照、路径安全、当前实现提交和当前所需证据仍按原契约校验。警告不是历史记录完整的证明，也不把原结果改成当前适用。
+
+当v3任务的旧必需测试因输入基准或实现提交变化而不再适用时，项目授权者/负责Agent可在一次 `task-record` 中记录新实现提交与验证输入，并将旧 `required_tests` 置空，保持项目权威阶段不变；随后以新测试ID追加实际运行结果和不可变输出工件，再通过新的 `task-record` 将新ID设为必需。不能复用旧ID、替换旧结果或伪造历史快照。每步使用当前任务revision；缺少可验证的新提交/测试输入时保留未知。此工作流不批准任务、不改变验收，也不使历史完整性警告消失。
 
 schema v3 将唯一当前任务对象拆到任务文件，每任务独立单调revision；测试运行文件采用 create-only，ID不可覆盖。`.maef/progress.json`只保存项目变更和检查点，不复制任务状态或测试事实。任务主体在 `.maef/progress/tasks/<TASK-ID>.json`，测试事实在 `.maef/progress/test-runs/<TEST-ID>.json`；`task-index/`和`test-index/`仅保存ID与首次创建摘要，不复制可变任务状态。ID索引可发现被删除、漏登记或中断创建的对象；创建操作先原子写索引，再写对象。若进程在两步间中断，check/recover会报告对象缺失；使用相同ID及摘要一致的初始内容重试可完成，换内容会被拒绝。索引按ID分文件，不形成一个全局任务清单。
 

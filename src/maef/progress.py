@@ -545,15 +545,17 @@ def _restore_generated_test_fields(previous, candidate):
             candidate['tests'][test_id] = copy.deepcopy(existing)
 
 
-def _validate(root, snapshot):
+def _validate(root, snapshot, *, nonblocking_historical_evidence=False, historical_warnings=None):
     _fields(snapshot, ('changes', 'tasks', 'tests', 'checkpoint'), 'snapshot')
     changes, tasks, tests = (snapshot[g] for g in ('changes', 'tasks', 'tests'))
     for label, entries in [('changes', changes), ('tasks', tasks), ('tests', tests)]:
         _require(isinstance(entries, dict) and all(isinstance(k, str) and ID.fullmatch(k) for k in entries), f'{label}: invalid object/ID')
     issues = []
+    if historical_warnings is None:
+        historical_warnings = []
     commits = {}
 
-    def commit(value, label, nullable=False):
+    def commit(value, label, nullable=False, historical=False):
         if value is None and nullable:
             return
         _require(isinstance(value, str) and SHA.fullmatch(value), f'{label}: expected full commit SHA')
@@ -563,7 +565,12 @@ def _validate(root, snapshot):
             except _Malformed:
                 commits[value] = False
         if not commits[value]:
-            issues.append(f'{label}: commit object unavailable')
+            message = f'{label}: commit object unavailable'
+            if nonblocking_historical_evidence and historical:
+                historical_warnings.append(dict(record=label, kind='COMMIT_OBJECT_UNAVAILABLE',
+                                                message=message))
+            else:
+                issues.append(message)
 
     for ident, item in changes.items():
         _fields(item, ('title', 'source_ref', 'status'), ident)
@@ -620,6 +627,7 @@ def _validate(root, snapshot):
         list(graphlib.TopologicalSorter(graph).static_order())
     except graphlib.CycleError:
         issues.append('tasks: dependency cycle')
+    required_test_ids = {test_id for task in tasks.values() for test_id in task['required_tests']}
     for ident, item in tests.items():
         _fields(item, ('task_ids', 'commit', 'command', 'result', 'exit_code', 'artifact'), ident,
                 optional=('test_contract_version', 'evidence_snapshot'))
@@ -634,7 +642,8 @@ def _validate(root, snapshot):
                      f'{ident}: NOT_RUN cannot have an execution snapshot')
             continue
         _require(type(item['exit_code']) is int and ((item['result'] == 'PASS') == (item['exit_code'] == 0)), f'{ident}: result/exit mismatch')
-        commit(item['commit'], ident)
+        is_historical = ident not in required_test_ids
+        commit(item['commit'], ident, historical=is_historical)
         _fields(item['artifact'], ('path', 'sha256'), ident + '.artifact')
         _require(isinstance(item['artifact']['sha256'], str) and DIGEST.fullmatch(item['artifact']['sha256']), f'{ident}: invalid evidence digest')
         try:
@@ -642,9 +651,28 @@ def _validate(root, snapshot):
             _require(path.stat().st_size <= LIMIT, f'{ident}: artifact exceeds 16 MiB')
             actual = hashlib.sha256(path.read_bytes()).hexdigest()
             if actual != item['artifact']['sha256']:
-                issues.append(f'{ident}: artifact digest mismatch')
-        except (OSError, _Malformed):
-            issues.append(f'{ident}: artifact missing, linked or unsafe')
+                message = f'{ident}: artifact digest mismatch'
+                if nonblocking_historical_evidence and is_historical:
+                    historical_warnings.append(dict(record=ident, kind='ARTIFACT_DIGEST_MISMATCH',
+                                                    path=item['artifact']['path'],
+                                                    expected_sha256=item['artifact']['sha256'],
+                                                    actual_sha256=actual, message=message))
+                else:
+                    issues.append(message)
+        except _Malformed as exc:
+            if (nonblocking_historical_evidence and is_historical and
+                    str(exc).startswith('Missing or nonregular file:')):
+                historical_warnings.append(dict(record=ident, kind='ARTIFACT_UNAVAILABLE',
+                                                path=item['artifact']['path'], message=str(exc)))
+            else:
+                issues.append(f'{ident}: artifact missing, linked or unsafe')
+        except OSError:
+            if nonblocking_historical_evidence and is_historical:
+                historical_warnings.append(dict(record=ident, kind='ARTIFACT_UNAVAILABLE',
+                                                path=item['artifact']['path'],
+                                                message=f'{ident}: artifact unavailable'))
+            else:
+                issues.append(f'{ident}: artifact missing, linked or unsafe')
         _validate_evidence_snapshot(item, tasks, ident)
     for ident, item in tasks.items():
         if item['stage'] == 'DONE':
@@ -1037,7 +1065,9 @@ def record(project, input_path, expected_revision, note):
                     test['test_contract_version'] = TEST_CONTRACT_VERSION
                     test['evidence_snapshot'] = _build_evidence_snapshot(
                         test, snapshot, legacy_ledger, task_revisions)
-            issues = _validate(root, snapshot)
+            historical_warnings = []
+            issues = _validate(root, snapshot, nonblocking_historical_evidence=True,
+                               historical_warnings=historical_warnings)
             _require(not issues, '; '.join(issues))
             if ledger['schema_version'] == 1:
                 ledger['history'].append(dict(revision=revision, note=note, snapshot=copy.deepcopy(snapshot)))
@@ -1048,7 +1078,8 @@ def record(project, input_path, expected_revision, note):
                                snapshot=copy.deepcopy(snapshot), last_note=note,
                                migration_backup_sha256=ledger['migration_backup_sha256'])
             _write(root, updated)
-        return dict(status='RECORDED', exit_code=0, revision=revision, notice=NOTICE)
+        return dict(status='RECORDED', exit_code=0, revision=revision,
+                    historical_evidence_warnings=historical_warnings, notice=NOTICE)
     except (OSError, ValueError, TypeError, KeyError, RecursionError, subprocess.SubprocessError) as exc:
         raise MAEFError(str(exc)) from exc
 
@@ -1096,7 +1127,9 @@ def task_record(project, task_id, input_path, expected_revision):
             _set_verification_revision(snapshot['tasks'].get(task_id), task)
             snapshot['tasks'][task_id] = task
             scoped = _scoped_snapshot(snapshot, [task_id])
-            issues = _validate(root, scoped)
+            historical_warnings = []
+            issues = _validate(root, scoped, nonblocking_historical_evidence=True,
+                               historical_warnings=historical_warnings)
             _require(not issues, '; '.join(issues))
             payload = _v3_task_payload(ledger['project_id'], task_id, task, expected_revision + 1)
             payload_raw = _json_bytes(payload)
@@ -1117,7 +1150,8 @@ def task_record(project, task_id, input_path, expected_revision):
                 _atomic_write(index_path, marker_raw, create_only=True)
             _atomic_write(path, payload_raw, create_only=not path.exists())
         return dict(status='RECORDED', exit_code=0, task_id=task_id,
-                    task_revision=expected_revision + 1, notice=NOTICE)
+                    task_revision=expected_revision + 1,
+                    historical_evidence_warnings=historical_warnings, notice=NOTICE)
     except (OSError, ValueError, TypeError, KeyError, RecursionError, subprocess.SubprocessError) as exc:
         raise MAEFError(str(exc)) from exc
 
@@ -1146,7 +1180,9 @@ def test_record(project, test_id, input_path):
                     test, snapshot, ledger, _task_revisions(root, ledger))
             snapshot['tests'][test_id] = test
             scoped = _scoped_snapshot(snapshot, test.get('task_ids', ()), [test_id])
-            issues = _validate(root, scoped)
+            historical_warnings = []
+            issues = _validate(root, scoped, nonblocking_historical_evidence=True,
+                               historical_warnings=historical_warnings)
             _require(not issues, '; '.join(issues))
             payload_raw = _json_bytes(_v3_test_payload(ledger['project_id'], test_id, test))
             if index_path.exists():
@@ -1162,7 +1198,8 @@ def test_record(project, test_id, input_path):
                     ledger['project_id'], 'test_id', test_id, hashlib.sha256(payload_raw).hexdigest()))
                 _atomic_write(index_path, marker_raw, create_only=True)
             _atomic_write(path, payload_raw, create_only=True)
-        return dict(status='RECORDED_IMMUTABLE', exit_code=0, test_id=test_id, notice=NOTICE)
+        return dict(status='RECORDED_IMMUTABLE', exit_code=0, test_id=test_id,
+                    historical_evidence_warnings=historical_warnings, notice=NOTICE)
     except (OSError, ValueError, TypeError, KeyError, RecursionError, subprocess.SubprocessError) as exc:
         raise MAEFError(str(exc)) from exc
 
@@ -1228,11 +1265,19 @@ def _task_revisions(root, ledger):
 
 def check(project):
     try:
-        root, ledger, snapshot, issues = _checked(project)
+        root = _root(project)
+        ledger = _ledger(root)
+        snapshot = _snapshot(root, ledger)
+        historical_warnings = []
+        issues = _validate(root, snapshot, nonblocking_historical_evidence=True,
+                           historical_warnings=historical_warnings)
         incomplete = [ident for ident, task in snapshot['tasks'].items()
                       if task.get('stage') != 'DONE']
-        return dict(status='INVALID' if issues else 'VALID', exit_code=1 if issues else 0,
+        status = ('INVALID' if issues else
+                  'VALID_WITH_HISTORICAL_WARNINGS' if historical_warnings else 'VALID')
+        return dict(status=status, exit_code=1 if issues else 0,
                     schema_version=ledger['schema_version'], revision=ledger['revision'], issues=issues,
+                    historical_evidence_warnings=historical_warnings,
                     counts={k: len(snapshot[k]) for k in ('changes', 'tasks', 'tests')},
                     task_revisions=_task_revisions(root, ledger),
                     execution=dict(status='INCOMPLETE' if incomplete else 'COMPLETE',
@@ -2470,10 +2515,15 @@ def _progress_state(root):
     try:
         ledger = _ledger(root)
         snapshot = _snapshot(root, ledger)
-        issues = _validate(root, snapshot)
-        return (ledger, snapshot, issues), dict(available=True, status='VALID' if not issues else 'INVALID',
+        historical_warnings = []
+        issues = _validate(root, snapshot, nonblocking_historical_evidence=True,
+                           historical_warnings=historical_warnings)
+        status = ('INVALID' if issues else
+                  'VALID_WITH_HISTORICAL_WARNINGS' if historical_warnings else 'VALID')
+        return (ledger, snapshot, issues), dict(available=True, status=status,
                                                 path='.maef/progress.json', revision=ledger['revision'],
-                                                schema_version=ledger['schema_version'])
+                                                schema_version=ledger['schema_version'],
+                                                historical_evidence_warnings=historical_warnings)
     except (OSError, ValueError, TypeError, KeyError, RecursionError, subprocess.SubprocessError) as exc:
         return None, dict(available=True, status='UNREADABLE', path='.maef/progress.json', error=str(exc))
 

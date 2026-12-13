@@ -1,19 +1,19 @@
 {
   "schema_version": 1,
-  "framework_version": "0.3.25",
+  "framework_version": "0.3.26",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
     "docs/contracts/CONTRACTS.md": "b13efa699f72bb7477a2693b066a436b34c6cb394035a8e21c3df2635e97cc56",
     "docs/contracts/CONTRACT_VALIDATION.md": "4657b8aad4e07a4a9d4f2ced7f936baa930e835c3f965ea59bc9506d8178b029",
     "docs/contracts/PROJECT_DEPLOYMENT.md": "21f5beb823a866853f7debb940e768662c0d7f9f0efc468de706792d7bd72002",
-    "docs/contracts/PROJECT_PROGRESS.md": "51503303e4241608b6327221caadcdcdde8b90bea849598472b8e75f36baa62d",
+    "docs/contracts/PROJECT_PROGRESS.md": "5d20a9326ffc41ec9398a30f8cf502df2292ad1ba139a9f936a1034cab5c65b7",
     "docs/contracts/PROJECT_REFERENCE_REVIEW.md": "64797282780bff30f31448f0ec82c6459333abb137aa81692f0e2446d0801f96",
     "docs/contracts/PROJECT_REFERENCE_REVIEW_GAP.md": "900ce15b1b9552a84bde0d475f0af083963f55da316d7f169515913207490a42",
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "b64a966e4946a8e5c4cbe5a5e2b96ef8c57f07dac98c48b5d8578dc016c38fed",
-    "pyproject.toml": "610c18701259e724bb734d88022cbd79cfb879a4fed8ff679c350c6d99b37263",
+    "pyproject.toml": "ca6350dada345b317fac4599b1275d03d95d4c83ac862212876f82609ab8470b",
     "scripts/verify_skill_sync.py": "63aac3abbc6016cc11933dacf14f3c1f61bafcd5a1453ee8628822a511938614",
-    "src/maef/__init__.py": "110150a025f08282a05bfadbe28e16dd14d1945366330c739ae3bc42bf1e367c",
+    "src/maef/__init__.py": "a91beef3ee8c7aeb31353bf732f67bbc95e385adac221162b36c8a4a871ae629",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
     "src/maef/cli.py": "14d428fb4a54adfbf643059e200f039c4c745815610890880cd481c0a47c6729",
@@ -52,7 +52,7 @@
     "src/maef/deployment_templates/maef-coordinator.toml": "cb4215d7c10b96e772552cef8cbf2941854bba35c511cae4affffa14c00d410d",
     "src/maef/feedback.py": "00803ff98418773bd618aad21c90c00de5a33c059f4d8c6678c9d28d342e9e57",
     "src/maef/knowledge.py": "9b13f464042578b752c4c2a1e426f5e2e9f0610845709aa9bf4abacbb3b05969",
-    "src/maef/progress.py": "22d34b09b7758c174fba81490d9275f9e889ac78d759208fed4eac6b22a3db02",
+    "src/maef/progress.py": "c9cc6d7c4d60716a598418ed2d95a3abf48217c127c8a5fd0d2c8614e4ac67b9",
     "src/maef/projects.py": "ebf7f02c72c3bdf322f57d0605e2984e73769e194f8c16b543205243de879cbc",
     "src/maef/reference_review.py": "4138f48a2197125db0390e93acde7abd318ccea714b8286d46e67cb96d8b5288",
     "src/maef/requirements.py": "4f959d38f21f3376abd523acae8ba11b84ae098a46c49f733d313e240b38c5e6",
@@ -70,12 +70,12 @@
     "skills/maef-native-development/references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
     "skills/maef-native-development/references/maef-tools.md": "8c8190a82650ea9dd85d64c505b3e000e9bc80a9e7fb919b358a35dfe4fbd171",
     "skills/maef-native-development/references/maintenance.md": "64c19008af8eec7ca6136ff6297a50e75b1ec249cafb5b4f5dd445b2108f06b6",
-    "skills/maef-native-development/references/progress.md": "58f0f7aa2267389a0472587c0dd4ed4da4ab78714ddad930fba5bdb513cfd23d",
+    "skills/maef-native-development/references/progress.md": "b7589d25b4d757e024c4ba9101d426dfa2363f7c669b5361dfd368d1d67ad907",
     "skills/maef-native-development/references/project-bootstrap.md": "8fccc3ffdbaa69a599b3a75e51f26e50ca84be41209da455ef3d73f520eaf1be",
     "skills/maef-native-development/references/requirements.md": "9d4d250b4715ae5f48346a98ce0c612e18adba0f8c3f007420b68b92ba40a187",
     "skills/maef-native-development/references/rule-sources.md": "9e1e31a01064e64be37bbafa4bcd57e51627ba7d3410ad1665e9e9bdd8d81006",
     "skills/maef-native-development/references/startup.md": "13bbf0aca6ca8733b3fe1ec307eba74b8b7f096cdec94219be3128df3ff64ed7",
     "skills/maef-native-development/references/task-routing.md": "95c34bb3fedd6ddd2f87a7a3488903893f6d05c5b099fb677923f4f7ad02d1a7"
   },
-  "review_note": "Independent review removed an unintended single-source implication in test/acceptance/evidence routing."
+  "review_note": "Issue #113: distinguish historical evidence integrity warnings from current required-evidence blockers; retain immutable records."
 }

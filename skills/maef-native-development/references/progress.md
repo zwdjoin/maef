@@ -46,6 +46,9 @@ ChatGPT负责把产品意图、需求变更、建议/确认和架构决策按项
 - 恢复输出另行核对测试执行 SHA 与任务关联 PR 的集成关系：`ANCESTOR_VERIFIED` 必须由 Git 祖先关系证明；Squash 等非祖先情形只有在完整 PR commit history 包含该测试 SHA、PR merge SHA 已进入目标主线且测试提交与 merge commit 的 tree 完全一致时，才标记 `CONTENT_INTEGRATION_VERIFIED`。任务实现 SHA 冲突标记 `MISMATCH`；缺少快照、对象、完整 PR 历史或主线证明，以及内容不完全一致时保持 `UNKNOWN_NEEDS_REVIEW`。该诊断不改写测试 SHA、PASS/FAIL、任务状态或验收状态。
 - 当前适用性只说明该记录与可观察任务/代码输入基准相符，不证明测试陈述真实、声明完整、身份可信或产品验收完成。手工编辑账本及跨 worktree/设备并发不在本地 revision 保证范围内。
 
+- 历史测试记录继续保留原始PASS/FAIL、执行SHA、工件摘要及快照。`progress check`对当前必需测试仍执行完整性阻断；对已不在任何任务`required_tests`中的历史测试，如果提交对象或原工件不可用/已变化，使用`historical_evidence_warnings`明示，不阻止新周期检查，并返回`VALID_WITH_HISTORICAL_WARNINGS`（exit 0）。该状态只表示当前引用/必需证据可用，不能表述为历史证据完整。
+- v3受控重验：在同一`task-record`中更新实现提交和验证输入并清空旧`required_tests`；每次测试用新ID和实际输出工件调用`test-record`；再用新的`task-record`关联新测试ID。保留旧记录和旧阶段，按项目权威规则单独决定阶段及验收。若新旧证据状态不清，保持未知；不得改写旧记录或把重验自动升级为正式验收。
+
 - `maef progress init --project ROOT --project-id ID [--schema-version 2|3]`：显式初始化新账本，不覆盖现有记录、不建SQLite。新项目默认使用任务级文件格式v3；需要旧格式时显式传 `--schema-version 2`。已有v1/v2账本不会自动迁移，迁移须由项目所有者明确执行并保留备份/受保护回退。
 - v1/v2继续使用`maef progress record --project ROOT --input SNAPSHOT.json --expected-revision N --note TEXT`；v3改用`progress task-record`（按单任务revision更新）、`progress test-record`（按新ID创建不可变测试事实）及`progress project-record`（更新项目变更/checkpoint）。不要将项目级revision用作任务revision。
 - Git worktree 不保留空目录；首次 `test-record` 会在测试数据与索引目录均不存在且 Git 确认没有已跟踪测试记录时重建空目录。若目录布局不完整或 Git 中已有记录而目录缺失，则停止并检查，不手动删除或重建记录文件。
