@@ -3230,6 +3230,7 @@ Branch feature/actual merge_sha: `{merge}`
                 self.assertEqual(item['description']['state'], 'NOT_PROVIDED_BY_LEDGER_SCHEMA')
                 self.assertEqual(len(item['test_evidence']), 1)
                 self.assertEqual(item['test_evidence'][0]['test_id'], 'TEST-1')
+                self.assertIn('progress', item['test_evidence'][0]['source_record']['path'])
                 self.assertEqual(item['test_evidence'][0]['evidence_status'],
                                  'REQUIRED_UNKNOWN' if schema_version == 1 else 'REQUIRED_CURRENT')
                 self.assertNotIn('approval_status', item)

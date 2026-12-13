@@ -1397,11 +1397,18 @@ def tasks(project, task_ids=(), limit=50, offset=0, evidence_limit=50, max_bytes
             task_tests = []
             for test_id, test in associated[:evidence_limit]:
                 evidence = evidence_by_id.get(test_id, {})
+                test_source = (f'{V3_TESTS}/{test_id}.json#/test' if ledger['schema_version'] == 3 else
+                               f'{ledger_rel}#/snapshot/tests/{test_id}' if ledger['schema_version'] == 2 else
+                               f'{ledger_rel}#/history/{ledger["revision"] - 1}/snapshot/tests/{test_id}')
                 task_tests.append(dict(test_id=test_id, required=test_id in task.get('required_tests', ()),
+                                       source_record=dict(path=test_source,
+                                                          ledger_schema_version=ledger['schema_version'],
+                                                          ledger_revision=ledger['revision']),
                                        result=test.get('result'), commit=test.get('commit'),
                                        artifact=test.get('artifact'),
                                        applicability_status=evidence.get('applicability_status', 'UNKNOWN_NEEDS_REVIEW'),
                                        evidence_status=evidence.get('evidence_status', 'UNKNOWN_NEEDS_REVIEW'),
+                                       test_contract_version=test.get('test_contract_version'),
                                        evidence_snapshot_sha256=evidence.get('evidence_snapshot_sha256'),
                                        test_integration_status='NOT_QUERIED'))
             def optional_field(name):

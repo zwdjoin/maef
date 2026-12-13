@@ -52,7 +52,7 @@
     "src/maef/deployment_templates/maef-coordinator.toml": "cb4215d7c10b96e772552cef8cbf2941854bba35c511cae4affffa14c00d410d",
     "src/maef/feedback.py": "00803ff98418773bd618aad21c90c00de5a33c059f4d8c6678c9d28d342e9e57",
     "src/maef/knowledge.py": "9b13f464042578b752c4c2a1e426f5e2e9f0610845709aa9bf4abacbb3b05969",
-    "src/maef/progress.py": "5cdeb42811f38bfdb3dd6596f82174242ba69f1c81502898ce2d6dbda183ad1c",
+    "src/maef/progress.py": "c0c8eff9d9fbc56d33989e3aa1b92cc719c5c36cfcaf74725472bb62dda47469",
     "src/maef/projects.py": "ebf7f02c72c3bdf322f57d0605e2984e73769e194f8c16b543205243de879cbc",
     "src/maef/reference_review.py": "4138f48a2197125db0390e93acde7abd318ccea714b8286d46e67cb96d8b5288",
     "src/maef/requirements.py": "4f959d38f21f3376abd523acae8ba11b84ae098a46c49f733d313e240b38c5e6",
@@ -77,5 +77,5 @@
     "skills/maef-native-development/references/startup.md": "13bbf0aca6ca8733b3fe1ec307eba74b8b7f096cdec94219be3128df3ff64ed7",
     "skills/maef-native-development/references/task-routing.md": "95c34bb3fedd6ddd2f87a7a3488903893f6d05c5b099fb677923f4f7ad02d1a7"
   },
-  "review_note": "Issue #112: add versioned read-only JSON task query over progress v1/v2/v3 records with bounded output and explicit missing-field diagnostics."
+  "review_note": "Issue #112: expose task and test-record source references in a bounded, read-only progress query."
 }
