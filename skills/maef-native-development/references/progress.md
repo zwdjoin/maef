@@ -55,6 +55,7 @@ ChatGPT负责把产品意图、需求变更、建议/确认和架构决策按项
 - `maef progress migrate --project ROOT --to 2|3 --expected-revision N`：仅项目所有者明确选择迁移时使用。迁移到v3会精确保留源账本、任务/测试对象摘要和迁移清单，最后才切换项目清单；过程不是多文件原子事务。项目写入后回退会被拒绝，不会自动转换消费项目。
 - `maef progress rollback --project ROOT`：只在迁移后当前状态未变化时恢复精确v1原件；有新状态时拒绝可能丢失数据的回退。
 - `maef progress check --project ROOT`：只读核对引用、依赖、提交与证据；v3还校验任务/测试ID索引和文件完整性。
+- `maef progress tasks --project ROOT [--task-id ID ...]`：需要机器可读任务细节时调用；返回版本化只读JSON、权威来源位置、任务阶段、需求/依赖/PR引用和关联测试适用性。按需加`--limit`、`--offset`、`--evidence-limit`及`--max-bytes`控制输出。缺失字段与远端未查询状态保持显式未知；不读取/初始化SQLite任务库、不修改项目状态，也不推导授权或正式验收。
 - `maef progress recover --project ROOT`：统一只读恢复入口。列出当前工作区、同一 Git common-dir 的登记 worktree、本地分支、缓存跟踪引用、账本和验证证据。经授权加 `--remote` 查看各配置远端实际公开给当前访问身份的全部分支，同时查询 GitHub origin 的 PR、目标分支、合并提交和按 head 报告的检查结果。缺失 Git 对象只在临时仓库读取，不更新项目引用、对象库、FETCH_HEAD 或工作区。远端不可访问、对象缺失、PR 截断及其他设备未同步时显式保留未知。已请求实时引用但仍缺引用或对象时，要求重新核验。使用固定提交比对祖先、整树、patch 或目标主线中的已核实 PR merge SHA，分开记录 Git 历史、PR 与 CI 证据。
 - 初始恢复优先使用`maef progress recover --project ROOT --summary`，读取状态、当前任务与检查点、测试证据引用、失效项、阻塞、分支/worktree、已知主线及交接摘要。遇到冲突、需判定的远程记录或需核对的工件时，再运行完整输出并按路径读取证据。摘要不跳过校验、不改变完整输出的退出码，也不代表正式验收；其省略字段清单由CLI一并返回。
 

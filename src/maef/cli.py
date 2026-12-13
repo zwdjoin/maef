@@ -61,6 +61,16 @@ def make_parser():
             v.add_argument('--evidence-commit', help='指定归档快照的完整 Git SHA')
             v.add_argument('--pr', type=int, action='append', default=[], help='与 --remote 一起指定需恢复提交列表的 PR')
             v.add_argument('--summary', action='store_true', help='只输出恢复决策所需摘要；详细证据仍可不加此选项读取')
+    v = gs.add_parser('tasks', help='只读查询进度账本中的结构化任务和测试证据')
+    v.add_argument('--project', required=True)
+    v.add_argument('--task-id', action='append', default=[], help='重复指定任务ID以筛选结果')
+    v.add_argument('--format', choices=['json'], default='json')
+    v.add_argument('--limit', type=int, default=50)
+    v.add_argument('--offset', type=int, default=0)
+    v.add_argument('--evidence-limit', type=int, default=50,
+                    help='每个任务最多返回的关联测试记录数（默认50，最大100）')
+    v.add_argument('--max-bytes', type=int, default=1048576,
+                    help='最大JSON输出字节数（默认1MiB，最大4MiB）')
     v = gs.add_parser('task-record'); v.add_argument('--project', required=True); v.add_argument('--task-id', required=True)
     v.add_argument('--input', required=True); v.add_argument('--expected-revision', type=int, required=True)
     v = gs.add_parser('test-record'); v.add_argument('--project', required=True); v.add_argument('--test-id', required=True)
@@ -134,6 +144,9 @@ def execute(a):
         if a.cmd == 'test-record': return progress.test_record(a.project, a.test_id, a.input)
         if a.cmd == 'project-record': return progress.project_record(a.project, a.input, a.expected_revision, a.note)
         if a.cmd == 'check': return progress.check(a.project)
+        if a.cmd == 'tasks':
+            return progress.tasks(a.project, task_ids=a.task_id, limit=a.limit, offset=a.offset,
+                                  evidence_limit=a.evidence_limit, max_bytes=a.max_bytes)
         if a.cmd == 'migrate': return progress.migrate(a.project, a.to, a.expected_revision)
         if a.cmd == 'rollback': return progress.rollback(a.project)
         result = progress.recover(a.project, remote=a.remote, evidence_paths=a.evidence_path, pr_numbers=a.pr,

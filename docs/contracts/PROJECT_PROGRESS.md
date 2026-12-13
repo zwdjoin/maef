@@ -25,6 +25,10 @@ Git 不保存空目录。首次在已提交的 v3 账本 worktree 中写入测�
 
 `maef progress recover --project ROOT --summary`提供同一次恢复结果的精简JSON展示，保留退出码、记录状态、检查点、任务阶段、测试结果及证据引用、失效项、错误、分支/worktree、可见的远端/主线信息、交接摘要和正式验收未知状态；省略字段由`omitted_detail_sections`列出。该选项不跳过校验、不改变恢复结果或退出码，也不表示证据已被人工复核。遇到未决冲突或需要历史提交/工件细节时，去掉`--summary`读取完整结果，并按需读取对应文件。
 
+`maef progress tasks --project ROOT [--task-id ID ...] [--format json] [--limit N] [--offset N] [--evidence-limit N] [--max-bytes N]`提供版本化（`query_schema_version: 1`）、纯只读的任务投影。支持 progress ledger v1/v2/v3：v1/v2 使用当前有效 snapshot（v1 latest history entry），v3 使用带索引的 task/test records。JSON包含账本版本/revision、任务来源引用、原样任务stage、title、dependencies、change/requirement来源引用、implementation commit、声明的PR、所需测试ID、与该任务关联的测试结果/工件/快照及本地适用性诊断。字段缺失用`null`和`state: NOT_PROVIDED`表示；当前task契约没有description时为`NOT_PROVIDED_BY_LEDGER_SCHEMA`，不得从其他摘要推导。显式PR与集成信息不查询远端，测试集成显示`NOT_QUERIED`。返回值不生成授权、批准或正式验收。
+
+查询结果区分`NO_LEDGER`、`EMPTY`、`NO_MATCHES`、`UNSUPPORTED_VERSION`、`MISSING_RECORDS`、`MALFORMED`、`OUTPUT_LIMIT`及正常/校验问题状态。默认每页最多50个task、每task最多50条关联test、1MiB JSON；上限分别100、100、4MiB，超过字节上限返回小型`OUTPUT_LIMIT`响应并提示缩小范围。使用重复`--task-id`筛选；同project path由progress的Git-root与v3 project_id/索引检查隔离。该命令不创建数据库、不初始化其他任务存储、不写账本、不修改任务阶段或Git refs。
+
 `maef progress recover --project ROOT`是跨会话的统一只读恢复入口。即使没有`.maef/progress.json`，也会返回当前仓库、分支/HEAD、脏文件、本地分支、worktree、已缓存远程跟踪分支及其本地 ahead/behind、最近交接/状态记录和项目验收入口；此时状态为`RECOVERY_INFO_ONLY`，不会把“没有账本”解释为“没有成果”。本地 refs 仅是本机缓存，不是实时远程状态；`FETCH_HEAD`时间是仓库级最近fetch时间，无法确定对应remote，也不能证明远端当前值。无 upstream 的提交以已知remote refs为比较基准，字段会明确标注该边界。所有本地和缓存远程开发分支均参与候选扫描；worktree路径需确认属于同一Git common-dir。
 
 只有显式加`--remote`才尝试通过已安装且已认证的`gh`读取 GitHub PR（只读列表查询）。网络、权限或CLI不可用时，本地恢复照常返回，PR状态标为未知；工具不会主动fetch、切分支、改文件、推送、合并、删除或更改账本。远程分支及其他设备上尚未同步的 worktree/提交无法凭空发现，交接引用找不到时也只提示待核对，不证明成果不存在。
