@@ -1332,7 +1332,7 @@ def tasks(project, task_ids=(), limit=50, offset=0, evidence_limit=50, max_bytes
         except (OSError, ValueError) as exc:
             return dict(query_schema_version=1, status='MALFORMED', exit_code=2,
                         ledger_schema_version=None, ledger_revision=None, tasks=[],
-                        diagnostics=[dict(kind='LEDGER_READ_FAILED', message=str(exc))], notice=NOTICE)
+                        diagnostics=[diagnostic('LEDGER_READ_FAILED', exc)], notice=NOTICE)
 
         try:
             snapshot = _snapshot(root, ledger)
