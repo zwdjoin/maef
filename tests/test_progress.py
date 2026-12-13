@@ -89,6 +89,95 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual((other / '.maef/progress.json').read_bytes(), before)
         self.assertEqual(progress.check(str(other))['schema_version'], 2)
 
+    def test_aecc_v3_historical_evidence_can_be_superseded_without_rewrite(self):
+        """Regression fixture follows AECC's three immutable runs over a mutable STATUS.md."""
+        self.initialize_v3()
+        authorized = self.json_input('aecc-authorized-change', dict(
+            changes={'CHG-1': dict(title='AECC task view', source_ref='AECC task authority',
+                                   status='AUTHORIZED')}, checkpoint=None))
+        progress.project_record(str(self.root), str(authorized), 0, 'record authorized fixture')
+        status_path = 'docs/development/STATUS.md'
+        self.write(status_path, 'historical status summary\n')
+        historical_artifact = dict(path=status_path,
+                                   sha256=hashlib.sha256((self.root / status_path).read_bytes()).hexdigest())
+        # Create a valid but unreferenced commit object as the old test execution commit.
+        tree = self.git('rev-parse', 'HEAD^{tree}')
+        orphan = subprocess.run(['git', '-C', str(self.root), 'commit-tree', tree, '-p', self.commit],
+                                input='historical AECC test commit\n', text=True, capture_output=True,
+                                env=dict(os.environ, GIT_AUTHOR_NAME='Fixture',
+                                         GIT_AUTHOR_EMAIL='fixture@example.invalid',
+                                         GIT_COMMITTER_NAME='Fixture',
+                                         GIT_COMMITTER_EMAIL='fixture@example.invalid'), timeout=15)
+        self.assertEqual(orphan.returncode, 0, orphan.stderr)
+        old_test_commit = orphan.stdout.strip()
+        task_id = 'TASK-PROJECT-TASK-VIEW'
+        task = dict(title='Implement project task view', change_ids=['CHG-1'], dependencies=[],
+                    allowed_paths=['src/*', 'docs/*'], owner='developer', run_id='aecc-fixture',
+                    stage='VERIFYING', implementation_commit=old_test_commit,
+                    verification_inputs=['docs/development/STATUS.md'], required_tests=[])
+        task_input = self.json_input('aecc-task-initial', task)
+        progress.task_record(str(self.root), task_id, str(task_input), 0)
+        old_ids = ('BUILD-V0-3', 'CHECK-V0-3', 'E2E-V0-3')
+        for test_id in old_ids:
+            old = dict(task_ids=[task_id], commit=old_test_commit, command=['pytest', '-q'],
+                       result='PASS', exit_code=0, artifact=copy.deepcopy(historical_artifact))
+            test_input = self.json_input('aecc-' + test_id, old)
+            progress.test_record(str(self.root), test_id, str(test_input))
+        task['required_tests'] = list(old_ids)
+        task_input = self.json_input('aecc-task-old-required', task)
+        progress.task_record(str(self.root), task_id, str(task_input), 1)
+        old_records = {test_id: (self.root / f'.maef/progress/test-runs/{test_id}.json').read_bytes()
+                       for test_id in old_ids}
+
+        # Reproduce the consumer's ordinary status update and new implementation commit.
+        self.write(status_path, 'current status summary\n')
+        self.write('src/app.py', 'value = 2\n')
+        new_commit = self.make_commit('AECC verification cycle two', status_path, 'src/app.py')
+        old_check = progress.check(str(self.root))
+        self.assertEqual(old_check['status'], 'INVALID')
+        self.assertTrue(any('artifact digest mismatch' in issue for issue in old_check['issues']))
+
+        # A controlled cycle detaches the immutable historic runs and advances the baseline.
+        task.update(implementation_commit=new_commit, verification_inputs=['src/**'])
+        task_input = self.json_input('aecc-task-cycle-two-still-required', task)
+        task_file = self.root / f'.maef/progress/tasks/{task_id}.json'
+        task_before = task_file.read_bytes()
+        with self.assertRaises(MAEFError):
+            progress.task_record(str(self.root), task_id, str(task_input), 2)
+        self.assertEqual(task_file.read_bytes(), task_before)
+        task['required_tests'] = []
+        task_input = self.json_input('aecc-task-cycle-two', task)
+        result = progress.task_record(str(self.root), task_id, str(task_input), 2)
+        self.assertEqual(result['status'], 'RECORDED')
+        self.assertEqual(result['historical_evidence_warnings'], [])  # scoped write validates only current task evidence
+        self.git('prune', '--expire=now')
+        historical_only = progress.check(str(self.root))
+        self.assertEqual(historical_only['status'], 'VALID_WITH_HISTORICAL_WARNINGS')
+        self.assertEqual(historical_only['exit_code'], 0)
+        self.assertEqual(len(historical_only['historical_evidence_warnings']), 6)
+        self.assertEqual({test_id: (self.root / f'.maef/progress/test-runs/{test_id}.json').read_bytes()
+                          for test_id in old_ids}, old_records)
+
+        self.write('quality/current-test.stdout', 'new test output\n')
+        current_artifact = dict(path='quality/current-test.stdout',
+                                sha256=hashlib.sha256((self.root / 'quality/current-test.stdout').read_bytes()).hexdigest())
+        new_ids = ('BUILD-V0-4', 'CHECK-V0-4', 'E2E-V0-4')
+        for test_id in new_ids:
+            current = dict(task_ids=[task_id], commit=new_commit, command=['pytest', '-q'],
+                           result='PASS', exit_code=0, artifact=copy.deepcopy(current_artifact))
+            test_input = self.json_input('aecc-' + test_id, current)
+            progress.test_record(str(self.root), test_id, str(test_input))
+        task['required_tests'] = list(new_ids)
+        task_input = self.json_input('aecc-task-cycle-two-required', task)
+        progress.task_record(str(self.root), task_id, str(task_input), 3)
+        final = progress.check(str(self.root))
+        self.assertEqual(final['status'], 'VALID_WITH_HISTORICAL_WARNINGS')
+        self.assertEqual(final['issues'], [])
+        self.assertEqual(final['execution']['status'], 'INCOMPLETE')
+        self.assertEqual(final['acceptance']['status'], 'NOT_ASSESSED')
+        self.assertEqual({test_id: (self.root / f'.maef/progress/test-runs/{test_id}.json').read_bytes()
+                          for test_id in old_ids}, old_records)
+
     def json_input(self, name, value):
         path = Path(self.tmp.name) / f'{name}.json'
         path.write_text(json.dumps(value))
