@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "framework_version": "0.3.27",
+  "framework_version": "0.3.28",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
     "docs/contracts/CONTRACTS.md": "b13efa699f72bb7477a2693b066a436b34c6cb394035a8e21c3df2635e97cc56",
@@ -11,9 +11,9 @@
     "docs/contracts/PROJECT_REFERENCE_REVIEW_GAP.md": "900ce15b1b9552a84bde0d475f0af083963f55da316d7f169515913207490a42",
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "b64a966e4946a8e5c4cbe5a5e2b96ef8c57f07dac98c48b5d8578dc016c38fed",
-    "pyproject.toml": "25b7c69786f38f111f4e03e0fbcaa0edbd14c03da382402c77f616f8037dde0f",
+    "pyproject.toml": "58ea159337f918041c78c601dd808af3edbcddf380f5bb0052d89eef7681df62",
     "scripts/verify_skill_sync.py": "63aac3abbc6016cc11933dacf14f3c1f61bafcd5a1453ee8628822a511938614",
-    "src/maef/__init__.py": "d647b2032f2ecd14eaeede34119020964d1e946b902b6d05d03ef0227b83ad7e",
+    "src/maef/__init__.py": "85d7f17c558f236c21246edb64979e726eef3a041a6e6bde21f892e112a66896",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
     "src/maef/cli.py": "32cafd8d0ecdf7ba72bce9ba1eb3c578a68d47fd649e68bde3b10b0ff3dfa9e1",
@@ -52,7 +52,7 @@
     "src/maef/deployment_templates/maef-coordinator.toml": "cb4215d7c10b96e772552cef8cbf2941854bba35c511cae4affffa14c00d410d",
     "src/maef/feedback.py": "00803ff98418773bd618aad21c90c00de5a33c059f4d8c6678c9d28d342e9e57",
     "src/maef/knowledge.py": "9b13f464042578b752c4c2a1e426f5e2e9f0610845709aa9bf4abacbb3b05969",
-    "src/maef/progress.py": "42f7af8c65506281ff776ceb4748bf405fb93d363bb8e2587c4c92dedc2e8460",
+    "src/maef/progress.py": "d3954bd6f899584b44fbc91ac9d806f33697974b889409214a0bd32fa8a2ce97",
     "src/maef/projects.py": "ebf7f02c72c3bdf322f57d0605e2984e73769e194f8c16b543205243de879cbc",
     "src/maef/reference_review.py": "4138f48a2197125db0390e93acde7abd318ccea714b8286d46e67cb96d8b5288",
     "src/maef/requirements.py": "4f959d38f21f3376abd523acae8ba11b84ae098a46c49f733d313e240b38c5e6",
@@ -77,5 +77,5 @@
     "skills/maef-native-development/references/startup.md": "13bbf0aca6ca8733b3fe1ec307eba74b8b7f096cdec94219be3128df3ff64ed7",
     "skills/maef-native-development/references/task-routing.md": "95c34bb3fedd6ddd2f87a7a3488903893f6d05c5b099fb677923f4f7ad02d1a7"
   },
-  "review_note": "Issue #112: ensure all task query diagnostics respect the output byte bound, including ledger read failures."
+  "review_note": "Issue #112 follow-up: enforce a UTF-8 byte-bound on all query diagnostics and test non-ASCII/escaped OS error messages."
 }
