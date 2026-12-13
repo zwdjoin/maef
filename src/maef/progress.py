@@ -1448,12 +1448,12 @@ def tasks(project, task_ids=(), limit=50, offset=0, evidence_limit=50, max_bytes
                                                                            if offset + len(page_ids) < len(selected_ids)
                                                                            else None)),
                       notice=NOTICE)
-        encoded = json.dumps(result, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
-        if len(encoded) > max_bytes:
+        encoded_size = len(json.dumps(result, ensure_ascii=False, indent=2).encode('utf-8')) + 1
+        if encoded_size > max_bytes:
             return dict(query_schema_version=1, status='OUTPUT_LIMIT', exit_code=1,
                         ledger_schema_version=ledger['schema_version'], ledger_revision=ledger['revision'],
                         tasks=[], pagination=dict(offset=offset, limit=limit, total=len(selected_ids), returned=0),
-                        required_bytes=len(encoded), max_bytes=max_bytes,
+                        required_bytes=encoded_size, max_bytes=max_bytes,
                         hint='Reduce --limit, use --task-id, or lower --evidence-limit.', notice=NOTICE)
         return result
     except (OSError, ValueError, TypeError, KeyError, RecursionError, subprocess.SubprocessError) as exc:
