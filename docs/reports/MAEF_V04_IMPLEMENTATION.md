@@ -27,7 +27,7 @@
 - 本批期间分别对版本和恢复源码变更做了两次有说明的 sync refresh；最终源检查和 wheel 清单检查均 PASS。构建 wheel `maef_core-0.3.29-py3-none-any.whl`，在 `/tmp/maef-v04-wheel-venv` 安装后从 `/tmp` 仓外加载，`maef.__file__` 指向该隔离环境的 `site-packages`，`maef --version` 为 0.3.29。
 - 完整测试第一次在未安装测试依赖的原生环境运行 261 项，并因缺少 `rfc3339-validator` 和 pytest 有 3 个加载错误。这不是测试通过记录。之后安装 `.[contracts]` 和 pytest 并全量重跑成功。
 - 独立评审无阻断问题，并发现本地旧 `main` 可能掩盖实时远端 main 不可达。已将自动发现路径收紧为仅使用本次远端查询返回的 main SHA 判断可达性，增加旧本地 main 仍可达而实时 main 不可达的反例。针对性回归 6 项通过。
-- `--check-version-transition` 已按 `origin/main` 与当前 HEAD 通过，0.3.28→0.3.29 恰有一次 patch 递增。Python 3.11 未安装，完整测试不等于 MAEF 正式验收，也不授权合并。
+- `--check-version-transition` 已按 `origin/main` 与当前 HEAD 通过，0.3.28→0.3.29 恰有一次 patch 递增。该早期批次 Python 3.11 未安装；后续 Python 3.11 验证见 2026-12-16 记录。完整测试不等于 MAEF 正式验收，也不授权合并。
 
 ## B2 · 旧版 project-sidecar 锁引用复核
 
@@ -43,7 +43,7 @@
 
 ## B2/B3 共同验证
 
-MAEF 最终完整 `pytest -q tests`：Python 3.12.14 为 368 passed、65 subtests passed（61.30 秒）；系统 Python 3.13 为 368 passed、65 subtests passed（59.69 秒）。3.13 的 `venv`/`pip` 不可用，测试只将 pytest 和 rfc3339-validator 安装到 `/tmp` 隔离目标，复用系统已有 PyYAML/jsonschema，没有改系统 Python。Python 3.11 未安装。B2 两个 legacy 专项用例均通过。最终 wheel 源码同步检查通过，安装到 `/tmp/maef-v04-final-venv` 后从 `/tmp` 仓外加载，`maef.__file__` 指向隔离虚拟环境的 `site-packages`，版本 `0.3.29`；wheel SHA256 `a59bf5b34b9a68882a2b7773fad510bee6cdf7417dec1df28955d4706883a855`。所有批次沿用 0.3.29，对相对 main 的 PR 保持唯一一次补丁递增。
+MAEF 最终完整 `pytest -q tests`：Python 3.12.14 为 368 passed、65 subtests passed（61.30 秒）；系统 Python 3.13 为 368 passed、65 subtests passed（59.69 秒）。3.13 的 `venv`/`pip` 不可用，测试只将 pytest 和 rfc3339-validator 安装到 `/tmp` 隔离目标，复用系统已有 PyYAML/jsonschema，没有改系统 Python。该测试批次 Python 3.11 尚未安装；之后已在隔离路径完成 3.11 全量测试及 wheel 验证（见 2026-12-16 记录）。B2 两个 legacy 专项用例均通过。最终 wheel 源码同步检查通过，安装到 `/tmp/maef-v04-final-venv` 后从 `/tmp` 仓外加载，`maef.__file__` 指向隔离虚拟环境的 `site-packages`，版本 `0.3.29`；wheel SHA256 `a59bf5b34b9a68882a2b7773fad510bee6cdf7417dec1df28955d4706883a855`。所有批次沿用 0.3.29，对相对 main 的 PR 保持唯一一次补丁递增。
 
 ### CI 清单补验（2026-12-16）
 
@@ -55,7 +55,7 @@ MAEF 最终完整 `pytest -q tests`：Python 3.12.14 为 368 passed、65 subtest
 
 ### G2/G5 行为与 Python 3.11 验证（2026-12-16）
 
-- V02 只在 `/tmp/maef-v04-v02.5oaGis` 和 `/tmp/v02-luna/native_inventory` 两个无远端临时副本验证，不改变 MAEF 示例或其他项目。按一次整体目标完成名称包含筛选、低库存严格小于筛选、数量排序三个可运行功能。首个副本针对性测试 4 项、原样例加新测试 19 项通过。第二个独立上下文副本由独立 Reviewer 只读审查；首次指出新增列表行为缺少自动化覆盖，随后补齐契约及筛选边界/组合、Unicode/空/无匹配、各排序、稳定同键顺序、大小写敏感、默认 SKU 逆序和只读数据字节断言。最终原样例和新增覆盖全套 16 项通过，Reviewer 复核无阻断。两副本均验证默认输出、非法输入、独立数据文件及新进程读取；V02 会话中断恢复、重复无进展错误策略、模型身份、跨模型交接仍未验证，因此 V02 整体验收仍部分验证，不能声称通过。
+- V02 只在 `/tmp/maef-v04-v02.5oaGis` 和 `/tmp/v02-luna/native_inventory` 两个无远端临时副本验证，不改变 MAEF 示例或其他项目。按一次整体目标完成名称包含筛选、低库存严格小于筛选、数量排序三个可运行功能。首个副本针对性测试 4 项、原样例加新测试 19 项通过。第二个独立上下文副本由独立 Reviewer 只读审查；首次指出新增列表行为缺少自动化覆盖，随后补齐契约及筛选边界/组合、Unicode/空/无匹配、各排序、稳定同键顺序、大小写敏感、默认 SKU 逆序和只读数据字节断言。最终原样例和新增覆盖全套 16 项通过，Reviewer 复核无阻断。两副本均验证默认输出、非法输入、独立数据文件及新进程读取；该早期记录时 V02 会话中断恢复、重复无进展错误策略、模型身份、跨模型交接仍未验证。V02 中断与恢复的后续模拟证据见本节 2026-12-16 增量记录；模型身份和真实跨模型交接仍未知。
 - 另一独立 Codex 上下文在 `/tmp/v02-luna/native_inventory` 从原样例重新实施三项功能，首次因参数缺失均收到 exit 2，诊断缺口后完成三行为、默认输出、非法输入保护、持久化/新进程读取及原样例 15 项测试。该 fresh-context 结果为独立上下文验证，不证明运行的具体模型身份，也没有覆盖任务中断恢复或跨模型交接。
 - V04 仅在 `/tmp/maef-v04-v04` 使用合成模型，不依赖 UIM 仓库或代码。6 项测试复现两个局部释放路径在组合时 STOPPED 后无法 unregister；安全变体验证只允许停后释放/卸载、无引用/活动操作/待请求取消/completion/UNKNOWN/不静默时拒绝 close、迟到结果约束和重复清理幂等。该模型通过只证明受控状态序列判据，不证明 MAEF 或 UIM 实现已修复/验收。
 - 将上述 V04 合成生命周期契约固定为仓库回归夹具 `tests/test_v04_lifecycle_contract.py`。该夹具明确标为 synthetic、非 MAEF/UIM runtime test；除 close 外也在活动工作、待取消、未消费 completion、UNKNOWN 或资源未静默时阻断引用释放和 unregister，并验证解除阻塞后可以重试。首次独立评审指出危险状态下 release 仍会递减引用计数；已修正后复评无阻断问题。Python 3.12 定向 pytest 为 6 项及 6 个子情形通过，Python 3.11 unittest 为 6 项通过。新增夹具需在提交后的精确 Head 上重跑全矩阵 CI；synthetic 结果仍不代表真实生命周期实现。
@@ -68,14 +68,24 @@ MAEF 最终完整 `pytest -q tests`：Python 3.12.14 为 368 passed、65 subtest
 - 独立 Reviewer `review_checkpoint_fix` 于 PR #120 该 Head 只审查 `f25e73e..HEAD` 的 `tests/test_progress.py` 增量（特别是 `09084db`）。无阻断意见；两断言分别验证查询 UNKNOWN 与 AVAILABLE 但无关联 PR 均保持 UNKNOWN 及对应原因。非阻断限制是这两条为映射层断言，必须结合既有 recover 端到端覆盖。结论已在 PR #120 讨论记录，未冒充 GitHub 账户批准。
 - 当前 `.maef/progress.json` revision 11 的只读恢复实测：首次因历史 checkpoint/实现/测试 commit 对象缺失返回 `NEEDS_REVALIDATION`；GitHub 确认 `865e79a`、`928af9e`、`ccd649d` 存在后，以 `git fetch --no-tags origin <SHA>` 只补回对象、未移动分支 refs 或改账本。二次恢复 ledger 为 `VALID`、结构 issues 清空，但整体仍为 `NEEDS_REVALIDATION`：4 个已完成历史任务因没有 `verification_inputs` 声明及 legacy tests 没有执行快照而保持 `UNKNOWN_NEEDS_REVIEW`。未修写历史任务/测试或推导 PASS；V0.4 当前工作仍以本报告和 PR #120 为恢复入口。此项验证了缺对象时安全未知和补齐对象后的增量再核对，也暴露旧账本仍需另行受控复验。
 
+### G2–G5 增量核验（2026-12-16，d22c29d 基线）
+
+- 恢复时分支 `develop/v0.4-optimization`、工作区干净，HEAD `d22c29d886f193aebe23cb1dd84e4b7760e2437a`；PR #120 仍为 draft，HEAD 与该分支一致，PR #118 保持独立 draft，main 未变。复用 d22c29d 以前已有 CI/安装/wheel/Skill sync/contracts/历史参考证据，没有重复跑全量本地测试。
+- 新增范围审计回归：可信基线中授权状态 `revoked` 时执行被阻止；交付任务引用 `rejected` 需求失败；缺少 lease owner、epoch 或 expiry 任一强制凭据均 fail closed。现有回归另覆盖 HEAD 不得扩大授权路径、契约摘要失效与 fencing 不匹配。测试命令 上下文选择、scope audit 与合同校验合并定向选择结果 65 passed、23 subtests passed；契约定向选择另为 3 passed、3 subtests passed。
+- G3 缺口核对确认 `src/maef/context.py` 已从固定入口点构建有界上下文，并仅按任务声明读取额外需求文件；没有全历史扫描或独立缓存引擎。本轮新增测试确保任务需求被纳入、无关 archive 历史未出现在上下文包中；结合 `context.build` 固定候选路径的实现检查，确认该函数不会扫描 archive；同测现有 4000 字符预算用例，定向命令结果已包含于 65 passed。规则及上下文构建测试只能证明 MAEF 代码行为，不证明真实宿主加载或 Token 节省。
+- G5/T07/T08 已复用候选证据门禁和恢复账本现有实现。本轮候选证据拒绝合成证据、缺门禁、坏状态/提交、同作者或缺工件、自述认证、摘要篡改和路径逃逸回归 11 passed；进度恢复核对证据缺失/篡改、必需测试未运行、旧 PASS 被新提交 supersede、失败历史与不可变 test ID、revision 冲突、恢复/迁移中断幂等共 8 passed。此为 MAEF 自动化语义验证，不等于真实账户审批或项目验收。
+- V02 模拟中断实验在 `/workspace/work/maef-v04-v02-resume` 的无远端样例副本执行：初始化 ledger revision 1，保存 feature 中间提交后由独立上下文读取快照接手，完成 `--below`、排序方向及组合功能，原样例全套 17 项通过。代码变更后旧测试证据被恢复器标记需重验；以 revision 2 记录当前提交和测试后识别为 CURRENT/REQUIRED_CURRENT，revision 3 完成恢复摘要；形式验收保持 UNKNOWN。独立 Reviewer 对最终样例提交 `0b868daafd599bb51144b93c3c37c76b2eadca0c` 无阻断。该结果是模拟中断与独立 Codex 上下文接手，不是 Luna/Sol/Astra 身份证明或真实跨模型交接。
+- T03/T04 安全反例目前有可执行范围审计、合同校验、证据验证器和恢复器测试；规则中的重复无进展错误处理仍是行为约束，没有可确定性运行时机制可直接证明模型会遵循。V02 样例中的真实失败后调整断言并恢复进展仅作为模拟观察，不作为该验收项通过。局部需求偏离由 scope audit 与需求/证据链拒绝未批准路径和状态；模型识别语义偏离仍待宿主会话盲测。
+- PR #120 前一精确 Head `d22c29d886f193aebe23cb1dd84e4b7760e2437a` 六个 Python CI job（base/contracts × 3.11/3.12/3.13）及 Docs 均 success（run `49848433447`、`49848433465`）。本轮新增测试及本记录修改尚未提交；需在下一精确 Head 触发并核对门禁后才能称该 Head CI 通过。独立 Reviewer `review_checkpoint_fix` 对本轮四文件增量复核无阻断；建议将上下文结论限定为“未纳入上下文”，已按代码路径检查进一步澄清。
+
 ### 尚未验证与边界
 
-- Python 3.11、Astra/Sol/Luna 之外的真实模型切换和跨模型实测、宿主实际加载 Skill、真实消费项目试用、原生 Token 行为级遥测与前后效率基线，当前无可用证据或环境，保持未知/待验证。不得以本地规则、wheel 测试或 Codex CLI 版本代替。
+- Python 3.11 已完成全量测试、隔离 wheel 仓外验证及对应 Head CI（见 2026-12-16 记录）。Astra/Sol/Luna 之外的真实模型切换、真实跨模型交接、宿主实际加载 Skill、真实消费项目试用、原生 Token 行为级遥测与前后效率基线仍无可用证据或环境，保持未知/待验证。不得以本地规则、wheel 测试或 Codex CLI 版本代替。
 - Codex CLI 本地版本为 `0.172.0-alpha.2`；仅能观测本机报告的可用功能状态，不能据此推导其它宿主、用户会话或模型的能力。
 - MAEF 源码、Skill 与 wheel 的隔离验证通过；没有部署候选 Skill/CLI 到消费项目、修改消费项目或真实任务记录。
-- 当前 Cloud `maef-native-development` 技能资源读取为 11,611 字符，仓库主 `SKILL.md` 为 2,151 字符，逐字不相同；`skills.installations` 对本执行环境返回空，Cloud 仅有资源定位符。Codex CLI `0.172.0-alpha.2` 的 `debug prompt-input` 在只读文件系统环境退出 1（之前提示 PATH alias 无法写入）。本机 `features list` 报告 `goals`、`shell_snapshot`、`skill_search` stable enabled，`multi_agent_v2` stable disabled，旧 `multi_agent` deprecated。`codex debug models` 列出 GPT-6.2-Astra、GPT-6.2-Sol、GPT-6-Luna 等模型名；对 GPT-6.2-Astra 的只读 `codex exec --ephemeral` 在 app-server client 初始化处因只读文件系统退出 1，未到模型请求阶段。故模型目录可见不等于调用权限；本会话宿主、实际 Goal 数据、Astra/Sol 真实执行及模型交接仍未验证。可证本轮对话可读取 Cloud 技能资源，候选源码/wheel 隔离正常，但无法证明宿主实际加载 MAEF 仓库副本；Cloud 资源与仓库副本有内容差异。没有将候选发布或安装到全局环境。
+- 当前 Cloud `maef-native-development` 技能资源读取为 11,611 字符，仓库主 `SKILL.md` 为 2,151 字符，逐字不相同；`skills.installations` 对本执行环境返回空，Cloud 仅有资源定位符。Codex CLI `0.172.0-alpha.2` 的 `debug prompt-input` 在原受限文件系统环境退出 1（之前提示 PATH alias 无法写入）。本轮在 `/workspace/work/maef-v04-runtime-diagnostic` 配置专属可写 HOME、CODEX_HOME、XDG 与 TMPDIR 后，app-server 初始化成功；`codex exec --ephemeral --model gpt-6.2-astra --sandbox read-only` 进入模型请求阶段，但 Responses WebSocket 连接失败，HTTPS 代理返回 403，45 秒超时退出 124。未收到模型响应；诊断表明可写目录解决初始化故障，当前实际阻塞为外部网络策略，停止重试。本机 `features list` 报告 `goals`、`shell_snapshot`、`skill_search` stable enabled，`multi_agent_v2` stable disabled，旧 `multi_agent` deprecated。`codex debug models` 列出 GPT-6.2-Astra、GPT-6.2-Sol、GPT-6-Luna 等模型名；对 GPT-6.2-Astra 的只读 `codex exec --ephemeral` 在 app-server client 初始化处因只读文件系统退出 1，未到模型请求阶段。故模型目录可见不等于调用权限；本会话宿主、实际 Goal 数据、Astra/Sol 真实执行及模型交接仍未验证。可证本轮对话可读取 Cloud 技能资源，候选源码/wheel 隔离正常，但无法证明宿主实际加载 MAEF 仓库副本；Cloud 资源与仓库副本有内容差异。没有将候选发布或安装到全局环境。
 - PR #118 未合并，`main` 未修改。PR #120 保持 draft 且未合并。当前分支只保存候选实现与证据；未满足整体验收及授权合并前置条件，不得主张 V0.4 整体验收完成。
 
 ## 恢复入口
 
-从该分支的最新实际 HEAD 恢复，先检查 `git status -sb`、远端 refs 与 worktree，读取本文件、设计中“原始需求与实施索引”及相关验收行。B1/#117、B2/#111、B3/G2 决策边界已有实际改动；G4 恢复与 G5 证据有效性机制已有代码实现及测试证据，V02/V04 仅有上述部分行为证据。后续推进 T03/T04/T05/T07/T08/T09 的剩余可执行行为验证及需要的 MAEF 实现，核验 G6 分发隔离，并以适用评审和完整门禁更新状态。保持 G7/#70、真实消费项目试用、宿主全局安装和主线合并在授权外。每项实质成果复用本记录并链接精确提交、命令及结果；只有无剩余可执行工作或所有剩余工作确实阻塞时停止。
+从该分支的最新实际 HEAD 恢复，先检查 `git status -sb`、远端 refs 与 worktree，读取本文件、设计中“原始需求与实施索引”及相关验收行。B1/#117、B2/#111、B3/G2 决策边界已有实际改动；G4 恢复与 G5 证据有效性机制已有代码实现及测试证据，V02/V04 仅有上述部分行为证据。本轮已补 T03/T04 范围与凭据反例、T05 上下文选择、T07/T08 证据有效性及 V02 模拟恢复核验；后续仍需完成重复无进展策略的适用行为验证、T03/T04 语义偏离宿主盲测、G6 隔离复核与可执行综合验收，并以适用评审和精确 Head 门禁更新状态。保持 G7/#70、真实消费项目试用、宿主全局安装和主线合并在授权外。每项实质成果复用本记录并链接精确提交、命令及结果；只有无剩余可执行工作或所有剩余工作确实阻塞时停止。

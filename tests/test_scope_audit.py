@@ -86,6 +86,10 @@ class ScopeAuditTests(unittest.TestCase):
         self.new_baseline(dict(self.task, status='proposed'))
         self.check_code(self.run_audit(), 'BLOCK', 'TASK_NOT_APPROVED')
 
+    def test_revoked_task_status_in_trusted_baseline_blocks_execution(self):
+        self.new_baseline(dict(self.task, status='revoked'))
+        self.check_code(self.run_audit(), 'BLOCK', 'TASK_NOT_APPROVED')
+
     def test_head_cannot_approve_task(self):
         self.new_baseline(dict(self.task, status='proposed', allowed_paths=['*']))
         self.put(self.task_path, json.dumps(dict(self.task, allowed_paths=['*'])))

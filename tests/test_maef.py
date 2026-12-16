@@ -620,6 +620,22 @@ class FeedbackTests(Base):
         self.assertIn('CONTEXT.md',ctx)
         self.assertLess(len(ctx),4500)
 
+    def test_context_includes_task_requirement_without_scanning_history(self):
+        requirement=self.root/'docs/requirements/REQ-01.md'
+        requirement.parent.mkdir(parents=True)
+        requirement.write_text('Approved requirement text',encoding='utf-8')
+        history=self.root/'archive/old-session.md'
+        history.parent.mkdir()
+        history.write_text('Unrelated historical context',encoding='utf-8')
+        tasks.create(self.store,'T-CONTEXT','Scoped context','docs/requirements/REQ-01.md')
+
+        ctx=context.build(str(self.root),'T-CONTEXT',limit=4000)
+
+        self.assertIn('Approved requirement text',ctx)
+        self.assertIn('docs/requirements/REQ-01.md',ctx)
+        self.assertNotIn('Unrelated historical context',ctx)
+        self.assertNotIn('archive/old-session.md',ctx)
+
 
 class RequirementTests(Base):
     def test_registry_status_gates_and_duplicates(self):
