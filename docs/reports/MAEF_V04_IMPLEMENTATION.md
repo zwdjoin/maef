@@ -51,21 +51,23 @@ MAEF 最终完整 `pytest -q tests`：Python 3.12.14 为 368 passed、65 subtest
 - base 模式 CI 检查：`test_maef.py`、`test_scope_audit.py`、`test_history_verifier.py`、部署 41 项、native inventory 15 项、Skill sync 25 项、环境验证、历史验证及 Skill 分发同步均通过。
 - 历史原始 contracts 隔离副本 26 项通过。当前 contracts 全量回归 368 passed、65 subtests passed，用时 60.95 秒。
 - 重新构建/安装候选 wheel，在仓外执行 `verify_distribution.py --mode wheel`，结果 `PASS_WHEEL_OUTSIDE_SOURCE`；Schema 包含与 CLI 部署 smoke 均通过。
-- GitHub Actions 未运行。本工作分支的 push 不触发仓库现有工作流，工作流只监听 `main` push 和 PR；未创建 PR，因为串行任务直接集成于获授权优化分支。未运行不记作 CI 通过。
+- 优化分支 push 本身不触发仓库工作流；在本批通过草稿 PR #120 触发了 `pull_request` 工作流，最终精确 Head 结果见下方。
 
 ### G2/G5 行为与 Python 3.11 验证（2026-12-16）
 
 - V02 只在 `/tmp/maef-v04-v02.5oaGis` 的无远端临时副本验证，不改变 MAEF 示例或其他项目。按一次整体目标完成名称包含筛选、低库存严格小于筛选、数量降序三个可运行功能。针对性测试 4 项、原样例加新测试 19 项通过；非法阈值、默认输出、独立数据文件及新进程读取后数据字节不变均通过。首轮失败为测试期望误把“笔记本”排除在“笔”之外，保留原失败日志，修正预期后通过。V02 的会话中断恢复、重复无进展错误策略、适用独立评审/集成仍未验证，因此 V02 整体仅部分验证，不能声称通过。
 - V04 仅在 `/tmp/maef-v04-v04` 使用合成模型，不依赖 UIM 仓库或代码。6 项测试复现两个局部释放路径在组合时 STOPPED 后无法 unregister；安全变体验证只允许停后释放/卸载、无引用/活动操作/待请求取消/completion/UNKNOWN/不静默时拒绝 close、迟到结果约束和重复清理幂等。该模型通过只证明受控状态序列判据，不证明 MAEF 或 UIM 实现已修复/验收。
 - 通过 `uv` 将 CPython 3.11.18 安装到 `/tmp/maef-uv-python`，隔离 pip、venv 和依赖。3.11 全量 `pytest -q tests`：368 passed、65 subtests passed（70.01 秒）。Base/no-extras 分发 smoke、test_maef、scope audit 25、history verifier 6、deployment 41、native inventory 15、Skill sync 25、environment/history、精确一次 patch 版本迁移检查均通过。3.11 wheel 单独安装到 `/tmp/maef-v04-py311-wheel`，源码目录外 `verify_distribution.py --mode wheel` 为 `PASS_WHEEL_OUTSIDE_SOURCE`；wheel Skill 摘要同步通过，原始历史 contracts 26 项通过。uv 默认用户链接在只读 home 创建失败；直接执行 `/tmp` 中解释器通过，无系统 Python 修改。
+- 为触发仓库现有 `pull_request` 工作流，创建草稿 PR [#120](https://github.com/zwdjoin/maef/pull/120)，base `main`，head 为优化分支；仅作精确 Head 的 CI/评审锚点，不启用自动合并。Head `9a139d3f60ae46341336b032bdddbf0196b5f92f` 的 GitHub Actions `MAEF Python CI` run `49841086233` 六个 job（base/contracts × Python 3.11/3.12/3.13）均 success；`MAEF Docs` run `49841086255` success。该记录只适用于此 Head；后续提交会使 CI 需要更新。
+- 独立 Reviewer `review_checkpoint_fix` 于 PR #120 该 Head 只审查 `f25e73e..HEAD` 的 `tests/test_progress.py` 增量（特别是 `09084db`）。无阻断意见；两断言分别验证查询 UNKNOWN 与 AVAILABLE 但无关联 PR 均保持 UNKNOWN 及对应原因。非阻断限制是这两条为映射层断言，必须结合既有 recover 端到端覆盖。结论已在 PR #120 讨论记录，未冒充 GitHub 账户批准。
 
 ### 尚未验证与边界
 
 - Python 3.11、Astra/Sol/Luna 之外的真实模型切换和跨模型实测、宿主实际加载 Skill、真实消费项目试用、原生 Token 行为级遥测与前后效率基线，当前无可用证据或环境，保持未知/待验证。不得以本地规则、wheel 测试或 Codex CLI 版本代替。
 - Codex CLI 本地版本为 `0.172.0-alpha.2`；仅能观测本机报告的可用功能状态，不能据此推导其它宿主、用户会话或模型的能力。
 - MAEF 源码、Skill 与 wheel 的隔离验证通过；没有部署候选 Skill/CLI 到消费项目、修改消费项目或真实任务记录。
-- 当前 Cloud `maef-native-development` 技能资源读取为 11,611 字符，仓库主 `SKILL.md` 为 2,151 字符，逐字不相同；`skills.installations` 对本执行环境返回空，Cloud 仅有资源定位符。Codex CLI `0.172.0-alpha.2` 的 `debug prompt-input` 在读取 prompt 清单时因只读宿主配置/路径写入失败退出 1。故可证本轮对话获得 Cloud 技能资源且候选源码/wheel 隔离正常，但无法证明当前/后续宿主实际加载 MAEF 仓库副本；Cloud 资源与仓库副本有内容差异。没有将候选发布或安装到全局环境。
-- PR #118 未合并，`main` 未修改。当前分支只保存候选实现与证据；未满足整体验收及授权合并前置条件，不得主张 V0.4 整体验收完成。
+- 当前 Cloud `maef-native-development` 技能资源读取为 11,611 字符，仓库主 `SKILL.md` 为 2,151 字符，逐字不相同；`skills.installations` 对本执行环境返回空，Cloud 仅有资源定位符。Codex CLI `0.172.0-alpha.2` 的 `debug prompt-input` 在只读文件系统环境退出 1（之前提示 PATH alias 无法写入）。本机 `features list` 报告 `goals`、`shell_snapshot`、`skill_search` stable enabled，`multi_agent_v2` stable disabled，旧 `multi_agent` deprecated；这只是本机 CLI 功能目录，不代表本会话宿主、实际 Goal 数据或其它模型可用性。故可证本轮对话可读取 Cloud 技能资源，候选源码/wheel 隔离正常，但无法证明宿主实际加载 MAEF 仓库副本；Cloud 资源与仓库副本有内容差异。没有将候选发布或安装到全局环境。
+- PR #118 未合并，`main` 未修改。PR #120 保持 draft 且未合并。当前分支只保存候选实现与证据；未满足整体验收及授权合并前置条件，不得主张 V0.4 整体验收完成。
 
 ## 恢复入口
 
