@@ -43,7 +43,7 @@
 
 ## B2/B3 共同验证
 
-MAEF 最终完整 `pytest -q tests`：368 passed，65 subtests passed，用时 61.30 秒，Python 3.12.14。B2 两个 legacy 专项用例均通过。最终 wheel 源码同步检查通过，安装到 `/tmp/maef-v04-final-venv` 后从 `/tmp` 仓外加载，`maef.__file__` 指向隔离虚拟环境的 `site-packages`，版本 `0.3.29`；wheel SHA256 `a59bf5b34b9a68882a2b7773fad510bee6cdf7417dec1df28955d4706883a855`。所有批次沿用 0.3.29，对相对 main 的 PR 保持唯一一次补丁递增。
+MAEF 最终完整 `pytest -q tests`：Python 3.12.14 为 368 passed、65 subtests passed（61.30 秒）；系统 Python 3.13 为 368 passed、65 subtests passed（59.69 秒）。3.13 的 `venv`/`pip` 不可用，测试只将 pytest 和 rfc3339-validator 安装到 `/tmp` 隔离目标，复用系统已有 PyYAML/jsonschema，没有改系统 Python。Python 3.11 未安装。B2 两个 legacy 专项用例均通过。最终 wheel 源码同步检查通过，安装到 `/tmp/maef-v04-final-venv` 后从 `/tmp` 仓外加载，`maef.__file__` 指向隔离虚拟环境的 `site-packages`，版本 `0.3.29`；wheel SHA256 `a59bf5b34b9a68882a2b7773fad510bee6cdf7417dec1df28955d4706883a855`。所有批次沿用 0.3.29，对相对 main 的 PR 保持唯一一次补丁递增。
 
 ## 恢复入口
 
