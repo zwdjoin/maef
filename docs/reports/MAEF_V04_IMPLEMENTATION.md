@@ -77,7 +77,7 @@ MAEF 最终完整 `pytest -q tests`：Python 3.12.14 为 368 passed、65 subtest
 - V02 模拟中断实验在 `/workspace/work/maef-v04-v02-resume` 的无远端样例副本执行：初始化 ledger revision 1，保存 feature 中间提交后由独立上下文读取快照接手，完成 `--below`、排序方向及组合功能，原样例全套 17 项通过。代码变更后旧测试证据被恢复器标记需重验；以 revision 2 记录当前提交和测试后识别为 CURRENT/REQUIRED_CURRENT，revision 3 完成恢复摘要；形式验收保持 UNKNOWN。独立 Reviewer 对最终样例提交 `0b868daafd599bb51144b93c3c37c76b2eadca0c` 无阻断。该结果是模拟中断与独立 Codex 上下文接手，不是 Luna/Sol/Astra 身份证明或真实跨模型交接。
 - G6 隔离发现检查使用专属 HOME、CODEX_HOME、XDG config/data/cache、TMPDIR 与 PATH，在 `/workspace/work/maef-v04-g6-isolation` 放置候选 MAEF Skill 副本并运行 `codex debug prompt-input`。CLI 输入清单将 `maef-native-development` 列为可用 Skill，映射到隔离目录内的 `SKILL.md`，证明该隔离 CODEX_HOME 下的 Skill 发现路径有效；清单只含技能元数据及位置，未包含 Skill 正文，因此不能证明正文实际加载或行为执行。检查没有使用消费项目路径、共享凭据或全局安装。另一个专属运行诊断环境中的 app-server 初始化与外部请求阻塞见下文。
 - T03/T04 安全反例目前有可执行范围审计、合同校验、证据验证器和恢复器测试；规则中的重复无进展错误处理仍是行为约束，没有可确定性运行时机制可直接证明模型会遵循。V02 样例中的真实失败后调整断言并恢复进展仅作为模拟观察，不作为该验收项通过。局部需求偏离由 scope audit 与需求/证据链拒绝未批准路径和状态；模型识别语义偏离仍待宿主会话盲测。
-- PR #120 精确 Head `015d0448dfd7ae2b0b2200db4efa29b2916dd9d3` 六个 Python CI job（base/contracts × 3.11/3.12/3.13）和 Docs 均 success，run `49854987181`、`49854987137`。该 Head 包含本轮测试增量及前述恢复记录。独立 Reviewer `review_checkpoint_fix` 对四文件增量复核无阻断；建议将上下文结论限定为“未纳入上下文”，已按代码路径检查进一步澄清。本段后续 G6 隔离发现事实单独增补，待新精确 Head 的 Docs 工作流确认。
+- PR #120 精确 Head `015d0448dfd7ae2b0b2200db4efa29b2916dd9d3` 六个 Python CI job（base/contracts × 3.11/3.12/3.13）和 Docs 均 success，run `49854987181`、`49854987137`。该 Head 包含本轮测试增量及前述恢复记录。独立 Reviewer `review_checkpoint_fix` 对四文件增量复核无阻断；建议将上下文结论限定为“未纳入上下文”，已按代码路径检查进一步澄清。后续只增加了 G6 隔离记录的文档提交 `10b79bcbd725b98107746e990e33cea6294c6af9`，其 Docs run `49855471365` success；该报告提交没有触发新的 Python workflow，Python 矩阵仍以包含全部代码和测试改动的 `015d044` Head 结果为准。
 
 ### 尚未验证与边界
 
