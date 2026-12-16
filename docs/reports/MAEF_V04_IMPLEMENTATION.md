@@ -53,13 +53,20 @@ MAEF 最终完整 `pytest -q tests`：Python 3.12.14 为 368 passed、65 subtest
 - 重新构建/安装候选 wheel，在仓外执行 `verify_distribution.py --mode wheel`，结果 `PASS_WHEEL_OUTSIDE_SOURCE`；Schema 包含与 CLI 部署 smoke 均通过。
 - GitHub Actions 未运行。本工作分支的 push 不触发仓库现有工作流，工作流只监听 `main` push 和 PR；未创建 PR，因为串行任务直接集成于获授权优化分支。未运行不记作 CI 通过。
 
+### G2/G5 行为与 Python 3.11 验证（2026-12-16）
+
+- V02 只在 `/tmp/maef-v04-v02.5oaGis` 的无远端临时副本验证，不改变 MAEF 示例或其他项目。按一次整体目标完成名称包含筛选、低库存严格小于筛选、数量降序三个可运行功能。针对性测试 4 项、原样例加新测试 19 项通过；非法阈值、默认输出、独立数据文件及新进程读取后数据字节不变均通过。首轮失败为测试期望误把“笔记本”排除在“笔”之外，保留原失败日志，修正预期后通过。V02 的会话中断恢复、重复无进展错误策略、适用独立评审/集成仍未验证，因此 V02 整体仅部分验证，不能声称通过。
+- V04 仅在 `/tmp/maef-v04-v04` 使用合成模型，不依赖 UIM 仓库或代码。6 项测试复现两个局部释放路径在组合时 STOPPED 后无法 unregister；安全变体验证只允许停后释放/卸载、无引用/活动操作/待请求取消/completion/UNKNOWN/不静默时拒绝 close、迟到结果约束和重复清理幂等。该模型通过只证明受控状态序列判据，不证明 MAEF 或 UIM 实现已修复/验收。
+- 通过 `uv` 将 CPython 3.11.18 安装到 `/tmp/maef-uv-python`，隔离 pip、venv 和依赖。3.11 全量 `pytest -q tests`：368 passed、65 subtests passed（70.01 秒）。Base/no-extras 分发 smoke、test_maef、scope audit 25、history verifier 6、deployment 41、native inventory 15、Skill sync 25、environment/history、精确一次 patch 版本迁移检查均通过。3.11 wheel 单独安装到 `/tmp/maef-v04-py311-wheel`，源码目录外 `verify_distribution.py --mode wheel` 为 `PASS_WHEEL_OUTSIDE_SOURCE`；wheel Skill 摘要同步通过，原始历史 contracts 26 项通过。uv 默认用户链接在只读 home 创建失败；直接执行 `/tmp` 中解释器通过，无系统 Python 修改。
+
 ### 尚未验证与边界
 
 - Python 3.11、Astra/Sol/Luna 之外的真实模型切换和跨模型实测、宿主实际加载 Skill、真实消费项目试用、原生 Token 行为级遥测与前后效率基线，当前无可用证据或环境，保持未知/待验证。不得以本地规则、wheel 测试或 Codex CLI 版本代替。
 - Codex CLI 本地版本为 `0.172.0-alpha.2`；仅能观测本机报告的可用功能状态，不能据此推导其它宿主、用户会话或模型的能力。
 - MAEF 源码、Skill 与 wheel 的隔离验证通过；没有部署候选 Skill/CLI 到消费项目、修改消费项目或真实任务记录。
+- 当前 Cloud `maef-native-development` 技能资源读取为 11,611 字符，仓库主 `SKILL.md` 为 2,151 字符，逐字不相同；`skills.installations` 对本执行环境返回空，Cloud 仅有资源定位符。Codex CLI `0.172.0-alpha.2` 的 `debug prompt-input` 在读取 prompt 清单时因只读宿主配置/路径写入失败退出 1。故可证本轮对话获得 Cloud 技能资源且候选源码/wheel 隔离正常，但无法证明当前/后续宿主实际加载 MAEF 仓库副本；Cloud 资源与仓库副本有内容差异。没有将候选发布或安装到全局环境。
 - PR #118 未合并，`main` 未修改。当前分支只保存候选实现与证据；未满足整体验收及授权合并前置条件，不得主张 V0.4 整体验收完成。
 
 ## 恢复入口
 
-从该分支的最新实际 HEAD 恢复，先检查 `git status -sb`、远端 refs 与 worktree，读取本文件、设计中“原始需求与实施索引”及相关验收行。B1/B2/B3 的源码改动已完成；后续优先推进其余获授权且能在 MAEF 隔离环境验证的交付，保持 G7/#70、真实消费项目试用、模型未提供环境及主线合并在授权外。每完成一项实际改动，追加一条简短记录并链接精确提交和命令结果。只有未解决的重大授权问题或整体完成/用户停止才停止任务。
+从该分支的最新实际 HEAD 恢复，先检查 `git status -sb`、远端 refs 与 worktree，读取本文件、设计中“原始需求与实施索引”及相关验收行。B1/#117、B2/#111、B3/G2 决策边界已有实际改动；G4 恢复与 G5 证据有效性机制已有代码实现及测试证据，V02/V04 仅有上述部分合成行为证据。后续推进 T03/T04/T05/T07/T08/T09 的剩余可执行行为验证及需要的 MAEF 实现，核验 G6 分发隔离，并以适用评审和完整门禁更新状态。保持 G7/#70、真实消费项目试用、宿主全局安装和主线合并在授权外。每项实质成果复用本记录并链接精确提交、命令及结果；只有无剩余可执行工作或所有剩余工作确实阻塞时停止。
