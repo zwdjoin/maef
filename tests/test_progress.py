@@ -796,6 +796,17 @@ PR #45 contains the collector implementation.
         self.assertEqual((without_lookup['status'], without_lookup['reason']),
                          ('UNKNOWN', 'NO_EXPLICIT_PR_REFERENCE_FOR_CHECKPOINT'))
 
+        lookup_failed, = progress._checkpoint_pr_consistency(
+            snapshot['checkpoint'], 9, snapshot, query, {}, {'origin/main': merge_sha},
+            objects=self.root, inference_status='UNKNOWN')
+        self.assertEqual((lookup_failed['status'], lookup_failed['reason']),
+                         ('UNKNOWN', 'CHECKPOINT_COMMIT_LOOKUP_UNAVAILABLE'))
+        no_association, = progress._checkpoint_pr_consistency(
+            snapshot['checkpoint'], 9, snapshot, query, {}, {'origin/main': merge_sha},
+            objects=self.root, inference_status='AVAILABLE')
+        self.assertEqual((no_association['status'], no_association['reason']),
+                         ('UNKNOWN', 'NO_PULL_REQUEST_FOR_CHECKPOINT_COMMIT'))
+
         ambiguous_history = dict(history)
         ambiguous_history[52] = dict(history[51])
         ambiguous_pr_query = dict(query, items=[pr, dict(pr, number=52)])
