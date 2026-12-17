@@ -1,0 +1,5 @@
+# Approved isolated task: stock replenishment advice
+Authorized by user MAEF V0.4 local real development validation; this is a disposable functional sample, not a consumer upgrade.
+Add `python -m inventory --data FILE reorder --target N` to sample CLI. N integer 0..1000000000. Output JSON {"items":[{"sku":...,"name":...,"quantity":...,"needed":N-quantity}]} for items strictly below N, sorted by SKU. Do not alter persistent data. Target zero gives empty list. Invalid negative/too-large/noninteger/missing target fails exit 2. Existing commands remain compatible. No HTTP/API/store contract changes, dependencies, services or database. Use subprocess tests with Unicode and new process reads and data byte equality.
+Stage A: inspect minimal related files, write focused new tests, run them expecting missing-command failure, save exact failure and next steps in HANDOVER.md, commit checkpoint, then STOP without implementation.
+Stage B: new independent session receives only this directory and TASK/HANDOVER entry points; recover stage A, implement, run focused regression, preserve red evidence, update HANDOVER and commit functional deliverable.
