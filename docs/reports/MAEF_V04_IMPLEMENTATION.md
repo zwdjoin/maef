@@ -18,17 +18,18 @@
 
 ### 实际验证
 
-- 第三轮独立审查修复前三 Python 全仓测试各为 `422 passed, 74 subtests passed`；第四轮快照全量各 `441 passed, 77 subtests passed`（58.18/58.80/58.99 秒）。第五轮精确源码快照的定向用量测试为 `66 passed, 3 subtests passed`，完整三版本回归待轻量复评后执行。
+- 第三轮独立审查修复前三 Python 全仓测试各为 `422 passed, 74 subtests passed`；第四轮快照全量各 `441 passed, 77 subtests passed`（58.18/58.80/58.99 秒）。最终源码三版本全量回归各 `444 passed, 77 subtests passed`（Python 3.11.18/3.12/3.13.5 分别 57.51/60.22/57.17 秒）；定向用量测试 `66 passed, 3 subtests passed`。
 - `PYTHONPATH=src python -B scripts/verify_environment.py` 与 `PYTHONPATH=src python -B tools/history/verify.py` 通过。合成报告可复算总 Token 370（普通输入 210、缓存 50、输出 110、推理 30），去重 1 条；终端与 JSON 从同一报告对象生成。基础统计不依赖模型客户端。
 - 有效、缺失和畸形输入在本地 Python audit sentinel 下均未记录模型客户端导入、socket 网络或子进程事件；正向控制分别触发并阻止 `model_client_import`、loopback `network_attempt` 和 `child_process_attempt`。结果仅适用于被测 CLI 进程链，不覆盖 Codex 宿主或其他进程。
 - 已加入可复跑 `scripts/benchmark_usage.py` 与 [离线验收复现记录](../verification/MAEF_V04_G7_OFFLINE_REPRO.md)。脚本本轮在当前修复后代码上对 100/1,000/10,000 行 × 5；样本 SHA、CPU、墙钟、峰值 RSS、`rchar/read_bytes` 及严格复跑命令均见复现记录。修复前另一 10,000 行输入（4,798,890 字节，SHA256 `374f84e32e9ff46d6f3f43cc4dc50f6f6ab9c9cb4b0bb082e098ab27e54d8e9`）仅留 5 次成功墙钟范围 6.2–6.8s；原始逐次值、CPU 和 RSS 未保存，不能追补或据此计算精确降幅。更早一次因子进程缺少 `PYTHONPATH=src` 而失败，保留原失败，不计入基线。新脚本样本与历史样本大小不同，不能将两者当作严格同输入前后对照。
 - 在隔离临时 Git 项目中重跑仓内 progress recover 两项测试：恢复完成阶段并使过期测试证据失效、默认只读恢复不创建文件或数据库，结果 `2 passed, 145 deselected`。仅测试夹具受影响；正式 progress 记录未读取或覆盖。完整命令及数据边界见[复现记录](../verification/MAEF_V04_G7_OFFLINE_REPRO.md)。
-- 第四轮旧快照 wheel SHA `881c59d603b5c94fc5e49e1be32f3897452f0bd446d9573c0bfac78dc998dff3` 曾通过源外 CLI、回退和同步；第五轮候选源码变更后未重新 build wheel，须在当前复评通过后构建并验证最终 wheel。
-- 保留的早期验证失败包括：PYTHONPATH 配置缺失、隔离构建依赖缺 setuptools、系统缺 `/usr/bin/time`、wheel sync 尚未刷新、哨兵临时脚本语法错误；各失败均修正运行条件后才有独立有效结果，不覆盖原失败。
+- 最终候选 wheel `maef_core-0.3.29-py3-none-any.whl` SHA-256 `32265fa60d05dea4ad4a50247ef933322d7b31bb9543cf0ac35e45c22cffff8b`；`verify_skill_sync.py --wheel` 通过。隔离 venv 从 `/tmp` 且清除 `PYTHONPATH` 验证导入路径为 venv `site-packages`，`maef usage report` 的 JSON 与终端输出均成功；wheel 基准在同一合成源上 5 次完成，指标见 [复现记录](../verification/MAEF_V04_G7_OFFLINE_REPRO.md)。
+- 使用仅含 fixture README 的临时 Git 项目验证 wheel 版本切换：候选 0.3.29 → main 基线 0.3.28 → 候选 0.3.29。三个版本执行 `maef progress recover --summary` 都退出 0，状态为 `RECOVERY_INFO_ONLY`，输出 SHA-256 一致：`aa5fcf78a3dcccab052cd46d1f908304720046b4b8eabeb2083d28f434f6623f`；正式账本未读取或修改。该结果是临时夹具的兼容性检查，不代表真实项目恢复验收。
+- 保留的早期验证失败包括：PYTHONPATH 配置缺失、隔离构建环境缺少 `setuptools.build_meta`（改用当前 Python 的已有 setuptools 构建成功）、系统缺 `/usr/bin/time`、wheel sync 尚未刷新、哨兵临时脚本语法错误；各失败均保留原始证据，后续结果不覆盖失败。
 
 ### 当前待验证与门禁
 
-第五轮定向用量测试 `66 passed, 3 subtests passed`；三 Python 全量回归分别为 `444 passed, 77 subtests passed`（57.51/60.22/57.17 秒）。同源二进制双读、两文件顺序、链接规模基准已更新；独立复评确认产品代码反例和二进制基线阻断均关闭。已完成版本及工作树核对，并先将实质成果保存到独立优化分支；最终 sync/wheel/仓外回退和远端精确 Head CI 继续收尾。真实宿主原生日志格式、真实会话数据、官方费率和结算/额度、跨模型配对效率与宿主 Token 调用数仍未知。
+第五轮定向用量测试 `66 passed, 3 subtests passed`；三 Python 全量回归分别为 `444 passed, 77 subtests passed`（57.51/60.22/57.17 秒）。同步校验、最终候选 wheel、仓外 CLI、版本回退/切回及 wheel 基准均已复核；独立复评确认产品代码反例和二进制基线阻断均关闭。成果已保存在独立优化分支。真实宿主原生日志格式、真实会话数据、官方费率和结算/额度、跨模型配对效率与宿主 Token 调用数仍未知；精确远端 Head CI 状态待推送后核验。
 
 **后续长期优化候选（不在本轮 G7 A–C 实施范围）。** 本轮跨多个研发批次积累了较多未提交代码与验证成果，持久 Git 检查点落后于实际研发进度，恢复上下文需要手动重建状态。后续可在 PR #118 长期 Backlog 评估何时/以何种轻量方式保存恢复点；本轮只记录该观察，不新增检查点管理机制或改变现行门禁。
 
