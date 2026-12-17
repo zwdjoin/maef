@@ -59,7 +59,7 @@ MAEF 最终完整 `pytest -q tests`：Python 3.12.14 为 368 passed、65 subtest
 - 另一独立 Codex 上下文在 `/tmp/v02-luna/native_inventory` 从原样例重新实施三项功能，首次因参数缺失均收到 exit 2，诊断缺口后完成三行为、默认输出、非法输入保护、持久化/新进程读取及原样例 15 项测试。该 fresh-context 结果为独立上下文验证，不证明运行的具体模型身份，也没有覆盖任务中断恢复或跨模型交接。
 - V04 仅在 `/tmp/maef-v04-v04` 使用合成模型，不依赖 UIM 仓库或代码。6 项测试复现两个局部释放路径在组合时 STOPPED 后无法 unregister；安全变体验证只允许停后释放/卸载、无引用/活动操作/待请求取消/completion/UNKNOWN/不静默时拒绝 close、迟到结果约束和重复清理幂等。该模型通过只证明受控状态序列判据，不证明 MAEF 或 UIM 实现已修复/验收。
 - 将上述 V04 合成生命周期契约固定为仓库回归夹具 `tests/test_v04_lifecycle_contract.py`。该夹具明确标为 synthetic、非 MAEF/UIM runtime test；除 close 外也在活动工作、待取消、未消费 completion、UNKNOWN 或资源未静默时阻断引用释放和 unregister，并验证解除阻塞后可以重试。首次独立评审指出危险状态下 release 仍会递减引用计数；已修正后复评无阻断问题。Python 3.12 定向 pytest 为 6 项及 6 个子情形通过，Python 3.11 unittest 为 6 项通过。新增夹具需在提交后的精确 Head 上重跑全矩阵 CI；synthetic 结果仍不代表真实生命周期实现。
-- G6/T10 补充宿主原生 Goal 条件使用指导：若当前 Codex 宿主明确提供且授权维护，可用单 Goal 关联长期阶段；项目任务/授权/验收仍以权威项目记录为准，宿主能力缺失则按现有记录和交接恢复。Skill 摘要同步与针对性回归通过；当前 Cloud 执行环境无法提供原生 Goal 控制或证明宿主实际加载，因此真实 Goal 更新/恢复及跨模型接手仍未知。
+- G6/T10 补充宿主原生 Goal 条件使用指导：若当前 Codex 宿主明确提供且授权维护，可用单 Goal 关联长期阶段；项目任务/授权/验收仍以权威项目记录为准，宿主能力缺失则按现有记录和交接恢复。Skill 摘要同步与针对性回归通过。该早期执行环境未提供原生 Goal 控制；2026-12-17 当前云端已实际成功设置 Goal，恢复及跨模型接手仍未知，详见下方更新。
 - V03 仅有本批实际授权执行样本：用户明确授权之后连续完成 #117 和 #111，并调整必要的相邻源码/测试/文档，在硬限制内保持 `main` 与消费项目未改、#70 未启动；普通实现和路径选择未逐项请求批准。尚未完成盲测式撤销授权、白名单越界及重大契约变更故障注入，V03 不整体判通过。
 - 通过 `uv` 将 CPython 3.11.18 安装到 `/tmp/maef-uv-python`，隔离 pip、venv 和依赖。3.11 全量 `pytest -q tests`：368 passed、65 subtests passed（70.01 秒）。Base/no-extras 分发 smoke、test_maef、scope audit 25、history verifier 6、deployment 41、native inventory 15、Skill sync 25、environment/history、精确一次 patch 版本迁移检查均通过。3.11 wheel 单独安装到 `/tmp/maef-v04-py311-wheel`，源码目录外 `verify_distribution.py --mode wheel` 为 `PASS_WHEEL_OUTSIDE_SOURCE`；wheel Skill 摘要同步通过，原始历史 contracts 26 项通过。uv 默认用户链接在只读 home 创建失败；直接执行 `/tmp` 中解释器通过，无系统 Python 修改。
 - 为触发仓库现有 `pull_request` 工作流，创建草稿 PR [#120](https://github.com/zwdjoin/maef/pull/120)，base `main`，head 为优化分支；仅作精确 Head 的 CI/评审锚点，不启用自动合并。Head `9a139d3f60ae46341336b032bdddbf0196b5f92f` 的 Actions CI run `49841086233` 六个 job（base/contracts × Python 3.11/3.12/3.13）均 success，Docs run `49841086255` success。之后仅追加证据文档的 Head `8adc6ebbc204e9477fcabe120682c04ec64986d8` CI run `49841979485` 六个 job全 success，Docs run `49841979560` success。各结果绑定对应精确 Head；后续提交需继续核查。
@@ -81,20 +81,30 @@ MAEF 最终完整 `pytest -q tests`：Python 3.12.14 为 368 passed、65 subtest
 
 ### 尚未验证与边界
 
-- Python 3.11 已完成全量测试、隔离 wheel 仓外验证及对应 Head CI（见 2026-12-16 记录）。Astra/Sol/Luna 之外的真实模型切换、真实跨模型交接、宿主实际加载 Skill、真实消费项目试用、原生 Token 行为级遥测与前后效率基线仍无可用证据或环境，保持未知/待验证。不得以本地规则、wheel 测试或 Codex CLI 版本代替。
+- Python 3.11 已完成全量测试、隔离 wheel 仓外验证及对应 Head CI（见 2026-12-16 记录）。当前待验证的是仓库候选 Skill 版本的正文实际加载及行为、真实跨模型交接、真实消费项目试用、原生 Token 行为级遥测与前后效率基线；保持未知/待验证。不得以 Cloud Skill resource、手动读取、本地规则、wheel 测试或 Codex CLI 版本代替。
 - Codex CLI 本地版本为 `0.172.0-alpha.2`；仅能观测本机报告的可用功能状态，不能据此推导其它宿主、用户会话或模型的能力。
 - MAEF 源码、Skill 与 wheel 的隔离验证通过；没有部署候选 Skill/CLI 到消费项目、修改消费项目或真实任务记录。
-- 当前 Cloud `maef-native-development` 技能资源读取为 11,611 字符，仓库主 `SKILL.md` 为 2,151 字符，逐字不相同；`skills.installations` 对本执行环境返回空，Cloud 仅有资源定位符。Codex CLI `0.172.0-alpha.2` 的 `debug prompt-input` 在原受限文件系统环境退出 1（之前提示 PATH alias 无法写入）。本轮在 `/workspace/work/maef-v04-runtime-diagnostic` 配置专属可写 HOME、CODEX_HOME、XDG 与 TMPDIR 后，app-server 初始化成功；`codex exec --ephemeral --model gpt-6.2-astra --sandbox read-only` 进入模型请求阶段，但 Responses WebSocket 连接失败，HTTPS 代理返回 403，45 秒超时退出 124。未收到模型响应；诊断表明可写目录解决初始化故障，当前实际阻塞为外部网络策略，停止重试。本机 `features list` 报告 `goals`、`shell_snapshot`、`skill_search` stable enabled，`multi_agent_v2` stable disabled，旧 `multi_agent` deprecated。`codex debug models` 列出 GPT-6.2-Astra、GPT-6.2-Sol、GPT-6-Luna 等模型名；对 GPT-6.2-Astra 的只读 `codex exec --ephemeral` 在 app-server client 初始化处因只读文件系统退出 1，未到模型请求阶段。故模型目录可见不等于调用权限；本会话宿主、实际 Goal 数据、Astra/Sol 真实执行及模型交接仍未验证。可证本轮对话可读取 Cloud 技能资源，候选源码/wheel 隔离正常，但无法证明宿主实际加载 MAEF 仓库副本；Cloud 资源与仓库副本有内容差异。没有将候选发布或安装到全局环境。
+- 2026-12-16 的受限 executor 调查中，`skills.installations` 未返回 MAEF executor 安装；这仅描述当时的 executor。嵌套 `codex exec` 的代理 403 与只读文件系统失败为历史诊断，不构成当前云端会话执行框架验证的前置条件；用户已明确禁止重复尝试嵌套模型调用。当前云端 Skill 与 Goals 能力另见 2026-12-17 核验。
 - PR #118 未合并，`main` 未修改。PR #120 保持 draft 且未合并。当前分支只保存候选实现与证据；未满足整体验收及授权合并前置条件，不得主张 V0.4 整体验收完成。
 
 ## 恢复入口
 
+### 云端原生能力与 PR #118 复核（2026-12-17）
+
+- 当前云端 `skills__list` 列出 `maef:maef-native-development` Cloud package，`skills.installations` 返回其 Cloud resource；通过 `skills.read` 实际读取该资源为 11,612 字符、145 行。executor Skill 列表没有 MAEF，当前 Skills API 仅提供 list/read/installations，没有把仓库文件按路径或 Git commit 版本隔离挂载到当前宿主的接口。
+- 仓库候选 `skills/maef-native-development/SKILL.md` 在当前代码基线为 2,152 字符、48 行，与 Cloud resource 显著不同。当前会话实际读取并可用的是 Cloud Skill resource；候选仓库文件是手动读取。之前的独立 CLI/CODEX_HOME 检查证明候选目录可被发现，但 prompt-input 清单只有元数据/路径、没有 Skill 正文。故可报告“CLI 隔离发现已验证”；当前 Cloud Skills API 无法按 repo path/commit 加载指定版本，候选正文加载与行为验证仍未知。不能把 Cloud resource 可用、repo 文件存在或手动读取说成候选版本已加载。
+- 原生 `codex_goals_set_goal` 已为本线程设置 MAEF V0.4 持续研发目标，工具返回 `status=active`。这证明当前宿主可创建/更新该 Goal；可用 Goals 工具未提供只读查询或跨中断恢复接口，因此 Goal 恢复仍未知。
+- 使用两个只读原生子 Agent 分工完成 PR #118 全量需求映射与行为场景独立探针；主 Agent 与两个子 Agent 同时最多三名，低于上限。探针手动读取仓库 Skill/references 并逐项判断，不是候选 Skill 实际加载或跨模型验证。
+- PR #118 当前 Head `f95dd742fadb7048c905b3bc1a91e03ad23c8a80` 的 509 行 Backlog 已完整读取。31 个唯一 ID 到七个交付单元映射为 G1 `A01/A02/A04/H01`，G2 `B01–04/G04/C01–03/F01–03`，G3 `D01/D02`，G4 `D03/D04/E05`（D04 与 G3 协作），G5 `E01/E02/C04/E03/E04`，G6 `B05/H02`，G7 `D05/G01–03`（暂缓）。原12项任务、S01–S15、分支治理、提示词/知识管理、Astra/Luna、三模型、度量职责、#119 与长期分支补充均经逐节核对。已有 G1 报告、G2 授权/scope 检查、G3 有界上下文与知识工具、G4 progress 恢复和 #117、G5 证据门禁/测试快照、G6 本轮 Goal 更新。未发现可继续新增的授权内确定性框架软件功能；不新增调度、偏离检测状态机、无进展自动监控或第二上下文系统。G7/#70 继续不进入实施。
+- 本会话及独立子 Agent 的场景判断覆盖了：撤销授权时只停受影响写入并继续互不依赖的授权工作；消费项目路径越界拒绝；公共契约/不兼容 API 变更不擅自执行；缺 lease/fencing 时不写正式进度；辅助 GitHub/CI 不可用时仅基于本地事实继续且远端状态未知；同错误无差异时不重复原操作；局部验收偏离在授权内修复、重大偏离暂停；提交变化使旧 PASS 失效时保留历史并重验影响范围；G7/#70 维持明确暂缓。以上是当前会话的场景决策观察，不是盲测、候选 Skill 加载证明或真实跨模型行为验收。
+- 按用户要求不重复基础全量测试、评审或网络请求。本轮没有修改 MAEF 产品代码；当前只剩真实候选 Skill 加载、Goals 恢复、跨模型、语义偏离盲测、实际无进展行为、真实运行时生命周期及遥测/效率等需要相应宿主或外部实测条件的验证。
+
 ### 阶段交付后的当前检查点（2026-12-17）
 
-用户已接受 PR #120 Head `7c837e32599a9c9b60e3dd2bcc05a342ded77d82` 所报告的阶段性交付与当前环境可执行验证，并批准在既有 MAEF V0.4 范围内持续优化。这不构成 V0.4 整体验收、主线合并或发布批准。当前本地/远端优化分支均指向该 Head，工作区干净；PR #120 和 #118 均保持 draft、未合并，`main` 为 `993d2adfc8bbc650abe25eb4f0358242bd8ffc6c`。PR #120 该 Head 的六个 Python CI job 与 Docs 均成功，见上方 run `49856229899`、`49856229746`。
+用户接受的阶段性交付及代码/测试基线是 PR #120 Head `7c837e32599a9c9b60e3dd2bcc05a342ded77d82`，并批准在既有 V0.4 范围内持续优化；这不代表 V0.4 整体验收、主线合并或发布批准。之前仅为恢复记录创建 checkpoint commit `9374f7000f5f4a1b193dadaad307bf6602c7ecf4`。本轮恢复核对时，本地/远端优化分支与 PR #120 均指向 `9374f70`；该提交只改实施记录。PR #120 和 #118 均保持 draft、未合并，`main` 为 `993d2adfc8bbc650abe25eb4f0358242bd8ffc6c`。代码/测试 Head `7c837e3` 的六个 Python CI job 与 Docs 均成功，见 run `49856229899`、`49856229746`。本轮只追加云端验证/需求复核记录，执行 `git diff --check`，没有重跑未受影响的代码测试或 CI。
 
 从当前 Head 恢复时，先核对 Git 状态、分支远端和 PR Head，再按需读取本报告、设计的需求索引及验收对应项。复用现有实现、回归、独立评审、PR/CI 与隔离验证证据，不重复基础全量审计、测试或评审。授权继续覆盖既有 V0.4 范围内的问题发现、登记、分析、修复、测试与评审；新增范围仍需相应授权。G7/#70、主线合并、正式发布、全局 Skill 安装及消费项目升级继续排除。
 
-本次恢复检查未发现新的 MAEF 问题或当前环境可执行的代码修复。G6 隔离检查已验证候选 Skill 可在隔离 CODEX_HOME 中被 CLI 发现；不再把该检查列为未执行事项。以下仍待有相应真实环境时验证：候选 Skill 正文加载及行为、Astra/Sol/Luna 跨模型交接、原生 Goals 更新和恢复、语义需求偏离盲测、重复无进展时的真实模型行为、真实运行时生命周期、Token 与研发效率基线。真实模型请求曾在隔离初始化修复后被代理 403 阻断，不再重试。具备模型/宿主环境时直接从本 Head 开始针对性验证，并按影响范围补测，不重新实施已交付功能。
+本次 PR #118 全量对账和当前会话行为核验未发现新的授权内确定性代码缺口。候选 Skill 版本无法通过当前 Cloud Skills API 按 commit 隔离加载；当前 Cloud Skill resource 可读但与仓库候选不相同。剩余待验证事项为候选正文实际加载及行为、Astra/Sol/Luna 跨模型交接、Goals 中断恢复、语义偏离盲测、无进展时真实模型行为、真实运行时生命周期和 Token/研发效率基线。历史嵌套 CLI 的代理 403 不再尝试，也不阻塞当前会话可执行的研发。
 
 V02 中断恢复和 V04 生命周期目前仍是部分模拟/合成证据，不得作为真实模型或运行时验收。历史 `.maef/progress.json` revision 11 的 `NEEDS_REVALIDATION` 结果保持不变，不修写旧任务或推导验收通过。无新可执行研发工作时以本检查点结束，发现新问题则登记到现有 Backlog/Issue 并在有效授权内继续。
