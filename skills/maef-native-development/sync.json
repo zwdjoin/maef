@@ -11,12 +11,13 @@
     "docs/contracts/PROJECT_REFERENCE_REVIEW_GAP.md": "900ce15b1b9552a84bde0d475f0af083963f55da316d7f169515913207490a42",
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "b64a966e4946a8e5c4cbe5a5e2b96ef8c57f07dac98c48b5d8578dc016c38fed",
+    "docs/contracts/USAGE_ACCOUNTING.md": "1aca76979d309e8df03b0a35cf748554d8a5bbe19636c31a74719200484d4cda",
     "pyproject.toml": "d85ea1a2b37ba43de4ba2d2e87111c8b637076a5f31a470482370f49019a5506",
     "scripts/verify_skill_sync.py": "63aac3abbc6016cc11933dacf14f3c1f61bafcd5a1453ee8628822a511938614",
     "src/maef/__init__.py": "3bc530980be475a8be8b97ade176e8a81301f1b56cab78cf9489f030a3d10f4e",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
-    "src/maef/cli.py": "32cafd8d0ecdf7ba72bce9ba1eb3c578a68d47fd649e68bde3b10b0ff3dfa9e1",
+    "src/maef/cli.py": "434bbf5b1a1ddff9c316fb39045f13201934dd1e05d393def9942551e426eea2",
     "src/maef/common.py": "142d6ea97019718ad2d941e718a4bf415bf464f4997ea01e874b13e51bd4b461",
     "src/maef/context.py": "c3a5a49f7478e60cc02ceeac67c36433390a054695670b92b1f6dfe9c3477408",
     "src/maef/contract_schemas/v1_1/agent-attempt.schema.json": "7708ba02e51f3ff1820a5a2fa67030f0b13d18ccb9ba0cf9bd20e8e30cf1aa17",
@@ -58,7 +59,8 @@
     "src/maef/requirements.py": "4f959d38f21f3376abd523acae8ba11b84ae098a46c49f733d313e240b38c5e6",
     "src/maef/scope_audit.py": "e29add0f069d4d952a21c6e5ae55a75c3f9520b32da51fc1f2401cf9b322b275",
     "src/maef/storage.py": "7c02fbab50b3ad632803fc0835ca8bfa68dd328a56ba0ab5d8bab4c0389d27e6",
-    "src/maef/tasks.py": "4b46beef9b207bc4c4e2f6a7896ee3935f61e4a96210af340a2b32bf7e2498f1"
+    "src/maef/tasks.py": "4b46beef9b207bc4c4e2f6a7896ee3935f61e4a96210af340a2b32bf7e2498f1",
+    "src/maef/usage.py": "2841290c43c22cf351d71c8b896767214fe5b32496eec218335e51883eb26eb9"
   },
   "skill_files": {
     "skills/maef-native-development/SKILL.md": "1ea183eaff3222d44b9a0d90b4b5abc41f4e6a391d341ec6faebbe947c91995a",
@@ -77,5 +79,5 @@
     "skills/maef-native-development/references/startup.md": "2ec57073e042f668fb2a4d18d58ecc515e0824a3a22db56f51dd2fcf46207a79",
     "skills/maef-native-development/references/task-routing.md": "95c34bb3fedd6ddd2f87a7a3488903893f6d05c5b099fb677923f4f7ad02d1a7"
   },
-  "review_note": "Add minimal conditional guidance for mapping an authorized long-running phase to host-native Codex Goals; does not change authority, project state, approvals, or safety gates."
+  "review_note": "G7 第四轮评审修复：限制 links/event label/分组元数据，活动 ID 冲突拒绝顺序依赖，父子及多累计计数冲突保守未知，功能授权端点与 cache-write 费用缺字段未知；link 按索引归并并补同文件/链接规模资源复现。"
 }

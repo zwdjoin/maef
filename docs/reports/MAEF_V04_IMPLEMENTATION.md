@@ -2,9 +2,40 @@
 
 实施入口：[总体设计](../architecture/MAEF_V04_DESIGN.md)，[验收方案](../verification/MAEF_V04_ACCEPTANCE.md)，[G1 现状审计](MAEF_V04_G1.md)。本文件记录 `develop/v0.4-optimization` 的实际实施、测试、评审和后续恢复入口。只记录已发生事实；候选功能、CI、评审和正式验收分别判断。
 
+## G7 A–C 离线用量统计候选工具（2026-12-18）
+
+### 授权与范围
+
+用户批准以 `502c36227fcbc3e233e17c86f6ae13c356fa9492` 的 G7 设计检查点为准，在本长期优化分支连续实施 A/B/C 批并执行离线、隔离验证。当前实现不扩展至真实宿主日志适配、私人会话数据、消费项目、全局安装、正式发布或主线合并；PR #120 继续保持 draft。恢复命令曾因历史 checkpoint 陈旧而返回 `NEEDS_REVALIDATION`；保留该结果，未将其当作工具实现阻塞或篡改旧账本。
+
+### 实际交付
+
+- 新增 `maef usage report` 离线 CLI、`maef_usage_event.v1` JSONL 输入、可选精确关联文件与版本化费率快照；不发现/扫描 Session 目录、不联网、不调用模型、不启动服务、不写数据库。运行和数据契约见 [USAGE_ACCOUNTING](../contracts/USAGE_ACCOUNTING.md)。
+- 响应按 provider/response ID 去重；冲突记录剔除。累计计数使用显式快照、单调序号、首值基线和显式 reset 语义。重叠层、声明父子覆盖、计数下降、缺失/歧义和未知映射不做推测性相加或分摊。
+- 分开统计普通输入、缓存输入、输出和输出中的推理子集；按角色、实际模型 ID/版本、推理强度、速度及 Session 可组合分组。费率必须在显式快照中给出模型和适用区间，程序只报告申报来源、不联网核验；未知费率不生成猜测金额。估算 Credits、来源报告结算 Credits、API 等效美元和订阅额度分别保留。
+- 支持显式任务/功能/验收/活动链接、可归因 Token、授权至验收墙钟、区间并集、并行 Agent 累计与返工子集。相同脱敏指纹只报重复候选，不认定浪费。模型对比标记只表达输入是否含多个角色，不声称真实配对实验或质量结果。
+- 解析仅保留字段白名单；拒绝符号链接、非普通文件、重复 JSON key、畸形/超限行及过量记录/分组。原始日志正文、提示词、源码、命令、路径和错误正文不进入输出；输出 Session、task、feature、quota 与引用标识使用匿名标签，费率来源只显示域名。当前只实现用户授权的规范化格式，尚无经过真实宿主样本验证的原生日志适配器。
+
+### 实际验证
+
+- 第三轮独立审查修复前三 Python 全仓测试各为 `422 passed, 74 subtests passed`；第四轮快照全量各 `441 passed, 77 subtests passed`（58.18/58.80/58.99 秒）。第五轮精确源码快照的定向用量测试为 `66 passed, 3 subtests passed`，完整三版本回归待轻量复评后执行。
+- `PYTHONPATH=src python -B scripts/verify_environment.py` 与 `PYTHONPATH=src python -B tools/history/verify.py` 通过。合成报告可复算总 Token 370（普通输入 210、缓存 50、输出 110、推理 30），去重 1 条；终端与 JSON 从同一报告对象生成。基础统计不依赖模型客户端。
+- 有效、缺失和畸形输入在本地 Python audit sentinel 下均未记录模型客户端导入、socket 网络或子进程事件；正向控制分别触发并阻止 `model_client_import`、loopback `network_attempt` 和 `child_process_attempt`。结果仅适用于被测 CLI 进程链，不覆盖 Codex 宿主或其他进程。
+- 已加入可复跑 `scripts/benchmark_usage.py` 与 [离线验收复现记录](../verification/MAEF_V04_G7_OFFLINE_REPRO.md)。脚本本轮在当前修复后代码上对 100/1,000/10,000 行 × 5；样本 SHA、CPU、墙钟、峰值 RSS、`rchar/read_bytes` 及严格复跑命令均见复现记录。修复前另一 10,000 行输入（4,798,890 字节，SHA256 `374f84e32e9ff46d6f3f43cc4dc50f6f6ab9c9cb4b0bb082e098ab27e54d8e9`）仅留 5 次成功墙钟范围 6.2–6.8s；原始逐次值、CPU 和 RSS 未保存，不能追补或据此计算精确降幅。更早一次因子进程缺少 `PYTHONPATH=src` 而失败，保留原失败，不计入基线。新脚本样本与历史样本大小不同，不能将两者当作严格同输入前后对照。
+- 在隔离临时 Git 项目中重跑仓内 progress recover 两项测试：恢复完成阶段并使过期测试证据失效、默认只读恢复不创建文件或数据库，结果 `2 passed, 145 deselected`。仅测试夹具受影响；正式 progress 记录未读取或覆盖。完整命令及数据边界见[复现记录](../verification/MAEF_V04_G7_OFFLINE_REPRO.md)。
+- 第四轮旧快照 wheel SHA `881c59d603b5c94fc5e49e1be32f3897452f0bd446d9573c0bfac78dc998dff3` 曾通过源外 CLI、回退和同步；第五轮候选源码变更后未重新 build wheel，须在当前复评通过后构建并验证最终 wheel。
+- 保留的早期验证失败包括：PYTHONPATH 配置缺失、隔离构建依赖缺 setuptools、系统缺 `/usr/bin/time`、wheel sync 尚未刷新、哨兵临时脚本语法错误；各失败均修正运行条件后才有独立有效结果，不覆盖原失败。
+
+### 当前待验证与门禁
+
+第五轮定向用量测试 `66 passed, 3 subtests passed`；三 Python 全量回归分别为 `444 passed, 77 subtests passed`（57.51/60.22/57.17 秒）。同源二进制双读、两文件顺序、链接规模基准已更新；独立复评确认产品代码反例和二进制基线阻断均关闭。已完成版本及工作树核对，并先将实质成果保存到独立优化分支；最终 sync/wheel/仓外回退和远端精确 Head CI 继续收尾。真实宿主原生日志格式、真实会话数据、官方费率和结算/额度、跨模型配对效率与宿主 Token 调用数仍未知。
+
+**后续长期优化候选（不在本轮 G7 A–C 实施范围）。** 本轮跨多个研发批次积累了较多未提交代码与验证成果，持久 Git 检查点落后于实际研发进度，恢复上下文需要手动重建状态。后续可在 PR #118 长期 Backlog 评估何时/以何种轻量方式保存恢复点；本轮只记录该观察，不新增检查点管理机制或改变现行门禁。
+
 ## 授权与基线
 
-- 用户已授权按 Astra 设计在 MAEF 长期优化分支连续实施获批范围。主线合并、消费项目升级、正式发布、#70/G7 新采集工具明确排除。#111 修复属于授权内 MAEF 兼容性工作，已在 B2 实施并验证。
+- **G7 当前授权补充。** 用户已批准以 `502c36227fcbc3e233e17c86f6ae13c356fa9492` 的 Astra G7 设计为基线，由 Luna 在 `develop/v0.4-optimization` 连续实施 A–C 离线工具与隔离验证；这项新授权取代下方较早“#70/G7 排除”的历史基线表述，但不扩大至真实私人日志、消费项目、三模型对比实验、全局安装、发布或主线合并。PR #120 保持 draft。
+- 之前各批实施授权包括 MAEF 隔离研发；该初始阶段曾明确排除 #70/G7。现已由本轮明确范围的用户授权解除，其他边界仍有效。
 - 设计提交：`53e0338e5c067d221ea7a4b4ff15bcdc10c26f35`。分支：`develop/v0.4-optimization`。起点 main `993d2adfc8bbc650abe25eb4f0358242bd8ffc6c`。本记录创建时该分支无其他 worktree，工作区在本批改动前干净。
 - 执行环境：Linux，Python 3.12.14，Codex CLI 0.172.0-alpha.2。MAEF 专属虚拟环境 `/tmp/maef-v04-venv` 安装本仓库 `.[contracts]` 与 pytest。本地 CLI 原 PATH 未安装 MAEF，通过 `PYTHONPATH=src` 及该虚拟环境从当前仓库源码测试。没有安装 Skill 到全局宿主、改消费项目或使用真实项目数据。
 

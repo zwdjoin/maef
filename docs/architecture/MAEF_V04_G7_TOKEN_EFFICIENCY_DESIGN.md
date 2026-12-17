@@ -1,10 +1,10 @@
 # MAEF G7 · Token 统计与研发效率分析设计
 
-**待用户审阅，未授权实施。** 用户本轮指定 Astra 优先完成需求与技术设计，明确批准实施后才由 Luna 接管。保持单写入者，其他候选功能真实环境验收延后。[#70](https://github.com/zwdjoin/maef/issues/70) 仍为 PROPOSED，暂缓实施，不进入自动选择。此文所有接口、字段、样例、验证与批次均属提案。未安装或运行统计、读取真实会话或消费项目，未变更全局配置、AECC、稳定版或发布状态。
+**当前状态：已批准 A–C 批离线工具实施。** 用户明确授权 Luna 在 `develop/v0.4-optimization` 连续实施本设计所列 A、B、C，并完成适用于离线工具及隔离环境的 V13 验收；本段以下原始提案已成为实现基线。原先“待审阅/未授权”的历史文字只描述设计提交时状态，不再是当前状态。Astra 已结束文档写入。PR #120 仍为草稿且未合并。仅允许本地显式输入和合成数据；不合并主线、不发布、不全局安装、不升级消费项目、不读私人 Session、不启动三模型对比实验或可选语义模型。真实原生宿主适配及真实项目验收仍需对应来源和数据授权。
 
 - **恢复入口**　[PR #118 固定需求](https://github.com/zwdjoin/maef/blob/3dd382e13afd71a5cbf67687e9c4631be8d96975/docs/roadmap/MAEF_V04_OPTIMIZATION_BACKLOG.md#g7-scope) 的两列各十项，沿用 D05、G01–03 → V4-11 → G7。旧 P2 / AECC 优先沿革见原任务，现为 G1 来源审计 P0、轻量独立工具候选 P1、本轮优先设计。追溯到 [V12、V13 与 15 类行为表](../verification/MAEF_V04_ACCEPTANCE.md#v13)及[总设计](MAEF_V04_DESIGN.md)。
-- **分支**　规划仅在 `docs/v04-optimization-backlog`，独立设计在 [PR #120](https://github.com/zwdjoin/maef/pull/120) 的 `develop/v0.4-optimization`，本次起点 `de403cee9808829c9e95b360cb122af510de7b3b`。新会话查根 AGENTS、用户最新指令与批准原件、两 PR 的实时 Head、工作树和[实施记录](../reports/MAEF_V04_IMPLEMENTATION.md)的末次交接。比对本设计与获批版本，缺批准只恢复设计。旧阶段授权不覆盖 G7 实施、主线合并、发布、外部读取或升级。
-- **建议批准对象**　下文 A–C 批的 MAEF 离线工具与隔离验证。先保证一份授权输入能在本地复算，再验证归因和计价。缺任何来源仍应展示已知范围和缺口。真实项目验证和可选语义增强单列，均未获授权。
+- **分支**　规划仅在 `docs/v04-optimization-backlog`，独立实现继续使用 [PR #120](https://github.com/zwdjoin/maef/pull/120) 的 `develop/v0.4-optimization`。本轮从设计 Head `502c36227fcbc3e233e17c86f6ae13c356fa9492` 恢复，PR 实时状态和后续实现证据记在[实施记录](../reports/MAEF_V04_IMPLEMENTATION.md)。
+- **实施边界**　A–C 已获批；先提供显式文件输入的离线可复算路径。缺宿主字段或费率时呈现未知，不能用合成样本替代真实适配验收。真实用户数据、消费项目和可选语义增强不在此次实施授权内。
 
 ## 一、数据从哪里来
 
