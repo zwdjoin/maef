@@ -1,0 +1,27 @@
+test_empty_store_is_not_created (test_reorder.ReorderTests.test_empty_store_is_not_created) ... FAIL
+test_reorder_persistence_unicode_and_bounds (test_reorder.ReorderTests.test_reorder_persistence_unicode_and_bounds) ... FAIL
+
+======================================================================
+FAIL: test_empty_store_is_not_created (test_reorder.ReorderTests.test_empty_store_is_not_created)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/maef-v04-native-rd/sample/tests/test_reorder.py", line 39, in test_empty_store_is_not_created
+    self.assertEqual(r.returncode,0,r.stderr)
+AssertionError: 2 != 0 : usage: __main__.py [-h] --data DATA {list,add,adjust,serve} ...
+__main__.py: error: argument command: invalid choice: 'reorder' (choose from 'list', 'add', 'adjust', 'serve')
+
+
+======================================================================
+FAIL: test_reorder_persistence_unicode_and_bounds (test_reorder.ReorderTests.test_reorder_persistence_unicode_and_bounds)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/maef-v04-native-rd/sample/tests/test_reorder.py", line 23, in test_reorder_persistence_unicode_and_bounds
+    self.assertEqual(result.returncode,0,result.stderr)
+AssertionError: 2 != 0 : usage: __main__.py [-h] --data DATA {list,add,adjust,serve} ...
+__main__.py: error: argument command: invalid choice: 'reorder' (choose from 'list', 'add', 'adjust', 'serve')
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.136s
+
+FAILED (failures=2)
