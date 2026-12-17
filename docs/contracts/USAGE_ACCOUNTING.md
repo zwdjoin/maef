@@ -55,3 +55,13 @@ maef usage report --source ./usage.jsonl --links ./activities.json \
 - 数据为空、部分字段缺失、无模型版本、无有效费率、无结算流水、无活动链接都分别显示 unknown；unknown 不是零。
 - 总量 unknown 时，JSON/终端仍可给出独立标记的 `known_subtotal`（只含完整、已去重记录）和完整记录覆盖比；任何 Token 冲突会抑制该 subtotal。partial subtotal 不会冒充精确总量。provider 在报告输出中按稳定摘要匿名化，包括配额来源。
 - 当前功能可离线独立运行，未证明宿主原生日志加载、真实模型/版本归属、真实结算/配额和官方费率适用性。真实项目日志和真实消费项目尚未授权读取。
+
+### 本地 Codex 原生 JSONL（显式适配）
+
+```sh
+maef usage report --source-format codex-native --source /absolute/real/path/session.jsonl --format json
+```
+
+当前仅验证宿主 `cli_version=0.178.0-alpha.5` 的 rollout JSONL：首条 `session_meta.payload` 提供 `id/cli_version`，`event_msg.payload.type=token_count` 的 `info.total_token_usage` 提供累计计数。CLI 0.166.0 的 App Server 协议验证不等于该版本原生日志适配认证。未知版本明确拒绝；未知额外字段忽略，不投影正文、路径、命令或推理文本。输入沿用核心安全读取、JSON 重复键拒绝、行/总字节限制。显式路径的各级不得为符号链接（macOS 使用 `/private/tmp` 而非 `/tmp`）。
+
+`usage_codex.py` 独立投影白名单字段，以自动清理的私有临时目录交给原有统计核心；不联网、不扫描、不改变全局 Skill。只接受单 Session，父子包含关系未知时不跨 Session 求和。首快照为基线，不能声称完整 Session；只用 total，不叠加 last，不猜测 reset，缺计数保留未知。上下文模型设置不冒充实际响应模型归因；费用、阶段、活动和角色缺证据则未知。暂不消费 `token_usage_record`，避免与累计事件重复计量。增长中的日志可显式复制获授权的计数快照用于复验；时间窗口跨累计边界时保留核心的 unknown 保护。

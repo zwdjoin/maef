@@ -2,6 +2,16 @@
 
 实施入口：[总体设计](../architecture/MAEF_V04_DESIGN.md)，[验收方案](../verification/MAEF_V04_ACCEPTANCE.md)，[G1 现状审计](MAEF_V04_G1.md)。本文件记录 `develop/v0.4-optimization` 的实际实施、测试、评审和后续恢复入口。只记录已发生事实；候选功能、CI、评审和正式验收分别判断。
 
+## G7 本地原生 JSONL 适配（2026-12-17，本地验证）
+
+用户接受前述阶段结果并授权最小原生适配及推送既有优化分支。先保存记录提交 `d2a2620`，再实施。保持 MAEF 0.3.29（同一 PR 不重复升补丁版本），统计核心 `usage.py` 无改动；独立 `usage_codex.py` 投影并由 CLI `--source-format codex-native` 显式选择。仅验证 rollout 宿主 0.178.0-alpha.5；版本、单 Session、首值基线、字段未知和安全读取边界见 [USAGE_ACCOUNTING](../contracts/USAGE_ACCOUNTING.md)。临时投影自动清理，不新增持久统计平台，不读取无关会话正文。
+
+- 定向验证：`TMPDIR=/private/tmp PYTHONPATH=src .venv/bin/python -m unittest tests.test_usage tests.test_usage_codex -q`，76 tests OK（66 个已有、10 个新增）。新增覆盖基线/重复累计值/下降、缺字段、未知版本、元数据缺失、错误 envelope、负数、时间戳缺失、坏 JSON/重复键、符号链接/超长行、隐私、多 Session 拒绝和 CLI 分发。最终日志 SHA256 `31d7e70bcda63c41f70dc06ec44d0531bb998c4e84c51687bd0a52f519942c48`。首次未设置真实 TMPDIR 的已有测试受 macOS `/var` 链接拒绝影响，未修改核心读取规则；使用 `/private/tmp` 后通过。
+- 对增长中的日志直接使用 until 窗口复验时，核心报告 `cumulative_window_boundary_unresolved`，未将 unknown 当通过。随后只选原样本的 session_meta id/version 和 12 个 token_count 累计快照固定成临时原生夹具，不复制正文；新适配结果与旧投影六类 Token 全一致（总量 426367），同时沿用独立首末差分核对。真实样本的首快照不是零点，完整会话未知。
+- 候选 wheel 重新构建并仅重装独立 venv；`verify_skill_sync.py --wheel` PASS。从 `/private/tmp` 清除 PYTHONPATH 运行安装包的 native CLI，固定真实样本总量仍为 426367。sync.json 仅刷新运行时摘要，不证明独立评审；稳定外部 Skill 未更新。无全量三版本重复测试。
+- 资源观察仅限原固定区间：输入 423339、缓存 393763，占输入 93.01%；单次 last 输入计数范围 18884–48393，不等同完整上下文驻留规模。172.654 秒为经过时间。12 次 custom_tool_call、完全一致工具输入重复 0；只做字段及摘要计数，未持久化工具输入。嵌套命令与不同范围读取无法仅凭相等性判断语义重复，重复读取/返工的精确 Token 与工时仍未知。缓存使用不等同浪费；无 Token 到费用的猜测换算。
+- 未重复查询空 Cloud inventory；云端 threadId/导出、模型实际响应归因、Agent 包含关系和 Credits/结算仍待证。单 Agent 自审，不冒充独立评审；PR #120 必须保持 Draft，禁止合并 main。原 main 工作区与消费项目未改。
+
 ## G7 本地真实数据验证检查点（2026-12-17）
 
 本次用户单独授权相关真实用量只读验证，覆盖此前仅离线授权边界；不合并、不发布、不升级消费项目。候选基线为 `86469b5a744ba1f92bf3a52e546ddef2617f8e0b`，远端分支与 PR #120 head 一致，PR OPEN/Draft。独立 worktree `maef-v04-validation/maef`，记录分支 `codex/maef-v04-local-validation`；原 main 工作区干净且未改变文件。

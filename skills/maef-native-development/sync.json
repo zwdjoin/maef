@@ -11,13 +11,13 @@
     "docs/contracts/PROJECT_REFERENCE_REVIEW_GAP.md": "900ce15b1b9552a84bde0d475f0af083963f55da316d7f169515913207490a42",
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "b64a966e4946a8e5c4cbe5a5e2b96ef8c57f07dac98c48b5d8578dc016c38fed",
-    "docs/contracts/USAGE_ACCOUNTING.md": "0bf0b6f8142c0b7bdf4b2c55144209bad3b9d4ecdc050838da034db9ddb48af0",
+    "docs/contracts/USAGE_ACCOUNTING.md": "b56f1426c2a833e4d117f207b7ba25685f735408ff40c7feeee797ed6a1c3ca6",
     "pyproject.toml": "d85ea1a2b37ba43de4ba2d2e87111c8b637076a5f31a470482370f49019a5506",
     "scripts/verify_skill_sync.py": "63aac3abbc6016cc11933dacf14f3c1f61bafcd5a1453ee8628822a511938614",
     "src/maef/__init__.py": "3bc530980be475a8be8b97ade176e8a81301f1b56cab78cf9489f030a3d10f4e",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
-    "src/maef/cli.py": "434bbf5b1a1ddff9c316fb39045f13201934dd1e05d393def9942551e426eea2",
+    "src/maef/cli.py": "6a0c30e4731eab7fe673ee5e1d025b8e1874b5664b19e48af47f6836e189f192",
     "src/maef/common.py": "142d6ea97019718ad2d941e718a4bf415bf464f4997ea01e874b13e51bd4b461",
     "src/maef/context.py": "c3a5a49f7478e60cc02ceeac67c36433390a054695670b92b1f6dfe9c3477408",
     "src/maef/contract_schemas/v1_1/agent-attempt.schema.json": "7708ba02e51f3ff1820a5a2fa67030f0b13d18ccb9ba0cf9bd20e8e30cf1aa17",
@@ -60,7 +60,8 @@
     "src/maef/scope_audit.py": "e29add0f069d4d952a21c6e5ae55a75c3f9520b32da51fc1f2401cf9b322b275",
     "src/maef/storage.py": "7c02fbab50b3ad632803fc0835ca8bfa68dd328a56ba0ab5d8bab4c0389d27e6",
     "src/maef/tasks.py": "4b46beef9b207bc4c4e2f6a7896ee3935f61e4a96210af340a2b32bf7e2498f1",
-    "src/maef/usage.py": "571041f45addb5d45314b05978e11d3cb270ac8060804774a99cb9322519ae0f"
+    "src/maef/usage.py": "571041f45addb5d45314b05978e11d3cb270ac8060804774a99cb9322519ae0f",
+    "src/maef/usage_codex.py": "4f695187e007a9d08b94f05bb41bb1dab49bdd7981d9485bff9a9710995c351d"
   },
   "skill_files": {
     "skills/maef-native-development/SKILL.md": "1ea183eaff3222d44b9a0d90b4b5abc41f4e6a391d341ec6faebbe947c91995a",
@@ -79,5 +80,5 @@
     "skills/maef-native-development/references/startup.md": "2ec57073e042f668fb2a4d18d58ecc515e0824a3a22db56f51dd2fcf46207a79",
     "skills/maef-native-development/references/task-routing.md": "95c34bb3fedd6ddd2f87a7a3488903893f6d05c5b099fb677923f4f7ad02d1a7"
   },
-  "review_note": "G7 Token usage CLI 与契约/测试完成后同步：确定性离线统计、严格来源/计价匹配、匿名报告、增量和效率范围未知处理。"
+  "review_note": "Reviewed explicit native rollout projection: bounded safe reader and white-list counters only; usage core unchanged; 76 focused tests pass; no response model inference."
 }
