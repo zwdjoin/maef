@@ -2,6 +2,18 @@
 
 实施入口：[总体设计](../architecture/MAEF_V04_DESIGN.md)，[验收方案](../verification/MAEF_V04_ACCEPTANCE.md)，[G1 现状审计](MAEF_V04_G1.md)。本文件记录 `develop/v0.4-optimization` 的实际实施、测试、评审和后续恢复入口。只记录已发生事实；候选功能、CI、评审和正式验收分别判断。
 
+## G7 本地真实数据验证检查点（2026-12-17）
+
+本次用户单独授权相关真实用量只读验证，覆盖此前仅离线授权边界；不合并、不发布、不升级消费项目。候选基线为 `86469b5a744ba1f92bf3a52e546ddef2617f8e0b`，远端分支与 PR #120 head 一致，PR OPEN/Draft。独立 worktree `maef-v04-validation/maef`，记录分支 `codex/maef-v04-local-validation`；原 main 工作区干净且未改变文件。
+
+- 本地 Darwin arm64，CLI 0.166.0，ChatGPT 登录；系统 Python 3.9.6，候选使用 Homebrew Python 3.11。沙箱内 CODEX_HOME 不可写，App Server 提前退出；获准本地执行初始化成功，无模型请求。原生当前 Session 的宿主版本为 0.178.0-alpha.5，与命令行版本不同。
+- `.venv` 构建并安装 maef-core 0.3.29。wheel SHA256 `a51b27c7f46e6c5b79a65abaccb365a7adab2bbf30e9e48bbb839962891713de`；从 /tmp 清除 PYTHONPATH 导入定位到该 venv site-packages，usage report --help exit 0。未全局安装或覆盖稳定 Skill；未声称候选 Skill 被宿主加载。
+- 只读参考 AECC dashboard/server/codex-adapter.ts 的 initialize/initialized、metadata-only thread/read 和 tokenUsage 处理经验，未修改 AECC。App Server 账户 usage 查询成功，仅有账户范围汇总；相关本地 threadId 查询成功但 threadUsage=null。thread/read(includeTurns=false) 成功，含 parentThreadId 等字段，无历史 Token 总量。未恢复线程或产生增量模型请求，故通知历史/实时交付未验证。
+- 官方 codex cloud list --limit 20 --json exit 0，tasks=[]、cursor=null；无法定位目标云端线程。阻塞在当前登录身份的受支持 inventory 可见性，不是初始化协议。最小后续：在可见目标任务的登录身份运行官方 inventory，或提供获授权目标 threadId/官方导出；不能声称云端不存在或无用量。
+- 本地替代样本仅当前 MAEF 恢复会话。临时确定性白名单投影 total_token_usage 为 MAEF cumulative_usage；不投影 last、不复制正文、不设 starts_at_zero。12 个快照、11 个差分，UTC 13:15:11.825–13:18:04.479（172.654 秒经过时间）。输入 423339，缓存输入 393763，非缓存输入 29576，输出 3028，其中推理 60，总计 426367；缓存写 0。现有 CLI JSON exit 0，独立首末逐字段差分核对通过。投影 SHA256 `8497c8ffbeb63a9ee90afee36902749b3d87c3bf2c709f21153d1469ca1f2e82`。初次 /tmp 路径被安全读取拒绝，改用真实 /private/tmp 路径后成功，未放宽安全读取。
+- 该结果仅为所选快照区间的原生计数增量，不是完整会话或云端 G7 统计。上下文申报 gpt-6.1-sol / medium；缺实际响应版本/速度，MAEF 仍将模型归因标为未知。没有新增子 Agent；未读取 guardian 正文，父子包含关系未知，未合计其他流。阶段/活动细分、重复操作和研发工时未知。记录覆盖 12/12 不能解释为云端或完整 Session 覆盖率。估算 Credits、结算、API 等效费用均未知。
+- 原始 Session 未提交。一次性投影与报告在 /private/tmp；未新增产品适配器、服务或数据库，未重跑已有三版本全量测试。G7 整体验收仍未通过：目标云端用量、模型/Agent 归因、父子覆盖、官方估算/结算仍待证。当前检查点为本地记录，未推送。
+
 ## G7 A–C 离线用量统计候选工具（2026-12-18）
 
 ### 授权与范围
