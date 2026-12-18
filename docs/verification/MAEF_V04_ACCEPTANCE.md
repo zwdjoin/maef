@@ -1,5 +1,20 @@
 # MAEF V0.4 · 验收与回退
 
+## Codex 仓库级 Skill 发现修复增量（2026-12-18）
+
+修复分支 `fix/v04-codex-skill-discovery` 基于 `b59855da5324be775d7d773252b46785bb8377c2`；PR #120 仍为 Draft。Codex 官方文档确认 `.agents/skills/` 为仓库 Skill 目录且支持符号链接目录。当前桌面会话没有提供原生发现清单/来源/加载状态的可核证据，因此不能据目录存在推断 Desktop 通过。
+
+|断言|状态|证据/限制|
+|---|---|---|
+|入口文件存在且 Git 追踪为链接|PASS（工作树）|`.agents/skills/maef-native-development` 存在，指向 `../../skills/maef-native-development`；提交 `cfa845479a7300c3c753d407cc9917a5fc07ed63` 中 Git mode 为 `120000`。|
+|项目级自动发现|UNKNOWN|官方扫描约定已确认；当前 Desktop 宿主未提供可观察发现清单|
+|来源选择|UNKNOWN|没有宿主来源路径证据；仓库 canonical 源保持 `skills/`|
+|正文加载|UNKNOWN|不能由手动读取或文件存在推断|
+|规则执行|UNKNOWN|没有宿主内只读任务轨迹|
+|CLI / wheel / plugin 兼容|PASS（Python 3.11 本地）|同步测试 25 passed、插件打包测试 4 passed；wheel build 与 `--wheel` 内容校验 PASS；临时 venv 中 CLI 两种版本查询均为 0.3.29；plugin/skill ZIP build PASS。全量 Python 3.11 测试在 `TMPDIR=/private/tmp` 下 454 passed、77 subtests passed；初次默认临时目录运行 60 项既有路径断言失败后，定位 `/var` 与 `/private/var` 路径别名并按项目环境重跑全绿。当前宿主未安装 Python 3.12/3.13；远端 CI 仍待。|
+|跨平台|UNKNOWN（部分本机事实）|macOS 当前工作树符号链接可用；Windows、Linux 未实机验证。Windows symlink checkout 可能要求开发者模式/权限，不能据 macOS 结果推断。|
+|G1–G7|未整体通过|本修复不改变既有 G1–G7 总体状态；本地 Skill 入口修复不关闭其他真实宿主和产品验收缺口|
+
 关联[设计及现行授权边界](../architecture/MAEF_V04_DESIGN.md)、[G1 已执行结果](../reports/MAEF_V04_G1.md)及[实施记录](../reports/MAEF_V04_IMPLEMENTATION.md)。本文件最初编写时的“未执行”状态已过期；各 V 条目的当前结果、证据和剩余断言以实施记录为准。V 编号用于复用用例，无独立审批含义。每行对每个断言分别留证，任一必要项未知都不能宣称对应验收通过。
 
 ## 执行条件与留证

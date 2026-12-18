@@ -1,5 +1,14 @@
 # MAEF V0.4 实施记录
 
+## Codex 仓库级 Skill 发现入口（2026-12-18）
+
+候选基线 `b59855da5324be775d7d773252b46785bb8377c2` 上创建隔离修复分支 `fix/v04-codex-skill-discovery`；PR #120 经 GitHub 实时核对仍为 Open Draft。官方 Codex Skill 文档（2026-12-18 查询）明确仓库扫描 `.agents/skills` 并支持 symlink skill folder，因此增加 `.agents/skills/maef-native-development` 指向唯一 canonical 源 `skills/maef-native-development`。Git 将链接存作 symlink blob，且同步校验、wheel data-files、插件打包的输入均限定 canonical `skills/`，不把链接作为第二份分发源码。当前 macOS 文件系统可实测；Windows checkout 创建/跟随符号链接会受 Git/系统权限或开发者模式影响，Windows 本机行为未测，故跨平台部署兼容不判 PASS。项目当前 Desktop 会话未提供可检查的原生 Skill 清单/加载来源界面，自动发现、来源选择、正文加载和规则执行均 UNKNOWN；手动读取仓库规则不作为原生加载证据。
+
+- `skills/` 唯一源码；仓库入口是到 canonical 目录的符号链接（Git mode `120000`），没有复制源码。Skill 主文件 SHA-256 两路径均为 `1ea183eaff3222d44b9a0d90b4b5abc41f4e6a391d341ec6faebbe947c91995a`；references 链接检查通过。
+- `python3.11 scripts/verify_skill_sync.py` PASS；同步测试 25 passed；插件打包测试 4 passed。Python 3.11 wheel 构建及 wheel 内容检查 PASS；隔离 venv 安装后 `maef --version` 与 `python -m maef --version` 均为 0.3.29；插件与 skill ZIP 构建 PASS。全量测试以 `TMPDIR=/private/tmp` 执行为 `454 passed, 77 subtests passed`；首次未指定 TMPDIR 时 60 项既有路径包含性测试失败，属 macOS `/var`/`/private/var` 双路径表示导致，设置项目常用 TMPDIR 后复跑全绿。当前机器未安装 Python 3.12/3.13，未作本机测试；远端 CI 尚待验证。
+- 独立 Reviewer：待精确最终 Head 评审。
+- 未修改全局 Skill、Codex 配置、MAEF main、消费项目、发布包或版本标签。
+
 实施入口：[总体设计](../architecture/MAEF_V04_DESIGN.md)，[验收方案](../verification/MAEF_V04_ACCEPTANCE.md)，[G1 现状审计](MAEF_V04_G1.md)。本文件记录 `develop/v0.4-optimization` 的实际实施、测试、评审和后续恢复入口。只记录已发生事实；候选功能、CI、评审和正式验收分别判断。
 
 ## MAEF V0.4 真实项目试用收尾与后续恢复（2026-12-20）
