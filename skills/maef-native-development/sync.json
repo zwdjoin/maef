@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "framework_version": "0.3.28",
+  "framework_version": "0.3.29",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
     "docs/contracts/CONTRACTS.md": "b13efa699f72bb7477a2693b066a436b34c6cb394035a8e21c3df2635e97cc56",
@@ -11,12 +11,13 @@
     "docs/contracts/PROJECT_REFERENCE_REVIEW_GAP.md": "900ce15b1b9552a84bde0d475f0af083963f55da316d7f169515913207490a42",
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "b64a966e4946a8e5c4cbe5a5e2b96ef8c57f07dac98c48b5d8578dc016c38fed",
-    "pyproject.toml": "58ea159337f918041c78c601dd808af3edbcddf380f5bb0052d89eef7681df62",
+    "docs/contracts/USAGE_ACCOUNTING.md": "2a637cad13aa75ee450431d08e066926539af72fdea8933688e0ac2c2f94f75a",
+    "pyproject.toml": "d85ea1a2b37ba43de4ba2d2e87111c8b637076a5f31a470482370f49019a5506",
     "scripts/verify_skill_sync.py": "63aac3abbc6016cc11933dacf14f3c1f61bafcd5a1453ee8628822a511938614",
-    "src/maef/__init__.py": "85d7f17c558f236c21246edb64979e726eef3a041a6e6bde21f892e112a66896",
+    "src/maef/__init__.py": "3bc530980be475a8be8b97ade176e8a81301f1b56cab78cf9489f030a3d10f4e",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
-    "src/maef/cli.py": "32cafd8d0ecdf7ba72bce9ba1eb3c578a68d47fd649e68bde3b10b0ff3dfa9e1",
+    "src/maef/cli.py": "6a0c30e4731eab7fe673ee5e1d025b8e1874b5664b19e48af47f6836e189f192",
     "src/maef/common.py": "142d6ea97019718ad2d941e718a4bf415bf464f4997ea01e874b13e51bd4b461",
     "src/maef/context.py": "c3a5a49f7478e60cc02ceeac67c36433390a054695670b92b1f6dfe9c3477408",
     "src/maef/contract_schemas/v1_1/agent-attempt.schema.json": "7708ba02e51f3ff1820a5a2fa67030f0b13d18ccb9ba0cf9bd20e8e30cf1aa17",
@@ -52,13 +53,15 @@
     "src/maef/deployment_templates/maef-coordinator.toml": "cb4215d7c10b96e772552cef8cbf2941854bba35c511cae4affffa14c00d410d",
     "src/maef/feedback.py": "00803ff98418773bd618aad21c90c00de5a33c059f4d8c6678c9d28d342e9e57",
     "src/maef/knowledge.py": "9b13f464042578b752c4c2a1e426f5e2e9f0610845709aa9bf4abacbb3b05969",
-    "src/maef/progress.py": "d3954bd6f899584b44fbc91ac9d806f33697974b889409214a0bd32fa8a2ce97",
+    "src/maef/progress.py": "c73d876594dfb41bd2ea69f84df964a40df80759772f25f539671feaa51fad3d",
     "src/maef/projects.py": "ebf7f02c72c3bdf322f57d0605e2984e73769e194f8c16b543205243de879cbc",
-    "src/maef/reference_review.py": "4138f48a2197125db0390e93acde7abd318ccea714b8286d46e67cb96d8b5288",
+    "src/maef/reference_review.py": "c3d016efe5a6f5c3c54177b6c2fb56d4417b5a51af706e1f413ccb4811ff23d0",
     "src/maef/requirements.py": "4f959d38f21f3376abd523acae8ba11b84ae098a46c49f733d313e240b38c5e6",
     "src/maef/scope_audit.py": "e29add0f069d4d952a21c6e5ae55a75c3f9520b32da51fc1f2401cf9b322b275",
     "src/maef/storage.py": "7c02fbab50b3ad632803fc0835ca8bfa68dd328a56ba0ab5d8bab4c0389d27e6",
-    "src/maef/tasks.py": "4b46beef9b207bc4c4e2f6a7896ee3935f61e4a96210af340a2b32bf7e2498f1"
+    "src/maef/tasks.py": "4b46beef9b207bc4c4e2f6a7896ee3935f61e4a96210af340a2b32bf7e2498f1",
+    "src/maef/usage.py": "7edea7f338b6b634cc6d58389a6a08f0b66b59d1f5420e3c0a7054181afdd3a1",
+    "src/maef/usage_codex.py": "824d78d7f66c850a2ca23daf3ad6aed59e316e04c0d1ae0621db360bf1daee53"
   },
   "skill_files": {
     "skills/maef-native-development/SKILL.md": "1ea183eaff3222d44b9a0d90b4b5abc41f4e6a391d341ec6faebbe947c91995a",
@@ -72,10 +75,10 @@
     "skills/maef-native-development/references/maintenance.md": "64c19008af8eec7ca6136ff6297a50e75b1ec249cafb5b4f5dd445b2108f06b6",
     "skills/maef-native-development/references/progress.md": "7cb44451d8a51bf19135bdbba7d4242cb4d737952d9d1950a81225a3a0338790",
     "skills/maef-native-development/references/project-bootstrap.md": "8fccc3ffdbaa69a599b3a75e51f26e50ca84be41209da455ef3d73f520eaf1be",
-    "skills/maef-native-development/references/requirements.md": "9d4d250b4715ae5f48346a98ce0c612e18adba0f8c3f007420b68b92ba40a187",
+    "skills/maef-native-development/references/requirements.md": "9d2802b48d1711b023bb32d480de3915a61edd707360bc3757caf75ae1f86e5f",
     "skills/maef-native-development/references/rule-sources.md": "9e1e31a01064e64be37bbafa4bcd57e51627ba7d3410ad1665e9e9bdd8d81006",
-    "skills/maef-native-development/references/startup.md": "13bbf0aca6ca8733b3fe1ec307eba74b8b7f096cdec94219be3128df3ff64ed7",
+    "skills/maef-native-development/references/startup.md": "2ec57073e042f668fb2a4d18d58ecc515e0824a3a22db56f51dd2fcf46207a79",
     "skills/maef-native-development/references/task-routing.md": "95c34bb3fedd6ddd2f87a7a3488903893f6d05c5b099fb677923f4f7ad02d1a7"
   },
-  "review_note": "Issue #112 follow-up: enforce a UTF-8 byte-bound on all query diagnostics and test non-ASCII/escaped OS error messages."
+  "review_note": "2026-12-23: MAEF V0.4 release review correction; native Codex cumulative snapshots mark complete Session token totals UNKNOWN unless start coverage is proven. Refreshed runtime and contract digests."
 }

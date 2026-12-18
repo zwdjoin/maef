@@ -762,6 +762,89 @@ PR #45 contains the collector implementation.
         self.assertEqual((unknown['kind'], unknown['status'], unknown['merge_commit_in_mainline']),
                          ('CHECKPOINT_MERGE_NOT_IN_MAINLINE', 'UNKNOWN', 'UNKNOWN'))
 
+    def test_checkpoint_exact_merge_commit_can_be_reconciled_without_explicit_pr_reference(self):
+        self.git('switch', '-c', 'feature/checkpoint-merge')
+        self.write('src/app.py', 'value = 2\n')
+        feature_head = self.make_commit('PR implementation', 'src/app.py')
+        self.git('switch', 'main')
+        self.git('-c', 'user.name=Progress fixture', '-c', 'user.email=fixture@example.invalid',
+                 'merge', '--no-ff', 'feature/checkpoint-merge', '-m', 'Merge pull request #51')
+        merge_sha = self.git('rev-parse', 'HEAD')
+        snapshot = self.snapshot(stage='IN_PROGRESS', result='NOT_RUN')
+        snapshot['checkpoint'].update(head_commit=merge_sha, current_task=None,
+                                      next_action='Resume from verified mainline checkpoint')
+        pr = dict(number=51, state='MERGED', baseRefName='main', headRefOid=feature_head,
+                  mergeCommit={'oid': merge_sha})
+        query = dict(requested=True, status='AVAILABLE', repository='fixture/project',
+                     items=[pr], truncated=False)
+        history = {51: dict(status='AVAILABLE', commit_shas=[feature_head], pr_head_sha=feature_head,
+                            merge_sha=merge_sha, state='MERGED', target='main')}
+
+        reconciled, = progress._checkpoint_pr_consistency(
+            snapshot['checkpoint'], 9, snapshot, query, history, {'origin/main': merge_sha},
+            objects=self.root, inferred_numbers={51}, inference_status='AVAILABLE',
+            live_mainline_sha=merge_sha)
+        self.assertEqual((reconciled['kind'], reconciled['status'], reconciled['pr_number']),
+                         ('CHECKPOINT_MERGE_RECONCILED', 'RECONCILED', 51))
+        self.assertEqual(reconciled['checkpoint_commit_in_pr_history'], 'NOT_APPLICABLE_MERGE_COMMIT')
+        self.assertEqual(reconciled['git_relationship'],
+                         'EXACT_PR_MERGE_COMMIT_AND_MAINLINE_ANCESTOR_VERIFIED')
+
+        without_lookup, = progress._checkpoint_pr_consistency(
+            snapshot['checkpoint'], 9, snapshot, query, history, {'origin/main': merge_sha},
+            objects=self.root)
+        self.assertEqual((without_lookup['status'], without_lookup['reason']),
+                         ('UNKNOWN', 'NO_EXPLICIT_PR_REFERENCE_FOR_CHECKPOINT'))
+
+        lookup_failed, = progress._checkpoint_pr_consistency(
+            snapshot['checkpoint'], 9, snapshot, query, {}, {'origin/main': merge_sha},
+            objects=self.root, inference_status='UNKNOWN')
+        self.assertEqual((lookup_failed['status'], lookup_failed['reason']),
+                         ('UNKNOWN', 'CHECKPOINT_COMMIT_LOOKUP_UNAVAILABLE'))
+        no_association, = progress._checkpoint_pr_consistency(
+            snapshot['checkpoint'], 9, snapshot, query, {}, {'origin/main': merge_sha},
+            objects=self.root, inference_status='AVAILABLE')
+        self.assertEqual((no_association['status'], no_association['reason']),
+                         ('UNKNOWN', 'NO_PULL_REQUEST_FOR_CHECKPOINT_COMMIT'))
+
+        ambiguous_history = dict(history)
+        ambiguous_history[52] = dict(history[51])
+        ambiguous_pr_query = dict(query, items=[pr, dict(pr, number=52)])
+        ambiguous, = progress._checkpoint_pr_consistency(
+            snapshot['checkpoint'], 9, snapshot, ambiguous_pr_query, ambiguous_history,
+            {'origin/main': merge_sha}, objects=self.root, inferred_numbers={51, 52},
+            inference_status='AVAILABLE')
+        self.assertEqual((ambiguous['status'], ambiguous['reason']),
+                         ('UNKNOWN', 'CHECKPOINT_MATCHES_MULTIPLE_PR_HISTORIES'))
+
+        wrong_target_query = dict(query, items=[dict(pr, baseRefName='release')])
+        wrong_target, = progress._checkpoint_pr_consistency(
+            snapshot['checkpoint'], 9, snapshot, wrong_target_query, history,
+            {'origin/main': merge_sha}, objects=self.root, inferred_numbers={51},
+            inference_status='AVAILABLE', live_mainline_sha=merge_sha)
+        self.assertEqual((wrong_target['status'], wrong_target['reason']),
+                         ('UNKNOWN', 'PR_STATE_OR_TARGET_DOES_NOT_CONFIRM_MAINLINE_MERGE'))
+
+        not_on_main, = progress._checkpoint_pr_consistency(
+            snapshot['checkpoint'], 9, snapshot, query, history, {'origin/main': self.commit},
+            objects=self.root, inferred_numbers={51}, inference_status='AVAILABLE',
+            live_mainline_sha=self.commit)
+        self.assertEqual((not_on_main['kind'], not_on_main['status']),
+                         ('CHECKPOINT_MERGE_NOT_IN_MAINLINE', 'UNKNOWN'))
+
+        stale_local_main, = progress._checkpoint_pr_consistency(
+            snapshot['checkpoint'], 9, snapshot, query, history,
+            {'main': merge_sha, 'origin/main': self.commit}, objects=self.root,
+            inferred_numbers={51}, inference_status='AVAILABLE', live_mainline_sha=self.commit)
+        self.assertEqual((stale_local_main['kind'], stale_local_main['status']),
+                         ('CHECKPOINT_MERGE_NOT_IN_MAINLINE', 'UNKNOWN'))
+
+        no_live_main, = progress._checkpoint_pr_consistency(
+            snapshot['checkpoint'], 9, snapshot, query, history, {'main': merge_sha},
+            objects=self.root, inferred_numbers={51}, inference_status='AVAILABLE')
+        self.assertEqual((no_live_main['status'], no_live_main['reason']),
+                         ('UNKNOWN', 'CURRENT_REMOTE_MAINLINE_UNAVAILABLE'))
+
     def test_remote_checkpoint_objects_are_read_from_disposable_store_only(self):
         bare = Path(self.tmp.name) / 'pr-remote.git'
         work = Path(self.tmp.name) / 'pr-work'
@@ -866,6 +949,39 @@ PR #45 contains the collector implementation.
                           finding['checkpoint_commit_in_pr_history'], finding['checkpoint_commit_is_merge_ancestor']),
                          ('CHECKPOINT_STALE_AFTER_MERGE', 'STALE', 'VERIFIED', 'VERIFIED', 'NOT_ANCESTOR'))
         self.assertNotEqual(pr_head, merge_sha)
+
+    def test_recover_discovers_checkpoint_merge_pr_from_exact_commit(self):
+        snapshot, pr, history, (_, _, merge_sha) = self._record_pr45_checkpoint()
+        snapshot['checkpoint'].update(head_commit=merge_sha, current_task=None,
+                                      next_action='Resume from verified mainline checkpoint')
+        snapshot['tasks']['TASK-1']['pull_requests'] = []
+        self.assertEqual(self.record(snapshot, revision=1)['exit_code'], 0)
+        query = dict(requested=True, status='AVAILABLE', repository='fixture/project',
+                     items=[pr], truncated=False)
+        ledger_before = self.ledger.read_bytes()
+        head_before = self.git('rev-parse', 'HEAD')
+        refs_before = self.git('for-each-ref', '--format=%(refname) %(objectname)')
+        @contextmanager
+        def remote_snapshot(root, requested):
+            self.assertTrue(requested)
+            yield root, [{'name': 'origin/main', 'commit': merge_sha, 'live': True,
+                          'is_symbolic_head': False}], {
+                              'status': 'AVAILABLE',
+                              'remotes': [{'remote': 'origin', 'status': 'AVAILABLE',
+                                           'object_status': 'AVAILABLE'}]}
+        with patch.object(progress, '_pull_requests', return_value=query), \
+                patch.object(progress, '_commit_pull_requests', return_value=(
+                    {merge_sha: {'status': 'AVAILABLE', 'pull_request_numbers': [45]}}, 1)) as lookup, \
+                patch.object(progress, '_pr_history', return_value=history), \
+                patch.object(progress, '_remote_snapshot', remote_snapshot):
+            recovered = progress.recover(str(self.root), remote=True)
+        lookup.assert_called_once_with('fixture/project', [merge_sha])
+        finding, = recovered['checkpoint_consistency']
+        self.assertEqual((finding['kind'], finding['status'], finding['pr_number']),
+                         ('CHECKPOINT_MERGE_RECONCILED', 'RECONCILED', 45))
+        self.assertEqual(self.ledger.read_bytes(), ledger_before)
+        self.assertEqual(self.git('rev-parse', 'HEAD'), head_before)
+        self.assertEqual(self.git('for-each-ref', '--format=%(refname) %(objectname)'), refs_before)
 
     def test_unavailable_pr_query_keeps_current_handover_and_checkpoint_unknown(self):
         handover = """# Handover

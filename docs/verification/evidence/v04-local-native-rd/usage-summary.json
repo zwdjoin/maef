@@ -1,0 +1,103 @@
+{
+  "root": {
+    "first": "2026-12-17T13:30:22.464Z",
+    "last": "2026-12-17T13:45:48.819Z",
+    "usage": {
+      "input_tokens": 3044385,
+      "cached_input_tokens": 3008799,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 10951,
+      "reasoning_output_tokens": 4185,
+      "total_tokens": 3055336,
+      "ordinary_input_tokens": 35586,
+      "estimated_credits": null,
+      "provider_estimated_credits": null,
+      "rate_estimated_credits": null,
+      "actual_credits": null,
+      "api_equivalent": null
+    },
+    "snapshots": 31,
+    "coverage": {
+      "records_read": 31,
+      "records_in_window": 31,
+      "response_records": 0,
+      "cumulative_snapshots": 31,
+      "cumulative_deltas_used": 30,
+      "selected_token_records": 30,
+      "complete_selected_token_records": 30,
+      "record_coverage_ratio": 1.0,
+      "duplicates_removed": 0,
+      "conflicts": [],
+      "overlapping_cumulative_excluded": 0,
+      "parent_selected_excluded_child_or_duplicate_views": 0,
+      "unattributed_token_records": 30,
+      "unknown_model_records": 30,
+      "token_scope": "observed_events"
+    },
+    "projection_sha256": "8ae979e37ef0e54ebd523d1a56a42b68d78da5662efb7426eae9a6a6d7f20de9"
+  },
+  "child": {
+    "core_totals": {
+      "input_tokens": 237492,
+      "cached_input_tokens": 227532,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1961,
+      "reasoning_output_tokens": 0,
+      "total_tokens": 239453,
+      "ordinary_input_tokens": 9960,
+      "estimated_credits": null,
+      "provider_estimated_credits": null,
+      "rate_estimated_credits": null,
+      "actual_credits": null,
+      "api_equivalent": null
+    },
+    "coverage": {
+      "records_read": 11,
+      "records_in_window": 11,
+      "response_records": 0,
+      "cumulative_snapshots": 11,
+      "cumulative_deltas_used": 10,
+      "selected_token_records": 10,
+      "complete_selected_token_records": 10,
+      "record_coverage_ratio": 1.0,
+      "duplicates_removed": 0,
+      "conflicts": [],
+      "overlapping_cumulative_excluded": 0,
+      "parent_selected_excluded_child_or_duplicate_views": 0,
+      "unattributed_token_records": 10,
+      "unknown_model_records": 10,
+      "token_scope": "observed_events"
+    },
+    "first": {
+      "at": "2026-12-17T13:43:52.526Z",
+      "usage": {
+        "input_tokens": 16270,
+        "cached_input_tokens": 10880,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 52,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 16322
+      }
+    },
+    "last": {
+      "at": "2026-12-17T13:45:00.971Z",
+      "usage": {
+        "input_tokens": 253762,
+        "cached_input_tokens": 238412,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2013,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 255775
+      }
+    },
+    "settings": [
+      {
+        "model": "gpt-6-luna",
+        "effort": "low"
+      }
+    ],
+    "skill_read_calls": [
+      "2026-12-17T13:43:56.576Z"
+    ]
+  }
+}

@@ -44,7 +44,7 @@ def plan(path, paths, evidence):
     if any(x['status']!='CLEAN' for x in audit['managed']): raise MAEFError('受管文件漂移')
     refs=lock.get('external_references',{})
     if not paths or len(set(paths))!=len(paths) or any(x not in refs or refs[x].get('owner')!='project' for x in paths): raise MAEFError('未登记或重复引用')
-    observed=d._external_references(root,'project-sidecar')
+    observed=d._external_references(root,'project-sidecar',refs)
     if any(observed[x]!=refs[x] for x in refs if x not in paths): raise MAEFError('存在未列引用变化')
     evidence=d._safe_rel(evidence)
     if evidence in (d.LOCK,'.maef/deploy.lock') or evidence==STATE or evidence.startswith(STATE+'/'): raise MAEFError('证据不得位于本操作可写元数据路径')
@@ -89,7 +89,7 @@ def _finish(root,j,jpath,action):
     for side in ('before','after'):
         if d._sha(j[side].encode())!=j[side+'_sha256']: raise MAEFError('日志摘要不匹配')
     evidence=d._read(root,p['evidence'])
-    if evidence is None or _head(root)!=p['head'] or d._sha(evidence)!=p['evidence_sha256'] or d._external_references(root,'project-sidecar')!=p['observed']: raise MAEFError('恢复前置状态变化')
+    if evidence is None or _head(root)!=p['head'] or d._sha(evidence)!=p['evidence_sha256'] or d._external_references(root,'project-sidecar',p['observed'])!=p['observed']: raise MAEFError('恢复前置状态变化')
     if any(x['status']!='CLEAN' for x in d.audit(str(root))['managed']): raise MAEFError('受管文件漂移')
     if raw not in (j['before'].encode(),j['after'].encode()): raise MAEFError('锁被外部修改；拒绝覆盖')
     target='after' if action=='resume' else 'before'

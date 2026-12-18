@@ -34,6 +34,77 @@ def test_plan_readonly_apply_preserves_project_metadata(project,tmp_path):
     assert r.recover(str(root),op['operation'],'rollback')['status']=='rolled_back'
     assert (root/'AGENTS.md').read_text()=='updated project rules'
 
+def test_legacy_sidecar_plan_apply_resume_and_rollback_preserve_project_files(tmp_path):
+    root=tmp_path/'legacy-project';root.mkdir()
+    subprocess.run(['git','init',str(root)],check=True,capture_output=True)
+    subprocess.run(['git','-C',str(root),'-c','user.name=Test','-c','user.email=test@example.invalid','commit','--allow-empty','-m','init'],check=True,capture_output=True)
+    (root/'AGENTS.md').write_text('project rules')
+    _apply_path=tmp_path/'deploy.json'
+    _apply_path.write_text(json.dumps(d.plan(str(root),'project-sidecar')))
+    d.apply(str(root),str(_apply_path))
+    legacy_paths=d.LEGACY_PROJECT_OWNED_REFERENCE_PATHS_V1
+    for rel in legacy_paths:
+        if rel.startswith('engineering/'):
+            target=root/rel;target.parent.mkdir(parents=True,exist_ok=True)
+            target.write_text('project-owned legacy contract\n')
+    lock_path=root/d.LOCK
+    lock=d._current_lock(root)
+    lock['external_references']=d._external_references(root,'project-sidecar',legacy_paths)
+    lock_path.write_bytes(d._json(lock))
+    (root/'engineering/project.yaml').write_text('updated project contract\n')
+    (root/'review.txt').write_text('human review evidence')
+    owned_before={rel:(root/rel).read_bytes() for rel in legacy_paths
+                  if (root/rel).is_file()}
+    plan=r.plan(str(root),['engineering/project.yaml'],'review.txt')
+    assert set(plan['observed'])==set(legacy_paths)
+    operation=r.apply(str(root),save(tmp_path,plan))
+    assert operation['status']=='complete'
+    assert r.recover(str(root),operation['operation'],'resume')['status']=='complete'
+    assert (root/'engineering/project.yaml').read_text()=='updated project contract\n'
+    assert {rel:(root/rel).read_bytes() for rel in owned_before}==owned_before
+    r.recover(str(root),operation['operation'],'rollback')
+    assert lock_path.read_bytes()==d._json(lock)
+    assert {rel:(root/rel).read_bytes() for rel in owned_before}==owned_before
+
+def test_legacy_sidecar_interrupted_after_lock_write_resumes_then_rolls_back(tmp_path,monkeypatch):
+    root=tmp_path/'legacy-interrupted';root.mkdir()
+    subprocess.run(['git','init',str(root)],check=True,capture_output=True)
+    subprocess.run(['git','-C',str(root),'-c','user.name=Test','-c','user.email=test@example.invalid','commit','--allow-empty','-m','init'],check=True,capture_output=True)
+    (root/'AGENTS.md').write_text('project rules')
+    deployment=tmp_path/'deploy.json';deployment.write_text(json.dumps(d.plan(str(root),'project-sidecar')))
+    d.apply(str(root),str(deployment))
+    legacy_paths=d.LEGACY_PROJECT_OWNED_REFERENCE_PATHS_V1
+    for rel in legacy_paths:
+        if rel.startswith('engineering/'):
+            target=root/rel;target.parent.mkdir(parents=True,exist_ok=True)
+            target.write_text('legacy project data\n')
+    lock_path=root/d.LOCK;before_lock=d._current_lock(root)
+    before_lock['external_references']=d._external_references(root,'project-sidecar',legacy_paths)
+    lock_path.write_bytes(d._json(before_lock))
+    (root/'engineering/project.yaml').write_text('updated legacy project data\n')
+    (root/'review.txt').write_text('human review evidence')
+    project_bytes={rel:(root/rel).read_bytes() for rel in legacy_paths if (root/rel).is_file()}
+    filename=save(tmp_path,r.plan(str(root),['engineering/project.yaml'],'review.txt'))
+    original=d._persist;interrupted=False
+    def fail_complete_journal(path,value):
+        nonlocal interrupted
+        if Path(path).name=='journal.json' and value.get('state')=='complete':
+            interrupted=True
+            raise OSError('injected journal commit failure')
+        return original(path,value)
+    with monkeypatch.context() as patch:
+        patch.setattr(d,'_persist',fail_complete_journal)
+        with pytest.raises(OSError):r.apply(str(root),filename)
+    assert interrupted
+    journal=next(json.loads(path.read_text()) for path in (root/'.maef/deployments').glob('*/journal.json')
+                 if json.loads(path.read_text()).get('kind')=='reference-review')
+    operation=journal['operation']
+    assert r.recover(str(root),operation,'resume')['status']=='complete'
+    assert {rel:(root/rel).read_bytes() for rel in project_bytes}==project_bytes
+    r.recover(str(root),operation,'rollback')
+    assert lock_path.read_bytes()==d._json(before_lock)
+    assert {rel:(root/rel).read_bytes() for rel in project_bytes}==project_bytes
+
 def test_first_deploy_without_lock_is_not_reference_update(tmp_path):
     root=tmp_path/'empty';root.mkdir()
     with pytest.raises(MAEFError):r.plan(str(root),['AGENTS.md'],'review.txt')

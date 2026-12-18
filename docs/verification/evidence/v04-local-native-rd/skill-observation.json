@@ -1,0 +1,13 @@
+{
+  "discovery_host": "codex-cli 0.166.0",
+  "project_skill_root_alias": "r5",
+  "project_skill_root": "/private/tmp/maef-v04-native-rd/.agents/skills",
+  "candidate_skill_sha256": "1ea183eaff3222d44b9a0d90b4b5abc41f4e6a391d341ec6faebbe947c91995a",
+  "global_same_name_present": true,
+  "automatic_selection": "unknown",
+  "runtime_host": "0.178.0-alpha.5",
+  "explicit_candidate_read_at": "2026-12-17T13:43:56.576Z",
+  "runtime_read_evidence": "recovery worker tool call: cat project AGENTS/TASK/HANDOVER and .agents/skills/maef-native-development/SKILL.md; output observed",
+  "failed_cli_usage": "unknown: no token_count observed before termination; not treated as zero",
+  "replay_patch_check": "PASS"
+}

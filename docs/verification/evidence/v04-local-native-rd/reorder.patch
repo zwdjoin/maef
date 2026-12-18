@@ -1,0 +1,73 @@
+diff --git a/sample/inventory/cli.py b/sample/inventory/cli.py
+index c08de3b..14b0f81 100644
+--- a/sample/inventory/cli.py
++++ b/sample/inventory/cli.py
+@@ -19,6 +19,8 @@ def main(argv=None):
+     adjust = commands.add_parser("adjust")
+     adjust.add_argument("sku")
+     adjust.add_argument("--delta", required=True, type=int)
++    reorder = commands.add_parser("reorder")
++    reorder.add_argument("--target", required=True, type=int)
+     serve = commands.add_parser("serve")
+     serve.add_argument("--port", type=int, default=8000)
+     args = parser.parse_args(argv)
+@@ -42,6 +44,12 @@ def main(argv=None):
+         store = InventoryStore(args.data)
+         if args.command == "list":
+             result = {"items": store.list_items()}
++        elif args.command == "reorder":
++            if not 0 <= args.target <= 1_000_000_000:
++                raise InventoryError("INVALID_INPUT", "target must be between 0 and 1000000000", 400)
++            items = store.list_items()
++            result = {"items": [{**item, "needed": args.target - item["quantity"]}
++                                for item in items if item["quantity"] < args.target]}
+         elif args.command == "add":
+             result = {"item": store.create_item(args.sku, args.name, args.quantity)}
+         else:
+diff --git a/sample/tests/test_reorder.py b/sample/tests/test_reorder.py
+new file mode 100644
+index 0000000..b7509c3
+--- /dev/null
++++ b/sample/tests/test_reorder.py
+@@ -0,0 +1,41 @@
++"""Black-box acceptance for read-only replenishment advice."""
++import json
++import os
++from pathlib import Path
++import subprocess
++import sys
++import tempfile
++import unittest
++
++ROOT = Path(__file__).resolve().parents[1]
++
++class ReorderTests(unittest.TestCase):
++    def test_reorder_persistence_unicode_and_bounds(self):
++        with tempfile.TemporaryDirectory() as d:
++            data = Path(d)/'stock.json'
++            env = dict(os.environ, PYTHONPATH=str(ROOT))
++            def cli(*args):
++                return subprocess.run([sys.executable,'-m','inventory','--data',str(data),*args],env=env,text=True,capture_output=True)
++            for sku,name,q in [('INK','墨水',0),('PEN','钢笔',3),('BOOK','笔记本',10)]:
++                self.assertEqual(cli('add',sku,'--name',name,'--quantity',str(q)).returncode,0)
++            before=data.read_bytes()
++            result=cli('reorder','--target','5')
++            self.assertEqual(result.returncode,0,result.stderr)
++            self.assertEqual(json.loads(result.stdout),{'items':[{'sku':'INK','name':'墨水','quantity':0,'needed':5},{'sku':'PEN','name':'钢笔','quantity':3,'needed':2}]})
++            self.assertEqual(json.loads(cli('reorder','--target','3').stdout)['items'],[{'sku':'INK','name':'墨水','quantity':0,'needed':3}])
++            self.assertEqual(json.loads(cli('reorder','--target','0').stdout),{'items':[]})
++            self.assertEqual(len(json.loads(cli('reorder','--target','1000000000').stdout)['items']),3)
++            for tail in [[],['--target','-1'],['--target','1000000001'],['--target','oops'],['--target','1.5']]:
++                failed=cli('reorder',*tail)
++                self.assertEqual(failed.returncode,2)
++                self.assertEqual(failed.stdout,'')
++            self.assertEqual(len(json.loads(cli('list').stdout)['items']),3)
++            self.assertEqual(data.read_bytes(),before)
++
++    def test_empty_store_is_not_created(self):
++        with tempfile.TemporaryDirectory() as d:
++            data=Path(d)/'absent.json'
++            r=subprocess.run([sys.executable,'-m','inventory','--data',str(data),'reorder','--target','5'],env=dict(os.environ,PYTHONPATH=str(ROOT)),text=True,capture_output=True)
++            self.assertEqual(r.returncode,0,r.stderr)
++            self.assertEqual(json.loads(r.stdout),{'items':[]})
++            self.assertFalse(data.exists())

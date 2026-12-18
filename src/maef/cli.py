@@ -16,6 +16,17 @@ def make_parser():
     p = argparse.ArgumentParser(prog='maef', description='MAEF 项目知识与任务治理 CLI')
     p.add_argument('--version', action='version', version=f'maef {__version__}')
     sub = p.add_subparsers(dest='area', required=True)
+    usage = sub.add_parser('usage', help='离线统计显式指定的结构化用量文件')
+    us = usage.add_subparsers(dest='cmd', required=True)
+    v = us.add_parser('report', help='生成确定性 Token、费用与活动报告')
+    v.add_argument('--source', action='append', required=True, help='明确指定 JSONL 事件文件，可重复')
+    v.add_argument('--source-format', choices=['maef', 'codex-native'], default='maef', help='显式选择输入格式；原生日志仅支持已验证版本')
+    v.add_argument('--links', help='可选活动关联 JSON')
+    v.add_argument('--rates', help='可选版本化官方费率快照 JSON')
+    v.add_argument('--from', dest='start', help='UTC 起始时间（ISO-8601，含）')
+    v.add_argument('--until', help='UTC 结束时间（ISO-8601，不含）')
+    v.add_argument('--group-by', default='role,model,model_version,reasoning_effort,speed,session_id')
+    v.add_argument('--format', choices=['text', 'json'], default='text')
     project = sub.add_parser('project'); ps = project.add_subparsers(dest='cmd', required=True)
     v = ps.add_parser('scope-audit')
     for flag in ('path', 'base', 'head'): v.add_argument('--' + flag)
@@ -136,6 +147,14 @@ def make_parser():
 
 
 def execute(a):
+    if a.area == 'usage':
+        from . import usage
+        from . import usage_codex
+        reporter = usage_codex.report if a.source_format == 'codex-native' else usage.report
+        result = reporter(a.source, links=a.links, rates=a.rates,
+                              group_by=[item for item in a.group_by.split(',') if item],
+                              start=a.start, until=a.until)
+        return usage.render_text(result) if a.format == 'text' else result
     if a.area == 'progress':
         from . import progress
         if a.cmd == 'init': return progress.initialize(a.project, a.project_id, a.schema_version)

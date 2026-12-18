@@ -1962,8 +1962,9 @@ def _task_pr_candidates(snapshot, query, histories, lookup, objects, live_refs, 
 
 
 @contextmanager
-def _checkpoint_pr_objects(root, objects, query, histories, checkpoint, snapshot):
-    """Expose explicitly linked PR objects in a disposable store for read-only checks."""
+def _checkpoint_pr_objects(root, objects, query, histories, checkpoint, snapshot,
+                           additional_numbers=()):
+    """Expose referenced or inferred PR objects in a disposable store for read-only checks."""
     point = checkpoint if isinstance(checkpoint, dict) else {}
     checkpoint_sha = point.get('head_commit')
     if not isinstance(checkpoint_sha, str) or not SHA.fullmatch(checkpoint_sha):
@@ -1975,6 +1976,8 @@ def _checkpoint_pr_objects(root, objects, query, histories, checkpoint, snapshot
     repo = query.get('repository') if isinstance(query, dict) else None
     numbers = {int(value) for value in re.findall(
         r'(?i)PR\s*#(\d+)', point.get('next_action', '') if isinstance(point.get('next_action'), str) else '')}
+    numbers.update(number for number in additional_numbers
+                   if isinstance(number, int) and not isinstance(number, bool) and number > 0)
     references = task.get('pull_requests') if isinstance(task, dict) else None
     for reference in references if isinstance(references, list) else ():
         if (isinstance(reference, dict) and isinstance(reference.get('repository'), str) and
@@ -1984,7 +1987,9 @@ def _checkpoint_pr_objects(root, objects, query, histories, checkpoint, snapshot
     relevant = []
     for number in sorted(numbers):
         history = histories.get(number)
-        if not isinstance(history, dict) or checkpoint_sha not in history.get('commit_shas', ()):
+        if (not isinstance(history, dict) or
+                (checkpoint_sha not in history.get('commit_shas', ()) and
+                 checkpoint_sha != history.get('merge_sha'))):
             continue
         head_sha = history.get('pr_head_sha')
         missing = _git_optional(objects, 'cat-file', '-e', f'{checkpoint_sha}^{{commit}}')[0] != 0
@@ -2532,7 +2537,8 @@ def _recorded_pr_state(text):
 
 
 def _checkpoint_pr_consistency(checkpoint, revision, snapshot, pr_query,
-                               histories, mainline_commits, *, objects):
+                               histories, mainline_commits, *, objects, inferred_numbers=(),
+                               inference_status=None, live_mainline_sha=None):
     """Relate a checkpoint to only explicit PR references and live Git evidence."""
     if checkpoint is None:
         return []
@@ -2556,6 +2562,9 @@ def _checkpoint_pr_consistency(checkpoint, revision, snapshot, pr_query,
             numbers.add(reference['number'])
     next_action = checkpoint.get('next_action') if isinstance(checkpoint.get('next_action'), str) else ''
     numbers.update(int(value) for value in re.findall(r'(?i)PR\s*#(\d+)', next_action))
+    inferred_numbers = {number for number in inferred_numbers
+                        if isinstance(number, int) and not isinstance(number, bool) and number > 0}
+    numbers.update(inferred_numbers)
     current_mainline = next((sha for name, sha in mainline_commits.items()
                              if name == 'origin/main' or name == 'main'), None)
     common = dict(revision=revision, checkpoint_head_commit=checkpoint_sha,
@@ -2571,6 +2580,10 @@ def _checkpoint_pr_consistency(checkpoint, revision, snapshot, pr_query,
     if pr_query.get('status') != 'AVAILABLE':
         return [unknown('CHECKPOINT_FRESHNESS_UNKNOWN', 'REMOTE_PR_STATE_UNAVAILABLE')]
     if not numbers:
+        if inference_status == 'UNKNOWN':
+            return [unknown('CHECKPOINT_FRESHNESS_UNKNOWN', 'CHECKPOINT_COMMIT_LOOKUP_UNAVAILABLE')]
+        if inference_status == 'AVAILABLE':
+            return [unknown('CHECKPOINT_FRESHNESS_UNKNOWN', 'NO_PULL_REQUEST_FOR_CHECKPOINT_COMMIT')]
         return [unknown('CHECKPOINT_FRESHNESS_UNKNOWN', 'NO_EXPLICIT_PR_REFERENCE_FOR_CHECKPOINT')]
     if _git_optional(objects, 'cat-file', '-e', f'{checkpoint_sha}^{{commit}}')[0] != 0:
         return [unknown('CHECKPOINT_FRESHNESS_UNKNOWN', 'CHECKPOINT_GIT_OBJECT_UNAVAILABLE')]
@@ -2582,6 +2595,8 @@ def _checkpoint_pr_consistency(checkpoint, revision, snapshot, pr_query,
         pr = (history or {}).get('pr') or next(
             (item for item in pr_query.get('items', []) if item.get('number') == number), None)
         if history and checkpoint_sha in history.get('commit_shas', ()):
+            candidates.append((number, history, pr))
+        elif (number in inferred_numbers and history and checkpoint_sha == history.get('merge_sha')):
             candidates.append((number, history, pr))
         elif not history or history.get('status') not in ('AVAILABLE', 'PARTIAL'):
             incomplete.append((number, pr))
@@ -2602,6 +2617,13 @@ def _checkpoint_pr_consistency(checkpoint, revision, snapshot, pr_query,
     final_head = pr.get('headRefOid') or history.get('pr_head_sha')
     merge = pr.get('mergeCommit') or {}
     merge_sha = merge.get('oid') or history.get('merge_sha')
+    checkpoint_is_final = checkpoint_sha == final_head
+    checkpoint_is_merge = checkpoint_sha == merge_sha
+    if checkpoint_is_merge and number in inferred_numbers:
+        if not isinstance(live_mainline_sha, str) or not SHA.fullmatch(live_mainline_sha):
+            return [unknown('CHECKPOINT_FRESHNESS_UNKNOWN', 'CURRENT_REMOTE_MAINLINE_UNAVAILABLE',
+                            pr_number=number, pr=pr)]
+        mainline_tips = [live_mainline_sha]
     if not final_head or not SHA.fullmatch(final_head) or \
             _git_optional(objects, 'cat-file', '-e', f'{final_head}^{{commit}}')[0] != 0:
         common.update(pr_number=number, final_pr_head=final_head, merge_commit=merge_sha,
@@ -2617,11 +2639,11 @@ def _checkpoint_pr_consistency(checkpoint, revision, snapshot, pr_query,
                                 if merge_sha and SHA.fullmatch(merge_sha) and
                                 _git_optional(objects, 'cat-file', '-e', f'{merge_sha}^{{commit}}')[0] == 0
                                 else None)
-    checkpoint_is_final = checkpoint_sha == final_head
     recorded_state = _recorded_pr_state(checkpoint.get('next_action', ''))
     common.update(pr_number=number, final_pr_head=final_head, merge_commit=merge_sha,
                   live_pr_state=pr.get('state'), recorded_state=recorded_state,
-                  checkpoint_commit_in_pr_history='VERIFIED',
+                  checkpoint_commit_in_pr_history=('NOT_APPLICABLE_MERGE_COMMIT'
+                                                   if checkpoint_is_merge else 'VERIFIED'),
                   merge_commit_in_mainline='VERIFIED' if on_main else 'UNKNOWN',
                   checkpoint_commit_is_merge_ancestor=('VERIFIED' if checkpoint_to_merge_code == 0 else
                                                        'NOT_ANCESTOR' if checkpoint_to_merge_code == 1 else 'UNKNOWN'),
@@ -2642,12 +2664,17 @@ def _checkpoint_pr_consistency(checkpoint, revision, snapshot, pr_query,
                      git_relationship='MERGE_COMMIT_NOT_VERIFIED_ON_MAINLINE',
                      reason='GitHub reports merged, but the merge commit is not an ancestor of the current mainline')]
     pending = recorded_state in {'WAITING_FOR_MERGE', 'WAITING_FOR_REVIEW', 'WAITING_FOR_CI', 'OPEN', 'ACTIVE_WORK'}
-    stale = pending or not checkpoint_is_final
+    stale = pending or (not checkpoint_is_final and not checkpoint_is_merge)
     return [dict(kind='CHECKPOINT_STALE_AFTER_MERGE' if stale else 'CHECKPOINT_MERGE_RECONCILED',
                  status='STALE' if stale else 'RECONCILED', **common,
-                 git_relationship='PR_HISTORY_MATCH_AND_MERGE_ANCESTOR_VERIFIED',
+                 git_relationship=('EXACT_PR_MERGE_COMMIT_AND_MAINLINE_ANCESTOR_VERIFIED'
+                                   if checkpoint_is_merge else
+                                   'PR_HISTORY_MATCH_AND_MERGE_ANCESTOR_VERIFIED'),
                  reason=('Checkpoint refers to pre-merge PR work or an earlier PR head; live PR merge is in main'
-                         if stale else 'Checkpoint head and recorded state agree with the verified merged PR'))]
+                         if stale else
+                         'Checkpoint equals the verified merge commit reachable from the live mainline'
+                         if checkpoint_is_merge else
+                         'Checkpoint head and recorded state agree with the verified merged PR'))]
 
 
 def _summary_predates_merged_prs(root, active_records, prs, mainline_commits, dirty_paths, *, objects, head):
@@ -3717,7 +3744,7 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
                                isinstance(task.get('implementation_commit'), str) and
                                SHA.fullmatch(task['implementation_commit'])}
             candidate_commits = sorted({task['implementation_commit'] for task in candidate_tasks.values()})
-            if pull_request_data.get('status') == 'AVAILABLE':
+            if pull_request_data.get('status') == 'AVAILABLE' and candidate_commits:
                 candidate_lookup, candidate_request_count = _commit_pull_requests(
                     pull_request_data.get('repository'), candidate_commits)
             elif remote:
@@ -3730,11 +3757,34 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
             checkpoint = snapshot.get('checkpoint')
             checkpoint_pr_numbers = (set(int(value) for value in re.findall(
                 r'(?i)PR\s*#(\d+)', checkpoint.get('next_action', ''))) if checkpoint else set())
+            checkpoint_task = (snapshot.get('tasks', {}).get(checkpoint.get('current_task'), {})
+                               if isinstance(checkpoint, dict) and isinstance(snapshot.get('tasks'), dict)
+                               else {})
+            checkpoint_refs = checkpoint_task.get('pull_requests') if isinstance(checkpoint_task, dict) else None
+            checkpoint_repo = pull_request_data.get('repository')
+            checkpoint_pr_numbers.update(
+                reference['number'] for reference in checkpoint_refs or () if isinstance(reference, dict) and
+                isinstance(reference.get('repository'), str) and
+                reference['repository'].casefold() == (checkpoint_repo or '').casefold() and
+                isinstance(reference.get('number'), int) and not isinstance(reference.get('number'), bool)
+            )
+            checkpoint_inferred_numbers = set()
+            checkpoint_inference_status = None
+            checkpoint_sha = checkpoint.get('head_commit') if isinstance(checkpoint, dict) else None
+            if (remote and not checkpoint_pr_numbers and isinstance(checkpoint_sha, str) and
+                    SHA.fullmatch(checkpoint_sha) and pull_request_data.get('status') == 'AVAILABLE'):
+                checkpoint_lookup, checkpoint_lookup_requests = _commit_pull_requests(
+                    checkpoint_repo, [checkpoint_sha])
+                candidate_request_count += checkpoint_lookup_requests
+                checkpoint_lookup = checkpoint_lookup.get(checkpoint_sha, {'status': 'UNKNOWN'})
+                checkpoint_inference_status = checkpoint_lookup.get('status')
+                if checkpoint_inference_status == 'AVAILABLE':
+                    checkpoint_inferred_numbers = set(checkpoint_lookup.get('pull_request_numbers', ()))
             candidate_numbers = [number for item in candidate_lookup.values()
                                  for number in item.get('pull_request_numbers', [])]
             histories = _pr_history(pull_request_data,
                                     list(pr_numbers) + linked_pr_numbers + sorted(checkpoint_pr_numbers) +
-                                    candidate_numbers)
+                                    candidate_numbers + sorted(checkpoint_inferred_numbers))
             handover_consistency = _handover_consistency(root, changed_handover, branches, comparison_refs,
                                                          pull_request_data['items'], objects=objects, histories=histories)
             task_pr_reconciliation = _task_pr_reconciliation(
@@ -3753,11 +3803,14 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
                 value.get('query_command_count', 0) for value in histories.values())
             test_integration = _test_integration_relationship(
                 snapshot, test_evidence, histories, task_pr_reconciliation, objects)
-            with _checkpoint_pr_objects(root, objects, pull_request_data, histories, checkpoint, snapshot) as checkpoint_objects:
+            with _checkpoint_pr_objects(root, objects, pull_request_data, histories, checkpoint, snapshot,
+                                        checkpoint_inferred_numbers) as checkpoint_objects:
                 checkpoint_consistency = _checkpoint_pr_consistency(
                     checkpoint, ledger['revision'] if ledger else None, snapshot,
                     pull_request_data, histories,
-                    mainline_info['commits'], objects=checkpoint_objects)
+                    mainline_info['commits'], objects=checkpoint_objects,
+                    inferred_numbers=checkpoint_inferred_numbers,
+                    inference_status=checkpoint_inference_status, live_mainline_sha=live_main)
             for item in test_evidence:
                 item['test_integration'] = test_integration[item['test_id']]
             archive = _recover_archive(objects, evidence_commit or live_main or head, evidence_paths,

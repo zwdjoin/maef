@@ -112,6 +112,25 @@ class ContractValidationTests(unittest.TestCase):
         self.assertIn('stale task definition',messages)
         self.assertIn('attempt fencing mismatch',messages)
 
+    def test_revoked_requirement_is_not_usable_by_delivery_task(self):
+        self.amend('requirements/revisions/REQ-003/r2.yaml',
+                   lambda x:x.update(governance_status='rejected'))
+        r=self.audit();self.assert_code(r,'SEMANTIC_VIOLATION','FAIL')
+        self.assertTrue(any('requires approved historical requirement' in d['message']
+                            for d in r['diagnostics']))
+
+    def test_missing_lease_credentials_fail_closed(self):
+        for field in ('lease_owner','lease_epoch','lease_expires_at'):
+            with self.subTest(field=field), tempfile.TemporaryDirectory() as temp:
+                project=Path(temp)/'project'
+                shutil.copytree(FIXTURES/'demo-project',project)
+                path=project/'.multiagent/runtime-attempt.example.yaml'
+                record=self.yaml.safe_load(path.read_text())
+                del record[field]
+                path.write_text(self.yaml.safe_dump(record,allow_unicode=True,sort_keys=False))
+                result=cv.validate_project(str(project),'1.1')
+                self.assert_code(result,'SCHEMA_VIOLATION','FAIL')
+
     def test_invalid_nested_structure_skips_associated_semantics(self):
         self.amend('requirements/modules.yaml',lambda x:x.update(modules='invalid'))
         r=self.audit();self.assert_code(r,'SCHEMA_VIOLATION','FAIL')
