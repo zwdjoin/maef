@@ -6,7 +6,7 @@
 
 |断言|状态|证据/限制|
 |---|---|---|
-|入口文件存在且 Git 追踪为链接|PASS（工作树）|`.agents/skills/maef-native-development` 存在，指向 `../../skills/maef-native-development`；Git staging 后应确认为 mode `120000`。|
+|入口文件存在且 Git 追踪为链接|PASS（工作树）|`.agents/skills/maef-native-development` 存在，指向 `../../skills/maef-native-development`；提交 `cfa845479a7300c3c753d407cc9917a5fc07ed63` 中 Git mode 为 `120000`。|
 |项目级自动发现|UNKNOWN|官方扫描约定已确认；当前 Desktop 宿主未提供可观察发现清单|
 |来源选择|UNKNOWN|没有宿主来源路径证据；仓库 canonical 源保持 `skills/`|
 |正文加载|UNKNOWN|不能由手动读取或文件存在推断|
