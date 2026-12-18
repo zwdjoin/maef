@@ -1081,7 +1081,8 @@ def _event_refs(items):
             "truncated": len(refs) > 20}
 
 
-def report(sources, *, links=None, rates=None, group_by=None, start=None, until=None):
+def report(sources, *, links=None, rates=None, group_by=None, start=None, until=None,
+           source_conflicts=None):
     if not sources:
         raise MAEFError("at least one explicit --source is required")
     events, read_count = _load_events(sources)
@@ -1095,6 +1096,11 @@ def report(sources, *, links=None, rates=None, group_by=None, start=None, until=
     in_window = [e for e in events if (start_dt is None or e["timestamp_parsed"] >= start_dt)
                  and (until_dt is None or e["timestamp_parsed"] < until_dt)]
     responses_all, cumulative_all, other_all, duplicates, conflicts = _deduplicate(events)
+    if source_conflicts:
+        for conflict in source_conflicts:
+            if not isinstance(conflict, dict) or not isinstance(conflict.get("kind"), str):
+                raise MAEFError("source conflicts must be objects with a text kind")
+            conflicts.append(dict(conflict))
     cumulative_deltas, counter_conflicts = _expand_cumulative(cumulative_all)
     conflicts.extend(counter_conflicts)
     in_period = lambda e: (start_dt is None or e["timestamp_parsed"] >= start_dt) and (until_dt is None or e["timestamp_parsed"] < until_dt)
@@ -1183,7 +1189,8 @@ def report(sources, *, links=None, rates=None, group_by=None, start=None, until=
                             "unmarked_counter_decrease", "invalid_cumulative_subset_delta",
                             "root_turn_cross_session_ambiguity", "parent_child_scope_ambiguous",
                             "parent_aggregate_inconsistent", "counter_domain_ambiguous",
-                            "cumulative_window_boundary_unresolved", "response_cumulative_coverage_unproven"}
+                            "cumulative_window_boundary_unresolved", "response_cumulative_coverage_unproven",
+                            "codex_native_initial_baseline"}
     token_integrity_unknown = any(item.get("kind") in token_conflict_kinds for item in conflicts)
     dimensions = group_by if group_by is not None else ["role", "model_id", "model_version", "reasoning_effort", "speed", "session_id"]
     if not isinstance(dimensions, (list, tuple)) or not dimensions or any(not isinstance(d, str) for d in dimensions):

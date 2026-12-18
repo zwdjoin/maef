@@ -211,3 +211,9 @@ V02 中断恢复和 V04 生命周期目前仍是部分模拟/合成证据，不�
 ### G7 需求与设计交接（仅文档）
 
 用户本轮指定 Astra 优先设计，单写入者已按 [#118 需求增量](https://github.com/zwdjoin/maef/blob/3dd382e13afd71a5cbf67687e9c4631be8d96975/docs/roadmap/MAEF_V04_OPTIMIZATION_BACKLOG.md#g7-scope)补齐[独立设计](../architecture/MAEF_V04_G7_TOKEN_EFFICIENCY_DESIGN.md)及 [V13](../verification/MAEF_V04_ACCEPTANCE.md#v13)。当前云端缺少可核的原生会话遥测，未核实适用费率或实际结算。仅核对文档差异和引用，未实现、安装、运行统计或执行 V13，未重跑产品测试或 CI。其他候选真实环境验收延后。恢复时先核对用户对具体设计范围的明确实施批准，获批后 Luna 方可按授权接手。#70 仍暂缓实施，主线、发布及消费项目不在本轮范围。
+
+## V0.4 最终验收增量（2026-12-23）
+
+- 独立评审绑定候选提交 `769783e379f06f546958e797255659c69088f005` 发现 G7 Codex 原生累计用量适配把首个快照当基线后只累加后续差分；历史报告曾将该差分误读为 Session 总量。保留原始快照和原测试结果，但更正语义：`239453` 与 `426367` 是所选日志快照间可复算的差分，不是完整 Session 用量；完整 Session 及子 Session 覆盖均 UNKNOWN。修正通过 Token 完整性冲突使本机适配的完整 Token 总量、费用和派生指标保持 UNKNOWN。定向回归：`tests/test_usage_codex.py` 10 项、`tests/test_usage.py` 66 项通过；同步清单检查 PASS。此证据目前绑定未提交的本地修复，最终 PR CI 和独立复评待完成。
+- 原生宿主最小验证使用 Codex CLI `0.172.0-alpha.2`，在临时项目 `.agents/skills/maef-native-development/` 安装候选目录副本。`codex -C <临时项目> debug prompt-input ...` 显示该 Skill 被列入宿主可用 Skill，路径指向隔离项目副本；这验证了发现和进入模型可见 Skill 清单。单次只读 `codex exec --ephemeral` 无法启动，因宿主报错 `failed to initialize in-process app-server client: Read-only file system`；没有重复尝试。Skill 正文在实际模型会话中的加载与遵循仍为 UNKNOWN，不以文件可见或提示清单出现冒充行为验收。候选 CLI 调用未更改稳定配置或全局安装。
+- 当前 PR #118/#120 远端状态、最终 head CI、分支保护及版本转换结果仍以本轮实时 GitHub 记录为准；本报告不把候选 CI、旧独立评审或上述本地修复描述为最终验收通过。

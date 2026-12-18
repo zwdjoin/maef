@@ -11,7 +11,7 @@
     "docs/contracts/PROJECT_REFERENCE_REVIEW_GAP.md": "900ce15b1b9552a84bde0d475f0af083963f55da316d7f169515913207490a42",
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "b64a966e4946a8e5c4cbe5a5e2b96ef8c57f07dac98c48b5d8578dc016c38fed",
-    "docs/contracts/USAGE_ACCOUNTING.md": "b56f1426c2a833e4d117f207b7ba25685f735408ff40c7feeee797ed6a1c3ca6",
+    "docs/contracts/USAGE_ACCOUNTING.md": "2a637cad13aa75ee450431d08e066926539af72fdea8933688e0ac2c2f94f75a",
     "pyproject.toml": "d85ea1a2b37ba43de4ba2d2e87111c8b637076a5f31a470482370f49019a5506",
     "scripts/verify_skill_sync.py": "63aac3abbc6016cc11933dacf14f3c1f61bafcd5a1453ee8628822a511938614",
     "src/maef/__init__.py": "3bc530980be475a8be8b97ade176e8a81301f1b56cab78cf9489f030a3d10f4e",
@@ -60,8 +60,8 @@
     "src/maef/scope_audit.py": "e29add0f069d4d952a21c6e5ae55a75c3f9520b32da51fc1f2401cf9b322b275",
     "src/maef/storage.py": "7c02fbab50b3ad632803fc0835ca8bfa68dd328a56ba0ab5d8bab4c0389d27e6",
     "src/maef/tasks.py": "4b46beef9b207bc4c4e2f6a7896ee3935f61e4a96210af340a2b32bf7e2498f1",
-    "src/maef/usage.py": "571041f45addb5d45314b05978e11d3cb270ac8060804774a99cb9322519ae0f",
-    "src/maef/usage_codex.py": "4f695187e007a9d08b94f05bb41bb1dab49bdd7981d9485bff9a9710995c351d"
+    "src/maef/usage.py": "7edea7f338b6b634cc6d58389a6a08f0b66b59d1f5420e3c0a7054181afdd3a1",
+    "src/maef/usage_codex.py": "824d78d7f66c850a2ca23daf3ad6aed59e316e04c0d1ae0621db360bf1daee53"
   },
   "skill_files": {
     "skills/maef-native-development/SKILL.md": "1ea183eaff3222d44b9a0d90b4b5abc41f4e6a391d341ec6faebbe947c91995a",
@@ -80,5 +80,5 @@
     "skills/maef-native-development/references/startup.md": "2ec57073e042f668fb2a4d18d58ecc515e0824a3a22db56f51dd2fcf46207a79",
     "skills/maef-native-development/references/task-routing.md": "95c34bb3fedd6ddd2f87a7a3488903893f6d05c5b099fb677923f4f7ad02d1a7"
   },
-  "review_note": "MAEF V0.4 real project trial closeout; retain PR-level patch version 0.3.29"
+  "review_note": "2026-12-23: MAEF V0.4 release review correction; native Codex cumulative snapshots mark complete Session token totals UNKNOWN unless start coverage is proven. Refreshed runtime and contract digests."
 }

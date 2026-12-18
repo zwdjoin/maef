@@ -54,6 +54,9 @@ def report(sources, **kwargs):
         path = Path(directory).resolve() / 'usage.jsonl'
         with path.open('w', encoding='utf-8') as destination:
             project(sources[0], destination, [0])
-        result = usage.report([path], **kwargs)
-    result['warnings'].append('Codex native cumulative snapshots: first snapshot is baseline; full Session and child coverage unknown. Context model settings are not response model attribution.')
+        result = usage.report([path], source_conflicts=[dict(
+            kind='codex_native_initial_baseline',
+            detail='The first cumulative snapshot is not proof of the Session start; complete Session totals are unknown.',
+        )], **kwargs)
+    result['warnings'].append('Codex native cumulative snapshots: first snapshot is a baseline, not proof of the Session start; complete Session totals are UNKNOWN. Reported snapshots do not establish child-session coverage. Context model settings are not response model attribution.')
     return result

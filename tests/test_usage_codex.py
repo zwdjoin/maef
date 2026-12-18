@@ -19,11 +19,14 @@ class NativeUsageTests(unittest.TestCase):
             rows.append(dict(type='event_msg', timestamp=f'2026-12-17T00:00:0{len(rows)}Z', payload=dict(type='token_count', info=dict(total_token_usage=dict(input_tokens=n, cached_input_tokens=0, output_tokens=0, total_tokens=n, reasoning_output_tokens=0, cache_write_input_tokens=0), last_token_usage=dict(total_tokens=99999)))))
         return rows
 
-    def test_delta_baseline_and_privacy(self):
+    def test_initial_baseline_keeps_session_totals_unknown_and_preserves_privacy(self):
         rows = self.rows()
         rows.insert(1, dict(type='response_item', payload={'text':'PRIVATE secret instruction'}))
         r = self.run_rows(rows)
-        self.assertEqual(r['totals']['total_tokens']['value'],35)
+        self.assertIsNone(r['totals']['total_tokens']['value'])
+        self.assertEqual(r['totals']['total_tokens']['status'], 'unknown')
+        self.assertIn('codex_native_initial_baseline', [item['kind'] for item in r['coverage']['conflicts']])
+        self.assertTrue(any('complete Session totals are UNKNOWN' in warning for warning in r['warnings']))
         self.assertNotIn('PRIVATE',json.dumps(r))
         self.assertIsNone(r['totals']['estimated_credits']['value'])
 
@@ -73,7 +76,10 @@ class NativeUsageTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d).resolve()/'native';p.write_text('\n'.join(json.dumps(r) for r in self.rows()))
             args=make_parser().parse_args(['usage','report','--source',str(p),'--source-format','codex-native','--format','json'])
-            self.assertEqual(execute(args)['totals']['token_total'],35)
+            cli_result = execute(args)
+            self.assertIsNone(cli_result['totals']['token_total'])
+            self.assertIn('codex_native_initial_baseline',
+                          [item['kind'] for item in cli_result['coverage']['conflicts']])
 
     def test_missing_timestamp_and_wrong_counter_type(self):
         rows=self.rows();rows[-1].pop('timestamp')

@@ -15,6 +15,8 @@ maef usage report --source ./usage.jsonl --links ./activities.json \
 
 ## Token 事件
 
+`--source-format codex-native` 只支持文档列出的本地 Codex rollout 版本并要求显式选定单一 Session。原生日志首个累计快照仅作差分基线，不能证明它等于 Session 起点；因此该适配对完整 Session Token 总量、费用及派生用量报告标记 UNKNOWN。后续可计算差分仅用于诊断，不作为完整 Session 总量。父子 Session 覆盖范围同样未知。不要用此适配推断完整研发成本。
+
 每行一个 JSON 对象。响应增量例子（数值为合成样例，不是宿主遥测或价格）：
 
 ```json
