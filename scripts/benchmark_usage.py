@@ -8,17 +8,17 @@ Examples:
 from __future__ import annotations
 
 import argparse
-import hashlib
 import contextlib
+import hashlib
 import io
 import json
-from pathlib import Path
 import resource
 import statistics
 import subprocess
 import sys
 import tempfile
 import time
+from pathlib import Path
 
 
 def _event(index: int, *, unrelated_body: str = "") -> dict:
@@ -48,6 +48,11 @@ def _io_counters() -> dict[str, int | None]:
         return {"rchar": None, "read_bytes": None}
 
 
+def _max_rss_kib(raw_value: int, platform: str = sys.platform) -> int:
+    """Normalize getrusage.ru_maxrss (bytes on macOS, KiB elsewhere)."""
+    return raw_value // 1024 if platform == "darwin" else raw_value
+
+
 def _worker(source: Path) -> int:
     from maef.usage import report
 
@@ -59,7 +64,7 @@ def _worker(source: Path) -> int:
     usage = resource.getrusage(resource.RUSAGE_SELF)
     io_delta = {key: (after_io[key] - before_io[key]) if before_io[key] is not None and after_io[key] is not None else None
                 for key in before_io}
-    print(json.dumps({"cpu_seconds": cpu, "max_rss_kib": usage.ru_maxrss,
+    print(json.dumps({"cpu_seconds": cpu, "max_rss_kib": _max_rss_kib(usage.ru_maxrss),
                       "rchar": io_delta["rchar"], "read_bytes": io_delta["read_bytes"],
                       "total_tokens": result["totals"]["total_tokens"]["value"]}, sort_keys=True))
     return 0
@@ -84,7 +89,7 @@ def _empty_worker() -> int:
         sys.argv = original_argv
     cpu = time.process_time() - started_cpu
     io_after = _io_counters()
-    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    rss = _max_rss_kib(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
     print(json.dumps({"cpu_seconds": cpu, "max_rss_kib": rss,
         "rchar": io_after["rchar"] - io_before["rchar"] if io_before["rchar"] is not None else None,
         "read_bytes": io_after["read_bytes"] - io_before["read_bytes"] if io_before["read_bytes"] is not None else None}, sort_keys=True))
@@ -132,7 +137,7 @@ def _same_file_worker(source: Path) -> int:
     after_io = _io_counters()
     final_stat = source.stat()
     usage = resource.getrusage(resource.RUSAGE_SELF)
-    print(json.dumps({"cpu_seconds": cpu, "wall_seconds": wall, "max_rss_kib": usage.ru_maxrss,
+    print(json.dumps({"cpu_seconds": cpu, "wall_seconds": wall, "max_rss_kib": _max_rss_kib(usage.ru_maxrss),
         "read_bytes": after_io["read_bytes"] - before_io["read_bytes"] if before_io["read_bytes"] is not None else None,
         "rchar": after_io["rchar"] - before_io["rchar"] if before_io["rchar"] is not None else None,
         "source_bytes": initial_stat.st_size, "logical_read_bytes_two_passes": sum(pass_bytes),
@@ -152,7 +157,7 @@ def _linked_worker(source: Path, links: Path) -> int:
     cpu = time.process_time() - cpu_start
     after_io = _io_counters()
     usage = resource.getrusage(resource.RUSAGE_SELF)
-    print(json.dumps({"cpu_seconds": cpu, "max_rss_kib": usage.ru_maxrss,
+    print(json.dumps({"cpu_seconds": cpu, "max_rss_kib": _max_rss_kib(usage.ru_maxrss),
         "read_bytes": after_io["read_bytes"] - before_io["read_bytes"] if before_io["read_bytes"] is not None else None,
         "rchar": after_io["rchar"] - before_io["rchar"] if before_io["rchar"] is not None else None,
         "records": result["coverage"]["records_read"], "linked_task_records": sum(

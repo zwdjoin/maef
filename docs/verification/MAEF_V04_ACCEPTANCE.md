@@ -1,5 +1,25 @@
 # MAEF V0.4 · 验收与回退
 
+## Main 集成后最终状态增量（2026-12-18）
+
+以 main merge commit `ab6d37d0c65e9a2d59e33f67d52361f43f073de5` 为代码基线。PR #120 已按 Merge Commit 合入，六个 base/contracts CI job（Python 3.11/3.12/3.13）及 Docs CI 成功；本轮 G7 RSS 单位修复和版本 `0.3.30` 属于后续验证 PR，尚未合入。以下是目标层状态，不将单项测试通过扩大为全部场景通过。
+
+|目标|状态|已证范围|剩余缺口 / 影响|
+|---|---|---|---|
+|G1 环境与隔离|PARTIAL|wheel 可独立安装；仓库 `.agents/skills` symlink 已合入；PR #120 后 wheel/CLI 复验通过|Windows/Linux symlink 实机、多账户/多项目隔离及完整升级/回滚矩阵未完成；不影响 Python wheel/CLI 基本使用，平台行为需部署前确认|
+|G2 研发行为与质量控制|PARTIAL|授权、scope、状态和生命周期契约有自动化测试；V0.4 隔离真实研发样例有阶段证据|完整盲测覆盖、撤权和需求偏离全场景真实宿主行为未全部执行；不据历史单次样例声称普遍通过|
+|G3 上下文效率|PARTIAL|固定入口/任务需求上下文边界和 references 路由有源码及测试；Skill canonical 摘要和引用可校验|Desktop 来源选择、正文加载、规则执行 UNKNOWN；真实 Token 节省无可比基线。当前可按显式项目 Skill 和 MAEF CLI 使用，宿主加载状态需保持未知|
+|G4 跨会话恢复|PARTIAL|progress 检查点、恢复/冲突/证据适用性有回归；本地原生新上下文样例成功恢复并交付|跨模型、突然退出、并发 lease/fencing 的完整真实宿主矩阵未完成；普通 Git/交接恢复可用，未证场景不能自动视为通过|
+|G5 测试与交付质量|PASS（PR #120 集成门禁）|PR #120 精确 head 独立评审 PASS，六项 Python CI、Docs CI 均成功；合并提交双亲及原 head 祖先关系已验证|此状态只覆盖 PR #120 交付与集成门禁，不代表 G1–G7 整体产品验收；本轮 follow-up 仍需自己的评审和 CI|
+|G6 多模型与 Agent 协作|PARTIAL|原生 Agent/Goal 使用及主从职责有局部宿主观察；恢复与职责边界有规则/测试|Astra/Sol/Luna 全方向交接和实际模型身份未完整验证；不影响单模型/单 Agent 普通研发|
+|G7 Token 与资源统计|PARTIAL|离线确定性报告、Codex cumulative 输入适配、去重/冲突/匿名/父子未知语义、CLI/JSON、综合成测试和性能脚本已实现；历史 V13 合成数据与多版本 CI 可复用|真实原生 Session 全覆盖、实际模型/费用/完整父子 Agent 覆盖 UNKNOWN；macOS 物理 I/O UNKNOWN；本轮发现并修正 RSS 单位之前的跨平台基准报告偏差，修复待 PR CI/合入|
+
+**合入判断：** 本表的 UNKNOWN 均有明确来源和影响边界。没有证据显示 Desktop 加载不可观测是 MAEF 代码缺陷；它属于当前宿主证据能力限制。可允许 Desktop 原生加载实测延期，不阻止已由仓库标准、Python CI、wheel 与 CLI 验证的 MAEF 集成使用；真实宿主值、跨模型效率或 G7 完整覆盖不得宣传为已验收。G7 的真实费用、端到端会话覆盖和未提供的 OS I/O 计数器不能用合成结果替代。
+
+**G7 基准单位更正与复验（2026-12-18）：** 合并后在 main 精确源码发现 macOS `ru_maxrss` 以 bytes 返回而脚本标成 KiB。实现已改为按平台归一化并增加两条回归测试；G7 定向套件 78 passed。Ruff 对改动文件检查通过（排除既有非 executable 脚本的 EXE001）。原始 repeat=3 基准保存在 [benchmark-macos.json](evidence/v04-g7-final/benchmark-macos.json)，摘要 SHA-256 `fe0d227635bdfb99818b8a25dbd2baf7a767174184c8a20744b81718d5545274`。墙钟/CPU/RSS 是当前本机合成样本观测；macOS 物理 I/O 为 UNKNOWN，不能据此宣称 G7 全面通过或效率节省。
+
+**复验方案：** G7 定向 `tests/test_benchmark_usage.py`, `tests/test_usage.py`, `tests/test_usage_codex.py`；综合门禁按精确 follow-up PR head 的 base/contracts Python 3.11/3.12/3.13、Docs CI。Windows/Linux 平台原生验证延期，后续在真实对应系统验证 symlink checkout、references 解析、wheel/plugin 输入集合与 CLI。
+
 ## Codex 仓库级 Skill 发现修复增量（2026-12-18）
 
 修复分支 `fix/v04-codex-skill-discovery` 基于 `b59855da5324be775d7d773252b46785bb8377c2`；PR #120 仍为 Draft。Codex 官方文档确认 `.agents/skills/` 为仓库 Skill 目录且支持符号链接目录。当前桌面会话没有提供原生发现清单/来源/加载状态的可核证据，因此不能据目录存在推断 Desktop 通过。

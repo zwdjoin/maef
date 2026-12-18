@@ -1,5 +1,22 @@
 # MAEF V0.4 实施记录
 
+## Main 合入后最终验收恢复检查点（2026-12-18）
+
+- **当前代码基线：** 远端 `main`=`ab6d37d0c65e9a2d59e33f67d52361f43f073de5`，PR #120 MERGED；PR merge commit 双亲为原 main `993d2adfc8bbc650abe25eb4f0358242bd8ffc6c` 和候选 `5a8e1cb14a031691e6b4d3a42824a44323d81247`。候选是 main 祖先。PR #118 仍 OPEN/DRAFT，head `3dd382e13afd71a5cbf67687e9c4631be8d96975`。本轮开始时 main 上工作区干净；没有其他 worktree。
+- **已有有效证据复用：** PR #120 精确 head 的独立评审 PASS；Python base/contracts 3.11/3.12/3.13 与 Docs CI 成功；合并后 main 两套 CI 也成功。main 精确归档重新构建 wheel，`verify_skill_sync.py --wheel` PASS，隔离 venv 安装后 `maef --version` 与 `python -m maef --version`=`0.3.29`，CLI help 冒烟通过；wheel SHA-256 `d6546f54170b3485c9efbdc240a1643fb400860bbba8e60fefb7a3429a9b5942`。
+- **本轮新增可复现缺陷与修复：** `scripts/benchmark_usage.py` 把 macOS `ru_maxrss`（bytes）误报为 KiB。新增平台单位归一化和两条回归；修复后 G7 三套定向测试 78 passed。合成基准 repeat=3，100/1,000/10,000 行墙钟中位数 0.0328/0.0575/0.2127 秒，CPU 中位数 0.00210/0.0180/0.1801 秒，RSS 22,832–42,800 KiB，输入顺序比较一致。macOS 缺 `/proc/self/io`，物理读计数保持 null/UNKNOWN。首次默认 TMPDIR 基准被 macOS `/var`/`/private/var` 别名问题中断；设置 `TMPDIR=/private/tmp` 后完成。首次无 `PYTHONPATH=src:tests` 的 unittest 导入失败，补齐路径后定向测试通过；未隐藏失败。
+- **版本与同步：** 本轮 PR 变更将按 MAEF 规则把 PATCH 由 `0.3.29` 升至 `0.3.30`，更新 `src/maef/__init__.py` 和 Skill `sync.json`；同步校验 PASS。此次为 MAEF 工具改进，不涉及真实会话或消费项目数据。
+- **剩余验收：** G1/G2/G3/G4/G6 是 PARTIAL；G5 在 PR #120 集成门禁范围 PASS；G7 是 PARTIAL。详细边界及延期决策见[最终验收增量](../verification/MAEF_V04_ACCEPTANCE.md#main-集成后最终状态增量2026-12-18)。Desktop 来源/加载/执行和真实 Session/费用/完整归因 UNKNOWN；Windows/Linux 未实测。未修改 UIM、IMU Analyzer、全局 Codex 配置或正式消费账本。
+- **恢复下一步：** 对 RSS 修复及本报告精确最终 head 做独立复评；运行该 PR 的七项必需 CI；确认 PR #118 backlog 状态与 #120 已合并的真实关系，并更新其描述/状态记录。不要发布 0.4.0、打 tag 或升级消费项目。
+
+### G7 跨平台基准单位修复（2026-12-18）
+
+本轮在 main `ab6d37d0c65e9a2d59e33f67d52361f43f073de5` 上发现 `scripts/benchmark_usage.py` 直接把 `resource.getrusage().ru_maxrss` 标记为 KiB。macOS 返回 bytes，Linux 返回 KiB，造成 macOS RSS 读数错误。本修复按 `sys.platform == "darwin"` 将 bytes 除以 1024，其他已支持平台维持原值，并新增 `tests/test_benchmark_usage.py` 两个平台单位用例。对 `tests/test_benchmark_usage.py`、`tests/test_usage.py`、`tests/test_usage_codex.py` 合计 78 项通过；Ruff 对本次文件通过（忽略已有 shebang 与非 executable mode 的 EXE001 提示，导入顺序检查已修正）；Skill sync PASS。repeat=3 的原始合成基准见 [benchmark-macos.json](../verification/evidence/v04-g7-final/benchmark-macos.json)，SHA-256 `fe0d227635bdfb99818b8a25dbd2baf7a767174184c8a20744b81718d5545274`。该报告的 macOS `/proc/self/io` 字段为 null/UNKNOWN；基准仅证明合成离线处理性能，不证明真实 Session 覆盖、模型身份、费用或 Token 节省。
+
+### 最终门禁建议（2026-12-18）
+
+PR #120 已按独立明确的主线集成授权合入 main，故上一节 V13 中“需用户决定是否把 Desktop 原生 Skill 调用作为合并门禁”的历史建议由当前授权及实际合并状态取代；验收断言本身仍为 UNKNOWN。当前没有 MAEF 代码缺陷证据表明 Desktop 无法加载此路径。允许 Desktop 来源/正文/规则执行观察延后，在 Codex 官方支持的仓库级 `.agents/skills/` 路径下先行集成使用；补验应记录宿主版本、项目根、可用 Skill 名称、显式选择来源和只读行为轨迹。不得用嵌套 CLI 或手读文件宣称 Desktop 原生加载通过。
+
 ## Codex 仓库级 Skill 发现入口（2026-12-18）
 
 候选基线 `b59855da5324be775d7d773252b46785bb8377c2` 上创建隔离修复分支 `fix/v04-codex-skill-discovery`；PR #120 经 GitHub 实时核对仍为 Open Draft。官方 Codex Skill 文档（2026-12-18 查询）明确仓库扫描 `.agents/skills` 并支持 symlink skill folder，因此增加 `.agents/skills/maef-native-development` 指向唯一 canonical 源 `skills/maef-native-development`。Git 将链接存作 symlink blob，且同步校验、wheel data-files、插件打包的输入均限定 canonical `skills/`，不把链接作为第二份分发源码。当前 macOS 文件系统可实测；Windows checkout 创建/跟随符号链接会受 Git/系统权限或开发者模式影响，Windows 本机行为未测，故跨平台部署兼容不判 PASS。项目当前 Desktop 会话未提供可检查的原生 Skill 清单/加载来源界面，自动发现、来源选择、正文加载和规则执行均 UNKNOWN；手动读取仓库规则不作为原生加载证据。
