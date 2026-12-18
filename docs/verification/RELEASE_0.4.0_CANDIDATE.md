@@ -19,12 +19,13 @@
 
 To be completed against one exact release PR head:
 
-- Release branch commit SHA at artifact build: `c6240354557128a8369be1572d5d37e8bbfb0672` (documentation/CI review may produce a later PR head).
+- Initial candidate artifact build at `c6240354557128a8369be1572d5d37e8bbfb0672` is historical and superseded by the PR-head code artifact build below.
 - Exact base/head version-transition check: PASS for `57f1f8ec06a44bd956fa441a9dcbeb434876ed69` → `c6240354557128a8369be1572d5d37e8bbfb0672`; dedicated tests for the exact 0.3.30→0.4.0 exception and rejection of a different base pass.
 - Python 3.11 full local test suite: `457 passed, 77 subtests passed`; Python 3.11/3.12/3.13 base/contracts CI and Docs CI: pending PR.
 - Skill sync PASS; history verifier PASS; environment verifier PASS with `PYTHONPATH=src`; `git diff --check` PASS. Ruff import sorting on changed verifier/test files PASS; repository-wide Ruff has no configured baseline and reports existing lint findings, so no repository-wide clean claim is made.
-- Wheel built from committed candidate code: `maef_core-0.4.0-py3-none-any.whl`, SHA-256 `7e2bfd212449c34ca400b8699aa5bc30e1b4046316cdc783a505ef9937ada4fc`. Installed in a clean Python 3.11 venv with the declared `contracts` extra dependencies; `maef --version`, `python -m maef --version`, `maef --help`, and out-of-source distribution contract validation PASS (`PASS_WHEEL_OUTSIDE_SOURCE`).
-- Plugin and Skill ZIP built by `scripts/package_skill_plugin.py` from commit `c6240354557128a8369be1572d5d37e8bbfb0672`; package version `0.4.0`. Plugin ZIP SHA-256 `866087b65587713b7b167ca66075df8559313fad35b01c6c32d61b09583a2c7d`; Skill ZIP SHA-256 `4de8cb2d8f4bb3945dc9b2aaffe9789809dc45bb38dd3cb603b056d1b5a52e02`. Sync verification passed for both archives.
+- PR-head code artifact source commit: `530f4665480ef7f6e9539fe1a04db8ba9b083b9d`. The wheel and plugin outputs below were rebuilt from this exact commit; the later evidence-only documentation commit does not change packaged source files.
+- Wheel `maef_core-0.4.0-py3-none-any.whl`, SHA-256 `21a9b5326f4b91c9f4eb420dc8fb4336242633c0bd62380401b4d2b6f938af73`. Installed in a clean Python 3.11 venv with declared `contracts` dependencies; `maef --version`, `python -m maef --version`, `maef --help`, and out-of-source distribution contract validation PASS (`PASS_WHEEL_OUTSIDE_SOURCE`).
+- Plugin ZIP SHA-256 `f5a4870252740e95024afbd7fd5f97fcaf229a1df851a7023452759e95ef5cb7`; Skill ZIP SHA-256 `032274764e86b1ecb00cd22425a696fa750574f5e508d12aa2c5d10562e2c585`. Sync verification passed for both archives.
 - Disposable synthetic schema-v2 project: both 0.3.30 and 0.4.0 `progress check` return VALID; recover returns `NEEDS_REVALIDATION`/exit 1 for the empty ledger without checkpoint on both versions; ledger SHA-256 remains `152c8ff16ad46c1fafda66a080f8809ca81ec670deb2ad65c0a150ae25a167a5`. Deliberately invalid candidate check exits 2; retained 0.3.30 environment remains runnable and its read-only check passes. Summary: `evidence/release-040/upgrade-validation.json`.
 - Independent Reviewer and release PR URL: pending final pushed head.
 
