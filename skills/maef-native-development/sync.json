@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "framework_version": "0.3.29",
+  "framework_version": "0.3.30",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
     "docs/contracts/CONTRACTS.md": "b13efa699f72bb7477a2693b066a436b34c6cb394035a8e21c3df2635e97cc56",
@@ -12,9 +12,9 @@
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "b64a966e4946a8e5c4cbe5a5e2b96ef8c57f07dac98c48b5d8578dc016c38fed",
     "docs/contracts/USAGE_ACCOUNTING.md": "b56f1426c2a833e4d117f207b7ba25685f735408ff40c7feeee797ed6a1c3ca6",
-    "pyproject.toml": "d85ea1a2b37ba43de4ba2d2e87111c8b637076a5f31a470482370f49019a5506",
+    "pyproject.toml": "f11c2e4acf58936977fb343e1dc47e6219f73c8b8daf1afd97ac94eccc711862",
     "scripts/verify_skill_sync.py": "63aac3abbc6016cc11933dacf14f3c1f61bafcd5a1453ee8628822a511938614",
-    "src/maef/__init__.py": "3bc530980be475a8be8b97ade176e8a81301f1b56cab78cf9489f030a3d10f4e",
+    "src/maef/__init__.py": "8542e7105f18506b3cf69db95b15669d582b5717a022894b290c8c0121779e9e",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
     "src/maef/cli.py": "6a0c30e4731eab7fe673ee5e1d025b8e1874b5664b19e48af47f6836e189f192",
@@ -80,5 +80,5 @@
     "skills/maef-native-development/references/startup.md": "2ec57073e042f668fb2a4d18d58ecc515e0824a3a22db56f51dd2fcf46207a79",
     "skills/maef-native-development/references/task-routing.md": "95c34bb3fedd6ddd2f87a7a3488903893f6d05c5b099fb677923f4f7ad02d1a7"
   },
-  "review_note": "Reviewed explicit native rollout projection: bounded safe reader and white-list counters only; usage core unchanged; 76 focused tests pass; no response model inference."
+  "review_note": "MAEF V0.4 real project trial closeout record; patch version increment for documentation-bearing PR"
 }

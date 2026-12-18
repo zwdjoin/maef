@@ -2,6 +2,17 @@
 
 实施入口：[总体设计](../architecture/MAEF_V04_DESIGN.md)，[验收方案](../verification/MAEF_V04_ACCEPTANCE.md)，[G1 现状审计](MAEF_V04_G1.md)。本文件记录 `develop/v0.4-optimization` 的实际实施、测试、评审和后续恢复入口。只记录已发生事实；候选功能、CI、评审和正式验收分别判断。
 
+## MAEF V0.4 真实项目试用收尾与后续恢复（2026-12-20）
+
+用户认可 IMU Analyzer PR [#55](https://github.com/zwdjoin/imu-analyzer/pull/55) 的软件交付和本轮真实项目试用阶段成果；认可不构成真实数据性能验收、完整 M5 验收或 MAEF V0.4 整体验收。以下复用已保存的产品 PR、独立评审、CI 和项目证据，不重复运行验证。
+
+- **产品交付与集成：** PR #55「Implement REQ-IMU-030 offline datasets and evaluation」已合入 IMU Analyzer `main`。产品 head 为 `3db62e1409566196e518e40918d289f189e019d0`，基线 `70a3ed1c682b6a8e01e02f65efbf3d8781915a34`，merge commit `bd1d49253a6850f4beca5acb66407ed3410abbfc`。交付 REQ-IMU-030 的 M5-A 离线标注数据集/不可变版本及 M5-B 确定性事件级评估；包括只读来源引用、哈希与 fingerprint 校验、追加式标注、审核状态/窗口、分层来源、可复算事件报告和 CLI。人工标注 GUI、行为分类与模型训练不在交付内。
+- **可复用验证证据：** PR 记录 `tests/test_dataset.py` 15 项通过及 seeded simulator 的 `simulate → init → add-sample → annotate → verify → evaluate` 流程。独立技术评审由单独只读 Reviewer 对最终产品 head 相对上述 base 完成，结论 PASS、无阻断；细节见 [PR #55 review comment](https://github.com/zwdjoin/imu-analyzer/pull/55#issuecomment-7831883511)。最终 head 的 GitHub Actions CI run `50236890800` 为 SUCCESS。MAEF 隔离候选及项目兼容证据沿用产品侧 [V0.4 试用记录](https://github.com/zwdjoin/imu-analyzer/blob/main/quality/evidence/m5-maef-v04-trial/README.md)；这仅是部分项目试用证据，不提升为 G1–G7 整体通过。
+- **研发观测：** 本轮约 43 分钟观测墙钟时间；共 2 个参与 Agent；用户授权后用户干预 0 次；记录 2 项评审问题并在本轮研发中处理。墙钟时间不是活跃工时。Token 数、活跃工时、宿主原生 Skill 加载、真实模型身份均为 `UNKNOWN`，不估算、不推断。
+- **待观察事项：** (1) 产品主线已经集成，但正式需求记录仍保留“未集成”描述，后续在下一项实质产品 PR 中一并校正；(2) 旧项目存在不可用的历史测试提交对象；(3) 候选框架能够实际运行，但宿主原生 Skill 加载未证实；(4) 云端资源统计不可用；(5) 尚缺真实产品任务的独立跨会话恢复证据。上述记录为观察项，不直接判定 MAEF 框架缺陷；复用现有项目记录、Issue 和报告，不另建重复事项。
+- **下一阶段恢复：** 在新的 Codex 会话中从 IMU Analyzer 当前 `main` 恢复。下一候选产品任务是完善 REQ-IMU-030 的完整可运行评估 Demo，提供有明确预期结果的合成标注数据和端到端 CLI 示例；在该下一项有实质产品内容的 PR 中同时校正 REQ-IMU-030 的实现/集成记录。人工标注 GUI、真实数据性能验收、行为分类器及模型训练暂不实施。新会话复用 PR #55、现有测试/评审/CI 与上述试用证据，不重做已完成验证。
+- **当前状态边界：** REQ-IMU-030 的产品软件已集成；真实数据性能验收与正式需求级验收状态不因本次认可自动变化。候选恢复曾报告 `NEEDS_REVALIDATION`，历史不可用测试提交对象保留为警告；正式消费项目 MAEF 配置与账本未修改。PR #118/#120 均不合并，不发布候选、不升级消费项目、不修改 UIM。本次结果不代表完整 G1–G7 验收通过或 MAEF V0.4 整体验收通过。
+
 ## G1–G6 本地真实研发增量验证（2026-12-17，b82b12a）
 
 本轮用户接受 G7 本地阶段成果，授权隔离真实研发、恢复验证和候选分支推送，明确仍不合并 main/发布/升级消费项目。复用既有设计与测试；未扩大统计工具，无 MAEF 产品代码修复。可运行交付、批准任务、红绿日志、交接、脱敏用量与摘要见 [本轮证据](../verification/evidence/v04-local-native-rd/README.md)。隔离样例从 `examples/native_inventory` 复制，新增只读 `reorder --target N`：严格低于目标、按 SKU 输出 needed、整数范围保护、Unicode 和原数据字节不变。只有样例功能补丁进入证据目录，不进入 MAEF 默认模板或 wheel。
