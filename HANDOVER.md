@@ -250,4 +250,4 @@ PR #40 修正文案已在本地完成隔离验证：`python -m unittest discover
 - 本轮发现并修正 G7 benchmark macOS RSS 单位 bug：macOS `ru_maxrss` bytes 转 KiB，新增两条单元回归；G7 usage/usage_codex/benchmark 定向共 78 passed。Ruff 对两改动脚本通过，排除现有 shebang/non-executable 的 EXE001。
 - Repeat=3 原始基准：`docs/verification/evidence/v04-g7-final/benchmark-macos.json`，摘要 `fe0d227635bdfb99818b8a25dbd2baf7a767174184c8a20744b81718d5545274`。墙钟与 CPU 观测已在实施记录；`/proc/self/io` 缺失，物理 I/O UNKNOWN。
 - 当前恢复分支：`docs/v04-final-acceptance`，起点 main SHA `ab6d37d...`。预计改动需 PATCH `0.3.29 → 0.3.30`、G7 benchmark、回归测试和最终验收/检查点记录。
-- 仍需：精确 head 独立评审；base/contracts Python 3.11/3.12/3.13 与 Docs CI；PR 描述同步真实 #120 合并状态。G1/G2/G3/G4/G6 PARTIAL，G5 限 PR #120 集成门禁 PASS，G7 PARTIAL；Desktop 来源/正文/规则执行与 Windows/Linux symlink 继续 UNKNOWN。禁止 0.4.0 发布/tag、UIM/IMU 修改。
+- 已完成：精确 head 独立评审 PASS；PR #121 首轮 CI 在 base（Python 3.11/3.12）与 contracts（3.11）因根 HANDOVER 新增了消费项目专名而失败，其余 job 被并发取消。已移除该名称并本地复验 `tests/test_maef.py` 42 passed；修正后的 head 仍需重新跑 CI。G1/G2/G3/G4/G6 PARTIAL，G5 限 PR #120 集成门禁 PASS，G7 PARTIAL；Desktop 来源/正文/规则执行与 Windows/Linux symlink 继续 UNKNOWN。禁止发布 0.4.0、打 tag 或修改消费项目。
