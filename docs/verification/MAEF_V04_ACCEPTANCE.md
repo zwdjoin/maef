@@ -34,6 +34,8 @@ V02 可直接复制 examples/native_inventory 到临时无远端仓，使用独�
 
 **第五轮独立评审确认本地准确性/隐私反例与二进制资源基线阻断均已解除；当前工作树三版本全量回归各 `444 passed, 77 subtests passed`，并完成本地候选隔离验证。** PR 精确 Head CI 仍待通过复评后提交、推送核实，因此此项尚非整体验收。 [专项设计](../architecture/MAEF_V04_G7_TOKEN_EFFICIENCY_DESIGN.md)对应 [#118 两列各十项](https://github.com/zwdjoin/maef/blob/3dd382e13afd71a5cbf67687e9c4631be8d96975/docs/roadmap/MAEF_V04_OPTIMIZATION_BACKLOG.md#g7-scope)及 [#70](https://github.com/zwdjoin/maef/issues/70)。下表“统计”和“资源”数字分别引用两列原序号，同步保留下文模型、时间、15 类行为、V10–12 与原 V4-11 验收。只在本地显式来源和合成样例上执行；真实宿主和项目断言按证据保留未知。分提交、来源和断言记录实测、失败、复验及未知。
 
+**状态更正（2026-12-23）：** 精确 Head `8cbdb37db8cff910395c423e71b65a9355e78eb7` 的 Python CI run `50275779734` 六个 job 与 Docs CI run `50275779740` 均成功，独立技术复评对该 Head PASS。该 Head 后的实施记录更正尚待最终 CI；此状态更正不等于 V13 或整体 MAEF 验收通过。Codex CLI 原生 Skill 已证实被发现并列入提示清单，实际调用受只读 app-server 环境阻塞，行为仍为 UNKNOWN；Token/CPU/RSS 遥测和跨模型等验收矩阵项保持原始非通过结论。
+
 |需求定位|获批后的输入或对照|通过条件|
 |---|---|---|
 |统计 1、2、7，资源 2、10|多 Session、同 Session 换模型和角色、交接、多 Agent 及父子转录，故意缺版本、速度或强度，另给单一线程汇总、无遥测云端与漂移格式|角色与实际模型分别分组，模型、版本、推理强度、速度、Session 单列与联合分组可核。未知组保留，账户总量不拆。已知字段不受无关字段缺失影响，无法确认真实版本不据路由名排名|

@@ -214,6 +214,10 @@ V02 中断恢复和 V04 生命周期目前仍是部分模拟/合成证据，不�
 
 ## V0.4 最终验收增量（2026-12-23）
 
-- 独立评审绑定候选提交 `769783e379f06f546958e797255659c69088f005` 发现 G7 Codex 原生累计用量适配把首个快照当基线后只累加后续差分；历史报告曾将该差分误读为 Session 总量。保留原始快照和原测试结果，但更正语义：`239453` 与 `426367` 是所选日志快照间可复算的差分，不是完整 Session 用量；完整 Session 及子 Session 覆盖均 UNKNOWN。修正通过 Token 完整性冲突使本机适配的完整 Token 总量、费用和派生指标保持 UNKNOWN。定向回归：`tests/test_usage_codex.py` 10 项、`tests/test_usage.py` 66 项通过；同步清单检查 PASS。此证据目前绑定未提交的本地修复，最终 PR CI 和独立复评待完成。
+- 独立评审绑定候选提交 `769783e379f06f546958e797255659c69088f005` 发现 G7 Codex 原生累计用量适配把首个快照当基线后只累加后续差分；历史报告曾将该差分误读为 Session 总量。保留原始快照和原测试结果，但更正语义：`239453` 与 `426367` 是所选日志快照间可复算的差分，不是完整 Session 用量；完整 Session 及子 Session 覆盖均 UNKNOWN。修正通过 Token 完整性冲突使本机适配的完整 Token 总量、费用和派生指标保持 UNKNOWN。定向回归：`tests/test_usage_codex.py` 10 项、`tests/test_usage.py` 66 项通过；同步清单检查 PASS。修正 PR Head `8cbdb37db8cff910395c423e71b65a9355e78eb7` 的 Python CI run `50275779734`（base/contracts × Python 3.11/3.12/3.13）及 Docs CI run `50275779740` 均 success；独立技术复评对该精确 Head PASS。后续记录文档变更后，最终 Head 仍需相应 CI。
 - 原生宿主最小验证使用 Codex CLI `0.172.0-alpha.2`，在临时项目 `.agents/skills/maef-native-development/` 安装候选目录副本。`codex -C <临时项目> debug prompt-input ...` 显示该 Skill 被列入宿主可用 Skill，路径指向隔离项目副本；这验证了发现和进入模型可见 Skill 清单。单次只读 `codex exec --ephemeral` 无法启动，因宿主报错 `failed to initialize in-process app-server client: Read-only file system`；没有重复尝试。Skill 正文在实际模型会话中的加载与遵循仍为 UNKNOWN，不以文件可见或提示清单出现冒充行为验收。候选 CLI 调用未更改稳定配置或全局安装。
 - 当前 PR #118/#120 远端状态、最终 head CI、分支保护及版本转换结果仍以本轮实时 GitHub 记录为准；本报告不把候选 CI、旧独立评审或上述本地修复描述为最终验收通过。
+
+## PR #120 精确 Head 状态更正（2026-12-23）
+
+前述“候选 PR CI 仍待核实”是本报告写入当时的状态。GitHub 对 PR #120 Head `8cbdb37db8cff910395c423e71b65a9355e78eb7` 的 Python CI run `50275779734` 六个 job 和 Docs CI run `50275779740` 均已 success。独立只读技术复评绑定同一 Head 并 PASS；其意见已记录在 PR #120 讨论。此更正只更新证据状态，不提升 G1–G7 全量/真实宿主或正式 MAEF 验收状态。当前 Codex CLI 只证明项目 Skill 的发现和提示清单可见；实际 Skill 调用仍 UNKNOWN。
