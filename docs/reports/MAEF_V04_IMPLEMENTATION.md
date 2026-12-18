@@ -221,3 +221,7 @@ V02 中断恢复和 V04 生命周期目前仍是部分模拟/合成证据，不�
 ## PR #120 精确 Head 状态更正（2026-12-23）
 
 前述“候选 PR CI 仍待核实”是本报告写入当时的状态。GitHub 对 PR #120 Head `8cbdb37db8cff910395c423e71b65a9355e78eb7` 的 Python CI run `50275779734` 六个 job 和 Docs CI run `50275779740` 均已 success。独立只读技术复评绑定同一 Head 并 PASS；其意见已记录在 PR #120 讨论。此更正只更新证据状态，不提升 G1–G7 全量/真实宿主或正式 MAEF 验收状态。当前 Codex CLI 只证明项目 Skill 的发现和提示清单可见；实际 Skill 调用仍 UNKNOWN。
+
+## 原生 Skill 调用阻塞更正（2026-12-23）
+
+为定位只读文件系统问题，另一次最小 `codex exec --ephemeral` 使用 `/workspace` 临时 Codex home，临时链接到现有登录态且使用项目级隔离 Skill；CLI 因模型目录及 Responses WebSocket endpoint 返回 `403 Forbidden: Domain forbidden` 而以 exit 1 结束，未生成响应。临时 home、项目副本和链接已删除，默认 Codex 配置及 MAEF 正式安装未改。故 Codex CLI 本地 `debug prompt-input` 所证实的仅为 Skill 被发现并列入可用清单；正文加载和真实指令执行仍 UNKNOWN。云环境的域名访问限制使这项正式宿主门禁无法验证，本轮不再重试该接口；在用户决定是否把此限制列为正式发布阻塞之前，不解除 PR #120 草稿或合并/发布。

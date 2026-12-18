@@ -36,6 +36,8 @@ V02 可直接复制 examples/native_inventory 到临时无远端仓，使用独�
 
 **状态更正（2026-12-23）：** 精确 Head `8cbdb37db8cff910395c423e71b65a9355e78eb7` 的 Python CI run `50275779734` 六个 job 与 Docs CI run `50275779740` 均成功，独立技术复评对该 Head PASS。该 Head 后的实施记录更正尚待最终 CI；此状态更正不等于 V13 或整体 MAEF 验收通过。Codex CLI 原生 Skill 已证实被发现并列入提示清单，实际调用受只读 app-server 环境阻塞，行为仍为 UNKNOWN；Token/CPU/RSS 遥测和跨模型等验收矩阵项保持原始非通过结论。
 
+**发布阻塞（2026-12-23）：** 用 `/workspace` 临时 Codex home 复试原生调用后，Codex CLI 因模型目录/Responses endpoint 的 `403 Forbidden: Domain forbidden` 退出。未验证 Skill 正文的实际加载和执行；这是本云环境限制，不能推断为 MAEF 代码失败，也不能将此项记为 PASS。按最终合入门禁，PR #120 保持 Draft，等待用户决定提供可访问的受支持宿主验证环境或接受将此能力作为正式发布前置条件。
+
 |需求定位|获批后的输入或对照|通过条件|
 |---|---|---|
 |统计 1、2、7，资源 2、10|多 Session、同 Session 换模型和角色、交接、多 Agent 及父子转录，故意缺版本、速度或强度，另给单一线程汇总、无遥测云端与漂移格式|角色与实际模型分别分组，模型、版本、推理强度、速度、Session 单列与联合分组可核。未知组保留，账户总量不拆。已知字段不受无关字段缺失影响，无法确认真实版本不据路由名排名|
