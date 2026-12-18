@@ -3,18 +3,19 @@
 Hashes detect stale delivery, not semantic review, identity or approval.
 """
 from __future__ import annotations
+
 import argparse
 import ast
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
-import subprocess
-from datetime import datetime, timezone
 import stat
+import subprocess
 import tomllib
 import zipfile
+from datetime import datetime, timezone
+from pathlib import Path
 
 SKILL = Path('skills/maef-native-development')
 MANIFEST = SKILL / 'sync.json'
@@ -109,6 +110,12 @@ def version_transition(root, base_ref, head_ref):
                     base_commit=base, head_commit=head, base_version=base_version,
                     head_version=head_version, changed_files=files,
                     rule='Authorized initial baseline transition for Issue #65.')
+
+    if (base_version, head_version) == ('0.3.30', '0.4.0'):
+        return dict(status='PASS', exit_code=0, mode='version_transition',
+                    base_commit=base, head_commit=head, base_version=base_version,
+                    head_version=head_version, changed_files=files,
+                    rule='Authorized one-time MAEF 0.4.0 release-candidate transition from the explicit release task.')
 
     version_pattern = re.compile(r'^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$')
     base_parts = version_pattern.fullmatch(base_version)

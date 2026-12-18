@@ -1,0 +1,31 @@
+# MAEF 0.4.0 发布候选检查点
+
+## 基线
+
+- Candidate base `main`: `57f1f8ec06a44bd956fa441a9dcbeb434876ed69`
+- Existing project version: `0.3.30`
+- PR #120 and #121: MERGED; no `v0.4.0` tag or GitHub Release exists at candidate preparation start.
+- Release branch: `release/0.4.0`
+- Canonical Skill: `skills/maef-native-development`; `.agents/skills/maef-native-development` is Git symlink mode `120000` targeting `../../skills/maef-native-development`.
+
+## Candidate preparation
+
+- Version metadata: `pyproject.toml`, `src/maef/__init__.py`, Skill `sync.json`; plugin package version is derived by `scripts/package_skill_plugin.py` from the selected commit and sync digest.
+- Version policy: one exact exception allows the explicitly authorized `0.3.30 → 0.4.0` release-candidate transition. Other minor transitions remain rejected; patch-only PR rules are unchanged.
+- User-facing docs: `CHANGELOG.md`, `RELEASE_NOTES_0.4.0.md`, `UPGRADE_GUIDE.md`; README points to candidate notes and upgrade guide.
+- G1–G7 status is reproduced with the same PARTIAL/PASS/UNKNOWN boundaries in the release notes. No unknown host or real-session evidence is upgraded by release preparation.
+
+## Verification ledger
+
+To be completed against one exact release PR head:
+
+- Release branch commit SHA: pending final commit.
+- Exact base/head version-transition check: pending final commit; dedicated unit tests for the exact 0.3.30→0.4.0 exception and rejection of a different base pass.
+- Python 3.11 full local test suite: `457 passed, 77 subtests passed`; Python 3.11/3.12/3.13 base/contracts CI and Docs CI: pending PR.
+- Skill sync PASS; history verifier PASS; environment verifier PASS with `PYTHONPATH=src`; `git diff --check` PASS. Ruff import sorting on changed verifier/test files PASS; repository-wide Ruff has no configured baseline and reports existing lint findings, so no repository-wide clean claim is made.
+- Preliminary wheel built from the release-candidate working tree, content verification PASS, isolated install reports 0.4.0, `maef --help` succeeds. Rebuild and record final SHA on committed head remains required.
+- Plugin and Skill ZIP: pending.
+- Disposable synthetic schema-v2 project: both 0.3.30 and 0.4.0 `progress check` return VALID; recover returns `NEEDS_REVALIDATION`/exit 1 for the empty ledger without checkpoint on both versions; ledger SHA-256 remains `152c8ff16ad46c1fafda66a080f8809ca81ec670deb2ad65c0a150ae25a167a5`. Deliberately invalid candidate check exits 2; retained 0.3.30 environment remains runnable and its read-only check passes. Summary: `evidence/release-040/upgrade-validation.json`.
+- Independent Reviewer and release PR URL: pending final head.
+
+Public merge, Tag, GitHub Release, and package upload remain outside this candidate preparation task.

@@ -1,13 +1,13 @@
 """Semantic synchronization and delivery tests, using isolated minimal projects."""
 import importlib.util
 import json
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
 import warnings
 import zipfile
+from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / 'scripts/verify_skill_sync.py'
 spec = importlib.util.spec_from_file_location('skill_sync', SCRIPT)
@@ -205,6 +205,22 @@ class SkillSyncTests(unittest.TestCase):
         self._set_version('0.4.0')
         unauthorized = self._commit('unauthorized next minor upgrade')
         self.assertEqual(guard.version_transition(self.root, next_base, unauthorized)['status'], 'FAIL')
+
+    def test_exact_authorized_release_030_to_040_is_allowed_only_for_that_transition(self):
+        self.commit_fixture()
+        self._set_version('0.3.30')
+        base = self._commit('release baseline')
+        self._set_version('0.4.0')
+        approved = self._commit('authorized MAEF 0.4.0 release candidate')
+        result = guard.version_transition(self.root, base, approved)
+        self.assertEqual(result['status'], 'PASS')
+        self.assertIn('explicit release task', result['rule'])
+
+        self._set_version('0.3.31')
+        another_base = self._commit('different patch baseline')
+        self._set_version('0.4.0')
+        unauthorized = self._commit('unapproved minor transition')
+        self.assertEqual(guard.version_transition(self.root, another_base, unauthorized)['status'], 'FAIL')
 
     def test_changed_pr_requires_exactly_one_patch_bump_regardless_of_commit_count(self):
         self.commit_fixture()
