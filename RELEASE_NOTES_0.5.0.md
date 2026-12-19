@@ -1,6 +1,6 @@
-# MAEF 0.5.0 release candidate
+# MAEF 0.5.0
 
-Status: candidate branch only. This document becomes formal release notes only after review, CI, merge, build, installation and upgrade gates pass. No Tag, Release or public upload is made from the candidate branch.
+Released 2026-12-19 from main merge commit `aebb5b8cc24efdb6d9a6c8182f53a89192e641ca`, tagged `v0.5.0`. Detailed asset provenance and validation are recorded in [MAEF_RELEASE_050.md](MAEF_RELEASE_050.md).
 
 ## Product changes
 
@@ -11,7 +11,7 @@ Status: candidate branch only. This document becomes formal release notes only a
 
 ## Install
 
-After the v0.5.0 Release assets are available, install the wheel in the intended virtual environment:
+Download the v0.5.0 wheel from the [GitHub Release](https://github.com/zwdjoin/maef/releases/tag/v0.5.0) and install it in the intended virtual environment:
 
 ```bash
 python -m pip install maef_core-0.5.0-py3-none-any.whl
@@ -31,7 +31,7 @@ maef usage report --source exec-one.jsonl --source exec-two.jsonl \
   --source-format codex-exec-json --format json
 ```
 
-The default automatic query filters by the current project. `--all-projects` is explicit. Use `--session-id ID` to target known sessions. On macOS/Linux the CLI can be invoked normally; the wheel itself does not configure Codex or register a Skill automatically.
+The default automatic query filters by the current project. `--all-projects` is explicit. Use `--session-id ID` to target known sessions. The wheel itself does not configure Codex or register a Skill automatically.
 
 ## Compatibility and limits
 
@@ -48,6 +48,14 @@ Use a dedicated virtual environment per MAEF version. To roll back, activate the
 
 ## G1–G7
 
-Use the evidence-specific statuses in `docs/verification/G7_V05_ACCEPTANCE.md` and the latest `docs/verification/MAEF_V04_ACCEPTANCE.md`. This release candidate does not upgrade historical UNKNOWN or PARTIAL results to PASS.
+Use the evidence-specific statuses in `docs/verification/G7_V05_ACCEPTANCE.md` and `docs/verification/MAEF_V04_ACCEPTANCE.md`. This release does not upgrade historical UNKNOWN or PARTIAL results to PASS.
 
-Release commit, Tag, asset sizes, SHA-256 values and download links will be added only after actual main merge and Release publication.
+## Release assets
+
+| Asset | Size | SHA-256 |
+|---|---:|---|
+| `maef_core-0.5.0-py3-none-any.whl` | 218,034 bytes | `86edbf9e88917a4bd73a21c53c65c4f1a022690a036cae865bfdaa609f95757f` |
+| `maef-skill.zip` | 53,783 bytes | `f72d539b9b7f47f567b1b2ae00c6b8448381b3e1817fa30c0d199f45097f7125` |
+| `maef-plugin.zip` | 54,614 bytes | `328f612c55a14e639ec26e63bdc209074d96a9679c02b972a5a5f36aa7e2c435` |
+
+Download all assets from [GitHub Release v0.5.0](https://github.com/zwdjoin/maef/releases/tag/v0.5.0). The `v0.5.0` tag dereferences to the merge commit above.

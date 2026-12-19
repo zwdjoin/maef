@@ -4,9 +4,7 @@ MAEF 是独立、通用、可复用的 AI 软件研发协作框架，由 Codex �
 
 MAEF 的目标是帮助交付可运行、可测试、可验证的产品功能。先用自然语言开始开发，只在实际需要时调用框架工具；不要求先补齐全套需求文档或建立任务数据库。
 
-当前 main 的集成版本为 `0.4.2`。正式发行 `v0.4.0` 已提供 Wheel、Native Skill ZIP 和 Plugin ZIP；版本与资产摘要见 [MAEF 0.4.0 Release](https://github.com/zwdjoin/maef/releases/tag/v0.4.0)。从 0.3.x 隔离升级及回滚步骤见 [Upgrade Guide](UPGRADE_GUIDE.md)。
-
-当前分支正在验证 `0.5.0` 候选，尚未成为正式版本。候选加入本地 Codex Session 按需发现和用量报告；Cloud Token、TUI 专属数据、真实费用及完整 Session 生命周期仍按验收证据标注 UNKNOWN/PARTIAL。
+当前 main 的开发版本元数据为 `0.5.1`，最新正式版本为 `v0.5.0`。MAEF 0.5.0 的 Wheel、Native Skill ZIP、Plugin ZIP、SHA-256 和验收边界见 [MAEF 0.5.0 发布记录](MAEF_RELEASE_050.md)及 [GitHub Release](https://github.com/zwdjoin/maef/releases/tag/v0.5.0)。0.4.0 资产见 [MAEF 0.4.0 Release](https://github.com/zwdjoin/maef/releases/tag/v0.4.0)。隔离升级和回滚步骤见 [0.5.0 Upgrade Guide](UPGRADE_GUIDE_050.md)。
 
 ## 快速开始
 
@@ -28,7 +26,7 @@ codex plugin list --json
 
 CLI 插件安装只影响当前 Codex 配置目录，在同一配置下可跨项目复用。开始新会话后，检查插件已安装，再显式调用 `$maef-native-development`。已有个人 Skill 副本时，先比较其 `sync.json` 和文件差异；不要同时启用重复版本，也不要直接覆盖有改动的副本。
 
-也可在 ChatGPT Work 的 **Plugins → Skills → Add → Upload from computer** 上传 `v0.4.0` Release 提供的 `maef-skill.zip`，再按需分享给工作区。若需要完整的原生 Plugin，可下载 Release 的 `maef-plugin.zip` 并通过 Plugin Creator 保存为个人或工作区私有插件；这会修改账号/工作区配置，需要用户自己发起并确认。该 Plugin ZIP 是公开 Release 资产，但没有发布到公共 Plugin Registry。
+也可在 ChatGPT Work 的 **Plugins → Skills → Add → Upload from computer** 上传 `v0.5.0` Release 提供的 `maef-skill.zip`，再按需分享给工作区。若需要完整的原生 Plugin，可下载 Release 的 `maef-plugin.zip` 并通过 Plugin Creator 保存为个人或工作区私有插件；这会修改账号/工作区配置，需要用户自己发起并确认。该 Plugin ZIP 是公开 Release 资产，但没有发布到公共 Plugin Registry。
 
 如果只需要 Codex CLI 的个人 Skill，也可直接复制唯一目录到 `~/.agents/skills/maef-native-development/`；项目级目录是 `<项目>/.agents/skills/`。新会话中还需分别核实宿主发现和实际加载；文件存在不等同于 Skill 已生效。
 

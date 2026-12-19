@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "framework_version": "0.5.0",
+  "framework_version": "0.5.1",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
     "docs/contracts/CONTRACTS.md": "b13efa699f72bb7477a2693b066a436b34c6cb394035a8e21c3df2635e97cc56",
@@ -12,9 +12,9 @@
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "b64a966e4946a8e5c4cbe5a5e2b96ef8c57f07dac98c48b5d8578dc016c38fed",
     "docs/contracts/USAGE_ACCOUNTING.md": "9ee401c2c9a3dfb10a1b926dc11aafeb38224d4d3d49cb0b47cde54800e6f305",
-    "pyproject.toml": "5de335a03cdeafff87008e691780ceb54d14801b1dd363d3cd5797d54b402573",
+    "pyproject.toml": "f577a18a6cb1d199630eb441d788aa4632d406def9ca5cdb93cd59bb36d537d5",
     "scripts/verify_skill_sync.py": "14935d267f9daa991eaa7b6edafea9f12e38f74c371e436d1c302d76c687dad9",
-    "src/maef/__init__.py": "5655cae0bc7e252ceb16c77a95551301ae31574c7178515f39ca5a0840500ecf",
+    "src/maef/__init__.py": "86abb5e825e8fbf6adf2ca787a81b9642c836464194070f93d89b2988bb2a0c6",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
     "src/maef/choices.py": "b8d6c5516d3583c7927baf63ef79b3968c01d48bd20f7235f2fc2867fd3d7236",
@@ -81,5 +81,5 @@
     "skills/maef-native-development/references/startup.md": "2ec57073e042f668fb2a4d18d58ecc515e0824a3a22db56f51dd2fcf46207a79",
     "skills/maef-native-development/references/task-routing.md": "95c34bb3fedd6ddd2f87a7a3488903893f6d05c5b099fb677923f4f7ad02d1a7"
   },
-  "review_note": "Release candidate v0.5.0; runtime digests refreshed after local Codex usage collection and Python startup optimization."
+  "review_note": "Post-v0.5.0 release closeout on main development version 0.5.1; refreshed runtime digests after documenting the verified release."
 }

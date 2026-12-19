@@ -1,6 +1,6 @@
 # MAEF v0.5 Token Collection Acceptance
 
-Status is evidence-specific and is not a general guarantee for every Codex build. This matrix is updated against the v0.5 release-candidate SHA before merge.
+This matrix records evidence from the merged v0.5.0 release commit and final release assets. Statuses are capability-specific, not guarantees for every Codex build.
 
 | Capability | Status | Evidence / boundary |
 |---|---|---|
@@ -20,11 +20,11 @@ Status is evidence-specific and is not a general guarantee for every Codex build
 | Redacted real-data oracle | PASS | `scripts/recalculate_g7_v05_codex.py --check`; 25 response rows; source and fixture hashes checked. |
 | Local Python 3.11 focused tests | PASS (current worktree) | `tests/test_usage.py tests/test_usage_codex.py tests/test_benchmark_usage.py`: 101 passed, 3 subtests. |
 | Local Python 3.11 full regression | PASS (current worktree) | `pytest -q tests`: 481 passed, 77 subtests. One earlier run exposed a stale test patch target after CLI lazy imports; test was corrected to patch `maef.storage.Store` and full rerun passed. |
-| Python 3.12/3.13 | UNKNOWN | Not installed in this macOS environment; final PR Actions matrix must provide evidence. |
-| Python footprint/performance comparison | PARTIAL | Same-host baseline/candidate benchmark captured. Source footprint increased to implement discovery and adapters; cold CLI/usage/progress medians improved modestly; usage CPU and RSS effectively unchanged. No file-level OS read counters on macOS. Archive sizes remain pending final committed build. |
-| Candidate package validation | PASS (candidate commit only) | Commit `3f1467ac589fddea768cdd090336e1d0ee721c6b`: wheel passed Skill sync and clean Python 3.11 install/CLI smoke; distribution fixture passed with declared `contracts` extras. Skill ZIP and Plugin ZIP built by `package_skill_plugin.py` from the same commit; package tests 4 passed. Candidate sizes/SHA-256 are in `python-lightweight-benchmark.json`. Final assets must be rebuilt from merged main. |
-| 0.4.0 upgrade and rollback | PARTIAL | In an isolated venv, installed official 0.4.0 wheel, initialized a synthetic schema-v2 project ledger, ran read-only check/recover, upgraded to the candidate wheel, then reinstalled 0.4.0. Ledger SHA-256 remained `69d2bdb64ebe5d424acfb4333777781b723a1f9e2495f453950f8d469d5a2f4c` throughout. `check` remained VALID; empty synthetic `recover` returned NEEDS_REVALIDATION as expected. This proves no ledger rewrite for this fixture, not compatibility with every historical populated ledger. |
-| Release readiness | UNKNOWN | Requires exact-SHA independent review, remote CI, merged-main rebuild, asset hashes, clean install/upgrade checks and formal Release. |
+| Python 3.12/3.13 | PASS (final PR CI) | PR #126 final head `2ba8a86b56bc8089767224748d5a78740dd8b205`: Base and Contracts CI passed on Python 3.11, 3.12 and 3.13; Docs CI passed. Post-merge main Python and Docs workflows also passed on merge commit `aebb5b8cc24efdb6d9a6c8182f53a89192e641ca`. |
+| Python footprint/performance comparison | PARTIAL | Same-host baseline/candidate benchmark captured. Source footprint increased to implement discovery and adapters; cold CLI/usage/progress medians improved modestly; usage CPU and RSS effectively unchanged. No file-level OS read counters on macOS. Merged-main release archive sizes and SHA-256 are recorded in `MAEF_RELEASE_050.md`. |
+| Release package validation | PASS (merged-main assets) | Wheel, Skill ZIP and Plugin ZIP were rebuilt from merge commit `aebb5b8cc24efdb6d9a6c8182f53a89192e641ca`, uploaded to GitHub Release v0.5.0, downloaded and SHA-256/size checked. Downloaded wheel passed `verify_skill_sync.py --wheel`; isolated Python 3.11 installation passed CLI/version/help and an outside-source distribution fixture. Exact hashes and sizes are in `MAEF_RELEASE_050.md`. |
+| 0.4.0 upgrade and rollback | PARTIAL | In an isolated venv, installed official 0.4.0 wheel, initialized a synthetic schema-v2 project ledger, ran read-only check/recover, upgraded to the candidate wheel, then reinstalled 0.4.0. This historical test used the candidate build; a separate clean install of the final merged-main release wheel passed CLI/version/help and the out-of-source fixture. Ledger SHA-256 remained `69d2bdb64ebe5d424acfb4333777781b723a1f9e2495f453950f8d469d5a2f4c` throughout. `check` remained VALID; empty synthetic `recover` returned NEEDS_REVALIDATION as expected. This proves no ledger rewrite for this fixture, not compatibility with every historical populated ledger. |
+| Release readiness | PASS (v0.5.0 issued) | PR #126 was independently reviewed at final head `2ba8a86b56bc8089767224748d5a78740dd8b205`; required CI passed; merge commit and annotated `v0.5.0` tag resolve to `aebb5b8cc24efdb6d9a6c8182f53a89192e641ca`; GitHub Release and all three verified assets are available at https://github.com/zwdjoin/maef/releases/tag/v0.5.0. This status covers release gates only, not all G1–G7 capabilities. |
 
 ## Known non-blocking unknowns
 
@@ -32,3 +32,10 @@ Status is evidence-specific and is not a general guarantee for every Codex build
 - Desktop user-facing version hint differs from the rollout `cli_version` (`0.179.0` vs `0.179.0-alpha.5.1`); exact parser compatibility is tied to rollout metadata.
 - TUI-specific source discovery, Cloud runtime usage, actual settlement fees, and parent-child usage inclusion semantics remain unknown.
 - The platform supports source data discovery only through the local session index and rollout filesystem; this is not a supported public Codex Usage API and can change between host versions.
+
+## Release provenance
+
+- PR #126 final head: `2ba8a86b56bc8089767224748d5a78740dd8b205`; independent review PASS and required PR CI PASS.
+- Merge commit and `v0.5.0` tag target: `aebb5b8cc24efdb6d9a6c8182f53a89192e641ca`; post-merge main Python and Docs CI PASS.
+- GitHub Release: https://github.com/zwdjoin/maef/releases/tag/v0.5.0.
+- Release asset hashes, sizes, clean install checks, and upgrade/rollback evidence: [MAEF_RELEASE_050.md](../../MAEF_RELEASE_050.md).
