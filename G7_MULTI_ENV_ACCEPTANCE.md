@@ -19,6 +19,7 @@
 | 模型识别 | `PASS`（0.179.0 rollout 样本） | `token_usage_record.payload.model` 原生绑定，观测为 `gpt-6-luna` |
 | 实际费用 | `UNKNOWN` | 源记录无 cost，未访问账单/结算数据；Credits/公开价格换算不替代结算 |
 | Python regression | `PASS`（当前 Mac Python 3.11.17） | `tests.test_usage`, `tests.test_usage_codex`, `tests.test_benchmark_usage`: 88 passed |
+| Full repository regression | `PASS`（本机 Python 3.11.17） | `pytest -q tests`: 467 passed、77 subtests passed；SHA `a458910` 更新 Skill runtime digest 后执行 |
 | Python 3.12/3.13 与 Docs CI | `UNKNOWN` | 尚待 PR 最终 Head CI |
 | TUI 单独采集 | `UNKNOWN` | 本轮未单独执行交互 TUI |
 
@@ -29,3 +30,7 @@
 - 仍无法证明的语义：rollout 全生命周期覆盖、跨 Session 父子 usage 是否互斥、实际结算费用。
 
 本轮不合并 main、不更新正式发布资产、不升级消费项目。PR #124 应保持 Open，等待独立评审。
+
+## CI 复验记录
+
+GitHub Actions 首轮 PR merge-ref `553ce0a323018a34d1ffe3093e05c2bac39d3dd9`：Docs CI 通过；Python CI 中完整 3.11 测试有 466 passed、77 subtests passed 和 1 项插件打包测试失败，失败原因是 `skills/maef-native-development/sync.json` 未反映本轮 `usage.py` 与 `usage_codex.py` runtime 摘要，3.12/3.13 对应 jobs 因失败被取消。随后仅刷新 runtime digest/review note，canonical Skill 内容未改，提交 `a458910ed7fee8493b6700a637cf54ec90e1990c`。本机 `verify_skill_sync.py` PASS、skill sync/plugin/usage 118 项 PASS，仓库 `pytest -q tests` 为 467 passed、77 subtests passed。最新 PR Head 的 GitHub Python CI 尚待提交后重跑，不能把本机回归代替 CI。

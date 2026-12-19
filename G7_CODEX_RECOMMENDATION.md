@@ -55,3 +55,5 @@ CLI：`codex-cli 0.179.0`
 当前工具只对明确提供的 Session ID 解析，不做历史目录自动全扫。选定文件中的 response 和最终 thread snapshot 对得上，不代表全生命周期日志完整，因此只把它作为可追溯的 observed usage；完整任意 Session 总数仍 UNKNOWN。D 父/子分别可统计，但 inclusion 语义未经宿主正式保证，合并总量 UNKNOWN。0.179.0 的旧 token_count 快照与响应记录重叠，adapter 跳过旧快照作为汇总输入，独立交叉核验末次快照，防止重复计量。
 
 Cloud CLI thread resume 可行但返回 usage 全零，本地没有对应 rollout，不能支持真实 Cloud 统计。Desktop UI/Session 数据访问受当前宿主阻止；ChatGPT/企业 Analytics 的官方文档有人工/聚合指标，但本轮没有账户连接器、Admin key 或逐事件接口证据。三者均不阻止继续完善本机 CLI adapter，但都保持 UNKNOWN。建议维持“Mac rollout 可用的受控原型 + 其他环境明确分层”的路线，而不是宣称统一全平台自动计量。
+
+本轮 adapter 进入 MAEF runtime 后需同步 `skills/maef-native-development/sync.json` 的 runtime digests，否则仓库 CI 的插件构建会按设计失败。这不是 Skill 内容副本或正式使用配置变更；刷新使用仓库 verifier，并在 PR 中保留摘要更新证据。

@@ -111,3 +111,5 @@ Cloud 新增一轮极简 Cloud `exec --json` 和一次同 thread resume：thread
 **原型测试结果：** Python 3.11.17 下 `tests.test_usage`, `tests.test_usage_codex`, `tests.test_benchmark_usage` 共 88 passed。测试发现并修复 response 与累计快照重叠计入风险，并验证父子合并在 inclusion 未知时产生 UNKNOWN。此结果不是 PR CI 结果；Python 3.12/3.13 和 Docs CI 待最终 Head。
 
 **代码/复评绑定：** adapter 与回归测试最终代码提交 `c75d998b5078e31aaf7a9e7bf83d66a83fb6b7ef`，包含实现提交 `0ac73f6` 及 Session ID 匹配加固。独立 Reviewer 复核了该隔离 worktree 的 0.179.0 计量冲突处理、父子 UNKNOWN 和 symlink discovery，无阻断；子 Agent inclusion UNKNOWN 等产品能力边界仍保留。评审以该代码提交及其父子汇总安全修复 diff 为对象；随后仅文档/证据继续更新。
+
+**运行时同步清单复验：** 本原型触及 `src/maef/usage.py` 与 `src/maef/usage_codex.py`，MAEF Skill 的 `sync.json` 同时绑定 framework runtime 文件摘要，因此按 `scripts/verify_skill_sync.py --refresh` 刷新 runtime digest 与 review note；canonical Skill 正文和 references 未修改。原始 GitHub Python CI 因旧摘要有 1 项插件打包测试失败，其他已完成测试 466 passed/77 subtests；Docs CI 成功。刷新提交 `a458910ed7fee8493b6700a637cf54ec90e1990c` 后，本机 verify_skill_sync PASS、skill sync/plugin/usage 118 passed，完整 `pytest -q tests` 467 passed/77 subtests passed。最新 PR Head 的 GitHub CI 待重跑。

@@ -25,3 +25,4 @@
 - 独立复算：`python3 G7_CODEX_RAW_EVIDENCE/recalculate_native_rollout.py`；结果 `native-rollout-independent-recalculation.json`。父/子总量 UNKNOWN。
 - PR 保持 Open；下一步评审和本轮最终 CI，无 main merge/release。
 - 解析器代码/测试 commit：`c75d998b5078e31aaf7a9e7bf83d66a83fb6b7ef`（包含 `0ac73f6` 主实现）；独立 Reviewer 对父子未知、累计失配和 symlink traversal 处理复评无阻断。精确最终 PR Head 的 CI 尚待完成。
+- GitHub 首轮 PR merge-ref `553ce0a323018a34d1ffe3093e05c2bac39d3dd9` 的 Docs CI 通过；Python 3.11 有 466 passed、77 subtests passed 和 1 个插件包测试失败，原因是 runtime digest manifest 未刷新，3.12/3.13 jobs 后续取消。提交 `a458910ed7fee8493b6700a637cf54ec90e1990c` 刷新 `sync.json` 后，verify_skill_sync PASS、skill sync/plugin/usage 118 passed、全量 pytest 467 passed/77 subtests passed。待推送最新 Head 后重跑 GitHub CI。
