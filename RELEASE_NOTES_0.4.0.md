@@ -1,7 +1,7 @@
 # MAEF 0.4.0 Release Candidate Notes
 
 **Candidate version:** 0.4.0  
-**Candidate package source commit:** `530f4665480ef7f6e9539fe1a04db8ba9b083b9d` (PR #122; artifact provenance and hashes are in `docs/verification/RELEASE_0.4.0_CANDIDATE.md`). The final PR head is separately evaluated by CI and independent review.
+**Candidate package source commit:** `3a1ae0f0e79ff32cab6ba6bc5a7e342e32f840db` (PR #122; artifact provenance and hashes are in `docs/verification/RELEASE_0.4.0_CANDIDATE.md`). The final PR head is separately evaluated by CI and independent review.
 **Distribution status:** candidate only; this document does not announce a public release.
 
 ## Product scope
