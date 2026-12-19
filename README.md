@@ -4,7 +4,9 @@ MAEF 是独立、通用、可复用的 AI 软件研发协作框架，由 Codex �
 
 MAEF 的目标是帮助交付可运行、可测试、可验证的产品功能。先用自然语言开始开发，只在实际需要时调用框架工具；不要求先补齐全套需求文档或建立任务数据库。
 
-版本 `0.4.0` 当前处于发布候选准备阶段，尚无正式 Tag 或公开发行。候选范围、已知限制及 G1–G7 状态见 [Release Notes](RELEASE_NOTES_0.4.0.md)；从 0.3.x 隔离升级及回滚步骤见 [Upgrade Guide](UPGRADE_GUIDE.md)。
+当前 main 的集成版本为 `0.4.2`。正式发行 `v0.4.0` 已提供 Wheel、Native Skill ZIP 和 Plugin ZIP；版本与资产摘要见 [MAEF 0.4.0 Release](https://github.com/zwdjoin/maef/releases/tag/v0.4.0)。从 0.3.x 隔离升级及回滚步骤见 [Upgrade Guide](UPGRADE_GUIDE.md)。
+
+当前分支正在验证 `0.5.0` 候选，尚未成为正式版本。候选加入本地 Codex Session 按需发现和用量报告；Cloud Token、TUI 专属数据、真实费用及完整 Session 生命周期仍按验收证据标注 UNKNOWN/PARTIAL。
 
 ## 快速开始
 
@@ -26,7 +28,7 @@ codex plugin list --json
 
 CLI 插件安装只影响当前 Codex 配置目录，在同一配置下可跨项目复用。开始新会话后，检查插件已安装，再显式调用 `$maef-native-development`。已有个人 Skill 副本时，先比较其 `sync.json` 和文件差异；不要同时启用重复版本，也不要直接覆盖有改动的副本。
 
-也可在 ChatGPT Work 的 **Plugins → Skills → Add → Upload from computer** 上传生成的 `maef-skill.zip`，再按需分享给工作区。若需要完整的原生 Plugin，可将 `maef-plugin.zip` 通过 Plugin Creator 保存为个人或工作区私有插件；这会修改账号/工作区配置，需要用户自己发起并确认。该包尚未公开发布。
+也可在 ChatGPT Work 的 **Plugins → Skills → Add → Upload from computer** 上传 `v0.4.0` Release 提供的 `maef-skill.zip`，再按需分享给工作区。若需要完整的原生 Plugin，可下载 Release 的 `maef-plugin.zip` 并通过 Plugin Creator 保存为个人或工作区私有插件；这会修改账号/工作区配置，需要用户自己发起并确认。该 Plugin ZIP 是公开 Release 资产，但没有发布到公共 Plugin Registry。
 
 如果只需要 Codex CLI 的个人 Skill，也可直接复制唯一目录到 `~/.agents/skills/maef-native-development/`；项目级目录是 `<项目>/.agents/skills/`。新会话中还需分别核实宿主发现和实际加载；文件存在不等同于 Skill 已生效。
 
@@ -142,6 +144,17 @@ maef --help
 `project init` 仅在项目确实要使用 MAEF 项目记录时执行；它会创建 `.maef/` 记录目录和可选知识捕获/会话记录目录，不会扫描、导入或取代项目自己的产品知识。项目入口、需求系统、项目 Skill 和源码仍是产品知识的权威来源。`project integrate` 用于已有项目的兼容性评估及候选提案，不是新项目必经步骤。`project deploy` 按需部署协作资料，默认只生成计划，应用时需要显式 `--apply`。`progress recover` 仅在需要恢复已有工作时调用；它只读，不初始化数据库或修改项目状态。
 
 `project init --mode simple|standard|strict` 当前只把所选名称记录为项目元数据，三种取值不会切换 CLI 功能、数据库、审批或质量门禁。可将 `standard` 作为团队协作描述的默认标签；实际要求仍由消费项目规则及任务风险决定。省略 `--mode` 时默认为 `standard`。
+
+#### 本地 Codex Token 报告
+
+MAEF CLI 可按需从 Codex 本地会话目录发现项目 Session 并生成离线报告，不需要手动复制 rollout 路径：
+
+```bash
+maef usage report --auto-codex --project . --lookback-days 30 --format text
+maef usage report --auto-codex --project . --group-by source_type,model_id,thread_id --format json
+```
+
+默认读取 `CODEX_HOME` 或 `~/.codex`，只解析会话索引和匹配 rollout 的元数据/Usage 字段，不读取提示词、回答正文或认证文件。可用 `--session-id ID` 限定会话，或通过 `--all-projects` 取消项目筛选。支持的客户端版本及字段边界见 [用量统计契约](docs/contracts/USAGE_ACCOUNTING.md)。本地响应记录的精确合计不代表完整 Session 覆盖、订阅 Credits 或实际费用；未能证明的项目保持 UNKNOWN。
 
 ## 使用方式
 

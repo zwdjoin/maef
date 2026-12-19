@@ -1,6 +1,6 @@
 # MAEF 离线用量与效率报告
 
-`maef usage report` 对用户明确指定的结构化 JSONL 文件做一次性离线统计。它不会发现或扫描会话目录、启动模型、访问网络、运行后台服务或写数据库。当前实现接受规范化的 `maef_usage_event.v1`；尚未验证本机 Codex Session/rollout 原始格式，不能把规范化导入称为原生日志适配。
+`maef usage report` 支持两种显式运行方式：`--source` 对用户指定的结构化 JSONL 文件做离线统计；`--auto-codex` 按需从本地 Codex Session 索引发现并读取匹配的 rollout。两种方式都不启动模型、不联网、不运行后台服务、不写数据库。除明确验证的 Codex 版本/格式外，原生输入一律拒绝或标为未知。
 
 ## 运行
 
@@ -56,14 +56,20 @@ maef usage report --source ./usage.jsonl --links ./activities.json \
 - 默认最多 250,000 条事件、100,000 个分组和 128 个源文件，所有源文件合计最多读取 64 MiB；links/rates JSON 各最多 4 MiB。内存随保留的 ID 与分组增长，不承诺恒定内存。
 - 数据为空、部分字段缺失、无模型版本、无有效费率、无结算流水、无活动链接都分别显示 unknown；unknown 不是零。
 - 总量 unknown 时，JSON/终端仍可给出独立标记的 `known_subtotal`（只含完整、已去重记录）和完整记录覆盖比；任何 Token 冲突会抑制该 subtotal。partial subtotal 不会冒充精确总量。provider 在报告输出中按稳定摘要匿名化，包括配额来源。
-- 当前功能可离线独立运行，未证明宿主原生日志加载、真实模型/版本归属、真实结算/配额和官方费率适用性。真实项目日志和真实消费项目尚未授权读取。
+- 本功能可离线独立运行；自动采集只读取调用方选择条件匹配的本地 Codex rollout，不读取提示词正文、凭据或无关配置。完整 Session 覆盖、宿主原生模型生命周期归属、真实结算/配额和官方费率适用性仍未证明。
 
-### 本地 Codex 原生 JSONL（显式适配）
+### 本地 Codex 原生 JSONL（按需发现与适配）
 
 ```sh
-maef usage report --source-format codex-native --source /absolute/real/path/session.jsonl --format json
+maef usage report --auto-codex --project . --lookback-days 30 --format json
+# 可选：限制到已知 Session ID；无需传 rollout 文件路径
+maef usage report --auto-codex --all-projects --session-id <thread-id> --format json
 ```
 
-当前仅验证宿主 `cli_version=0.178.0-alpha.5` 的 rollout JSONL：首条 `session_meta.payload` 提供 `id/cli_version`，`event_msg.payload.type=token_count` 的 `info.total_token_usage` 提供累计计数。CLI 0.166.0 的 App Server 协议验证不等于该版本原生日志适配认证。未知版本明确拒绝；未知额外字段忽略，不投影正文、路径、命令或推理文本。输入沿用核心安全读取、JSON 重复键拒绝、行/总字节限制。显式路径的各级不得为符号链接（macOS 使用 `/private/tmp` 而非 `/tmp`）。
+默认使用 `CODEX_HOME` 或 `~/.codex`，读取本地 `session_index.jsonl` 的 ID 与更新时间，再在 `sessions/` 内按 Session ID 定位 rollout，只读取被选 rollout 的元数据和 Usage 事件。默认筛选当前工作目录、最近 30 天、最多 128 个 Session；可显式传 `--project`、`--all-projects`、`--session-id`、`--from` 与 `--lookback-days`。项目归属仅来自 rollout 中的 `session_meta.payload.cwd` 精确目录边界，不从目录名或会话标题推断。输出只包含匿名项目 ID，不输出路径、标题或对话正文。显式 `--source-format codex-native --source ...` 仍可用于离线复核。
 
-`usage_codex.py` 独立投影白名单字段，以自动清理的私有临时目录交给原有统计核心；不联网、不扫描、不改变全局 Skill。只接受单 Session，父子包含关系未知时不跨 Session 求和。首快照为基线，不能声称完整 Session；只用 total，不叠加 last，不猜测 reset，缺计数保留未知。上下文模型设置不冒充实际响应模型归因；费用、阶段、活动和角色缺证据则未知。暂不消费 `token_usage_record`，避免与累计事件重复计量。增长中的日志可显式复制获授权的计数快照用于复验；时间窗口跨累计边界时保留核心的 unknown 保护。
+已通过真实脱敏证据验证的 rollout 版本为 `0.178.0-alpha.5`、`0.179.0`、`0.179.0-alpha.5.1`。旧版 `event_msg/token_count` 只作累计快照，首快照是观测基线而非 Session 起点；新版 `token_usage_record` 按 Response 去重，并与 Thread 最终快照逐字段对账，重叠的 `token_count` 不重复计量。版本未知或语义未验证时拒绝解析。`codex exec --json` 的 `turn.completed.usage` 只通过显式 `--source-format codex-exec-json` 读取，按 Thread 累计快照处理，首快照不能作为完整用量，也不得与同一 Thread rollout 报告相加。
+
+采集器不调用模型、不联网、不运行后台服务、不修改 Codex 文件。每个输入使用 no-follow 安全打开、限制单行与总字节、限制索引行数及目录项数；活动文件只接受完整 JSONL 行，若读取期间文件变化或尾行不完整，则相关完整统计降为 UNKNOWN。索引没有工作目录字段时，必须读取候选 rollout 的首条元数据才能做项目筛选；无可验证 cwd 的会话不纳入项目报告。符号链接索引、目录或 rollout 被拒绝。
+
+`token_usage_record` 可提供观测到的 Response、Turn、Thread、Model 和来源字段；其总和与最后 Thread 快照一致只证明所选 rollout 内部一致，不证明整个 Session 生命周期已完整落盘。Session 起点、跨进程覆盖完整性、Desktop 重启后的完整累计、父子 Agent Usage 是否包含彼此、Cloud 实际用量、真实费用均不由此推断，分别保留 UNKNOWN。Desktop 的 0.179.0-alpha.5.1 结论来自独立验收记录和脱敏摘要；本地解析格式与 CLI rollout 一致，不表示 Desktop 来源路径或会话生命周期已由 MAEF 独立枚举。实际计费、Credits、订阅额度与 Token 统计分离。

@@ -1,8 +1,17 @@
 """Evidence-based consumer-project feedback for reusable MAEF improvements."""
-from pathlib import Path
-from .common import MAEFError, uid, now, dump_json, exclusive_write, json_read, project_root, under
+from .choices import FEEDBACK_KINDS
+from .common import (
+    MAEFError,
+    dump_json,
+    exclusive_write,
+    json_read,
+    now,
+    project_root,
+    uid,
+    under,
+)
 
-KINDS = ('bug','gap','proposal','compatibility','quality','knowledge')
+KINDS = FEEDBACK_KINDS
 
 
 def capture(project: str, kind: str, summary: str, evidence: str) -> dict:

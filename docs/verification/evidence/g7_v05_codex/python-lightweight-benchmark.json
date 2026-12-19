@@ -1,0 +1,83 @@
+{
+  "baseline": {
+    "commit": "42a8b55faa505d33fc21bb4806f9af3c0964b25c",
+    "python": {
+      "python_files": 19,
+      "source_bytes": 489351,
+      "source_lines": 8336
+    },
+    "version": "0.4.2"
+  },
+  "candidate": {
+    "commit": null,
+    "python": {
+      "python_files": 20,
+      "source_bytes": 512678,
+      "source_lines": 8807
+    },
+    "version": "0.4.2 (development benchmark; final release version not yet set)"
+  },
+  "environment": {
+    "mandatory_python_dependencies": 0,
+    "optional_contract_dependencies": [
+      "PyYAML",
+      "jsonschema",
+      "referencing",
+      "rfc3339-validator"
+    ],
+    "os": "macOS arm64",
+    "proc_io_counters": "UNKNOWN (not available on macOS)",
+    "python": "3.11.17",
+    "repeat": "usage/cold-start 3; progress check 10",
+    "tmpdir": "/private/tmp"
+  },
+  "input": {
+    "usage_file_bytes": 517000,
+    "usage_file_sha256": "592e1d6df3978ca6602222b323bc627f52a742469e0e047d0b01b11222c45614",
+    "usage_rows": 1000
+  },
+  "interpretation": "Python source size increased to implement local discovery and safe adapters. Cold CLI, Usage and progress wall-time medians improved modestly on this host; usage CPU and RSS are effectively unchanged. No percentage target is claimed. Platform variance and small sample size apply.",
+  "measurements": {
+    "archive_sizes_bytes": "PENDING wheel/Skill/Plugin build from committed candidate SHA",
+    "auto_discovery_directory_entries": {
+      "before_uuid7_date_shard_fast_path": 329,
+      "candidate": 18,
+      "note": "Same explicitly authorized Session IDs and local Codex tree; count includes directory entries examined, not file bytes.",
+      "selected_sessions": 3
+    },
+    "cli_version_cold_start_cpu_seconds": {
+      "baseline_median": 0.006838,
+      "candidate_median": 0.004987999999999999
+    },
+    "cli_version_cold_start_wall_seconds": {
+      "baseline_median": 0.03973950003273785,
+      "candidate_median": 0.033823125064373016
+    },
+    "progress_check_wall_seconds": {
+      "baseline_median": 0.04378856241237372,
+      "candidate_median": 0.042068708571605384,
+      "synthetic_projects": 2,
+      "validations_per_variant": 10
+    },
+    "usage_1000_rows_cpu_seconds": {
+      "baseline_median": 0.018073000000000002,
+      "candidate_median": 0.017906
+    },
+    "usage_1000_rows_peak_rss_kib_range": {
+      "baseline": [
+        24784,
+        25232
+      ],
+      "candidate": [
+        24864,
+        25168
+      ]
+    },
+    "usage_1000_rows_wall_seconds": {
+      "baseline_median": 0.05100054107606411,
+      "candidate_median": 0.0472462500911206
+    },
+    "usage_file_read_bytes": "UNKNOWN via system I/O counters; report parser reads selected source once logically; filesystem-level counters unavailable"
+  },
+  "schema": "maef.v05.python_lightweight_benchmark.v1"
+}

@@ -1,0 +1,210 @@
+{
+  "schema": "maef.g7.v05.codex.evidence.v1",
+  "observed_date": "2026-12-19",
+  "source_policy": "Only three caller-specified rollout Thread IDs and six named Exec stdout/stderr artifacts were read. No prompts, response text, credentials, or unrelated rollouts were copied. Desktop rollout remains local; only its supplied redacted report/summary hashes are recorded.",
+  "source_files": [
+    {
+      "kind": "codex_rollout",
+      "alias": "rollout-A",
+      "sha256": "89bb7a91fb2c8d0e64dc0bff1f1eee0f02b2ca4ff0fb64a14d4a0f1cc6a4083b",
+      "bytes": 474306
+    },
+    {
+      "kind": "codex_rollout",
+      "alias": "rollout-B",
+      "sha256": "881e68031da0ee2b5b6c857c28a11ce6e11c32c10b7c84af7217390a0a6f88ea",
+      "bytes": 148360
+    },
+    {
+      "kind": "codex_rollout",
+      "alias": "rollout-C",
+      "sha256": "fd2893e180f52f1fee26bb8a726a7bed0055dd351f4235a9494e971be26f6fd4",
+      "bytes": 122502
+    },
+    {
+      "kind": "exec_stdout",
+      "alias": "exec-01",
+      "sha256": "f2eb91d73cd83b7066dbd897d418eefa9ff804f56dbd7598bd6e2bc65011dbfc",
+      "bytes": 6851
+    },
+    {
+      "kind": "exec_stdout",
+      "alias": "exec-02",
+      "sha256": "0ac63a445465c6e055eaf3a0412969e6b06876a4ebf8ec79e64b9c32e5d5df71",
+      "bytes": 5334
+    },
+    {
+      "kind": "exec_stdout",
+      "alias": "exec-03",
+      "sha256": "bcecff2b1b45d6f93888b333ccf0adf260b3dfac414dce50425c352430ac4bf7",
+      "bytes": 8977
+    },
+    {
+      "kind": "exec_stdout",
+      "alias": "exec-04",
+      "sha256": "1b88df66e3b64d1071ff3a1830df6d3c73ecf90d21185da3ce943d232f6c2740",
+      "bytes": 6258
+    },
+    {
+      "kind": "exec_stdout",
+      "alias": "exec-05",
+      "sha256": "4d625cf4c99561845bb5677d1b4548c9f8c4dd67ffda33ceed76575c8b46688e",
+      "bytes": 3672
+    },
+    {
+      "kind": "exec_stdout",
+      "alias": "exec-06",
+      "sha256": "adf69b13129d7cce5d256c71a68fadf8784a9430a4fe14b2a9d2f9e56a053c11",
+      "bytes": 1113013
+    }
+  ],
+  "rollouts": [
+    {
+      "alias": "rollout-A",
+      "source_sha256": "89bb7a91fb2c8d0e64dc0bff1f1eee0f02b2ca4ff0fb64a14d4a0f1cc6a4083b",
+      "bytes": 474306,
+      "response_records": 16,
+      "token_count_snapshots": 16,
+      "fixture": "rollout-A.jsonl"
+    },
+    {
+      "alias": "rollout-B",
+      "source_sha256": "881e68031da0ee2b5b6c857c28a11ce6e11c32c10b7c84af7217390a0a6f88ea",
+      "bytes": 148360,
+      "response_records": 7,
+      "token_count_snapshots": 7,
+      "fixture": "rollout-B.jsonl"
+    },
+    {
+      "alias": "rollout-C",
+      "source_sha256": "fd2893e180f52f1fee26bb8a726a7bed0055dd351f4235a9494e971be26f6fd4",
+      "bytes": 122502,
+      "response_records": 2,
+      "token_count_snapshots": 2,
+      "fixture": "rollout-C.jsonl"
+    }
+  ],
+  "exec_stdout": [
+    {
+      "alias": "exec-01",
+      "source_sha256": "f2eb91d73cd83b7066dbd897d418eefa9ff804f56dbd7598bd6e2bc65011dbfc",
+      "bytes": 6851,
+      "stderr_sha256": "dfc62eab7f15986ec8819b505f3b34c04e144c71aaf7f2c02fd127d12f024728"
+    },
+    {
+      "alias": "exec-02",
+      "source_sha256": "0ac63a445465c6e055eaf3a0412969e6b06876a4ebf8ec79e64b9c32e5d5df71",
+      "bytes": 5334,
+      "stderr_sha256": "2ac83d62f25498665fcdc7e07807e6b9e16f95039f2dae1ea136d3b993960e50"
+    },
+    {
+      "alias": "exec-03",
+      "source_sha256": "bcecff2b1b45d6f93888b333ccf0adf260b3dfac414dce50425c352430ac4bf7",
+      "bytes": 8977,
+      "stderr_sha256": "3f34ed8f024ce436675a274561ee3c3f483f99120a0660f54424b9b52c3237fe"
+    },
+    {
+      "alias": "exec-04",
+      "source_sha256": "1b88df66e3b64d1071ff3a1830df6d3c73ecf90d21185da3ce943d232f6c2740",
+      "bytes": 6258,
+      "stderr_sha256": "efb2844151e2e9049e5508bdbaaec5e2ffb93a289a4cc3c92c5671386ff5dd99"
+    },
+    {
+      "alias": "exec-05",
+      "source_sha256": "4d625cf4c99561845bb5677d1b4548c9f8c4dd67ffda33ceed76575c8b46688e",
+      "bytes": 3672,
+      "stderr_sha256": "d168e99f0bdf60042ad612f2cdba49bd0884109f44a6779f844818591f5633b7"
+    },
+    {
+      "alias": "exec-06",
+      "source_sha256": "adf69b13129d7cce5d256c71a68fadf8784a9430a4fe14b2a9d2f9e56a053c11",
+      "bytes": 1113013,
+      "stderr_sha256": "c513762c47aed50ba6d8e1008525a67339fd3a0837bac11072ef8b3a89175679"
+    }
+  ],
+  "desktop_documents": [
+    {
+      "alias": "desktop-doc-1",
+      "source_name": "MAEF_G7_DESKTOP_INDEPENDENT_VALIDATION_2026-12-19.md",
+      "sha256": "a25d1f8c470f2a4b17c32dec85de54cf9e1a61ad124d5017480f32c4127a5f9e",
+      "bytes": 9023
+    },
+    {
+      "alias": "desktop-doc-2",
+      "source_name": "MAEF_G7_DESKTOP_EVIDENCE_2026-12-19.json",
+      "sha256": "b8e015c6fb458f69ffc1c073c349fe49fb3b8aa5f7d5154b8e5e1a8a8e4dfc98",
+      "bytes": 3194
+    },
+    {
+      "alias": "desktop-doc-3",
+      "source_name": "SHA256SUMS.txt",
+      "sha256": "6ba4f398aabcb57600bf2ad487d428436a1aadd907a85baa425d66dcf63ad437",
+      "bytes": 226
+    }
+  ],
+  "redacted_fixtures": [
+    {
+      "alias": "rollout-A",
+      "path": "tests/fixtures/usage/codex_exec_0_179/rollout-A.jsonl",
+      "sha256": "60d9d129134cf9fc005b5ae0234849b6fac2804a86638db4b33732dd52b1d5c5",
+      "rows": 33
+    },
+    {
+      "alias": "rollout-B",
+      "path": "tests/fixtures/usage/codex_exec_0_179/rollout-B.jsonl",
+      "sha256": "4b00679f5c0025d622e3e280d0f3f4f905f7c469914a9065435fee26a86dd19c",
+      "rows": 15
+    },
+    {
+      "alias": "rollout-C",
+      "path": "tests/fixtures/usage/codex_exec_0_179/rollout-C.jsonl",
+      "sha256": "9641ba877d2986ec5cf657d3963159dea4621ba1d7240bfc089a8b6b451e29ca",
+      "rows": 5
+    }
+  ],
+  "exec_stdout_projection": "exec-stdout-usage-observations.jsonl",
+  "redacted_exec_stdout_fixtures": [
+    {
+      "alias": "exec-01",
+      "path": "tests/fixtures/usage/codex_exec_0_179/exec-turn-01.jsonl",
+      "sha256": "421a4d7b065cf24ba857970c85639b342444811600cbd281201f842f30908b8f",
+      "bytes": 226,
+      "thread_alias": "thread-A"
+    },
+    {
+      "alias": "exec-02",
+      "path": "tests/fixtures/usage/codex_exec_0_179/exec-turn-02-retry.jsonl",
+      "sha256": "56cfd29eedff77998ecea94fd6a8e6b64d20d05e8ccd8b1b2b92e42aa8f239a0",
+      "bytes": 226,
+      "thread_alias": "thread-A"
+    },
+    {
+      "alias": "exec-03",
+      "path": "tests/fixtures/usage/codex_exec_0_179/exec-turn-02.jsonl",
+      "sha256": "77dfd56485b3054526439f97c5fb5bc607f215e4dadc3fea9a2cd6bf984d1130",
+      "bytes": 228,
+      "thread_alias": "thread-B"
+    },
+    {
+      "alias": "exec-04",
+      "path": "tests/fixtures/usage/codex_exec_0_179/exec-turn-03-retry.jsonl",
+      "sha256": "4da4e051db3a1b8dda4ee7124ab73f48d3cfe27ced8b84060e1a0c061dc7059a",
+      "bytes": 229,
+      "thread_alias": "thread-A"
+    },
+    {
+      "alias": "exec-05",
+      "path": "tests/fixtures/usage/codex_exec_0_179/exec-turn-03.jsonl",
+      "sha256": "1152ab97f8ce88254700d1a5091992dfc8994c365b33f0e80792d2e3b9881742",
+      "bytes": 226,
+      "thread_alias": "thread-C"
+    },
+    {
+      "alias": "exec-06",
+      "path": "tests/fixtures/usage/codex_exec_0_179/exec-turn-04.jsonl",
+      "sha256": "4ca21afb68c4ef97fa7a9d1867eb56770e566d2c02fda415e572aec826faa0ce",
+      "bytes": 229,
+      "thread_alias": "thread-A"
+    }
+  ]
+}

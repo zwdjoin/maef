@@ -1,17 +1,17 @@
 """Required contracts-extra suite. Missing dependencies are errors, never skips."""
-from contextlib import redirect_stdout
-from dataclasses import replace
 import hashlib
 import io
 import json
 import os
-from pathlib import Path
 import shutil
 import socket
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from dataclasses import replace
+from pathlib import Path
 from unittest.mock import patch
 
 from maef import cli
@@ -303,7 +303,7 @@ class ContractValidationTests(unittest.TestCase):
         before=snapshot()
         with patch.object(subprocess,'run',side_effect=AssertionError('no commands')), \
              patch.object(socket,'socket',side_effect=AssertionError('no network')), \
-             patch('maef.cli.Store',side_effect=AssertionError('no database')):
+             patch('maef.storage.Store',side_effect=AssertionError('no database')):
             r=self.audit()
         self.assertEqual(r['status'],'PASS',r)
         self.assertEqual(snapshot(),before)

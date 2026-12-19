@@ -1,5 +1,7 @@
 # G7 多环境自动采集验收矩阵
 
+> 历史矩阵：以下 CI 与原型状态绑定 PR #124 的 2026-12-19 Head，不代表当前 v0.5 实现。当前自动发现与 Token 统计状态见 [G7 v0.5 验收矩阵](docs/verification/G7_V05_ACCEPTANCE.md) 及 [v0.5 用量与轻量化报告](docs/reports/g7/MAEF_V05_USAGE_AND_LIGHTWEIGHT.md)。历史记录保留用于追溯。
+
 绑定代码基线：PR #124 最终代码修改为 `c75d998b5078e31aaf7a9e7bf83d66a83fb6b7ef`（包含 `0ac73f6` 的实现及 Session ID 匹配加固）；该实现 SHA 上 Python 3.11.17 专项回归 88 项通过。PR 最终集成 Head `4955f613ced473d4cdc3cc31110ed23f69b23cd6` 的 Python CI 和 Docs CI 均通过（run 439，详见下方 CI 记录）。证据仅涵盖本轮 allowlist Session，未重新运行历史 CLI 三轮 stdout 实验。
 
 | 能力 | 状态 | 证据/边界 |

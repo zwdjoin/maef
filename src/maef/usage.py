@@ -1,19 +1,19 @@
-"""Deterministic, offline usage accounting for explicitly supplied event files.
+"""Deterministic, offline accounting for normalized usage event streams.
 
-No network, agent, database, or ambient directory discovery is used here.
-The input contract is intentionally narrow until a real host export is verified.
+Codex discovery and native rollout projection live in usage_codex.py; this module
+keeps the shared parser, deduplication, cumulative accounting, and report engine.
 """
 from __future__ import annotations
 
-from collections import defaultdict
-from datetime import datetime, timezone
-from decimal import Decimal, InvalidOperation
 import hashlib
 import json
 import os
 import re
-import statistics
 import stat
+import statistics
+from collections import defaultdict
+from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
 from urllib.parse import urlsplit
 
 from .common import MAEFError
@@ -31,6 +31,7 @@ MAX_INTEGER = 2**63 - 1
 TOKEN_FIELDS = ("input_tokens", "cached_input_tokens", "cache_write_input_tokens",
                 "output_tokens", "reasoning_output_tokens", "total_tokens")
 DIMENSIONS = ("role", "model", "model_id", "model_version", "reasoning_effort", "speed", "session_id",
+              "source_type", "project_id", "thread_id", "turn_id", "agent_id", "parent_agent_id",
               "task_id", "feature_id", "activity", "stage", "pr_number", "commit_sha")
 SCHEMA_EVENT = "maef_usage_event.v1"
 SCHEMA_RATES = "maef_rate_snapshot.v1"
@@ -132,9 +133,10 @@ def _open_regular(path):
             os.close(current_fd)
 
 
-def _json_lines(path, aggregate_bytes):
+def _json_lines(path, aggregate_bytes, *, allow_partial_tail=False):
     try:
         with _open_regular(path) as stream:
+            initial = os.fstat(stream.fileno())
             number = 0
             while True:
                 raw = stream.readline(MAX_LINE_BYTES + 1)
@@ -149,10 +151,24 @@ def _json_lines(path, aggregate_bytes):
                 try:
                     value = json.loads(raw, object_pairs_hook=_unique_object, parse_constant=_reject_constant)
                 except (json.JSONDecodeError, UnicodeDecodeError, ValueError, RecursionError) as exc:
+                    if allow_partial_tail and not raw.endswith(b"\n"):
+                        if len(aggregate_bytes) < 2:
+                            aggregate_bytes.append(True)
+                        else:
+                            aggregate_bytes[1] = True
+                        break
                     raise MAEFError(f"invalid JSON at input line {number}") from exc
                 if not isinstance(value, dict):
                     raise MAEFError(f"input line {number} must be a JSON object")
                 yield value
+            final = os.fstat(stream.fileno())
+            changed = (initial.st_size != final.st_size or initial.st_mtime_ns != final.st_mtime_ns or
+                       initial.st_ino != final.st_ino)
+            if changed:
+                if len(aggregate_bytes) < 2:
+                    aggregate_bytes.append(True)
+                else:
+                    aggregate_bytes[1] = True
     except OSError as exc:
         raise MAEFError("cannot read explicitly selected input file") from exc
 
@@ -211,7 +227,7 @@ def _event(record, source_index, line_number):
         raise MAEFError(f"unsupported event kind at source {source_index}, line {line_number}")
     common = ("schema", "kind", "provider", "timestamp", "task_id", "feature_id", "activity",
               "stage", "pr_number", "commit_sha", "rate_region", "rate_endpoint", "rate_plan", "service_tier",
-              "source_type", "source_id", "event_id", "evidence_reference", "field_provenance",
+              "source_type", "source_id", "project_id", "event_id", "evidence_reference", "field_provenance",
               "completeness", "cost", "cost_source")
     kind_fields = {
         "response_usage": ("response_id", "session_id", "thread_id", "turn_id", "root_turn_id", "agent_id", "parent_agent_id",
@@ -234,7 +250,7 @@ def _event(record, source_index, line_number):
     for field in ("provider", "response_id", "counter_id", "snapshot_id", "transaction_id", "quota_id",
                   "estimate_id", "scope_id", "scope_set_id", "source_ref", "related_response_id", "session_id", "thread_id",
                   "turn_id", "root_turn_id", "agent_id", "parent_agent_id", "task_id", "feature_id", "stage", "pr_number", "commit_sha",
-                  "rate_region", "rate_endpoint", "rate_plan", "service_tier"):
+                  "rate_region", "rate_endpoint", "rate_plan", "service_tier", "project_id"):
         value = event.get(field)
         if value is not None:
             _safe_text(value, field)
@@ -900,7 +916,6 @@ def _resolve_token_overlaps(responses, cumulative_deltas):
             conflicts.append(dict(kind="parent_child_scope_ambiguous", turn_id=None))
             ambiguous_parent_scopes.add(scope)
     for (provider, turn), items in roots.items():
-        declared = {item.get("includes_child_usage") for item in items if item.get("includes_child_usage") is not None}
         sessions = {item.get("session_id") for item in items}
         if len(sessions) > 1:
             excluded.update(id(item) for item in items)
@@ -1027,7 +1042,7 @@ def _anonymize_report(value, key=None):
         return {name: _anonymize_report(item, name) for name, item in value.items()}
     if isinstance(value, list):
         return [_anonymize_report(item, key) for item in value]
-    if isinstance(value, str) and key in _PRIVATE_LABELS:
+    if isinstance(value, str) and key in _PRIVATE_LABELS and value not in ("unknown", "unavailable"):
         digest = hashlib.sha256(value.encode("utf-8")).hexdigest()[:16]
         return f"anon-{digest}"
     return value
@@ -1192,7 +1207,6 @@ def report(sources, *, links=None, rates=None, group_by=None, start=None, until=
     cumulative_snapshot_by_scope = {}
     for event in cumulative:
         cumulative_snapshot_by_scope.setdefault(token_scope(event), event)
-    overlap_unverified = False
     excluded_overlap = 0
     for scope in response_groups.keys() & cumulative_present:
         response_items = response_groups[scope]
@@ -1204,7 +1218,6 @@ def report(sources, *, links=None, rates=None, group_by=None, start=None, until=
                          cumulative_total.get(field) is not None and response_total[field] == cumulative_total[field]
                          for field in TOKEN_FIELDS))
         if not same_counter or not exact_vectors:
-            overlap_unverified = True
             snapshot = cumulative_snapshot_by_scope[scope]
             conflicts.append(dict(kind="response_cumulative_coverage_unproven",
                                   source=snapshot["_source"], line=snapshot["_line"]))
@@ -1376,6 +1389,15 @@ def report(sources, *, links=None, rates=None, group_by=None, start=None, until=
 def render_text(result):
     totals = result["totals"]
     lines = ["MAEF usage report (offline)", "Group by: " + ", ".join(result["group_by"])]
+    discovery = result.get("discovery")
+    if isinstance(discovery, dict):
+        lines.append("Codex discovery: " +
+                     f"{discovery.get('rollouts_selected', 0)} rollout(s) selected; " +
+                     f"{discovery.get('unsupported_versions', 0)} unsupported version(s); " +
+                     f"{discovery.get('ambiguous_rollouts', 0)} ambiguous path(s)")
+    completeness = result.get("source_completeness")
+    if isinstance(completeness, dict):
+        lines.append(f"source_completeness: {completeness.get('status', 'unknown')}")
     for field in ("ordinary_input_tokens", "cached_input_tokens", "cache_write_input_tokens",
                   "output_tokens", "reasoning_output_tokens", "total_tokens",
                   "estimated_credits", "actual_credits", "api_equivalent"):
@@ -1388,7 +1410,9 @@ def render_text(result):
     subtotal = totals.get("known_subtotal", {})
     for field, item in subtotal.items():
         if item.get("value") is not None:
-            lines.append(f"known_subtotal.{field}: {item['value']} {item['unit']} [partial_observed; complete selected records only]")
+            detail = ("complete selected records only" if item.get("reason") == "complete_selected_records_only"
+                      else item.get("reason") or "partial observed")
+            lines.append(f"known_subtotal.{field}: {item['value']} {item['unit']} [partial_observed; {detail}]")
     lines.append(f"coverage: {result['coverage'].get('complete_selected_token_records', 0)}/"
                  f"{result['coverage'].get('selected_token_records', 0)} complete selected token records; "
                  f"ratio={result['coverage'].get('record_coverage_ratio')}")

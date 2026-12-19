@@ -1,0 +1,105 @@
+{
+  "all_threads": {
+    "cache_write_input_tokens": 0,
+    "cached_input_tokens": 454510,
+    "input_tokens": 495873,
+    "output_tokens": 2405,
+    "reasoning_output_tokens": 0,
+    "total_tokens": 498278
+  },
+  "evidence_manifest_schema": "maef.g7.v05.codex.evidence.v1",
+  "exec_stdout_fixtures": {
+    "first_snapshot_is_session_start": false,
+    "observed_intervals_by_thread": {
+      "thread-A": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 261996,
+        "input_tokens": 288788,
+        "output_tokens": 1216,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 290004
+      },
+      "thread-B": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 0
+      },
+      "thread-C": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 0
+      }
+    },
+    "snapshots_by_thread": {
+      "thread-A": 4,
+      "thread-B": 1,
+      "thread-C": 1
+    }
+  },
+  "exec_stdout_observations": 6,
+  "exec_stdout_thread_a_cumulative": [
+    63617,
+    96808,
+    165993,
+    353621
+  ],
+  "rollouts": {
+    "thread-A": {
+      "model_ids": [
+        "gpt-6-luna"
+      ],
+      "response_records": 16,
+      "session_alias": "thread-A",
+      "token_count_snapshots": 16,
+      "totals": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 320286,
+        "input_tokens": 351946,
+        "output_tokens": 1675,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 353621
+      },
+      "unique_response_ids": 16
+    },
+    "thread-B": {
+      "model_ids": [
+        "gpt-6-luna"
+      ],
+      "response_records": 7,
+      "session_alias": "thread-B",
+      "token_count_snapshots": 7,
+      "totals": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 107452,
+        "input_tokens": 112803,
+        "output_tokens": 615,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 113418
+      },
+      "unique_response_ids": 7
+    },
+    "thread-C": {
+      "model_ids": [
+        "gpt-6-luna"
+      ],
+      "response_records": 2,
+      "session_alias": "thread-C",
+      "token_count_snapshots": 2,
+      "totals": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 26772,
+        "input_tokens": 31124,
+        "output_tokens": 115,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 31239
+      },
+      "unique_response_ids": 2
+    }
+  }
+}
