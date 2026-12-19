@@ -1,0 +1,23 @@
+{
+  "fixture": "synthetic disposable git project",
+  "ledger_schema": 2,
+  "initial_revision": 0,
+  "initial_sha256": "152c8ff16ad46c1fafda66a080f8809ca81ec670deb2ad65c0a150ae25a167a5",
+  "0.3.30": {
+    "progress_check": "VALID",
+    "recover": "NEEDS_REVALIDATION",
+    "recover_exit_code": 1,
+    "cli_version": "0.3.30"
+  },
+  "0.4.0": {
+    "progress_check": "VALID",
+    "recover": "NEEDS_REVALIDATION",
+    "recover_exit_code": 1,
+    "cli_version": "0.4.0"
+  },
+  "ledger_unchanged_after_both_versions": true,
+  "rollback": "retained 0.3.30 virtualenv remained runnable after candidate failure; read-only check passed",
+  "note": "recover NEEDS_REVALIDATION is expected for empty ledger without checkpoint; formal acceptance stays UNKNOWN",
+  "candidate_failure_exit_code": 2,
+  "candidate_failure_case": "progress check against nonexistent disposable path"
+}

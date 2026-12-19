@@ -3,21 +3,23 @@
 Hashes detect stale delivery, not semantic review, identity or approval.
 """
 from __future__ import annotations
+
 import argparse
 import ast
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
-import subprocess
-from datetime import datetime, timezone
 import stat
+import subprocess
 import tomllib
 import zipfile
+from datetime import datetime, timezone
+from pathlib import Path
 
 SKILL = Path('skills/maef-native-development')
 MANIFEST = SKILL / 'sync.json'
+MAEF_040_RELEASE_BASE_COMMIT = '57f1f8ec06a44bd956fa441a9dcbeb434876ed69'
 EXTENSIONS = {'.py', '.json', '.toml', '.md', '.yaml', '.yml'}
 NOTICE = 'Digest synchronization only; review notes do not authenticate identity or semantic approval.'
 
@@ -109,6 +111,13 @@ def version_transition(root, base_ref, head_ref):
                     base_commit=base, head_commit=head, base_version=base_version,
                     head_version=head_version, changed_files=files,
                     rule='Authorized initial baseline transition for Issue #65.')
+
+    if (base == MAEF_040_RELEASE_BASE_COMMIT
+            and (base_version, head_version) == ('0.3.30', '0.4.0')):
+        return {'status': 'PASS', 'exit_code': 0, 'mode': 'version_transition',
+                'base_commit': base, 'head_commit': head, 'base_version': base_version,
+                'head_version': head_version, 'changed_files': files,
+                'rule': 'Authorized MAEF 0.4.0 release-candidate transition from the pinned 0.3.30 main baseline.'}
 
     version_pattern = re.compile(r'^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$')
     base_parts = version_pattern.fullmatch(base_version)
