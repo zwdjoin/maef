@@ -2,6 +2,10 @@
 
 Changes that affect users are recorded here. Historical versions before 0.4.0 are not reconstructed in this file; consult Git history for older changes.
 
+## 0.4.1 - Unreleased
+
+- Record the MAEF 0.4.0 release, verified assets, and Mac/cloud upgrade and rollback instructions. No 0.4.1 release artifact or tag is created by this documentation update.
+
 ## 0.4.0 — 2026-12-19
 
 ### Added

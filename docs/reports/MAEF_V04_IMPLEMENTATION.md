@@ -260,3 +260,8 @@ PR #122 merged to main with merge commit 064e652f9351d9fd5165c38b4c9e9bd161bbb9f
 The wheel, Native Skill ZIP, and Plugin ZIP were rebuilt from the merge commit, checked against the Skill synchronization manifest, validated, uploaded, then downloaded from GitHub and checked against local SHA-256 and byte sizes. Exact asset records and release boundaries are in [MAEF_RELEASE_040.md](../../MAEF_RELEASE_040.md).
 
 PR CI passed Python 3.11/3.12/3.13 base and contracts jobs plus Docs CI; main CI passed on the merge commit. A clean Python 3.11 install reported 0.4.0 through both CLI entry points and passed the out-of-source wheel contract check. No consumer project was upgraded. G1-G7 classifications remain: G1/G2/G3/G4/G6/G7 PARTIAL and G5 PASS only for integration/release gates. Desktop native Skill loading, Windows/Linux symlink behavior and complete real-session usage attribution remain UNKNOWN.
+
+
+### Release chronology discrepancy
+
+This source snapshot contains pre-existing 2026-12-23 entries saying PR #120 remains Draft and publication awaits a decision. Those dates are later than the GitHub-confirmed 2026-12-19 PR #122 merge and v0.4.0 publication, and their status claims conflict with the verified GitHub state. They were preserved rather than erased; their provenance and timestamp are UNKNOWN and they were not used to establish current release status. Current facts are supported by the PR, merge commit, tag, Release metadata and downloaded asset hashes recorded above.

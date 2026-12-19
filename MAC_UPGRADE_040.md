@@ -46,7 +46,15 @@ mkdir -p .agents/skills
 unzip -n /private/tmp/maef-040/maef-skill.zip -d .agents/skills
 ~~~
 
-If a MAEF Skill already exists, compare its contents and make a dated backup before replacing only that MAEF directory. Preserve all unrelated and project-owned Skills. Verify sync.json reports framework_version 0.4.0, reopen the project in Codex Desktop, and rely only on host-reported discovery/loading evidence. File presence alone does not prove body loading or rule execution; those remain UNKNOWN.
+For a fresh install, use the unzip -n command above. For an update, first confirm the existing exact directory is the MAEF Skill and is not project-owned content; preserve it with a dated backup, move it out of the target path, then extract the new archive. Do not use unzip -n as an update command because it deliberately leaves existing files unchanged.
+
+~~~sh
+backup=.agents/skills/maef-native-development.backup-$(date +%Y%m%d%H%M%S)
+mv .agents/skills/maef-native-development "$backup"
+unzip -n /private/tmp/maef-040/maef-skill.zip -d .agents/skills
+~~~
+
+Record the backup path. To roll back, move the new MAEF directory aside and move the backup directory back to .agents/skills/maef-native-development. Preserve all unrelated and project-owned Skills. Verify sync.json reports framework_version 0.4.0, reopen the project in Codex Desktop, and rely only on host-reported discovery/loading evidence. File presence alone does not prove body loading or rule execution; those remain UNKNOWN.
 
 The wheel installs a Skill copy under <venv>/share/maef/skills/maef-native-development; this does not register a project Skill automatically.
 

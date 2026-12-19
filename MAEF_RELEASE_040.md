@@ -46,3 +46,8 @@
 Installing the wheel does not initialize or migrate project ledgers. Existing schema v1/v2 ledgers are not automatically converted; new initialization defaults to schema v3. Test read-only commands on a disposable copy before write operations. Roll back the CLI by returning to the retained previous venv; restore a Skill backup or remove only the MAEF plugin through the host-supported interface. Package downgrade does not reverse project-data writes.
 
 See MAC_UPGRADE_040.md and CLOUD_UPGRADE_040.md.
+
+
+## Preserved chronology discrepancy
+
+The source snapshot contains pre-existing entries dated 2026-12-23 that say PR #120 is still Draft and release is blocked. Those dates are later than the verified PR #122 merge and v0.4.0 publication on 2026-12-19, and their claims conflict with GitHub state. The entries were preserved; their provenance and timestamp remain UNKNOWN. Current release status is supported by GitHub PR, merge, tag, Release and downloaded-asset evidence recorded above.

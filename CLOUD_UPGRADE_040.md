@@ -35,7 +35,15 @@ curl -fL https://github.com/zwdjoin/maef/releases/download/v0.4.0/maef-skill.zip
 echo 'd7ac2457918b950f97f6176a536eaea6392456e9fed9f4c46ec641ddc1515e7b  /tmp/maef-040/maef-skill.zip' | sha256sum -c -
 ~~~
 
-Check the target repository's .agents/skills/maef-native-development path. Install into .agents/skills only when the owner authorizes MAEF deployment and the path is unused or confirmed as the MAEF Skill. Back up an existing MAEF Skill before replacing it; never overwrite project-owned Skill content or touch user-level Skill paths. Repeat checksum verification and deployment after each workspace recreation.
+Check the target repository's .agents/skills/maef-native-development path. For a fresh install, extract only if the path is unused and the owner authorizes MAEF deployment. For an update, first confirm the existing directory is MAEF-owned and not project-owned content, save a dated backup, move it out of the target path, then extract. Do not use unzip -n to update an existing directory; it skips existing files.
+
+~~~sh
+backup=.agents/skills/maef-native-development.backup-$(date +%Y%m%d%H%M%S)
+mv .agents/skills/maef-native-development "$backup"
+unzip -n /tmp/maef-040/maef-skill.zip -d .agents/skills
+~~~
+
+Record the backup path so the workspace can restore it. Never overwrite project-owned Skill content or touch user-level Skill paths. Repeat checksum verification and deployment after each workspace recreation.
 
 Verify sync.json reports framework_version 0.4.0. Reopen the workspace and inspect the host's own Skill inventory. Host source/body/rule execution evidence remains UNKNOWN unless the host reports it.
 
