@@ -114,10 +114,10 @@ def version_transition(root, base_ref, head_ref):
 
     if (base == MAEF_040_RELEASE_BASE_COMMIT
             and (base_version, head_version) == ('0.3.30', '0.4.0')):
-        return dict(status='PASS', exit_code=0, mode='version_transition',
-                    base_commit=base, head_commit=head, base_version=base_version,
-                    head_version=head_version, changed_files=files,
-                    rule='Authorized MAEF 0.4.0 release-candidate transition from the pinned 0.3.30 main baseline.')
+        return {'status': 'PASS', 'exit_code': 0, 'mode': 'version_transition',
+                'base_commit': base, 'head_commit': head, 'base_version': base_version,
+                'head_version': head_version, 'changed_files': files,
+                'rule': 'Authorized MAEF 0.4.0 release-candidate transition from the pinned 0.3.30 main baseline.'}
 
     version_pattern = re.compile(r'^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$')
     base_parts = version_pattern.fullmatch(base_version)
