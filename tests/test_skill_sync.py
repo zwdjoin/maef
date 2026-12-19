@@ -206,20 +206,30 @@ class SkillSyncTests(unittest.TestCase):
         unauthorized = self._commit('unauthorized next minor upgrade')
         self.assertEqual(guard.version_transition(self.root, next_base, unauthorized)['status'], 'FAIL')
 
-    def test_exact_authorized_release_030_to_040_is_allowed_only_for_that_transition(self):
+    def test_exact_authorized_release_030_to_040_requires_pinned_base_sha(self):
         self.commit_fixture()
         self._set_version('0.3.30')
         base = self._commit('release baseline')
         self._set_version('0.4.0')
         approved = self._commit('authorized MAEF 0.4.0 release candidate')
-        result = guard.version_transition(self.root, base, approved)
-        self.assertEqual(result['status'], 'PASS')
-        self.assertIn('explicit release task', result['rule'])
 
-        self._set_version('0.3.31')
-        another_base = self._commit('different patch baseline')
+        original_base = guard.MAEF_040_RELEASE_BASE_COMMIT
+        try:
+            guard.MAEF_040_RELEASE_BASE_COMMIT = base
+            result = guard.version_transition(self.root, base, approved)
+            self.assertEqual(result['status'], 'PASS')
+            self.assertIn('pinned 0.3.30 main baseline', result['rule'])
+
+            guard.MAEF_040_RELEASE_BASE_COMMIT = '0' * 40
+            unpinned = guard.version_transition(self.root, base, approved)
+            self.assertEqual(unpinned['status'], 'FAIL')
+        finally:
+            guard.MAEF_040_RELEASE_BASE_COMMIT = original_base
+
+        self._set_version('0.3.30')
+        another_base = self._commit('different 0.3.30 baseline')
         self._set_version('0.4.0')
-        unauthorized = self._commit('unapproved minor transition')
+        unauthorized = self._commit('unapproved release from different baseline')
         self.assertEqual(guard.version_transition(self.root, another_base, unauthorized)['status'], 'FAIL')
 
     def test_changed_pr_requires_exactly_one_patch_bump_regardless_of_commit_count(self):

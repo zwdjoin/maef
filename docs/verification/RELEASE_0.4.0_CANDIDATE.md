@@ -20,13 +20,13 @@
 To be completed against one exact release PR head:
 
 - Initial candidate artifact build at `c6240354557128a8369be1572d5d37e8bbfb0672` is historical and superseded by the PR-head code artifact build below.
-- Exact base/head version-transition check: PASS for `57f1f8ec06a44bd956fa441a9dcbeb434876ed69` → `c6240354557128a8369be1572d5d37e8bbfb0672`; dedicated tests for the exact 0.3.30→0.4.0 exception and rejection of a different base pass.
+- Version transition check now pins the 0.3.30 to 0.4.0 exception to base SHA `57f1f8ec06a44bd956fa441a9dcbeb434876ed69`; 26 Skill-sync tests pass, including rejection of the same version pair from a different base SHA. Exact PR CI is pending the guard-fix update.
 - Python 3.11 full local test suite: `457 passed, 77 subtests passed`; Python 3.11/3.12/3.13 base/contracts CI and Docs CI: pending PR.
-- Skill sync PASS; history verifier PASS; environment verifier PASS with `PYTHONPATH=src`; `git diff --check` PASS. Ruff import sorting on changed verifier/test files PASS; repository-wide Ruff has no configured baseline and reports existing lint findings, so no repository-wide clean claim is made.
+- Skill sync PASS after explicit manifest refresh; history verifier PASS; environment verifier PASS with `PYTHONPATH=src`; `git diff --check` PASS. Ruff import sorting on changed verifier/test files PASS. Ruff 0.17.8 full default check on these legacy files reports 58 existing style findings; no unrelated bulk autofix was applied.
 - PR-head code artifact source commit: `530f4665480ef7f6e9539fe1a04db8ba9b083b9d`. The wheel and plugin outputs below were rebuilt from this exact commit; the later evidence-only documentation commit does not change packaged source files.
 - Wheel `maef_core-0.4.0-py3-none-any.whl`, SHA-256 `21a9b5326f4b91c9f4eb420dc8fb4336242633c0bd62380401b4d2b6f938af73`. Installed in a clean Python 3.11 venv with declared `contracts` dependencies; `maef --version`, `python -m maef --version`, `maef --help`, and out-of-source distribution contract validation PASS (`PASS_WHEEL_OUTSIDE_SOURCE`).
 - Plugin ZIP SHA-256 `f5a4870252740e95024afbd7fd5f97fcaf229a1df851a7023452759e95ef5cb7`; Skill ZIP SHA-256 `032274764e86b1ecb00cd22425a696fa750574f5e508d12aa2c5d10562e2c585`. Sync verification passed for both archives.
 - Disposable synthetic schema-v2 project: both 0.3.30 and 0.4.0 `progress check` return VALID; recover returns `NEEDS_REVALIDATION`/exit 1 for the empty ledger without checkpoint on both versions; ledger SHA-256 remains `152c8ff16ad46c1fafda66a080f8809ca81ec670deb2ad65c0a150ae25a167a5`. Deliberately invalid candidate check exits 2; retained 0.3.30 environment remains runnable and its read-only check passes. Summary: `evidence/release-040/upgrade-validation.json`.
-- Independent Reviewer and release PR URL: pending final pushed head.
+- Previous independent review on PR #122 head `7a865c0b4458203e3bc7fd4e10f892b1ab5426ab` found no blocker; the pinned-base fix addresses its guard-scope observation. A new review and CI run are required for the updated head.
 
 Public merge, Tag, GitHub Release, and package upload remain outside this candidate preparation task.

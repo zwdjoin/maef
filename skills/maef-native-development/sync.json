@@ -13,7 +13,7 @@
     "docs/contracts/SKILL_SYNC.md": "b64a966e4946a8e5c4cbe5a5e2b96ef8c57f07dac98c48b5d8578dc016c38fed",
     "docs/contracts/USAGE_ACCOUNTING.md": "2a637cad13aa75ee450431d08e066926539af72fdea8933688e0ac2c2f94f75a",
     "pyproject.toml": "14fefc13b4f598fc8d6c7269c33fb110a1a1e9842c5c275758fbd0114200394c",
-    "scripts/verify_skill_sync.py": "c7d795562ffa83cfbf360d72d29e6b033dfbccf76ce31981390beb4766f3669a",
+    "scripts/verify_skill_sync.py": "6f2b4472f059c87a3cf40e26ff306e348fdb002ab526d0e77d3047bf8214d800",
     "src/maef/__init__.py": "c5ef62dda50b7ba27cbf5eb63715b6e0ac92354ca5d96babe737e0d9af1fca03",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
@@ -80,5 +80,5 @@
     "skills/maef-native-development/references/startup.md": "2ec57073e042f668fb2a4d18d58ecc515e0824a3a22db56f51dd2fcf46207a79",
     "skills/maef-native-development/references/task-routing.md": "95c34bb3fedd6ddd2f87a7a3488903893f6d05c5b099fb677923f4f7ad02d1a7"
   },
-  "review_note": "Authorized MAEF 0.4.0 candidate; includes exact version-transition exception for 0.3.30 to 0.4.0 and no other minor transition"
+  "review_note": "Pinned the 0.4.0 release transition to the approved main SHA; reviewed Skill references and version guard regression tests."
 }
