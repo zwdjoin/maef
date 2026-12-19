@@ -1,0 +1,21 @@
+Cloud Codex probe verification
+sampled_at_utc=2026-12-19T04:26Z
+pr_base_head=dc45086e1d6d5ab9cdf91a32ac70ec06e6bcf46d
+cli_version=codex-cli 0.172.0-alpha.2
+probe_command=python scripts/g7_cloud_usage_probe.py
+probe_exit=0
+official_cloud_list_exit=1
+official_cloud_list_stdout_bytes=0
+official_cloud_list_result=403 Domain forbidden (raw stderr preserved)
+app_server_schema_generation=success
+app_server_thread_list_initialization=failed
+app_server_thread_list_failure=state_5.sqlite unable to open; raw stderr preserved
+local_history_dirs=sessions absent; threads absent; history absent
+session_restore=not attempted; no discoverable authorized session
+usage_events_obtained=0
+token_increment_or_dedup_test=not applicable; no Cloud source events
+adapter_tests=not added; no parser/adapter implementation
+existing_usage_tests=PYTHONPATH=src python -m unittest tests.test_usage tests.test_usage_codex -q ; 76 passed
+compile_check=python -m compileall -q src/maef ; passed
+probe_syntax=python -m py_compile scripts/g7_cloud_usage_probe.py ; passed
+diff_check=git diff --check ; passed

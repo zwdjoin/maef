@@ -1,0 +1,80 @@
+{
+  "app_server_protocol": {
+    "account_thread_usage_breakdown_fields": [
+      "cachedInputTokens",
+      "estimatedUsageCreditsMicros",
+      "inputTokens",
+      "model",
+      "netNewInputTokens",
+      "outputTokens",
+      "reasoningEffort",
+      "speed",
+      "totalTokens"
+    ],
+    "account_thread_usage_fields": [
+      "estimatedUsageCreditsMicros",
+      "estimatedUsageUsdMicros",
+      "groups",
+      "nativeUsageUsdMicros",
+      "threadId"
+    ],
+    "account_usage_read_supported": true,
+    "account_usage_response_fields": [
+      "dailyUsageBuckets",
+      "summary",
+      "threadUsage"
+    ],
+    "account_usage_summary_fields": [
+      "currentStreakDays",
+      "lifetimeTokens",
+      "longestRunningTurnSec",
+      "longestStreakDays",
+      "peakDailyTokens"
+    ],
+    "generated": true,
+    "thread_list_response_fields": [
+      "backwardsCursor",
+      "data",
+      "nextCursor"
+    ],
+    "thread_list_supported": true,
+    "thread_read_response_fields": [
+      "thread"
+    ],
+    "thread_read_supported": true,
+    "thread_turns_list_supported": true,
+    "token_usage_breakdown_fields": [
+      "cacheWriteInputTokens",
+      "cachedInputTokens",
+      "inputTokens",
+      "outputTokens",
+      "reasoningOutputTokens",
+      "totalTokens"
+    ],
+    "token_usage_notification_fields": [
+      "threadId",
+      "tokenUsage",
+      "turnId"
+    ]
+  },
+  "app_server_read": {
+    "initialize_succeeded": false,
+    "metadata_field_presence": null,
+    "thread_list_succeeded": false,
+    "threads_returned": null
+  },
+  "cli_version": "codex-cli 0.172.0-alpha.2",
+  "cloud_task_discovery": {
+    "attempted": true,
+    "exit_code": 1,
+    "records_seen": null,
+    "result_type": "non_json_or_empty",
+    "stdout_bytes": 0,
+    "stdout_persisted": false
+  },
+  "standard_local_history_dirs": {
+    "history": false,
+    "sessions": false,
+    "threads": false
+  }
+}
