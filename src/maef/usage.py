@@ -210,13 +210,15 @@ def _event(record, source_index, line_number):
     if kind not in ("response_usage", "cumulative_usage", "credit_transaction", "quota_snapshot", "activity_observation", "provider_credit_estimate"):
         raise MAEFError(f"unsupported event kind at source {source_index}, line {line_number}")
     common = ("schema", "kind", "provider", "timestamp", "task_id", "feature_id", "activity",
-              "stage", "pr_number", "commit_sha", "rate_region", "rate_endpoint", "rate_plan", "service_tier")
+              "stage", "pr_number", "commit_sha", "rate_region", "rate_endpoint", "rate_plan", "service_tier",
+              "source_type", "source_id", "event_id", "evidence_reference", "field_provenance",
+              "completeness", "cost", "cost_source")
     kind_fields = {
-        "response_usage": ("response_id", "session_id", "thread_id", "turn_id", "root_turn_id", "agent_id",
+        "response_usage": ("response_id", "session_id", "thread_id", "turn_id", "root_turn_id", "agent_id", "parent_agent_id",
                            "role", "model_id", "model_version", "reasoning_effort", "speed", "usage", "cache_write_billing",
                            "includes_child_usage"),
         "cumulative_usage": ("counter_id", "snapshot_id", "sequence", "session_id", "thread_id", "turn_id",
-                             "root_turn_id", "agent_id", "role", "model_id", "model_version", "reasoning_effort",
+                             "root_turn_id", "agent_id", "parent_agent_id", "role", "model_id", "model_version", "reasoning_effort",
                              "speed", "usage", "starts_at_zero", "reset", "cache_write_billing", "includes_child_usage"),
         "credit_transaction": ("transaction_id", "status", "credits_micros", "source_ref"),
         "quota_snapshot": ("quota_id", "window", "unit", "used", "limit"),
@@ -231,13 +233,39 @@ def _event(record, source_index, line_number):
     event["_line"] = line_number
     for field in ("provider", "response_id", "counter_id", "snapshot_id", "transaction_id", "quota_id",
                   "estimate_id", "scope_id", "scope_set_id", "source_ref", "related_response_id", "session_id", "thread_id",
-                  "turn_id", "root_turn_id", "agent_id", "task_id", "feature_id", "stage", "pr_number", "commit_sha",
+                  "turn_id", "root_turn_id", "agent_id", "parent_agent_id", "task_id", "feature_id", "stage", "pr_number", "commit_sha",
                   "rate_region", "rate_endpoint", "rate_plan", "service_tier"):
         value = event.get(field)
         if value is not None:
             _safe_text(value, field)
     if event.get("provider") is not None:
         _safe_label(event["provider"], "provider")
+    for field in ("source_type", "source_id", "event_id", "completeness"):
+        if event.get(field) is not None:
+            _safe_text(event[field], field)
+    reference = event.get("evidence_reference")
+    if reference is not None and (not isinstance(reference, dict) or len(reference) > 8 or
+                                  any(not isinstance(key, str) or not isinstance(value, (str, int))
+                                      for key, value in reference.items())):
+        raise MAEFError("evidence_reference must be a small object of safe scalar values")
+    provenance = event.get("field_provenance")
+    if provenance is not None:
+        if not isinstance(provenance, dict) or len(provenance) > 32:
+            raise MAEFError("field_provenance must be an object with at most 32 fields")
+        for field, detail in provenance.items():
+            _safe_label(field, "field_provenance field", maximum=64, optional=False)
+            if not isinstance(detail, dict) or detail.get("status") not in ("native_observed", "derived", "unknown"):
+                raise MAEFError("field_provenance entries require a supported status")
+            if set(detail) - {"status", "source_field", "reason"}:
+                raise MAEFError("field_provenance entry contains unsupported keys")
+            for name in ("source_field", "reason"):
+                if detail.get(name) is not None:
+                    _safe_text(detail[name], f"field_provenance.{name}", maximum=128)
+    if event.get("cost_source") not in (None, "actual_settlement", "product_estimate", "rate_estimate", "unknown"):
+        raise MAEFError("cost_source must use the multi-environment usage contract")
+    if event.get("cost") is not None and (not isinstance(event["cost"], str) or
+            not re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.[0-9]+)?", event["cost"])):
+        raise MAEFError("cost must be a non-negative decimal string when supplied")
     _validate_labels(event)
     if kind in ("response_usage", "cumulative_usage"):
         event["usage"] = _usage_fields(record)
@@ -701,6 +729,7 @@ def _deduplicate(events):
                     duplicates += 1
                     continue
                 attribution_fields = ("session_id", "thread_id", "turn_id", "root_turn_id", "agent_id", "role",
+                                     "parent_agent_id",
                                      "model_id", "model_version", "reasoning_effort", "speed", "task_id",
                                      "feature_id", "activity", "stage", "pr_number", "commit_sha",
                                      "rate_region", "rate_endpoint", "rate_plan", "service_tier",
@@ -1190,7 +1219,7 @@ def report(sources, *, links=None, rates=None, group_by=None, start=None, until=
                             "root_turn_cross_session_ambiguity", "parent_child_scope_ambiguous",
                             "parent_aggregate_inconsistent", "counter_domain_ambiguous",
                             "cumulative_window_boundary_unresolved", "response_cumulative_coverage_unproven",
-                            "codex_native_initial_baseline"}
+                            "codex_native_initial_baseline", "codex_native_snapshot_mismatch"}
     token_integrity_unknown = any(item.get("kind") in token_conflict_kinds for item in conflicts)
     dimensions = group_by if group_by is not None else ["role", "model_id", "model_version", "reasoning_effort", "speed", "session_id"]
     if not isinstance(dimensions, (list, tuple)) or not dimensions or any(not isinstance(d, str) for d in dimensions):
