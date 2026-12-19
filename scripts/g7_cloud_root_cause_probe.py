@@ -14,7 +14,6 @@ import re
 import shutil
 import socket
 import subprocess
-import sys
 import tempfile
 
 
@@ -121,28 +120,18 @@ def injected_id_shapes():
     return result
 
 
-def codex_cloud_list():
-    env_id = os.environ.get("CODEX_ENVIRONMENT_ID")
-    if not env_id:
-        return {"attempted": False, "reason": "environment_id_unavailable"}
-    result = run(["codex", "cloud", "list", "--env", env_id, "--limit", "20", "--json"])
-    (EVIDENCE / "cloud-list.stderr.txt").write_text(result.stderr, encoding="utf-8")
-    try:
-        payload = json.loads(result.stdout)
-    except json.JSONDecodeError:
-        payload = None
+def cloud_list_evidence():
+    evidence_path = EVIDENCE / "cloud-list.stderr.txt"
+    error = evidence_path.read_text(encoding="utf-8", errors="replace") if evidence_path.is_file() else ""
     return {
-        "attempted": True,
-        "exit_code": result.returncode,
-        "stdout_bytes": len(result.stdout.encode("utf-8")),
-        "stdout_persisted": False,
-        "json_response": payload is not None,
-        "records_count": (len(payload) if isinstance(payload, list) else None),
+        "request_repeated_by_root_cause_probe": False,
+        "saved_official_cli_evidence_available": evidence_path.is_file(),
+        "saved_error_is_domain_forbidden": "403 Forbidden" in error and "Domain forbidden" in error,
+        "session_rows_available": False,
     }
 
 
 def prior_official_probe():
-    command = run([sys.executable, str(ROOT / "scripts/g7_cloud_usage_probe.py")], timeout=45)
     summary_path = ROOT / "docs/reports/g7/cloud-evidence/cloud-probe-summary.json"
     server_error = ROOT / "docs/reports/g7/cloud-evidence/app-server-read.stderr.txt"
     if summary_path.is_file():
@@ -150,7 +139,7 @@ def prior_official_probe():
     if server_error.is_file():
         shutil.copyfile(server_error, EVIDENCE / "app-server-read.stderr.txt")
     return {
-        "probe_script_exit": command.returncode,
+        "probe_rerun": False,
         "summary_captured": (EVIDENCE / "official-probe-summary.json").is_file(),
         "app_server_error_captured": (EVIDENCE / "app-server-read.stderr.txt").is_file(),
     }
@@ -164,7 +153,7 @@ def main():
         "cli_version": version.stdout.strip(),
         "dns_chatgpt_com": dns_probe("chatgpt.com"),
         "https_chatgpt_com": https_probe(),
-        "official_cloud_task_discovery": codex_cloud_list(),
+        "official_cloud_task_discovery": cloud_list_evidence(),
         "local_codex_storage": local_storage_probe(),
         "injected_identifier_shapes_only": injected_id_shapes(),
         "official_app_server_probe": prior_official_probe(),

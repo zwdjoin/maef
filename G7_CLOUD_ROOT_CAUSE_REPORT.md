@@ -70,7 +70,7 @@ schema 和公共源码只证明协议/方法有定义，不证明本环境服务
 
 ## 本分支验证产物与复核范围
 
-本轮只增加只读根因 Probe 和范围/隐私测试，没有实现 Cloud Usage Reader：目前没有可访问的真实 Cloud 事件供其读取和独立复算。`scripts/g7_cloud_usage_probe.py` 的 thread/list 请求已限定 `currentAccountOnly=true` 和当前工作区；本轮 app-server 在初始化时失败，因此该请求实际未发送。测试覆盖标识值不落盘、本地文件内容不读取及账户/工作区过滤。相关测试 3 项通过，已有 usage 与 Codex usage 回归 86 项通过，编译与 diff 检查通过。SHA 清单列于证据目录。
+本轮只增加只读根因 Probe 和范围/隐私测试，没有实现 Cloud Usage Reader：目前没有可访问的真实 Cloud 事件供其读取和独立复算。`scripts/g7_cloud_usage_probe.py` 的 thread/list 请求已限定 `currentAccountOnly=true` 和当前工作区；本轮 app-server 在初始化时失败，因此该请求实际未发送。根因 Probe 复用已保存的官方 Cloud 列表 403 错误证据，不重复把宿主注入的环境标识放入进程参数。测试覆盖标识值不落盘、本地文件内容不读取、Cloud 列表证据复用及账户/工作区过滤。SHA 清单列于证据目录。
 
 ## G7 Cloud 现状与下一步
 

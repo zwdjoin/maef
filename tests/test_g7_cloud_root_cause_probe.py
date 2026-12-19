@@ -18,6 +18,22 @@ USAGE_SPEC.loader.exec_module(usage_probe)
 
 
 class CloudRootCauseProbeTests(unittest.TestCase):
+    def test_cloud_list_failure_reuses_saved_evidence_without_passing_environment_id(self):
+        secret_reference = "environment-reference-must-not-enter-argv"
+        with tempfile.TemporaryDirectory() as directory:
+            evidence_dir = Path(directory)
+            (evidence_dir / "cloud-list.stderr.txt").write_text(
+                "Error: 403 Forbidden; body=Domain forbidden\n", encoding="utf-8"
+            )
+            with patch.object(probe, "EVIDENCE", evidence_dir), \
+                 patch.dict(os.environ, {"CODEX_ENVIRONMENT_ID": secret_reference}), \
+                 patch.object(probe, "run") as mocked_run:
+                result = probe.cloud_list_evidence()
+        self.assertFalse(result["request_repeated_by_root_cause_probe"])
+        self.assertTrue(result["saved_error_is_domain_forbidden"])
+        self.assertNotIn(secret_reference, json.dumps(result))
+        mocked_run.assert_not_called()
+
     def test_thread_discovery_is_scoped_to_current_account_and_workspace(self):
         workspace = "/workspace/current-project"
         params = usage_probe.thread_list_probe_params(workspace)
