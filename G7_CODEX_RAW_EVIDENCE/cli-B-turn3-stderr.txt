@@ -1,0 +1,8 @@
+Reading additional input from stdin. Close stdin to start the turn.
+2026-12-19T02:56:35.684336Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Tls
+2026-12-19T02:56:37.300804Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Tls
+2026-12-19T02:56:39.465560Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Tls
+2026-12-19T02:56:41.235668Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Tls
+2026-12-19T02:56:43.282515Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Tls
+2026-12-19T02:56:45.991627Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Tls
+2026-12-19T02:56:49.841256Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Tls

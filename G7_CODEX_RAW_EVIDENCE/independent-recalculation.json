@@ -1,0 +1,127 @@
+{
+  "B_cumulative_snapshots": [
+    {
+      "cache_write_input_tokens": 0,
+      "cached_input_tokens": 14500,
+      "input_tokens": 29105,
+      "output_tokens": 80,
+      "reasoning_output_tokens": 0
+    },
+    {
+      "cache_write_input_tokens": 0,
+      "cached_input_tokens": 43721,
+      "input_tokens": 58454,
+      "output_tokens": 160,
+      "reasoning_output_tokens": 0
+    },
+    {
+      "cache_write_input_tokens": 0,
+      "cached_input_tokens": 73187,
+      "input_tokens": 88057,
+      "output_tokens": 248,
+      "reasoning_output_tokens": 0
+    }
+  ],
+  "B_final_snapshot_equals_delta_sum": {
+    "cache_write_input_tokens": true,
+    "cached_input_tokens": true,
+    "input_tokens": true,
+    "output_tokens": true,
+    "reasoning_output_tokens": true
+  },
+  "B_turn_deltas": [
+    {
+      "cache_write_input_tokens": 0,
+      "cached_input_tokens": 14500,
+      "input_tokens": 29105,
+      "output_tokens": 80,
+      "reasoning_output_tokens": 0
+    },
+    {
+      "cache_write_input_tokens": 0,
+      "cached_input_tokens": 29221,
+      "input_tokens": 29349,
+      "output_tokens": 80,
+      "reasoning_output_tokens": 0
+    },
+    {
+      "cache_write_input_tokens": 0,
+      "cached_input_tokens": 29466,
+      "input_tokens": 29603,
+      "output_tokens": 88,
+      "reasoning_output_tokens": 0
+    }
+  ],
+  "records": [
+    {
+      "completed_turn_count": 1,
+      "file": "cli-A-raw.jsonl",
+      "has_explicit_cost": false,
+      "has_explicit_model_id": false,
+      "thread_id": "01a28c32-bcb9-7863-bd77-77beccef0e65",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 19751,
+        "input_tokens": 29108,
+        "output_tokens": 74,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "completed_turn_count": 1,
+      "file": "cli-B-turn1.jsonl",
+      "has_explicit_cost": false,
+      "has_explicit_model_id": false,
+      "thread_id": "01a28c37-b663-70c2-999e-8236085ee3d3",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 14500,
+        "input_tokens": 29105,
+        "output_tokens": 80,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "completed_turn_count": 1,
+      "file": "cli-B-turn2.jsonl",
+      "has_explicit_cost": false,
+      "has_explicit_model_id": false,
+      "thread_id": "01a28c37-b663-70c2-999e-8236085ee3d3",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 43721,
+        "input_tokens": 58454,
+        "output_tokens": 160,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "completed_turn_count": 1,
+      "file": "cli-B-turn3.jsonl",
+      "has_explicit_cost": false,
+      "has_explicit_model_id": false,
+      "thread_id": "01a28c37-b663-70c2-999e-8236085ee3d3",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 73187,
+        "input_tokens": 88057,
+        "output_tokens": 248,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "completed_turn_count": 1,
+      "file": "cli-D-parent.jsonl",
+      "has_explicit_cost": false,
+      "has_explicit_model_id": false,
+      "thread_id": "01a28c3b-f835-7623-a526-baeacf4e89ce",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 59899,
+        "input_tokens": 65125,
+        "output_tokens": 120,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ]
+}
