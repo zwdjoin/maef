@@ -97,3 +97,17 @@ Computer Use 的 app inventory 显示 Codex/ChatGPT app `com.openai.codex` 正�
 - 账户级实际费用数据（本任务不访问，UNKNOWN）。
 - CLI 非正常中断、缺失中间 JSONL 片段的完整性及恢复防重复保证（未测，UNKNOWN）。
 - 当前 `--json` schema 版本标识和 MAEF 当前解析器的适配测试（未实施）。
+
+## 多环境扩展与本机 rollout 复验补充（2026-12-19）
+
+此补充绑定 PR #124 增量原型代码和本轮明确选择的三份 Mac 本机 Codex CLI 0.179.0 rollout。原始 rollout 不提交仓库；allowlist 清单、源文件 SHA-256、脱敏 token-record 投影和复算见 `G7_CODEX_RAW_EVIDENCE/codex-rollout-evidence-manifest.json`、`codex-rollout-token-projection.jsonl` 与 `native-rollout-independent-recalculation.json`。历史 `codex exec --json` 三轮实验未重跑，上一节结论仍仅描述那个 stdout schema。
+
+新读到的 rollout 包含 12 个 `token_usage_record`：B 三轮 6 条、D 父 4 条、D 子 2 条。该记录提供 `session_id/thread_id/turn_id/root_turn_id/response_id/model/usage/thread_token_usage`。独立复算逐字段确认各线程 response usage sum 与其最后线程累计快照相等，且快照单调。当前 adapter 使用 response rows 计量、用线程快照交叉核对；同一 0.179.0 rollout 内旧 `event_msg/token_count` 是重叠累计视图，明确不再叠加进报告，避免重复计数。
+
+D 父子关系由 child session metadata 中 parent thread id 和父事件的 receiver thread ID 明确连接；子记录自身具有独立 thread、response、turn、model 和 usage。由于没有获得 Codex 对父子 usage 互斥/包含语义的正式保证，单独的父、子线程 observed totals 可报告，联合父子总量必须 UNKNOWN。每个 Session 的来源覆盖完整性仍 UNKNOWN；文件内 response sum 与快照相等不能证明日志没有缺失。
+
+Cloud 新增一轮极简 Cloud `exec --json` 和一次同 thread resume：thread ID 可恢复，但两次 usage 都为全零且本地没有对应 rollout，真实 usage 保持 UNKNOWN。Codex Desktop 原生用量仍因当前宿主拒绝 app 访问且没有可用 connector 而 UNKNOWN。ChatGPT Usage 官方界面/企业聚合 API 有产品层指标说明，但当前未获得账号/API 读取授权，不声称自动采集通过。详情见 `G7_MAC_CLI_USAGE.md`、`G7_CLOUD_USAGE.md`、`G7_DESKTOP_USAGE.md`、`G7_CHATGPT_USAGE.md` 与 `G7_MULTI_ENV_COMPARISON.md`。
+
+**原型测试结果：** Python 3.11.17 下 `tests.test_usage`, `tests.test_usage_codex`, `tests.test_benchmark_usage` 共 88 passed。测试发现并修复 response 与累计快照重叠计入风险，并验证父子合并在 inclusion 未知时产生 UNKNOWN。此结果不是 PR CI 结果；Python 3.12/3.13 和 Docs CI 待最终 Head。
+
+**代码/复评绑定：** adapter 与回归测试最终代码提交 `c75d998b5078e31aaf7a9e7bf83d66a83fb6b7ef`，包含实现提交 `0ac73f6` 及 Session ID 匹配加固。独立 Reviewer 复核了该隔离 worktree 的 0.179.0 计量冲突处理、父子 UNKNOWN 和 symlink discovery，无阻断；子 Agent inclusion UNKNOWN 等产品能力边界仍保留。评审以该代码提交及其父子汇总安全修复 diff 为对象；随后仅文档/证据继续更新。

@@ -38,3 +38,23 @@ Codex CLI 维护者在公开仓库说明 `turn.completed.usage` 是累计 Thread
 ## 公开依据
 
 - [OpenAI Codex 仓库 Issue #33189 的维护者答复](https://github.com/openai/codex/issues/33189)：说明 `turn.completed.usage` 的 Token 字段及恢复后的累计 Thread total；并说明 Responses endpoint 不提供 Dollar cost estimates。该 Issue 属于公开仓库讨论，不应被误称为正式稳定 API 契约。
+
+## 本轮本机 rollout 0.179.0 证据补充（2026-12-19）
+
+本节只描述本轮任务 Session 的本地 rollout，不改变上文对 `codex exec --json` stdout 的字段观察。CLI `--json` 的 Model/Turn 缺失不能推广到 rollout 数据源。
+
+| 字段/能力 | 本轮 rollout 观察 | 当前可得性 |
+|---|---|---|
+| session/thread ID | `token_usage_record` 提供 `session_id`、`thread_id` | 原生可得 |
+| Turn/root Turn | 每记录提供 `turn_id`、`root_turn_id` | 原生可得 |
+| Response/event ID | 每记录提供稳定 `response_id` | 原生可得，可用于去重 |
+| Model | 记录绑定 `model`，三样本为 `gpt-6-luna` | 样本原生可得 |
+| Input/cache/write/output/reasoning/total | usage 和 `thread_token_usage` 均含六字段 | 本样本原生可得 |
+| 完整 Session 起点 | 文件本身不提供日志完整性证明 | UNKNOWN |
+| Parent Agent ID | 子 `session_meta.source.subagent.thread_spawn.parent_thread_id` | 本 D 样本原生可得 |
+| Parent/child 可加性 | 没有正式包含语义 | UNKNOWN；联合汇总禁止给精确值 |
+| Cost/settlement | 无成本字段 | UNKNOWN |
+
+B 共 6 个 response/3 turns，D 父 4、子 2 个 response。独立复算分别得到 B input/cached/output/total `88057/73187/248/88305`，D 父 `65125/59899/120/65245`，D 子 `32239/16010/81/32320`，均与各自末次 thread snapshot 完全一致。源 SHA 和脱敏 evidence 在 `G7_CODEX_RAW_EVIDENCE/`。
+
+本地 rollout 原始文件没有加入 Git；原先表格中“CLI stdout 中缺模型/Turn”仍然成立，只适用于上文 `--json` 流。

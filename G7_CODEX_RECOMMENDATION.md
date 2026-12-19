@@ -47,3 +47,11 @@ CLI：`codex-cli 0.179.0`
 - 没有做 Desktop UI 测试；没有检查非本次生成的 Session、认证文件或配置。
 - 没有测试账户收费页面、API 管理后台或组织账单。
 - 未运行 MAEF 测试套件，因为任务是接口可行性实测，未改产品代码。
+
+## 2026-12-19 多环境采集更新
+
+本轮对照本机 rollout 后，调整 CLI 建议：除 `codex exec --json` 累计流外，0.179.0 本地 rollout 的 `token_usage_record` 已在真实 B/D Session 上验证，提供 response/turn/model/parent-child 原生字段。MAEF 原 adapter 的确存在该版本/事件缺口，本 PR 原型已添加版本受控解析、精确 Session ID 发现、响应去重、provenance、快照一致性检查和父子 inclusion 未知保护。
+
+当前工具只对明确提供的 Session ID 解析，不做历史目录自动全扫。选定文件中的 response 和最终 thread snapshot 对得上，不代表全生命周期日志完整，因此只把它作为可追溯的 observed usage；完整任意 Session 总数仍 UNKNOWN。D 父/子分别可统计，但 inclusion 语义未经宿主正式保证，合并总量 UNKNOWN。0.179.0 的旧 token_count 快照与响应记录重叠，adapter 跳过旧快照作为汇总输入，独立交叉核验末次快照，防止重复计量。
+
+Cloud CLI thread resume 可行但返回 usage 全零，本地没有对应 rollout，不能支持真实 Cloud 统计。Desktop UI/Session 数据访问受当前宿主阻止；ChatGPT/企业 Analytics 的官方文档有人工/聚合指标，但本轮没有账户连接器、Admin key 或逐事件接口证据。三者均不阻止继续完善本机 CLI adapter，但都保持 UNKNOWN。建议维持“Mac rollout 可用的受控原型 + 其他环境明确分层”的路线，而不是宣称统一全平台自动计量。

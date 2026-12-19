@@ -16,6 +16,8 @@
 
 **合入判断：** 本表的 UNKNOWN 均有明确来源和影响边界。没有证据显示 Desktop 加载不可观测是 MAEF 代码缺陷；它属于当前宿主证据能力限制。可允许 Desktop 原生加载实测延期，不阻止已由仓库标准、Python CI、wheel 与 CLI 验证的 MAEF 集成使用；真实宿主值、跨模型效率或 G7 完整覆盖不得宣传为已验收。G7 的真实费用、端到端会话覆盖和未提供的 OS I/O 计数器不能用合成结果替代。
 
+**G7 多环境原型补充（PR #124，2026-12-19）：** Mac Codex CLI 0.179.0 本机 rollout 新增 `token_usage_record` 实测，12 个 response records 覆盖 B 三轮与 D 父/子 Session；模型、response/turn/thread ID 和每线程累计值可读，response sum 与末次 thread snapshot 一致。adapter 的 allowlist discovery、去重、快照检查与 provenance 原型在 Python 3.11.17 usage/adapter/benchmark 88 项测试通过。完整 Session 来源覆盖仍 UNKNOWN；父子链接可见但计量可加性未知，组合总量 UNKNOWN。Cloud CLI 返回全零 usage、Desktop 数据不可读、ChatGPT Usage 当前账号/API 权限未验证，均保留 UNKNOWN。该补充不改变 G7 `PARTIAL`，也不是最终 PR CI 或独立评审结论。详见仓库根目录 `G7_MULTI_ENV_ACCEPTANCE.md` 与 `G7_MULTI_ENV_COMPARISON.md`。
+
 **G7 基准单位更正与复验（2026-12-18）：** 合并后在 main 精确源码发现 macOS `ru_maxrss` 以 bytes 返回而脚本标成 KiB。实现已改为按平台归一化并增加两条回归测试；G7 定向套件 78 passed。Ruff 对改动文件检查通过（排除既有非 executable 脚本的 EXE001）。原始 repeat=3 基准保存在 [benchmark-macos.json](evidence/v04-g7-final/benchmark-macos.json)，摘要 SHA-256 `fe0d227635bdfb99818b8a25dbd2baf7a767174184c8a20744b81718d5545274`。墙钟/CPU/RSS 是当前本机合成样本观测；macOS 物理 I/O 为 UNKNOWN，不能据此宣称 G7 全面通过或效率节省。
 
 **复验方案：** G7 定向 `tests/test_benchmark_usage.py`, `tests/test_usage.py`, `tests/test_usage_codex.py`；综合门禁按精确 follow-up PR head 的 base/contracts Python 3.11/3.12/3.13、Docs CI。Windows/Linux 平台原生验证延期，后续在真实对应系统验证 symlink checkout、references 解析、wheel/plugin 输入集合与 CLI。
