@@ -2,7 +2,11 @@
 
 Changes that affect users are recorded here. Historical versions before 0.4.0 are not reconstructed in this file; consult Git history for older changes.
 
-## 0.4.0 — Release candidate
+## 0.4.1 - Unreleased
+
+- Record the MAEF 0.4.0 release, verified assets, and Mac/cloud upgrade and rollback instructions. No 0.4.1 release artifact or tag is created by this documentation update.
+
+## 0.4.0 — 2026-12-19
 
 ### Added
 
@@ -22,4 +26,4 @@ Changes that affect users are recorded here. Historical versions before 0.4.0 ar
 - G1, G2, G3, G4, G6 and G7 remain PARTIAL; G5 PASS is limited to the recorded integration gates. See `docs/verification/MAEF_V04_ACCEPTANCE.md`.
 - Codex Desktop Skill source selection, body loading, and rule execution remain UNKNOWN in the available host evidence.
 - Windows/Linux symlink checkout behavior and actual Codex Session completeness, attribution, billing, and selected resource counters remain unverified.
-- This release candidate does not prove multi-model quality comparisons, autonomous scheduling, or complete G7 real-host telemetry.
+- This release does not prove multi-model quality comparisons, autonomous scheduling, or complete G7 real-host telemetry.

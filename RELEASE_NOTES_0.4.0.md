@@ -1,12 +1,14 @@
-# MAEF 0.4.0 Release Candidate Notes
+# MAEF 0.4.0 Release Notes
 
-**Candidate version:** 0.4.0  
-**Candidate package source commit:** `b82b365271b6d8d17517fbe0d8c543acdaf23136` (PR #122; artifact provenance and hashes are in `docs/verification/RELEASE_0.4.0_CANDIDATE.md`). The final PR head is separately evaluated by CI and independent review.
-**Distribution status:** candidate only; this document does not announce a public release.
+**Version:** 0.4.0
+
+**Source tag:** `v0.4.0` at merge commit `064e652f9351d9fd5165c38b4c9e9bd161bbb9fd`. See `MAEF_RELEASE_040.md` for assets and verified SHA-256.
+
+**Distribution status:** published on GitHub Releases at https://github.com/zwdjoin/maef/releases/tag/v0.4.0.
 
 ## Product scope
 
-MAEF is a Python framework and CLI for project engineering context, progress records, task/evidence handling, and recovery workflows. The Native Development Skill provides task-routed instructions and references. The 0.4.0 candidate consolidates the capabilities already integrated on `main`; it does not claim that every G1–G7 product scenario has passed.
+MAEF is a Python framework and CLI for project engineering context, progress records, task/evidence handling, and recovery workflows. The Native Development Skill provides task-routed instructions and references. MAEF 0.4.0 consolidates the capabilities already integrated on `main`; it does not claim that every G1–G7 product scenario has passed.
 
 ## Included capabilities
 
@@ -20,7 +22,7 @@ These features describe shipped interfaces. They do not imply complete cross-mod
 
 ## Install
 
-After an approved distribution is made available, install its exact wheel in a dedicated environment:
+Download the official wheel from the GitHub Release, verify its SHA-256 in `MAEF_RELEASE_040.md`, and install it in a dedicated environment:
 
 ```sh
 python3 -m venv .venv-maef-040
@@ -42,11 +44,11 @@ The wheel places Skill resources under the Python installation's `share/maef/ski
 
 Install 0.4.0 into a separate virtual environment first. Package installation does not initialize, rewrite, or migrate a project's `.maef` ledger. Existing schema v1/v2 ledgers are not automatically converted; new progress initialization defaults to schema v3. Run read-only `maef progress check --project PATH` and `maef progress recover --project PATH --summary` against a disposable project copy before using write operations.
 
-The CLI interface remains explicit about project paths. Keep the 0.3.30 environment and project backup until the candidate's CLI, Skill source, progress status, and required workflows have been checked. Do not run a ledger migration unless the project-specific migration plan and backup are approved.
+The CLI interface remains explicit about project paths. Keep the previous environment and project backup until the 0.4.0 CLI, Skill source, progress status, and required workflows have been checked. Do not run a ledger migration unless the project-specific migration plan and backup are approved.
 
 ## Rollback
 
-The recommended rollback is to stop using the candidate virtual environment and resume with the retained 0.3.30 environment. This restores the CLI package without altering project data. If an explicit MAEF operation changed project files or a ledger, restore only from that project's verified backup and follow its recovery procedure; reinstalling an older wheel does not reverse data changes.
+The recommended rollback is to stop using the 0.4.0 virtual environment and resume with the retained 0.3.30 environment. This restores the CLI package without altering project data. If an explicit MAEF operation changed project files or a ledger, restore only from that project's verified backup and follow its recovery procedure; reinstalling an older wheel does not reverse data changes.
 
 ## Acceptance status
 
@@ -56,7 +58,7 @@ The recommended rollback is to stop using the candidate virtual environment and 
 | G2 Development behavior | PARTIAL | Core authorization, scope, state, and lifecycle contracts have tests and isolated samples; not every host behavior has been exercised. |
 | G3 Context efficiency | PARTIAL | Bounded context and reference routing exist; Desktop source/body/rule execution and comparable Token savings remain UNKNOWN. |
 | G4 Cross-session recovery | PARTIAL | Recovery contracts and local native handoff samples exist; complete cross-model/interruption/concurrency matrix remains incomplete. |
-| G5 Test and delivery quality | PASS (integration gates only) | PR #120/#121 required review and CI passed; this is not an overall product acceptance claim. |
+| G5 Test and delivery quality | PASS (integration gates only) | PR #120/#121/#122 required CI and independent review passed; this is not an overall product acceptance claim. |
 | G6 Models and Agents | PARTIAL | Role/Agent boundaries and selected host observations exist; all model handoff directions and actual model identity are not verified. |
 | G7 Token/resource reporting | PARTIAL | Offline deterministic reporting and synthetic benchmarks exist; complete real Session, attribution, billing and some platform counters are UNKNOWN. |
 
