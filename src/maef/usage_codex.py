@@ -39,7 +39,8 @@ def discover_sessions(session_ids, *, codex_home=None):
             subdirectories[:] = [name for name in subdirectories
                                  if not stat.S_ISLNK(os.lstat(base / name).st_mode)]
             matches.extend(base / name for name in filenames
-                           if name.endswith(f'{session_id}.jsonl'))
+                           if name in (f'{session_id}.jsonl', f'rollout-{session_id}.jsonl') or
+                           name.endswith(f'-{session_id}.jsonl'))
         if len(matches) != 1:
             raise MAEFError('each selected Codex Session ID must resolve to exactly one local rollout')
         # Validate the entire discovered path without reading its content.
