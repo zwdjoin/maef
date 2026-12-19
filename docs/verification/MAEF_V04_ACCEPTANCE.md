@@ -132,3 +132,8 @@ Astra 默认设计，检查需求遗漏、冲突处置和可实施性；Luna 默
 ## Release chronology check
 
 The source snapshot contains existing entries dated 2026-12-23 stating that release remains blocked. This date is later than the GitHub-confirmed PR #122 merge and v0.4.0 publication on 2026-12-19, and the statements conflict with current GitHub evidence. The original text is preserved; its provenance and timestamp remain UNKNOWN and it is not used as current release evidence. G1-G7 PARTIAL/UNKNOWN statuses are unchanged.
+
+
+## MAEF 0.5.0 follow-up release record (2026-12-19)
+
+MAEF 0.5.0 was released from merge commit `aebb5b8cc24efdb6d9a6c8182f53a89192e641ca`; PR #126 final head `2ba8a86b56bc8089767224748d5a78740dd8b205` passed independent review and required CI. The annotated `v0.5.0` tag targets that merge commit, and the GitHub Release assets were rebuilt from it and hash-verified after download. This release evidence does not promote the capability statuses above: G1/G2/G3/G4/G6/G7 remain PARTIAL, and G5 PASS remains limited to integration/release gates. Exact assets and validation are in [MAEF_RELEASE_050.md](../../MAEF_RELEASE_050.md).

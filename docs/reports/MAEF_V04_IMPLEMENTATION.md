@@ -265,3 +265,10 @@ PR CI passed Python 3.11/3.12/3.13 base and contracts jobs plus Docs CI; main CI
 ### Release chronology discrepancy
 
 This source snapshot contains pre-existing 2026-12-23 entries saying PR #120 remains Draft and publication awaits a decision. Those dates are later than the GitHub-confirmed 2026-12-19 PR #122 merge and v0.4.0 publication, and their status claims conflict with the verified GitHub state. They were preserved rather than erased; their provenance and timestamp are UNKNOWN and they were not used to establish current release status. Current facts are supported by the PR, merge commit, tag, Release metadata and downloaded asset hashes recorded above.
+
+
+## MAEF 0.5.0 formal release closure (2026-12-19)
+
+PR #126 (`feature/v0.5.0-usage-collection`) was independently reviewed at final head `2ba8a86b56bc8089767224748d5a78740dd8b205`, passed required Python 3.11/3.12/3.13 Base and Contracts CI plus Docs CI, and merged to main with Merge Commit `aebb5b8cc24efdb6d9a6c8182f53a89192e641ca`. Post-merge main Python and Docs CI passed. Annotated tag `v0.5.0` points to the merge commit. The GitHub Release is https://github.com/zwdjoin/maef/releases/tag/v0.5.0.
+
+Wheel, Native Skill ZIP and Plugin ZIP were built from the merge commit, uploaded, downloaded, and checked by byte size and SHA-256. A clean Python 3.11 environment installed the final wheel; both version entry points, help, the out-of-source distribution fixture and wheel Skill synchronization passed. The release asset hashes, install evidence and upgrade/rollback limits are in [MAEF_RELEASE_050.md](../../MAEF_RELEASE_050.md). G1–G4 and G6 remain PARTIAL; G7 remains PARTIAL; G5 is PASS only for the recorded integration/release gates. Cloud usage, billing, complete Session starts, full lifecycle coverage and parent/child inclusion semantics remain UNKNOWN. No consumer project was changed.
