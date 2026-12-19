@@ -9,13 +9,13 @@
     "version": "0.4.2"
   },
   "candidate": {
-    "commit": null,
+    "commit": "3f1467ac589fddea768cdd090336e1d0ee721c6b",
     "python": {
       "python_files": 20,
-      "source_bytes": 512678,
-      "source_lines": 8807
+      "source_bytes": 519254,
+      "source_lines": 8905
     },
-    "version": "0.4.2 (development benchmark; final release version not yet set)"
+    "version": "0.5.0"
   },
   "environment": {
     "mandatory_python_dependencies": 0,
@@ -38,12 +38,32 @@
   },
   "interpretation": "Python source size increased to implement local discovery and safe adapters. Cold CLI, Usage and progress wall-time medians improved modestly on this host; usage CPU and RSS are effectively unchanged. No percentage target is claimed. Platform variance and small sample size apply.",
   "measurements": {
-    "archive_sizes_bytes": "PENDING wheel/Skill/Plugin build from committed candidate SHA",
+    "archive_sizes_bytes": "See candidate_archive_artifacts; release assets will be rebuilt from merged main.",
     "auto_discovery_directory_entries": {
       "before_uuid7_date_shard_fast_path": 329,
       "candidate": 18,
       "note": "Same explicitly authorized Session IDs and local Codex tree; count includes directory entries examined, not file bytes.",
       "selected_sessions": 3
+    },
+    "candidate_archive_artifacts": {
+      "plugin_zip": {
+        "bytes": 54615,
+        "file": "maef-plugin.zip",
+        "sha256": "16cf4fbb5169c8fdeea551c8c82de57ee74f1991634dadd7e196c952594a5ec4",
+        "source_commit": "3f1467ac589fddea768cdd090336e1d0ee721c6b"
+      },
+      "skill_zip": {
+        "bytes": 53783,
+        "file": "maef-skill.zip",
+        "sha256": "395cacbd397d50d6c1719428a608fde267074fd67cc2ba21ae28aa4a516eebf2",
+        "source_commit": "3f1467ac589fddea768cdd090336e1d0ee721c6b"
+      },
+      "wheel": {
+        "bytes": 218034,
+        "file": "maef_core-0.5.0-py3-none-any.whl",
+        "sha256": "cc806bd14c067908573920ed0f087d21d064dd638773d761d5b4c48d83e21fd7",
+        "source_commit": "3f1467ac589fddea768cdd090336e1d0ee721c6b"
+      }
     },
     "cli_version_cold_start_cpu_seconds": {
       "baseline_median": 0.006838,
