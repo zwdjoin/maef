@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "framework_version": "0.4.2",
+  "framework_version": "0.5.0",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
     "docs/contracts/CONTRACTS.md": "b13efa699f72bb7477a2693b066a436b34c6cb394035a8e21c3df2635e97cc56",
@@ -11,13 +11,14 @@
     "docs/contracts/PROJECT_REFERENCE_REVIEW_GAP.md": "900ce15b1b9552a84bde0d475f0af083963f55da316d7f169515913207490a42",
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "b64a966e4946a8e5c4cbe5a5e2b96ef8c57f07dac98c48b5d8578dc016c38fed",
-    "docs/contracts/USAGE_ACCOUNTING.md": "2a637cad13aa75ee450431d08e066926539af72fdea8933688e0ac2c2f94f75a",
-    "pyproject.toml": "248c7b5e8dfd369d2ed776a0e0a154cc75d66d4136ad1f1f0bd07b3c4f288942",
-    "scripts/verify_skill_sync.py": "a06e11e5122a3dbaab43bacbd214ea712f356f51e55cbcd3757af62c7dae5a5e",
-    "src/maef/__init__.py": "7e9e617ce576176a5bc9a6c2e78aca16956f27775e54b46c80af791de0d36062",
+    "docs/contracts/USAGE_ACCOUNTING.md": "9ee401c2c9a3dfb10a1b926dc11aafeb38224d4d3d49cb0b47cde54800e6f305",
+    "pyproject.toml": "5de335a03cdeafff87008e691780ceb54d14801b1dd363d3cd5797d54b402573",
+    "scripts/verify_skill_sync.py": "14935d267f9daa991eaa7b6edafea9f12e38f74c371e436d1c302d76c687dad9",
+    "src/maef/__init__.py": "5655cae0bc7e252ceb16c77a95551301ae31574c7178515f39ca5a0840500ecf",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
-    "src/maef/cli.py": "6a0c30e4731eab7fe673ee5e1d025b8e1874b5664b19e48af47f6836e189f192",
+    "src/maef/choices.py": "b8d6c5516d3583c7927baf63ef79b3968c01d48bd20f7235f2fc2867fd3d7236",
+    "src/maef/cli.py": "76971526789130543819c26012bac6d0d7094f41c5dbb00bfcb87ab7ae19bc0e",
     "src/maef/common.py": "142d6ea97019718ad2d941e718a4bf415bf464f4997ea01e874b13e51bd4b461",
     "src/maef/context.py": "c3a5a49f7478e60cc02ceeac67c36433390a054695670b92b1f6dfe9c3477408",
     "src/maef/contract_schemas/v1_1/agent-attempt.schema.json": "7708ba02e51f3ff1820a5a2fa67030f0b13d18ccb9ba0cf9bd20e8e30cf1aa17",
@@ -51,8 +52,8 @@
     "src/maef/deployment_templates/WORKLOG.md": "f5e5c1e2142292021bd9ffdcd817b24e9962c55c1a3a407f8315743d65bc5f1e",
     "src/maef/deployment_templates/codex-config.toml": "cd8dd887d219b85809da5411029eb5f543e2aebc1b740377a754d7e3e80ce4d3",
     "src/maef/deployment_templates/maef-coordinator.toml": "cb4215d7c10b96e772552cef8cbf2941854bba35c511cae4affffa14c00d410d",
-    "src/maef/feedback.py": "00803ff98418773bd618aad21c90c00de5a33c059f4d8c6678c9d28d342e9e57",
-    "src/maef/knowledge.py": "9b13f464042578b752c4c2a1e426f5e2e9f0610845709aa9bf4abacbb3b05969",
+    "src/maef/feedback.py": "c0757e61ad762e67b96dbb73e2baf5b132fa1de2e50505804ad1b5a5b7b1a669",
+    "src/maef/knowledge.py": "e9315b088ba499d911c079ee81535c0eabbe07c53bab7a9bd0c94bf0ca8ad8e9",
     "src/maef/progress.py": "c73d876594dfb41bd2ea69f84df964a40df80759772f25f539671feaa51fad3d",
     "src/maef/projects.py": "ebf7f02c72c3bdf322f57d0605e2984e73769e194f8c16b543205243de879cbc",
     "src/maef/reference_review.py": "c3d016efe5a6f5c3c54177b6c2fb56d4417b5a51af706e1f413ccb4811ff23d0",
@@ -60,8 +61,8 @@
     "src/maef/scope_audit.py": "e29add0f069d4d952a21c6e5ae55a75c3f9520b32da51fc1f2401cf9b322b275",
     "src/maef/storage.py": "7c02fbab50b3ad632803fc0835ca8bfa68dd328a56ba0ab5d8bab4c0389d27e6",
     "src/maef/tasks.py": "4b46beef9b207bc4c4e2f6a7896ee3935f61e4a96210af340a2b32bf7e2498f1",
-    "src/maef/usage.py": "ee315e40c245c4cbd2e3c49085722aeea2db36d33027e9e02e26171aad25eecd",
-    "src/maef/usage_codex.py": "ab354485c05be5ae0fb08154cc5ed9b3c7f7e5f98696f6645d560900825a8203"
+    "src/maef/usage.py": "8196795655e92ea5e5fb3c8b17f52fac31ac5b99ac297048182ddfc04434693e",
+    "src/maef/usage_codex.py": "4618cbe0694208343e728a7171f9dc6d0ea19e999826ddb975b82b2111d387d6"
   },
   "skill_files": {
     "skills/maef-native-development/SKILL.md": "1ea183eaff3222d44b9a0d90b4b5abc41f4e6a391d341ec6faebbe947c91995a",
@@ -80,5 +81,5 @@
     "skills/maef-native-development/references/startup.md": "2ec57073e042f668fb2a4d18d58ecc515e0824a3a22db56f51dd2fcf46207a79",
     "skills/maef-native-development/references/task-routing.md": "95c34bb3fedd6ddd2f87a7a3488903893f6d05c5b099fb677923f4f7ad02d1a7"
   },
-  "review_note": "G7 0.179.0 rollout ingestion prototype; bump patch version required by PR CI"
+  "review_note": "Release candidate v0.5.0; runtime digests refreshed after local Codex usage collection and Python startup optimization."
 }

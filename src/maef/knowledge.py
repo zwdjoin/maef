@@ -1,11 +1,14 @@
 """Explicit knowledge capture -> proposal -> approval -> publish lifecycle."""
 from __future__ import annotations
-from pathlib import Path
+
 import re
-from .common import MAEFError, uid, digest, now, under, exclusive_write
+from pathlib import Path
+
+from .choices import KNOWLEDGE_CATEGORIES
+from .common import MAEFError, digest, exclusive_write, now, uid, under
 from .storage import Store
 
-CATEGORIES = {'vision','requirement','research','architecture','decision','verification','session','general'}
+CATEGORIES = KNOWLEDGE_CATEGORIES
 _CAPTURE_FILE = re.compile(r'^KNOW-[A-F0-9]{12}\.md$')
 _CAPTURE_HEADER = re.compile(
     r'^<!-- MAEF: (?P<id>KNOW-[A-F0-9]{12}); category=(?P<category>[^;]+); '

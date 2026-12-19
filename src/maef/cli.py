@@ -1,31 +1,40 @@
 """Small, dependency-free MAEF CLI. Explicit actions only; no unattended model calls."""
 from __future__ import annotations
+
 import argparse
 import json
-from pathlib import Path
 import shutil
 import subprocess
 import sys
+from pathlib import Path
+
 from . import __version__
+from .choices import FEEDBACK_KINDS, KNOWLEDGE_CATEGORIES
 from .common import MAEFError, project_root
-from .storage import Store
-from . import projects, tasks, knowledge, feedback, context
 
 
 def make_parser():
     p = argparse.ArgumentParser(prog='maef', description='MAEF 项目知识与任务治理 CLI')
     p.add_argument('--version', action='version', version=f'maef {__version__}')
     sub = p.add_subparsers(dest='area', required=True)
-    usage = sub.add_parser('usage', help='离线统计显式指定的结构化用量文件')
+    usage = sub.add_parser('usage', help='离线统计结构化用量文件或本地 Codex 会话')
     us = usage.add_subparsers(dest='cmd', required=True)
     v = us.add_parser('report', help='生成确定性 Token、费用与活动报告')
-    v.add_argument('--source', action='append', required=True, help='明确指定 JSONL 事件文件，可重复')
-    v.add_argument('--source-format', choices=['maef', 'codex-native'], default='maef', help='显式选择输入格式；原生日志仅支持已验证版本')
+    source = v.add_mutually_exclusive_group()
+    source.add_argument('--source', action='append', help='明确指定 JSONL 事件文件，可重复')
+    source.add_argument('--auto-codex', action='store_true', help='从本地 Codex Session 索引按需发现近期会话')
+    v.add_argument('--source-format', choices=['maef', 'codex-native', 'codex-exec-json'],
+                   help='显式输入格式；Exec JSON 只作累计快照统计，不能与 rollout 相加')
+    v.add_argument('--codex-home', help='Codex 数据根目录；默认使用 CODEX_HOME 或 ~/.codex')
+    v.add_argument('--project', help='本地 Codex 会话的项目目录筛选；默认当前目录')
+    v.add_argument('--all-projects', action='store_true', help='自动发现时取消项目目录过滤')
+    v.add_argument('--session-id', action='append', help='自动发现时只选择明确 Session ID，可重复')
+    v.add_argument('--lookback-days', type=int, default=30, help='自动发现最近更新时间窗口（1–3650天，默认30）')
     v.add_argument('--links', help='可选活动关联 JSON')
     v.add_argument('--rates', help='可选版本化官方费率快照 JSON')
     v.add_argument('--from', dest='start', help='UTC 起始时间（ISO-8601，含）')
     v.add_argument('--until', help='UTC 结束时间（ISO-8601，不含）')
-    v.add_argument('--group-by', default='role,model,model_version,reasoning_effort,speed,session_id')
+    v.add_argument('--group-by', help='分组维度；支持 source_type、project_id、session/thread/turn/agent、model 等')
     v.add_argument('--format', choices=['text', 'json'], default='text')
     project = sub.add_parser('project'); ps = project.add_subparsers(dest='cmd', required=True)
     v = ps.add_parser('scope-audit')
@@ -102,7 +111,7 @@ def make_parser():
 
     k = sub.add_parser('knowledge'); ks = k.add_subparsers(dest='cmd', required=True)
     v = ks.add_parser('capture'); v.add_argument('--project', required=True)
-    v.add_argument('--category', required=True, choices=sorted(knowledge.CATEGORIES))
+    v.add_argument('--category', required=True, choices=sorted(KNOWLEDGE_CATEGORIES))
     v.add_argument('--source', required=True); v.add_argument('--source-ref', required=True)
     inp = v.add_mutually_exclusive_group(required=True)
     inp.add_argument('--input'); inp.add_argument('--text')
@@ -136,7 +145,7 @@ def make_parser():
 
     v = sub.add_parser('feedback'); vs = v.add_subparsers(dest='cmd', required=True)
     v = vs.add_parser('capture'); v.add_argument('--project', required=True)
-    v.add_argument('--kind', required=True, choices=feedback.KINDS)
+    v.add_argument('--kind', required=True, choices=FEEDBACK_KINDS)
     v.add_argument('--summary', required=True); v.add_argument('--evidence', required=True)
     v = vs.add_parser('import'); v.add_argument('--project', required=True)
     v.add_argument('--framework-repo', required=True); v.add_argument('--id', required=True)
@@ -148,12 +157,31 @@ def make_parser():
 
 def execute(a):
     if a.area == 'usage':
-        from . import usage
-        from . import usage_codex
-        reporter = usage_codex.report if a.source_format == 'codex-native' else usage.report
-        result = reporter(a.source, links=a.links, rates=a.rates,
-                              group_by=[item for item in a.group_by.split(',') if item],
-                              start=a.start, until=a.until)
+        from . import usage, usage_codex
+        dimensions = ([item for item in a.group_by.split(',') if item] if a.group_by else None)
+        if a.auto_codex:
+            if a.source_format is not None:
+                raise MAEFError('--source-format cannot be combined with --auto-codex')
+            result = usage_codex.auto_report(
+                codex_home=a.codex_home, project_path=a.project, all_projects=a.all_projects,
+                session_ids=a.session_id, since=a.start, lookback_days=a.lookback_days,
+                links=a.links, rates=a.rates,
+                group_by=dimensions or ['source_type', 'model_id', 'session_id'],
+                start=a.start, until=a.until)
+        else:
+            if not a.source:
+                raise MAEFError('provide --source or use --auto-codex')
+            if a.codex_home or a.project or a.all_projects or a.session_id:
+                raise MAEFError('Codex discovery options require --auto-codex')
+            source_format = a.source_format or 'maef'
+            if source_format == 'codex-native':
+                reporter = usage_codex.report
+            elif source_format == 'codex-exec-json':
+                reporter = usage_codex.report_exec_json
+            else:
+                reporter = usage.report
+            result = reporter(a.source, links=a.links, rates=a.rates,
+                              group_by=dimensions, start=a.start, until=a.until)
         return usage.render_text(result) if a.format == 'text' else result
     if a.area == 'progress':
         from . import progress
@@ -178,6 +206,7 @@ def execute(a):
         from .contract_validation import validate_project
         return validate_project(a.path, a.schema_version)
     if a.area == 'project':
+        from . import projects
         if a.cmd == 'scope-audit':
             from .scope_audit import audit
             return audit(a.path, a.base, a.head, a.task_id)
@@ -223,16 +252,25 @@ def execute(a):
             version = res.stdout.strip() if res.returncode == 0 else '未验证'
         info = {'maef':__version__, 'python':sys.version.split()[0], 'codex':codex,
                 'codex_version':version, 'note':'仅检测可执行文件，不代表 CLI runner 已通过端到端验证'}
-        if a.project: info['project'] = projects.audit(a.project)
+        if a.project:
+            from . import projects
+            info['project'] = projects.audit(a.project)
         return info
 
     if a.area == 'context':
+        from . import context
         return context.build(a.project,a.task,a.limit)
 
     if a.area == 'feedback':
+        from . import feedback
         if a.cmd == 'capture': return feedback.capture(a.project,a.kind,a.summary,a.evidence)
         return feedback.import_feedback(a.project,a.framework_repo,a.id)
 
+    from .storage import Store
+    if a.area == 'knowledge' or a.area == 'session':
+        from . import knowledge
+    if a.area == 'task':
+        from . import tasks
     root = project_root(a.project)
     store = Store(root)
     try:

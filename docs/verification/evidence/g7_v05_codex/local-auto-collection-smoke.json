@@ -1,0 +1,35 @@
+{
+  "billing_status": "unknown",
+  "command": "maef usage report --auto-codex --all-projects --session-id <three previously allowlisted IDs> --format json",
+  "date": "2026-12-19",
+  "discovery": {
+    "ambiguous_rollouts": 0,
+    "candidate_sessions": 3,
+    "directory_entries_examined": 19,
+    "index": "explicit_session_ids",
+    "rollouts_missing": 0,
+    "rollouts_selected": 3,
+    "unsupported_versions": 0
+  },
+  "rollouts_read": 3,
+  "schema": "maef.v05.local-auto-collection-smoke.v1",
+  "session_ids_printed_or_retained": false,
+  "source_completeness": {
+    "reason": "local rollout files do not prove complete Session lifecycle coverage",
+    "status": "unknown"
+  },
+  "source_types": [
+    "codex_exec_rollout"
+  ],
+  "tokens": {
+    "cached_input_tokens": 454510,
+    "input_tokens": 495873,
+    "ordinary_input_tokens": 41363,
+    "output_tokens": 2405,
+    "total_tokens": 498278
+  },
+  "warnings": [
+    "Credits, settled charges, API-equivalent fees, and quota are separate measures.",
+    "Response usage describes observed rollout records; complete Session totals remain UNKNOWN, and billing remains UNKNOWN."
+  ]
+}

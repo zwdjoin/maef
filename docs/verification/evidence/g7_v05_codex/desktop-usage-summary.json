@@ -1,0 +1,47 @@
+{
+  "evidence_schema": "maef.g7.desktop_usage_summary.v1",
+  "observed_at": "2026-12-19",
+  "source_document_sha256": {
+    "desktop_independent_validation": "a25d1f8c470f2a4b17c32dec85de54cf9e1a61ad124d5017480f32c4127a5f9e",
+    "desktop_evidence_json": "b8e015c6fb458f69ffc1c073c349fe49fb3b8aa5f7d5154b8e5e1a8a8e4dfc98",
+    "source_sha256_manifest": "6ba4f398aabcb57600bf2ad487d428436a1aadd907a85baa425d66dcf63ad437"
+  },
+  "raw_rollout_copied": false,
+  "message_bodies_retained": false,
+  "credentials_read": false,
+  "client": {
+    "originator": "Codex Desktop",
+    "rollout_cli_version": "0.179.0-alpha.5.1",
+    "local_version_hint": "0.179.0"
+  },
+  "observed_records": {
+    "usage_records": 30,
+    "unique_response_ids": 30,
+    "turn_count": 3,
+    "model_counts": {"gpt-6-luna": 30}
+  },
+  "response_sum_equals_last_thread_snapshot": true,
+  "sum_of_response_usage": {
+    "input_tokens": 1191360,
+    "cached_input_tokens": 1140675,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 8879,
+    "reasoning_output_tokens": 0,
+    "total_tokens": 1200239
+  },
+  "last_thread_snapshot": {
+    "input_tokens": 1191360,
+    "cached_input_tokens": 1140675,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 8879,
+    "reasoning_output_tokens": 0,
+    "total_tokens": 1200239
+  },
+  "completeness": {
+    "full_session_start": "UNKNOWN",
+    "cross_process_recovery": "UNKNOWN",
+    "parent_child_agent_attribution": "UNKNOWN",
+    "active_session_end": "UNKNOWN"
+  },
+  "interpretation": "Response, Turn and Thread aggregates are alternative scopes and must not be added together. Only the selected rollout's internal response-to-thread reconciliation is established."
+}

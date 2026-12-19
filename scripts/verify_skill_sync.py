@@ -20,6 +20,7 @@ from pathlib import Path
 SKILL = Path('skills/maef-native-development')
 MANIFEST = SKILL / 'sync.json'
 MAEF_040_RELEASE_BASE_COMMIT = '57f1f8ec06a44bd956fa441a9dcbeb434876ed69'
+MAEF_050_RELEASE_BASE_COMMIT = '42a8b55faa505d33fc21bb4806f9af3c0964b25c'
 EXTENSIONS = {'.py', '.json', '.toml', '.md', '.yaml', '.yml'}
 NOTICE = 'Digest synchronization only; review notes do not authenticate identity or semantic approval.'
 
@@ -118,6 +119,13 @@ def version_transition(root, base_ref, head_ref):
                 'base_commit': base, 'head_commit': head, 'base_version': base_version,
                 'head_version': head_version, 'changed_files': files,
                 'rule': 'Authorized MAEF 0.4.0 release-candidate transition from the pinned 0.3.30 main baseline.'}
+
+    if (base == MAEF_050_RELEASE_BASE_COMMIT
+            and (base_version, head_version) == ('0.4.2', '0.5.0')):
+        return {'status': 'PASS', 'exit_code': 0, 'mode': 'version_transition',
+                'base_commit': base, 'head_commit': head, 'base_version': base_version,
+                'head_version': head_version, 'changed_files': files,
+                'rule': 'Authorized MAEF 0.5.0 release from the pinned 0.4.2 main baseline.'}
 
     version_pattern = re.compile(r'^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$')
     base_parts = version_pattern.fullmatch(base_version)

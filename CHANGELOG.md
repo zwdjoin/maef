@@ -2,9 +2,21 @@
 
 Changes that affect users are recorded here. Historical versions before 0.4.0 are not reconstructed in this file; consult Git history for older changes.
 
-## 0.4.1 - Unreleased
+## 0.5.0 - Candidate
 
-- Record the MAEF 0.4.0 release, verified assets, and Mac/cloud upgrade and rollback instructions. No 0.4.1 release artifact or tag is created by this documentation update.
+### Added
+
+- Discover recent Codex local Sessions from the supported session index or bounded date-shard fallback; collect selected local rollouts on demand without a background process, model call, or network request.
+- Parse verified Codex rollout response records for CLI and Desktop sources, reconcile response sums with Thread snapshots, and retain unknown Session coverage, timestamp, cost, and parent/child attribution where evidence is missing.
+- Parse explicit Codex `exec --json` cumulative snapshots and report observed interval subtotals without treating the first snapshot as a Session start.
+- Add project/source/Thread/Turn/model grouping and stable JSON/text output for automatic local usage reports.
+
+### Changed
+
+- Lazy-load project and storage modules in the CLI; share category and feedback-kind constants from a lightweight module.
+- Keep Cloud usage, TUI-specific behavior, actual billing, and complete Session lifecycle coverage explicitly unknown where the host data does not prove them.
+
+This is a release candidate entry. No v0.5.0 Tag or Release is created until the release gates pass.
 
 ## 0.4.0 — 2026-12-19
 

@@ -1,0 +1,2 @@
+{"thread_id": "thread-A", "type": "thread.started"}
+{"type": "turn.completed", "usage": {"cache_write_input_tokens": 0, "cached_input_tokens": 90665, "input_tokens": 96126, "output_tokens": 682, "reasoning_output_tokens": 0}}

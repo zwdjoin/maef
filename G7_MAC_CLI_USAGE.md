@@ -1,5 +1,7 @@
 # G7 Mac Codex CLI 用量采集验证
 
+> 历史验证记录，绑定 PR #124 的 2026-12-19 样本和当时实现。v0.5 自动发现与当前支持边界见 [G7 v0.5 验收矩阵](docs/verification/G7_V05_ACCEPTANCE.md)。
+
 状态：`PARTIAL`。本报告只覆盖本轮 Mac 本机 Codex CLI 0.179.0 的显式测试会话，不代表其他 CLI 版本或 Desktop/Cloud。
 
 ## 可观测来源
