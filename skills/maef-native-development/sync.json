@@ -60,8 +60,8 @@
     "src/maef/scope_audit.py": "e29add0f069d4d952a21c6e5ae55a75c3f9520b32da51fc1f2401cf9b322b275",
     "src/maef/storage.py": "7c02fbab50b3ad632803fc0835ca8bfa68dd328a56ba0ab5d8bab4c0389d27e6",
     "src/maef/tasks.py": "4b46beef9b207bc4c4e2f6a7896ee3935f61e4a96210af340a2b32bf7e2498f1",
-    "src/maef/usage.py": "7edea7f338b6b634cc6d58389a6a08f0b66b59d1f5420e3c0a7054181afdd3a1",
-    "src/maef/usage_codex.py": "824d78d7f66c850a2ca23daf3ad6aed59e316e04c0d1ae0621db360bf1daee53"
+    "src/maef/usage.py": "ee315e40c245c4cbd2e3c49085722aeea2db36d33027e9e02e26171aad25eecd",
+    "src/maef/usage_codex.py": "ab354485c05be5ae0fb08154cc5ed9b3c7f7e5f98696f6645d560900825a8203"
   },
   "skill_files": {
     "skills/maef-native-development/SKILL.md": "1ea183eaff3222d44b9a0d90b4b5abc41f4e6a391d341ec6faebbe947c91995a",
@@ -80,5 +80,5 @@
     "skills/maef-native-development/references/startup.md": "2ec57073e042f668fb2a4d18d58ecc515e0824a3a22db56f51dd2fcf46207a79",
     "skills/maef-native-development/references/task-routing.md": "95c34bb3fedd6ddd2f87a7a3488903893f6d05c5b099fb677923f4f7ad02d1a7"
   },
-  "review_note": "Main advances to unreleased 0.4.1 metadata for the required docs PR patch bump; this records the 0.4.0 release without creating another artifact or tag."
+  "review_note": "PR #124 G7 multi-environment Codex usage parser prototype: refresh runtime file digests after adding bounded 0.179.0 rollout response parsing, provenance and tests. No canonical Skill source content changed."
 }
