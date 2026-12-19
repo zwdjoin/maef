@@ -2,7 +2,7 @@
 
 ## Main 集成后最终状态增量（2026-12-18）
 
-历史起点为 main merge commit `ab6d37d0c65e9a2d59e33f67d52361f43f073de5`。其后 PR #121 以 Merge Commit `57f1f8ec06a44bd956fa441a9dcbeb434876ed69` 合入 G7 RSS 单位修复和版本 `0.3.30`。当前 release/0.4.0 候选由该 main 创建；以下 G1–G7 状态沿用当前主线证据，不因版本候选自动升级。PR #120 与 #121 的 Python base/contracts 3.11/3.12/3.13 和 Docs CI 均成功。
+历史起点为 main merge commit `ab6d37d0c65e9a2d59e33f67d52361f43f073de5`。其后 PR #121 以 Merge Commit `57f1f8ec06a44bd956fa441a9dcbeb434876ed69` 合入 G7 RSS 单位修复和版本 `0.3.30`。当前 release/0.4.0 候选由该 main 创建；以下 G1–G7 状态沿用当前主线证据，不因版本候选自动升级。PR #120 与 #121 的 Python base/contracts 3.11/3.12/3.13 和 Docs CI 均成功。PR #122 于 2026-12-19 合入，merge/tag SHA 为 064e652f9351d9fd5165c38b4c9e9bd161bbb9fd；PR #122 与 main 合并提交的 Python 3.11/3.12/3.13 base/contracts 及 Docs CI 均成功。正式发行资产、哈希及隔离安装证据见 [MAEF_RELEASE_040.md](../../MAEF_RELEASE_040.md)。
 
 |目标|状态|已证范围|剩余缺口 / 影响|
 |---|---|---|---|
@@ -10,7 +10,7 @@
 |G2 研发行为与质量控制|PARTIAL|授权、scope、状态和生命周期契约有自动化测试；V0.4 隔离真实研发样例有阶段证据|完整盲测覆盖、撤权和需求偏离全场景真实宿主行为未全部执行；不据历史单次样例声称普遍通过|
 |G3 上下文效率|PARTIAL|固定入口/任务需求上下文边界和 references 路由有源码及测试；Skill canonical 摘要和引用可校验|Desktop 来源选择、正文加载、规则执行 UNKNOWN；真实 Token 节省无可比基线。当前可按显式项目 Skill 和 MAEF CLI 使用，宿主加载状态需保持未知|
 |G4 跨会话恢复|PARTIAL|progress 检查点、恢复/冲突/证据适用性有回归；本地原生新上下文样例成功恢复并交付|跨模型、突然退出、并发 lease/fencing 的完整真实宿主矩阵未完成；普通 Git/交接恢复可用，未证场景不能自动视为通过|
-|G5 测试与交付质量|PASS（PR #120/#121 集成门禁）|PR #120、#121 精确 head 独立评审 PASS，各自必需 CI 成功；两个合并提交双亲及原 head 祖先关系已验证|此状态只覆盖集成门禁，不代表 G1–G7 整体产品验收；0.4.0 发布候选自身仍需独立评审和 CI|
+|G5 测试与交付质量|PASS（集成/发布门禁）|PR #120、#121、#122 精确 head 独立评审无阻断，各自必需 CI 成功；两个合并提交双亲及原 head 祖先关系已验证|此状态只覆盖集成和发布门禁，不代表 G1–G7 整体产品验收|
 |G6 多模型与 Agent 协作|PARTIAL|原生 Agent/Goal 使用及主从职责有局部宿主观察；恢复与职责边界有规则/测试|Astra/Sol/Luna 全方向交接和实际模型身份未完整验证；不影响单模型/单 Agent 普通研发|
 |G7 Token 与资源统计|PARTIAL|离线确定性报告、Codex cumulative 输入适配、去重/冲突/匿名/父子未知语义、CLI/JSON、合成测试和性能脚本已实现；PR #121 修正 macOS RSS 单位并通过 CI|真实原生 Session 全覆盖、实际模型/费用/完整父子 Agent 覆盖 UNKNOWN；macOS 物理 I/O UNKNOWN；benchmark 无法填补真实宿主数据缺口|
 

@@ -251,3 +251,12 @@ V02 中断恢复和 V04 生命周期目前仍是部分模拟/合成证据，不�
 ## 原生 Skill 调用阻塞更正（2026-12-23）
 
 为定位只读文件系统问题，另一次最小 `codex exec --ephemeral` 使用 `/workspace` 临时 Codex home，临时链接到现有登录态且使用项目级隔离 Skill；CLI 因模型目录及 Responses WebSocket endpoint 返回 `403 Forbidden: Domain forbidden` 而以 exit 1 结束，未生成响应。临时 home、项目副本和链接已删除，默认 Codex 配置及 MAEF 正式安装未改。故 Codex CLI 本地 `debug prompt-input` 所证实的仅为 Skill 被发现并列入可用清单；正文加载和真实指令执行仍 UNKNOWN。云环境的域名访问限制使这项正式宿主门禁无法验证，本轮不再重试该接口；在用户决定是否把此限制列为正式发布阻塞之前，不解除 PR #120 草稿或合并/发布。
+
+
+## MAEF 0.4.0 formal release closure (2026-12-19)
+
+PR #122 merged to main with merge commit 064e652f9351d9fd5165c38b4c9e9bd161bbb9fd. The merge commit has the prior main and PR head as its two parents. Tag v0.4.0 points to this merge commit. GitHub Release: https://github.com/zwdjoin/maef/releases/tag/v0.4.0.
+
+The wheel, Native Skill ZIP, and Plugin ZIP were rebuilt from the merge commit, checked against the Skill synchronization manifest, validated, uploaded, then downloaded from GitHub and checked against local SHA-256 and byte sizes. Exact asset records and release boundaries are in [MAEF_RELEASE_040.md](../../MAEF_RELEASE_040.md).
+
+PR CI passed Python 3.11/3.12/3.13 base and contracts jobs plus Docs CI; main CI passed on the merge commit. A clean Python 3.11 install reported 0.4.0 through both CLI entry points and passed the out-of-source wheel contract check. No consumer project was upgraded. G1-G7 classifications remain: G1/G2/G3/G4/G6/G7 PARTIAL and G5 PASS only for integration/release gates. Desktop native Skill loading, Windows/Linux symlink behavior and complete real-session usage attribution remain UNKNOWN.
