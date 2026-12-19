@@ -1,6 +1,6 @@
 # G7 多环境自动采集验收矩阵
 
-绑定代码基线：PR #124 原始 Head `b10a8c51758b6f4286d6ff817a1dac9eaef3126c`；本轮解析代码及回归测试最终提交 `c75d998b5078e31aaf7a9e7bf83d66a83fb6b7ef`（包含 `0ac73f6` 的实现和本轮 Session ID 匹配加固）。该 SHA 上 Python 3.11.17 专项回归 88 项通过。后续文档/证据提交组成 PR 最终 Head，CI 尚待推送后执行。证据仅涵盖本轮 allowlist Session，未重新运行历史 CLI 三轮 stdout 实验。
+绑定代码基线：PR #124 最终代码修改为 `c75d998b5078e31aaf7a9e7bf83d66a83fb6b7ef`（包含 `0ac73f6` 的实现及 Session ID 匹配加固）；该实现 SHA 上 Python 3.11.17 专项回归 88 项通过。PR 最终集成 Head `4955f613ced473d4cdc3cc31110ed23f69b23cd6` 的 Python CI 和 Docs CI 均通过（run 439，详见下方 CI 记录）。证据仅涵盖本轮 allowlist Session，未重新运行历史 CLI 三轮 stdout 实验。
 
 | 能力 | 状态 | 证据/边界 |
 |---|---|---|
@@ -20,7 +20,8 @@
 | 实际费用 | `UNKNOWN` | 源记录无 cost，未访问账单/结算数据；Credits/公开价格换算不替代结算 |
 | Python regression | `PASS`（当前 Mac Python 3.11.17） | `tests.test_usage`, `tests.test_usage_codex`, `tests.test_benchmark_usage`: 88 passed |
 | Full repository regression | `PASS`（本机 Python 3.11.17） | `pytest -q tests`: 467 passed、77 subtests passed；SHA `a458910` 更新 Skill runtime digest 后执行 |
-| Python 3.12/3.13 与 Docs CI | `UNKNOWN` | 尚待 PR 最终 Head CI |
+| GitHub Python CI 矩阵 | `PASS`（Head `4955f613ced473d4cdc3cc31110ed23f69b23cd6`） | run 439：base 与 contracts jobs 在 Python 3.11、3.12、3.13 全部成功 |
+| GitHub Docs CI | `PASS`（Head `4955f613ced473d4cdc3cc31110ed23f69b23cd6`） | MAEF Docs run 439 成功 |
 | TUI 单独采集 | `UNKNOWN` | 本轮未单独执行交互 TUI |
 
 ## 对缺失证据的分类
@@ -29,8 +30,14 @@
 - 宿主/权限缺口：Desktop 当前应用访问被拒；Cloud 数据 connector 不可用；不归类为 MAEF 产品缺陷。
 - 仍无法证明的语义：rollout 全生命周期覆盖、跨 Session 父子 usage 是否互斥、实际结算费用。
 
-本轮不合并 main、不更新正式发布资产、不升级消费项目。PR #124 应保持 Open，等待独立评审。
+本轮不合并 main、不更新正式发布资产、不升级消费项目。PR #124 保持 Open/Draft，等待最终评审。
 
 ## CI 复验记录
 
-GitHub Actions 首轮 PR merge-ref `553ce0a323018a34d1ffe3093e05c2bac39d3dd9`：Docs CI 通过；Python CI 中完整 3.11 测试有 466 passed、77 subtests passed 和 1 项插件打包测试失败，失败原因是 `skills/maef-native-development/sync.json` 未反映本轮 `usage.py` 与 `usage_codex.py` runtime 摘要，3.12/3.13 对应 jobs 因失败被取消。随后仅刷新 runtime digest/review note，canonical Skill 内容未改，提交 `a458910ed7fee8493b6700a637cf54ec90e1990c`。本机 `verify_skill_sync.py` PASS、skill sync/plugin/usage 118 项 PASS，仓库 `pytest -q tests` 为 467 passed、77 subtests passed。最新 PR Head 的 GitHub Python CI 尚待提交后重跑，不能把本机回归代替 CI。
+GitHub Actions 首轮 PR merge-ref `553ce0a323018a34d1ffe3093e05c2bac39d3dd9`：Docs CI 通过；Python CI 的 base Python 3.13 job 发现插件打包测试失败（测试中 466 passed、77 subtests passed），根因为 `skills/maef-native-development/sync.json` 未反映本轮 `usage.py` 与 `usage_codex.py` runtime 摘要；base Python 3.11/3.12 jobs 被取消，contracts jobs 均成功。随后仅刷新 runtime digest/review note，canonical Skill 内容未改，提交 `a458910ed7fee8493b6700a637cf54ec90e1990c`。本机 `verify_skill_sync.py` PASS、skill sync/plugin/usage 118 项 PASS，仓库 `pytest -q tests` 为 467 passed、77 subtests passed。版本转换门禁随后发现 PR 版本仍为 `0.4.1`，依仓库规则升至 `0.4.2`（提交 `4955f61`）。
+
+最终集成 Head `4955f613ced473d4cdc3cc31110ed23f69b23cd6` 的 Actions 记录：
+
+- **MAEF Python CI**：run `50445530763`（workflow run 439）成功。`base` 和 `contracts` 两类 job 在 Python 3.11、3.12、3.13 六项全部 `success`。
+- **MAEF Docs**：run `50445530752`（workflow run 439）`success`。
+- 所以上述版本矩阵与 Docs CI 状态为 `PASS`，不再是待验证或 `UNKNOWN`。本地专项 88 项和完整测试 467 passed、77 subtests passed 是各自对应的本地测试证据，不替代 CI 记录。
