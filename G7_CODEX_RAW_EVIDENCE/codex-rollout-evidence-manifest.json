@@ -1,0 +1,33 @@
+{
+  "schema": "g7.codex_rollout_allowlisted_projection.v1",
+  "raw_rollouts_not_in_repository": true,
+  "records": [
+    {
+      "evidence_source": "B-multiturn",
+      "source_sha256": "b37cbe298ac1baf3e75a84326cbb4ff1e67cc9c7e80ce6e290a91f8125e0c512",
+      "thread_id": "01a28c37-b663-70c2-999e-8236085ee3d3",
+      "cli_version": "0.179.0",
+      "parent_agent_id": null,
+      "response_record_count": 6,
+      "projection": "codex-rollout-token-projection.jsonl"
+    },
+    {
+      "evidence_source": "D-parent",
+      "source_sha256": "caf86edd33e3e0906a8868bc17639928e5d28c081ef87576d462cbc2f4969112",
+      "thread_id": "01a28c3b-f835-7623-a526-baeacf4e89ce",
+      "cli_version": "0.179.0",
+      "parent_agent_id": null,
+      "response_record_count": 4,
+      "projection": "codex-rollout-token-projection.jsonl"
+    },
+    {
+      "evidence_source": "D-child",
+      "source_sha256": "cd9c56f67372be55ffde9919ca41a5627eee4c552a218f85d7bca966023b53cf",
+      "thread_id": "01a28c3c-4d78-7312-aa7d-4718d3be3e26",
+      "cli_version": "0.179.0",
+      "parent_agent_id": "01a28c3b-f835-7623-a526-baeacf4e89ce",
+      "response_record_count": 2,
+      "projection": "codex-rollout-token-projection.jsonl"
+    }
+  ]
+}

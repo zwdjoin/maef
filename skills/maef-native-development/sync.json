@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "framework_version": "0.4.1",
+  "framework_version": "0.4.2",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
     "docs/contracts/CONTRACTS.md": "b13efa699f72bb7477a2693b066a436b34c6cb394035a8e21c3df2635e97cc56",
@@ -12,9 +12,9 @@
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "b64a966e4946a8e5c4cbe5a5e2b96ef8c57f07dac98c48b5d8578dc016c38fed",
     "docs/contracts/USAGE_ACCOUNTING.md": "2a637cad13aa75ee450431d08e066926539af72fdea8933688e0ac2c2f94f75a",
-    "pyproject.toml": "a586cc6c0a5c3269f20180cf1753face32e116ceefc84fc8532e3f27011f3902",
+    "pyproject.toml": "248c7b5e8dfd369d2ed776a0e0a154cc75d66d4136ad1f1f0bd07b3c4f288942",
     "scripts/verify_skill_sync.py": "a06e11e5122a3dbaab43bacbd214ea712f356f51e55cbcd3757af62c7dae5a5e",
-    "src/maef/__init__.py": "3058594f0c3879aa3b586e62ab3a640e266340405c77a9eeb9096f8c17df9e59",
+    "src/maef/__init__.py": "7e9e617ce576176a5bc9a6c2e78aca16956f27775e54b46c80af791de0d36062",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
     "src/maef/cli.py": "6a0c30e4731eab7fe673ee5e1d025b8e1874b5664b19e48af47f6836e189f192",
@@ -60,8 +60,8 @@
     "src/maef/scope_audit.py": "e29add0f069d4d952a21c6e5ae55a75c3f9520b32da51fc1f2401cf9b322b275",
     "src/maef/storage.py": "7c02fbab50b3ad632803fc0835ca8bfa68dd328a56ba0ab5d8bab4c0389d27e6",
     "src/maef/tasks.py": "4b46beef9b207bc4c4e2f6a7896ee3935f61e4a96210af340a2b32bf7e2498f1",
-    "src/maef/usage.py": "7edea7f338b6b634cc6d58389a6a08f0b66b59d1f5420e3c0a7054181afdd3a1",
-    "src/maef/usage_codex.py": "824d78d7f66c850a2ca23daf3ad6aed59e316e04c0d1ae0621db360bf1daee53"
+    "src/maef/usage.py": "ee315e40c245c4cbd2e3c49085722aeea2db36d33027e9e02e26171aad25eecd",
+    "src/maef/usage_codex.py": "ab354485c05be5ae0fb08154cc5ed9b3c7f7e5f98696f6645d560900825a8203"
   },
   "skill_files": {
     "skills/maef-native-development/SKILL.md": "1ea183eaff3222d44b9a0d90b4b5abc41f4e6a391d341ec6faebbe947c91995a",
@@ -80,5 +80,5 @@
     "skills/maef-native-development/references/startup.md": "2ec57073e042f668fb2a4d18d58ecc515e0824a3a22db56f51dd2fcf46207a79",
     "skills/maef-native-development/references/task-routing.md": "95c34bb3fedd6ddd2f87a7a3488903893f6d05c5b099fb677923f4f7ad02d1a7"
   },
-  "review_note": "Main advances to unreleased 0.4.1 metadata for the required docs PR patch bump; this records the 0.4.0 release without creating another artifact or tag."
+  "review_note": "G7 0.179.0 rollout ingestion prototype; bump patch version required by PR CI"
 }

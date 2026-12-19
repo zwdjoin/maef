@@ -1,7 +1,8 @@
 import json
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
+
 from maef import usage_codex
 from maef.common import MAEFError
 
@@ -14,14 +15,34 @@ class NativeUsageTests(unittest.TestCase):
             return usage_codex.report([p])
 
     def rows(self):
-        rows = [dict(type='session_meta', payload=dict(id='session-1', cli_version='0.178.0-alpha.5', cwd='PRIVATE'))]
+        rows = [{'type': 'session_meta', 'payload': {'id': 'session-1', 'cli_version': '0.178.0-alpha.5', 'cwd': 'PRIVATE'}}]
         for n in [100, 100, 135]:
-            rows.append(dict(type='event_msg', timestamp=f'2026-12-17T00:00:0{len(rows)}Z', payload=dict(type='token_count', info=dict(total_token_usage=dict(input_tokens=n, cached_input_tokens=0, output_tokens=0, total_tokens=n, reasoning_output_tokens=0, cache_write_input_tokens=0), last_token_usage=dict(total_tokens=99999)))))
+            rows.append({'type': 'event_msg', 'timestamp': f'2026-12-17T00:00:0{len(rows)}Z', 'payload': {'type': 'token_count', 'info': {'total_token_usage': {'input_tokens': n, 'cached_input_tokens': 0, 'output_tokens': 0, 'total_tokens': n, 'reasoning_output_tokens': 0, 'cache_write_input_tokens': 0}, 'last_token_usage': {'total_tokens': 99999}}}})
         return rows
+
+    def modern_rows(self, thread='thread-1', session='thread-1', parent=None, root='turn-1'):
+        source = {'subagent': {'thread_spawn': {'parent_thread_id': parent}}} if parent else 'exec'
+        rows = [{'type': 'session_meta', 'payload': {'id': thread, 'cli_version': '0.179.0', 'source': source}}]
+        total = 0
+        for index, amount in enumerate((11, 7), 1):
+            total += amount
+            rows.append({'type': 'token_usage_record', 'timestamp': f'2026-12-19T00:00:0{index}Z', 'payload': {
+                'thread_id': thread, 'session_id': session, 'turn_id': f'turn-{index}', 'root_turn_id': root,
+                'response_id': f'{thread}-response-{index}', 'model': 'gpt-6-luna',
+                'usage': {'input_tokens': amount, 'cached_input_tokens': 0, 'cache_write_input_tokens': 0,
+                           'output_tokens': 0, 'reasoning_output_tokens': 0, 'total_tokens': amount},
+                'turn_token_usage': {'input_tokens': amount, 'cached_input_tokens': 0, 'cache_write_input_tokens': 0,
+                                      'output_tokens': 0, 'reasoning_output_tokens': 0, 'total_tokens': amount},
+                'thread_token_usage': {'input_tokens': total, 'cached_input_tokens': 0, 'cache_write_input_tokens': 0,
+                                        'output_tokens': 0, 'reasoning_output_tokens': 0, 'total_tokens': total}}})
+        return rows
+
+    def write_rows(self, path, rows):
+        path.write_text('\n'.join(json.dumps(r) for r in rows) + '\n')
 
     def test_initial_baseline_keeps_session_totals_unknown_and_preserves_privacy(self):
         rows = self.rows()
-        rows.insert(1, dict(type='response_item', payload={'text':'PRIVATE secret instruction'}))
+        rows.insert(1, {'type': 'response_item', 'payload': {'text':'PRIVATE secret instruction'}})
         r = self.run_rows(rows)
         self.assertIsNone(r['totals']['total_tokens']['value'])
         self.assertEqual(r['totals']['total_tokens']['status'], 'unknown')
@@ -60,19 +81,126 @@ class NativeUsageTests(unittest.TestCase):
     def test_multiple_streams_rejected(self):
         with self.assertRaises(MAEFError):usage_codex.report(['one','two'])
 
+    def test_0179_response_records_reconcile_thread_snapshots(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d).resolve() / 'native.jsonl'; self.write_rows(p, self.modern_rows())
+            projected = Path(d).resolve() / 'projected.jsonl'
+            with projected.open('w') as stream: usage_codex.project(p, stream, [0])
+            normalized = json.loads(projected.read_text().splitlines()[0])
+            result = usage_codex.report([p])
+        self.assertEqual(normalized['completeness'], 'partial')
+        self.assertEqual(normalized['cost_source'], 'unknown')
+        self.assertEqual(normalized['field_provenance']['model_id']['source_field'], 'payload.model')
+        self.assertEqual(normalized['evidence_reference']['line'], 2)
+        self.assertEqual(result['totals']['input_tokens']['value'], 18)
+        self.assertEqual(result['source_completeness']['status'], 'unknown')
+        self.assertEqual(result['totals']['output_tokens']['value'], 0)
+        self.assertTrue(any('complete Session totals remain UNKNOWN' in item for item in result['warnings']))
+
+    def test_0179_duplicate_response_id_is_idempotent(self):
+        rows = self.modern_rows()
+        rows.insert(2, json.loads(json.dumps(rows[1])))
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d).resolve() / 'native.jsonl'; self.write_rows(p, rows)
+            result = usage_codex.report([p])
+        self.assertEqual(result['totals']['input_tokens']['value'], 18)
+        self.assertEqual(result['coverage']['duplicates_removed'], 1)
+
+    def test_0179_snapshot_mismatch_suppresses_report_total(self):
+        rows = self.modern_rows()
+        rows[-1]['payload']['thread_token_usage']['input_tokens'] = 99
+        rows[-1]['payload']['thread_token_usage']['total_tokens'] = 99
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d).resolve() / 'native.jsonl'; self.write_rows(p, rows)
+            result = usage_codex.report([p])
+        self.assertIsNone(result['totals']['input_tokens']['value'])
+        self.assertTrue(any(item['kind'] == 'codex_native_snapshot_mismatch'
+                            for item in result['coverage']['conflicts']))
+
+    def test_0179_legacy_snapshots_overlap_and_are_not_added(self):
+        rows = self.modern_rows()
+        for row in list(rows[1:]):
+            thread = row['payload']['thread_token_usage']
+            rows.append({'type': 'event_msg', 'timestamp': row['timestamp'], 'payload': {'type': 'token_count', 'info': {
+                'total_token_usage': thread, 'last_token_usage': row['payload']['usage']}}})
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d).resolve() / 'native.jsonl'; self.write_rows(p, rows)
+            result = usage_codex.report([p])
+        self.assertEqual(result['totals']['input_tokens']['value'], 18)
+        self.assertEqual(result['totals']['total_tokens']['value'], 18)
+
+    def test_0179_conflicting_response_id_suppresses_total(self):
+        rows = self.modern_rows()
+        conflict = json.loads(json.dumps(rows[1]))
+        conflict['payload']['usage']['input_tokens'] = 12
+        conflict['payload']['usage']['total_tokens'] = 12
+        rows.insert(2, conflict)
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d).resolve() / 'native.jsonl'; self.write_rows(p, rows)
+            result = usage_codex.report([p])
+        self.assertIsNone(result['totals']['input_tokens']['value'])
+
+    def test_0179_missing_response_record_suppresses_report_total(self):
+        rows = self.modern_rows(); del rows[1]
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d).resolve() / 'native.jsonl'; self.write_rows(p, rows)
+            result = usage_codex.report([p])
+        self.assertIsNone(result['totals']['input_tokens']['value'])
+
+    def test_explicit_parent_child_sessions_keep_combined_total_unknown(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d).resolve(); parent = root / 'parent.jsonl'; child = root / 'child.jsonl'
+            self.write_rows(parent, self.modern_rows('parent', 'parent', root='root-turn'))
+            self.write_rows(child, self.modern_rows('child', 'parent', parent='parent', root='root-turn'))
+            result = usage_codex.report([parent, child])
+            parent_only = usage_codex.report([parent])
+            child_only = usage_codex.report([child])
+        self.assertIsNone(result['totals']['input_tokens']['value'])
+        self.assertEqual(parent_only['totals']['input_tokens']['value'], 18)
+        self.assertEqual(child_only['totals']['input_tokens']['value'], 18)
+        self.assertTrue(any(item['kind'] == 'parent_child_scope_ambiguous'
+                            for item in result['coverage']['conflicts']))
+        self.assertTrue(any('combined parent/child totals remain UNKNOWN' in warning
+                            for warning in result['warnings']))
+
+    def test_native_discovery_requires_explicit_ids(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d); sessions = root / 'sessions' / '2026' / '12' / '19'; sessions.mkdir(parents=True)
+            selected = sessions / 'rollout-session-1.jsonl'; self.write_rows(selected, self.rows())
+            (sessions / 'rollout-unselected.jsonl').write_text('not to be read')
+            found = usage_codex.discover_sessions(['session-1'], codex_home=root)
+            self.assertEqual(found, [selected])
+            with self.assertRaises(MAEFError): usage_codex.discover_sessions([], codex_home=root)
+
+    def test_native_discovery_rejects_symlinked_rollout(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d).resolve(); sessions = root / 'sessions'; sessions.mkdir()
+            target = root / 'real.jsonl'; self.write_rows(target, self.rows())
+            (sessions / 'rollout-session-1.jsonl').symlink_to(target)
+            with self.assertRaises(MAEFError): usage_codex.discover_sessions(['session-1'], codex_home=root)
+
+    def test_native_discovery_does_not_walk_symlink_directories(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d).resolve(); sessions = root / 'sessions'; sessions.mkdir()
+            target = root / 'external'; target.mkdir()
+            self.write_rows(target / 'rollout-session-1.jsonl', self.rows())
+            (sessions / 'linked').symlink_to(target, target_is_directory=True)
+            with self.assertRaises(MAEFError): usage_codex.discover_sessions(['session-1'], codex_home=root)
+
     def test_symlink_and_oversized_input(self):
         from unittest.mock import patch
+
         from maef import usage
         with tempfile.TemporaryDirectory() as d:
             root=Path(d).resolve();p=root/'native';p.write_text(json.dumps(self.rows()[0]))
             link=root/'link';link.symlink_to(p)
             with self.assertRaises(MAEFError):usage_codex.report([link])
-            with patch.object(usage,'MAX_LINE_BYTES',10):
-                with self.assertRaises(MAEFError):usage_codex.report([p])
+            with patch.object(usage, 'MAX_LINE_BYTES', 10), self.assertRaises(MAEFError):
+                usage_codex.report([p])
 
     def test_cli_dispatch(self):
-        from maef.cli import make_parser, execute
-        from unittest.mock import patch
+
+        from maef.cli import execute, make_parser
         with tempfile.TemporaryDirectory() as d:
             p=Path(d).resolve()/'native';p.write_text('\n'.join(json.dumps(r) for r in self.rows()))
             args=make_parser().parse_args(['usage','report','--source',str(p),'--source-format','codex-native','--format','json'])
@@ -80,6 +208,10 @@ class NativeUsageTests(unittest.TestCase):
             self.assertIsNone(cli_result['totals']['token_total'])
             self.assertIn('codex_native_initial_baseline',
                           [item['kind'] for item in cli_result['coverage']['conflicts']])
+            modern = Path(d).resolve() / 'modern.jsonl'; self.write_rows(modern, self.modern_rows())
+            args = make_parser().parse_args(['usage','report','--source',str(modern),'--source-format','codex-native','--format','json'])
+            modern_result = execute(args)
+            self.assertEqual(modern_result['totals']['input_tokens']['value'], 18)
 
     def test_missing_timestamp_and_wrong_counter_type(self):
         rows=self.rows();rows[-1].pop('timestamp')

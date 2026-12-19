@@ -1,0 +1,110 @@
+{
+  "parent_child_combined_total": "UNKNOWN",
+  "parser_commit": "c75d998b5078e31aaf7a9e7bf83d66a83fb6b7ef",
+  "response_records": 12,
+  "schema": "g7.codex_rollout_recalculation.v1",
+  "sessions": [
+    {
+      "evidence_source": "B-multiturn",
+      "final_thread_snapshot": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 73187,
+        "input_tokens": 88057,
+        "output_tokens": 248,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 88305
+      },
+      "full_session_completeness": "UNKNOWN",
+      "model_ids": [
+        "gpt-6-luna"
+      ],
+      "parent_agent_id": null,
+      "response_records": 6,
+      "response_sum": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 73187,
+        "input_tokens": 88057,
+        "output_tokens": 248,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 88305
+      },
+      "response_sum_matches_final_snapshot": true,
+      "session_id": "01a28c37-b663-70c2-999e-8236085ee3d3",
+      "snapshot_monotonic": true,
+      "source_sha256": "b37cbe298ac1baf3e75a84326cbb4ff1e67cc9c7e80ce6e290a91f8125e0c512",
+      "thread_id": "01a28c37-b663-70c2-999e-8236085ee3d3",
+      "turn_ids": [
+        "01a28c37-c319-7d92-8724-73f92467120f",
+        "01a28c3a-1785-71b1-b37f-dbb845eeb94d",
+        "01a28c3a-d08d-7e73-8be2-21f0c4055c17"
+      ]
+    },
+    {
+      "evidence_source": "D-child",
+      "final_thread_snapshot": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 16010,
+        "input_tokens": 32239,
+        "output_tokens": 81,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 32320
+      },
+      "full_session_completeness": "UNKNOWN",
+      "model_ids": [
+        "gpt-6-luna"
+      ],
+      "parent_agent_id": "01a28c3b-f835-7623-a526-baeacf4e89ce",
+      "response_records": 2,
+      "response_sum": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 16010,
+        "input_tokens": 32239,
+        "output_tokens": 81,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 32320
+      },
+      "response_sum_matches_final_snapshot": true,
+      "session_id": "01a28c3b-f835-7623-a526-baeacf4e89ce",
+      "snapshot_monotonic": true,
+      "source_sha256": "cd9c56f67372be55ffde9919ca41a5627eee4c552a218f85d7bca966023b53cf",
+      "thread_id": "01a28c3c-4d78-7312-aa7d-4718d3be3e26",
+      "turn_ids": [
+        "01a28c3c-4dbb-77e3-8f13-04ba997e5a89"
+      ]
+    },
+    {
+      "evidence_source": "D-parent",
+      "final_thread_snapshot": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 59899,
+        "input_tokens": 65125,
+        "output_tokens": 120,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 65245
+      },
+      "full_session_completeness": "UNKNOWN",
+      "model_ids": [
+        "gpt-6-luna"
+      ],
+      "parent_agent_id": null,
+      "response_records": 4,
+      "response_sum": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 59899,
+        "input_tokens": 65125,
+        "output_tokens": 120,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 65245
+      },
+      "response_sum_matches_final_snapshot": true,
+      "session_id": "01a28c3b-f835-7623-a526-baeacf4e89ce",
+      "snapshot_monotonic": true,
+      "source_sha256": "caf86edd33e3e0906a8868bc17639928e5d28c081ef87576d462cbc2f4969112",
+      "thread_id": "01a28c3b-f835-7623-a526-baeacf4e89ce",
+      "turn_ids": [
+        "01a28c3c-009e-7081-ba28-9e22f490dd75"
+      ]
+    }
+  ],
+  "source": "codex-rollout-token-projection.jsonl"
+}
