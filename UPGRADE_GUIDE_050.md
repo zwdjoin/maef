@@ -40,6 +40,8 @@ maef usage report --auto-codex --project /path/to/project --lookback-days 30 --f
 
 The command is offline and read-only. Review the reported source type, selected rollout count, completeness, and warnings. A complete Session total is UNKNOWN unless the source proves its start and full lifecycle. Do not add an Exec JSON report to a rollout report for the same Thread.
 
+Local discovery was exercised on macOS. Linux and Windows host discovery remain unverified; Windows Python builds without `O_NOFOLLOW` fail closed when opening local usage files. The regular CLI and wheel installation are separate from that usage-collector platform limitation.
+
 ## 5. Roll back
 
 For CLI rollback, deactivate `.venv-maef-050` and use the retained prior virtual environment (or reinstall the previous wheel into a separate environment). For a project Skill, move the updated MAEF-owned directory aside and restore the dated backup. Leave project-owned Skill files and Codex global/user configuration untouched. No ledger rollback should be necessary because upgrade checks are read-only.

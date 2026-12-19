@@ -37,6 +37,7 @@ The default automatic query filters by the current project. `--all-projects` is 
 
 - Existing project ledgers are not migrated or rewritten by installation. A read-only `progress check` / `recover` compatibility test is required before claiming compatibility with a particular old project ledger.
 - Complete Session start/end coverage, active-session finalization, TUI-specific behavior, Cloud usage, actual charges/Credits, and complete parent/child Agent attribution remain UNKNOWN or PARTIAL as recorded in `docs/verification/G7_V05_ACCEPTANCE.md`.
+- Automatic local Session discovery was exercised on macOS only. Linux discovery relies on the supported Codex session directory/index and is not separately host-validated. Windows is not validated; platforms without `O_NOFOLLOW` fail closed for safe usage-log reads.
 - `exec --json` reports lack verified timestamps and model/Turn identity in the tested sample; date, rate and task-link filters are rejected for this source.
 - Local token counts are not API charges, subscription Credits, or cost.
 - The local Codex rollout format is a host data format, not a stable public usage API. Only the versions listed in the acceptance matrix are enabled.
