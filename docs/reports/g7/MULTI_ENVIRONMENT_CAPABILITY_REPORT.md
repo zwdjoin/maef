@@ -12,8 +12,8 @@ PR #124 检查时仍 open、draft、未合并。远端 main 为 3f6c925687261d42
 |---|---|---|---|---|
 | Mac Codex CLI exec --json | 已存真实流有 Thread ID 与累计 input/cache/cache-write/output/reasoning；完整起点和异常恢复完整性未知 | 命令分片可区分受控 Turn；无稳定 turn_id、model_id；父流有 receiver thread UUID，子用量未取得 | 实测无实际费用 | PARTIAL；历史差分可复算，不重做三轮实验 |
 | Mac TUI | 无数据接口证据 | 未验证 | 未验证 | UNKNOWN |
-| Cloud 执行容器中的 CLI | 当前环境不是可确认的 Codex CLI session runtime；无授权公开 session 文件证据 | 未验证 | 未验证 | UNKNOWN；与平台托管会话分开 |
-| 平台托管 Cloud Codex Session | 无可访问 telemetry 或官方导出证据 | 未读取 | 未验证 | UNKNOWN |
+| Cloud 执行容器中的 CLI | CLI 0.172.0-alpha.2；CODEX_HOME 下标准历史目录不存在；公开 app-server thread/list schema 存在但状态 DB 打不开 | 无可读 Thread；实际 Token/Session 未取得 | schema 声明 thread/token-usage 通知字段；实际 model、parent、child usage 未读取 | schema 声明账户用量字段，实际账单值未取得 | UNKNOWN；本轮有 403 和只读状态库失败证据，详见 [Cloud 专项报告](CLOUD_CODEX_USAGE_VALIDATION.md) |
+| 平台托管 Cloud Codex Session | 官方 codex cloud list 对当前环境返回 403 Domain forbidden；无原始 Cloud task/事件 | 未发现记录 | 未验证 | 未验证 | UNKNOWN（网络策略阻断） |
 | Codex Desktop | 未操作私有存储；PR #124 历史 app 访问被宿主策略拒绝 | UI/Skill 展示不代表用量 API；模型和子 Agent 未验证 | 未验证 | UNKNOWN |
 | ChatGPT 官方 Usage | 本轮未访问 Usage 页面；无本会话可用官方 connector/API 证据 | 功能、产品、模型、Top chats/View usage 和导出均未实测；子 Agent 未验证 | 未检查 | UNKNOWN |
 
@@ -32,7 +32,8 @@ UNKNOWN 表示本轮无足够授权数据和观测，不代表功能不存在。
 | CLI 单轮及累计差分 | PARTIAL | 复用历史证据；完整 Session 起点未知 |
 | 跨进程正常恢复 | PARTIAL | 历史受控路径通过；异常中断/丢片段未测 |
 | 父子 Agent 用量和去重 | UNKNOWN | 缺子端 usage 与包含关系 |
-| TUI/Cloud/Desktop/官方 Usage 自动采集 | UNKNOWN | 无程序化数据源证据 |
+| Cloud 原生自动发现/事件读取 | UNKNOWN | 官方 CLI 命令受 403 阻断；app-server 读取受 state DB 文件权限阻断 |
+| TUI/Desktop/官方 Usage 自动采集 | UNKNOWN | 无程序化数据源证据 |
 | 事件去重、断点、多源重叠 | PARTIAL | 核心算法有；真实来源事件身份未映射 |
 | 模型与实际费用 | UNKNOWN | CLI 缺字段，其它来源未取得 |
 | 多环境原型可用性 | PARTIAL | 仅已有受限 rollout adapter，不是多环境 |
@@ -48,4 +49,4 @@ UNKNOWN 表示本轮无足够授权数据和观测，不代表功能不存在。
 
 ## 当前批次
 
-2026-12-19：云端环境 ready。原始 workspace 为 MAEF main 的 work 分支 993d2ad，工作树干净。已创建隔离 worktree /workspace/maef-g7-pr124，分支 docs/g7-p0-codex-capability-report，起点 PR #124 head。当前仅新增契约草案及本报告；未改产品代码、未采集真实多环境数据。推送权限尚未测试。执行环境无可核验 Mac 主机、独立 Cloud Codex CLI session、Desktop 数据源或 Usage 导出，均保持 UNKNOWN。
+2026-12-19：云端环境 ready。恢复隔离 worktree /workspace/maef-g7-pr124。基线 PR head dc45086e1d6d5ab9cdf91a32ac70ec06e6bcf46d；Cloud 探针检查 CLI 0.172.0-alpha.2、官方 Cloud list 403、公开 app-server schema，以及 metadata-only thread/list 因 state DB 无法打开而失败。存储/目录没有被改写，未读取会话正文。Cloud 数据结果详见专项报告；Mac TUI、Desktop 和 ChatGPT Usage 仍是不同环境，未在本轮验证。
