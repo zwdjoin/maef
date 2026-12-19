@@ -1,0 +1,2 @@
+WARNING: proceeding, even though we could not create PATH aliases: Read-only file system (os error 30)
+Error: GET https://chatgpt.com/backend-api/wham/environments failed: 403 Forbidden; content-type=text/plain; body=Domain forbidden

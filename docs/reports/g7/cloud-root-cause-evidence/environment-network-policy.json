@@ -1,0 +1,11 @@
+{
+  "connectivity": "connected",
+  "observed_phase": "running",
+  "provider": "cloud",
+  "repository_access": "default",
+  "network_policy": {
+    "mode": "restricted",
+    "state": "enforced",
+    "chatgpt_com_in_effective_allowed_hosts": false
+  }
+}

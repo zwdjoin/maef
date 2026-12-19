@@ -1,0 +1,93 @@
+{
+  "cli_version": "codex-cli 0.172.0-alpha.2",
+  "dns_chatgpt_com": {
+    "error_type": "gaierror",
+    "resolved": false,
+    "resolver_errno": -3
+  },
+  "https_chatgpt_com": {
+    "attempted": true,
+    "exit_code": 0,
+    "http_code": "403",
+    "remote_ip": "172.31.2.189",
+    "ssl_verify_result": "0"
+  },
+  "injected_identifier_shapes_only": {
+    "CODEX_ENVIRONMENT_ID": {
+      "length": 66,
+      "present": true,
+      "uuid_like": false
+    },
+    "CODEX_SESSION_ID": {
+      "length": 36,
+      "present": true,
+      "uuid_like": true
+    },
+    "CODEX_THREAD_ID": {
+      "length": 36,
+      "present": true,
+      "uuid_like": true
+    }
+  },
+  "local_codex_storage": {
+    "codex_home": "/home/agent/.codex",
+    "effective_group_gid": 1000,
+    "effective_user_uid": 1000,
+    "home": {
+      "exists": true,
+      "gid": 1000,
+      "is_dir": true,
+      "mode": "0o700",
+      "uid": 1000
+    },
+    "mount_error_type": null,
+    "mount_metadata_readable": true,
+    "mount_read_only": true,
+    "sqlite_shm": {
+      "exists": false,
+      "is_dir": false,
+      "stat_error_type": "FileNotFoundError"
+    },
+    "sqlite_wal": {
+      "exists": false,
+      "is_dir": false,
+      "stat_error_type": "FileNotFoundError"
+    },
+    "standard_history_dirs": {
+      "history": {
+        "exists": false,
+        "is_dir": false,
+        "stat_error_type": "FileNotFoundError"
+      },
+      "sessions": {
+        "exists": false,
+        "is_dir": false,
+        "stat_error_type": "FileNotFoundError"
+      },
+      "threads": {
+        "exists": false,
+        "is_dir": false,
+        "stat_error_type": "FileNotFoundError"
+      }
+    },
+    "state_db": {
+      "exists": false,
+      "is_dir": false,
+      "stat_error_type": "FileNotFoundError"
+    }
+  },
+  "official_app_server_probe": {
+    "app_server_error_captured": true,
+    "probe_script_exit": 0,
+    "summary_captured": true
+  },
+  "official_cloud_task_discovery": {
+    "attempted": true,
+    "exit_code": 1,
+    "json_response": false,
+    "records_count": null,
+    "stdout_bytes": 0,
+    "stdout_persisted": false
+  },
+  "sampled_at_utc": "2026-12-19T05:54:51.836651+00:00"
+}

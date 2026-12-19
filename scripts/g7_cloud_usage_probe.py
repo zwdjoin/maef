@@ -106,6 +106,17 @@ def app_server_protocol():
         }
 
 
+def thread_list_probe_params(workspace: str = WORKSPACE):
+    """Restrict discovery to the active workspace and current account."""
+    return {
+        "limit": 20,
+        "cwd": [workspace],
+        "sourceKinds": ["exec", "subAgent", "appServer"],
+        "useStateDbOnly": True,
+        "currentAccountOnly": True,
+    }
+
+
 def app_server_read():
     process = subprocess.Popen(
         ["codex", "app-server", "--listen", "stdio://"],
@@ -147,11 +158,7 @@ def app_server_read():
             process.stdin.flush()
             response = request({
                 "jsonrpc": "2.0", "id": 2, "method": "thread/list",
-                "params": {
-                    "limit": 20, "cwd": [WORKSPACE],
-                    "sourceKinds": ["exec", "subAgent", "appServer"],
-                    "useStateDbOnly": True, "currentAccountOnly": False,
-                },
+                "params": thread_list_probe_params(),
             })
         else:
             response = None

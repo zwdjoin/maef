@@ -1,0 +1,31 @@
+Cloud Codex root-cause probe
+sampled_at_utc=2026-12-19T05:54:51Z
+base_main_sha=42a8b55faa505d33fc21bb4806f9af3c0964b25c
+first_party_codex_version=codex-cli 0.172.0-alpha.2
+command_stability=codex cloud and app-server command groups marked experimental
+environment_network_policy=restricted/enforced; chatgpt.com absent from effective allowlist
+local_dns=getaddrinfo gaierror errno=-3; no address
+https_head=https://chatgpt.com/; HTTP/2 403; Envoy; TLS verify result 0; no credentials
+cloud_list=official codex cloud list; exit 1; stdout 0 bytes; 403 Domain forbidden
+app_server_schema=official CLI schema generation succeeded; methods include thread/list, thread/read, thread/turns/list, account/usage/read
+app_server_read=metadata-only thread/list initialization failed because state_5.sqlite was absent/unopenable; request was not sent
+thread_list_scope=fixed to currentAccountOnly=true and current workspace cwd; unit regression assertion passed
+codex_home=/home/agent/.codex; uid=1000; gid=1000; mode=0700; root overlay read-only
+state_db_and_wal=state_5.sqlite, WAL, SHM absent
+history_dirs=sessions, threads, history absent
+host_ids=CODEX_SESSION_ID and CODEX_THREAD_ID present; UUID-like length only recorded; values excluded
+cloud_usage_events_obtained=0
+cloud_token_adapter=not implemented; no accessible real Cloud event source
+python3.12_probe_privacy_and_scope_tests=4 passed
+python3.12_existing_usage_tests=86 passed
+python3.13_probe_privacy_and_scope_tests=4 passed
+python3.13_existing_usage_tests=86 passed
+python3.11_local_interpreter=unavailable; GitHub Actions matrix required
+initial_test_attempt=usage module import failed without PYTHONPATH=src; corrected invocation passed
+compile_check=Python 3.12 and 3.13 py_compile for both probes ; passed
+python3.12_usage_regression_tests=86 passed after review hardening
+python3.13_usage_regression_tests=86 passed after review hardening
+version_sync=MAEF version metadata 0.4.3 in pyproject, runtime, Skill sync manifest
+diff_check=git diff --check on source/docs excluding captured raw HTTPS headers ; passed; raw 403 status line retains protocol trailing space for evidence fidelity
+manifest_scope=includes this branch reports, probes, tests, version metadata, and reused first-round schemas/evidence; excludes SHA256SUMS self-hash
+review_hardening=final root-cause probe reuses saved official 403 evidence and does not repeat codex cloud list with CODEX_ENVIRONMENT_ID in argv

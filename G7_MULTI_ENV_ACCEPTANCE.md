@@ -41,3 +41,21 @@ GitHub Actions 首轮 PR merge-ref `553ce0a323018a34d1ffe3093e05c2bac39d3dd9`：
 - **MAEF Python CI**：run `50445530763`（workflow run 439）成功。`base` 和 `contracts` 两类 job 在 Python 3.11、3.12、3.13 六项全部 `success`。
 - **MAEF Docs**：run `50445530752`（workflow run 439）`success`。
 - 所以上述版本矩阵与 Docs CI 状态为 `PASS`，不再是待验证或 `UNKNOWN`。本地专项 88 项和完整测试 467 passed、77 subtests passed 是各自对应的本地测试证据，不替代 CI 记录。
+
+## Cloud root-cause addendum (2026-12-19, independent branch)
+
+This addendum is bound to the separate branch based on main merge commit 42a8b55. It does not alter the already merged PR #124 evidence or claim a Cloud usage PASS.
+
+| Cloud capability | Current status | Root cause / evidence |
+|---|---|---|
+| Current execution identity | PARTIAL | Host injects UUID-shaped CODEX_SESSION_ID and CODEX_THREAD_ID values; the probe records only their presence/shape, not values. Mapping to a queryable Cloud usage Session is unverified. |
+| Enumerate accessible Cloud tasks/Sessions | BLOCKED | Current environment reports enforced restricted egress and chatgpt.com is not allowlisted. First-party codex cloud list receives 403 Domain forbidden before account authorization is observed. |
+| Local Session discovery | ABSENT | CODEX_HOME sessions/threads/history and state_5.sqlite/WAL/SHM are absent. |
+| App-server Thread/Usage API | DEFINED, UNAVAILABLE HERE | The CLI marks app-server experimental; its generated protocol defines thread/list/read/turns and account/usage/read; app-server cannot initialize because the state DB is absent and the overlay is read-only. |
+| Real Cloud Tokens/model/child-agent usage | UNKNOWN | No Cloud usage record was returned. The previously merged 0.179.0 minimal Cloud task reported all-zero usage and no rollout; zero is not treated as a valid measurement. |
+| Cloud resume | PARTIAL CONTROL-PATH EVIDENCE | The prior minimal task could reuse its resume identifier, but it produced no usable usage data. The current local app-server cannot resume any Session. |
+| Fees | UNKNOWN | Protocol declares native USD and estimates/Credits fields, but no account response was obtained. |
+
+The DNS resolver returned gaierror (-3); a no-credential HTTPS HEAD through the Cloud Envoy proxy returned HTTP/2 403 with TLS verification successful. These observations corroborate the enforced allowlist block and do not establish account denial. Root-cause evidence and hashes are under docs/reports/g7/cloud-root-cause-evidence/.
+
+Minimum host action to continue: either allow the exact observed official CLI destination chatgpt.com and provide the executor an account-scoped CLI context, or expose a host-managed app-server endpoint / persistent session store with metadata-only Thread and authorized Usage reads. Do not provide credentials or broad wildcard egress. This branch has no reader/collector because there are no real accessible Cloud events.

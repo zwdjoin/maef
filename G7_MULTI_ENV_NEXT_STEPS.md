@@ -8,4 +8,4 @@
 6. 原生 usage、产品 Credits、按 rate card 的估算费用、实际结算费用分开存储；不能互相转换或互相填补。
 7. 只有当 Codex 明确保证 thread/parent-child 计量边界，或源提供可核验的包含标志，才允许父子 Agent 合并总量。
 8. 要将 envelope 纳入稳定 MAEF schema，先提出向后兼容 schema 版本设计；本 PR 原型的附加 provenance 字段当前不是 MAEF 稳定 API。
-9. PR #124 维持 Open，合并前需审查精确最终 Head、运行 Python 3.11/3.12/3.13 与 Docs CI，并确认该变更仍属于研究/原型范围。
+9. PR #124 已于 2026-12-19 合并；后续 Cloud 根因工作在独立 Draft PR 中继续。管理员需决定是否允许精确 chatgpt.com egress，或提供 metadata-only app-server/session store。不得索取 credential 文件；只有官方入口实际返回真实 Session/usage 后才实现 Cloud reader 并开展独立复算。
