@@ -2,9 +2,9 @@
 
 Changes that affect users are recorded here. Historical versions before 0.4.0 are not reconstructed in this file; consult Git history for older changes.
 
-## 0.5.1 - Unreleased
+## 0.5.2 - Unreleased
 
-No user-facing changes have been released for this version.
+- Separate task-local execution eligibility from project-wide recovery diagnostics so unrelated historical evidence does not stop independent authorized work.
 
 ## 0.5.0 — 2026-12-19
 
