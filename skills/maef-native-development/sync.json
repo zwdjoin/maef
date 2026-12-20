@@ -54,7 +54,7 @@
     "src/maef/deployment_templates/maef-coordinator.toml": "cb4215d7c10b96e772552cef8cbf2941854bba35c511cae4affffa14c00d410d",
     "src/maef/feedback.py": "c0757e61ad762e67b96dbb73e2baf5b132fa1de2e50505804ad1b5a5b7b1a669",
     "src/maef/knowledge.py": "e9315b088ba499d911c079ee81535c0eabbe07c53bab7a9bd0c94bf0ca8ad8e9",
-    "src/maef/progress.py": "3b44314789f0e53e2ac26c5d14ceb4561ebbab239bdcc8d78238c33c605398a5",
+    "src/maef/progress.py": "c82f43e9145ff55a183d25b2caee469162e747bd83b17c1e1da8c5532a897d6f",
     "src/maef/projects.py": "ebf7f02c72c3bdf322f57d0605e2984e73769e194f8c16b543205243de879cbc",
     "src/maef/reference_review.py": "c3d016efe5a6f5c3c54177b6c2fb56d4417b5a51af706e1f413ccb4811ff23d0",
     "src/maef/requirements.py": "4f959d38f21f3376abd523acae8ba11b84ae098a46c49f733d313e240b38c5e6",
@@ -81,5 +81,5 @@
     "skills/maef-native-development/references/startup.md": "2ec57073e042f668fb2a4d18d58ecc515e0824a3a22db56f51dd2fcf46207a79",
     "skills/maef-native-development/references/task-routing.md": "95c34bb3fedd6ddd2f87a7a3488903893f6d05c5b099fb677923f4f7ad02d1a7"
   },
-  "review_note": "Independent review: task-local candidate semantics; candidate version 0.5.2 with synchronized runtime version metadata."
+  "review_note": "Independent review fix: require parent task authorization to remain valid throughout execution-candidate dependency closure; added revoked-parent regression."
 }
