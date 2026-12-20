@@ -1289,7 +1289,7 @@ def check(project):
 
 
 def tasks(project, task_ids=(), limit=50, offset=0, evidence_limit=50, max_bytes=1024 * 1024):
-    """Return a bounded, read-only projection of authoritative progress task records."""
+    """Return task records and task-local execution candidates, without project-wide gating."""
     def diagnostic(kind, message):
         text = ''.join(char if char.isprintable() else '?' for char in str(message))
         raw = text.encode('utf-8', errors='replace')
@@ -1440,6 +1440,7 @@ def tasks(project, task_ids=(), limit=50, offset=0, evidence_limit=50, max_bytes
                 test_evidence_truncated=max(0, len(associated) - len(task_tests)),
                 verification=task_verification.get(ident, dict(status='UNKNOWN_NEEDS_REVIEW', reason='LOCAL_GIT_ASSESSMENT_UNAVAILABLE')),
                 recovery=task_recovery.get(ident, dict(local_status='UNKNOWN_NEEDS_REVIEW', blockers=[])),
+                execution_candidate=task_recovery.get(ident, {}).get('execution_candidate', False),
                 authority_note='Read-only record projection; stage is declared project data, not authenticated authorization or formal acceptance.'
             ))
 
@@ -2947,8 +2948,11 @@ def _local_task_recovery(snapshot, task_verification, test_evidence):
             parent = snapshot['tasks'].get(dependency)
             if not parent or parent.get('stage') != 'DONE':
                 blockers.append(f'DEPENDENCY_NOT_DONE:{dependency}')
+        required_test_states = []
         for test_id in task.get('required_tests', ()):
             item = evidence_by_id.get(test_id)
+            evidence_status = item.get('evidence_status') if item else 'MISSING'
+            required_test_states.append(dict(test_id=test_id, status=evidence_status))
             if item is None:
                 blockers.append(f'REQUIRED_TEST_MISSING:{test_id}')
             elif item.get('evidence_status') != 'REQUIRED_CURRENT':
@@ -2956,11 +2960,11 @@ def _local_task_recovery(snapshot, task_verification, test_evidence):
         if task.get('stage') == 'BLOCKED':
             blockers.append('TASK_STAGE_BLOCKED')
         result[task_id] = dict(stage=task.get('stage'), input_applicability=input_status,
-                               required_tests=[dict(test_id=test_id,
-                                                    status=evidence_by_id.get(test_id, {}).get('evidence_status', 'MISSING'))
-                                               for test_id in task.get('required_tests', ())],
+                               required_tests=required_test_states,
                                local_status='LOCAL_EVIDENCE_UNRESOLVED' if blockers else 'LOCAL_EVIDENCE_CLEAR',
                                blockers=sorted(set(blockers)),
+                               execution_candidate=(task.get('stage') in ('READY', 'IN_PROGRESS', 'VERIFYING') and
+                                                    not blockers),
                                authority_note='Informational recovery assessment only; does not grant execution or acceptance authority.')
     changed = True
     while changed:
@@ -2977,6 +2981,20 @@ def _local_task_recovery(snapshot, task_verification, test_evidence):
             if item['blockers']:
                 item['blockers'] = sorted(set(item['blockers']))
                 item['local_status'] = 'LOCAL_EVIDENCE_UNRESOLVED'
+    for task_id, task in snapshot['tasks'].items():
+        item = result[task_id]
+        # A recovery summary is project-wide diagnostics. Candidate selection
+        # uses only this task's local blockers and explicit dependency closure.
+        authorization_valid = all(
+            snapshot['changes'].get(change_id, {}).get('status') == 'AUTHORIZED'
+            for change_id in task.get('change_ids', ()))
+        dependency_ready = all(
+            dependency in result and snapshot['tasks'].get(dependency, {}).get('stage') == 'DONE'
+            and result[dependency]['local_status'] == 'LOCAL_EVIDENCE_CLEAR'
+            for dependency in task.get('dependencies', ()))
+        result[task_id]['execution_candidate'] = (
+            task.get('stage') in ('READY', 'IN_PROGRESS', 'VERIFYING') and authorization_valid and
+            dependency_ready and item['local_status'] == 'LOCAL_EVIDENCE_CLEAR')
     return result
 
 
@@ -3968,6 +3986,8 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
                     actual_development_progress=development_candidates,
                     formal_acceptance=dict(status='UNKNOWN_NOT_INFERRED', references=acceptance_refs),
                     warnings=warnings,
+                    execution_candidates=sorted(task_id for task_id, item in task_recovery.items()
+                                                if item.get('execution_candidate')),
                     revalidation_required=blocked or no_ledger, ready_to_resume=not blocked and not no_ledger,
                     next_action=point['next_action'] if point else None, notice=NOTICE)
     except (OSError, ValueError, TypeError, KeyError, RecursionError, subprocess.SubprocessError) as exc:

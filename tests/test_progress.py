@@ -250,6 +250,7 @@ class ProgressTests(unittest.TestCase):
         for field in ('status', 'exit_code', 'revision', 'current_head', 'checkpoint', 'task_stages',
                       'checkpoint_consistency',
                       'schema_version', 'task_revisions', 'task_verification', 'task_recovery',
+                      'execution_candidates',
                       'unknown_tasks', 'test_results', 'test_evidence', 'issues',
                       'progress_ledger', 'stale_tasks', 'stale_tests', 'unknown_tests', 'failed_tests',
                       'unresolved_tests', 'formal_acceptance', 'revalidation_required',
@@ -2572,6 +2573,106 @@ Branch feature/actual merge_sha: `{merge}`
         self.assertEqual(result['task_recovery']['TASK-B']['local_status'], 'LOCAL_EVIDENCE_CLEAR')
         self.assertEqual(result['task_recovery']['TASK-B']['input_applicability'], 'CURRENT')
         self.assertIn('task_recovery', _progress_recovery_summary(result))
+
+    def test_tasks_exposes_ready_unrelated_work_while_global_recovery_has_historical_blocker(self):
+        self.initialize_v3()
+        progress.project_record(str(self.root), str(self.v3_project_update()), 0, 'Add authorized change')
+        for task_id, stage, inputs in (
+                ('TASK-HISTORY', 'IN_PROGRESS', ('src/**',)),):
+            task = self.v3_task(inputs=inputs, stage=stage)
+            progress.task_record(str(self.root), task_id,
+                                 str(self.json_input(task_id + '-initial', task)), 0)
+        product_initial = self.v3_task(inputs=('docs/**',), stage='IN_PROGRESS')
+        progress.task_record(str(self.root), 'TASK-PRODUCT',
+                             str(self.json_input('TASK-PRODUCT-initial', product_initial)), 0)
+        progress.test_record(str(self.root), 'TEST-PRODUCT',
+                             str(self.json_input('product-test', self.v3_test(('TASK-PRODUCT',)))))
+        product_task = self.v3_task(inputs=('docs/**',), stage='READY', required_tests=('TEST-PRODUCT',))
+        progress.task_record(str(self.root), 'TASK-PRODUCT',
+                             str(self.json_input('product-test-required', product_task)), 1)
+        old_test_input = self.json_input('stale-history', self.v3_test(('TASK-HISTORY',)))
+        progress.test_record(str(self.root), 'TEST-HISTORY', str(old_test_input))
+        self.write('src/app.py', 'value = 2\n')
+        self.make_commit('change historical task verification input', 'src/app.py')
+        historical_task = self.v3_task(inputs=('src/**',), stage='IN_PROGRESS', required_tests=('TEST-HISTORY',))
+        progress.task_record(str(self.root), 'TASK-HISTORY',
+                             str(self.json_input('TASK-HISTORY-required', historical_task)), 1)
+
+        recovered = progress.recover(str(self.root))
+        self.assertFalse(recovered['ready_to_resume'])
+        self.assertIn('TASK-HISTORY', recovered['task_recovery'])
+        self.assertEqual(recovered['task_recovery']['TASK-PRODUCT']['local_status'], 'LOCAL_EVIDENCE_CLEAR')
+        product = recovered['task_recovery']['TASK-PRODUCT']
+        self.assertEqual(product['local_status'], 'LOCAL_EVIDENCE_CLEAR')
+        self.assertTrue(product['execution_candidate'])
+
+    def test_task_execution_candidates_respect_authority_dependencies_and_required_tests(self):
+        snapshot = dict(
+            changes={'CHG-OK': {'status': 'AUTHORIZED'}, 'CHG-REVOKED': {'status': 'PROPOSED'}},
+            tasks={
+                'READY': dict(stage='READY', change_ids=['CHG-OK'], dependencies=[], required_tests=['TEST-READY']),
+                'STALE': dict(stage='IN_PROGRESS', change_ids=['CHG-OK'], dependencies=[],
+                              required_tests=['TEST-STALE']),
+                'DEP': dict(stage='READY', change_ids=['CHG-OK'], dependencies=['MISSING'], required_tests=[]),
+                'REVOKED': dict(stage='READY', change_ids=['CHG-REVOKED'], dependencies=[], required_tests=[]),
+                'TEST-OK': dict(stage='IN_PROGRESS', change_ids=['CHG-OK'], dependencies=[],
+                                required_tests=['TEST-OK-1']),
+                'NO-ENTRY': dict(stage='READY', change_ids=['CHG-OK'], dependencies=[], required_tests=[]),
+            },
+            tests={'TEST-READY': {'task_ids': ['READY']}, 'TEST-STALE': {'task_ids': ['STALE']},
+                   'TEST-OK-1': {'task_ids': ['TEST-OK']}})
+        verification = {task_id: {'status': 'CURRENT'} for task_id in snapshot['tasks']}
+        evidence = [
+            {'test_id': 'TEST-STALE', 'evidence_status': 'REQUIRED_STALE'},
+            {'test_id': 'TEST-READY', 'evidence_status': 'REQUIRED_CURRENT'},
+            {'test_id': 'TEST-OK-1', 'evidence_status': 'REQUIRED_CURRENT'},
+            {'test_id': 'HISTORY-UNKNOWN', 'evidence_status': 'HISTORICAL_UNKNOWN'},
+            {'test_id': 'HISTORY-STALE', 'evidence_status': 'HISTORICAL_STALE'},
+        ]
+        recovery = progress._local_task_recovery(snapshot, verification, evidence)
+        self.assertTrue(recovery['READY']['execution_candidate'])
+        self.assertFalse(recovery['STALE']['execution_candidate'])
+        self.assertIn('REQUIRED_TEST_UNRESOLVED:TEST-STALE:REQUIRED_STALE', recovery['STALE']['blockers'])
+        self.assertFalse(recovery['DEP']['execution_candidate'])
+        self.assertFalse(recovery['REVOKED']['execution_candidate'])
+        self.assertTrue(recovery['TEST-OK']['execution_candidate'])
+        self.assertTrue(recovery['NO-ENTRY']['execution_candidate'])  # MAEF does not infer missing acceptance entrypoints.
+
+    def test_task_candidates_block_unknown_inputs_and_unfinished_dependency(self):
+        snapshot = dict(changes={'C': {'status': 'AUTHORIZED'}}, tasks={
+            'UNKNOWN': dict(stage='READY', change_ids=['C'], dependencies=[], required_tests=['T-U']),
+            'CHILD': dict(stage='READY', change_ids=['C'], dependencies=['PARENT'], required_tests=['T-C']),
+            'PARENT': dict(stage='IN_PROGRESS', change_ids=['C'], dependencies=[], required_tests=[]),
+        }, tests={})
+        recovery = progress._local_task_recovery(
+            snapshot,
+            {'UNKNOWN': {'status': 'UNKNOWN_NEEDS_REVIEW'}, 'CHILD': {'status': 'CURRENT'},
+             'PARENT': {'status': 'CURRENT'}},
+            [{'test_id': 'T-U', 'evidence_status': 'REQUIRED_UNKNOWN'},
+             {'test_id': 'T-C', 'evidence_status': 'REQUIRED_CURRENT'}])
+        self.assertFalse(recovery['UNKNOWN']['execution_candidate'])
+        self.assertIn('VERIFICATION_INPUTS_UNKNOWN', recovery['UNKNOWN']['blockers'])
+        self.assertFalse(recovery['CHILD']['execution_candidate'])
+        self.assertIn('DEPENDENCY_NOT_DONE:PARENT', recovery['CHILD']['blockers'])
+        self.assertTrue(recovery['PARENT']['execution_candidate'])
+
+    def test_task_candidates_block_dependency_marked_done_with_unresolved_required_test(self):
+        snapshot = dict(changes={'C': {'status': 'AUTHORIZED'}}, tasks={
+            'PARENT': dict(stage='DONE', change_ids=['C'], dependencies=[], required_tests=['T-P']),
+            'CHILD': dict(stage='READY', change_ids=['C'], dependencies=['PARENT'], required_tests=['T-C']),
+            'INDEPENDENT': dict(stage='READY', change_ids=['C'], dependencies=[], required_tests=['T-I']),
+        }, tests={})
+        evidence = [
+            {'test_id': 'T-P', 'evidence_status': 'REQUIRED_STALE'},
+            {'test_id': 'T-C', 'evidence_status': 'REQUIRED_CURRENT'},
+            {'test_id': 'T-I', 'evidence_status': 'REQUIRED_CURRENT'},
+        ]
+        recovery = progress._local_task_recovery(
+            snapshot, {task_id: {'status': 'CURRENT'} for task_id in snapshot['tasks']}, evidence)
+        self.assertFalse(recovery['PARENT']['execution_candidate'])
+        self.assertFalse(recovery['CHILD']['execution_candidate'])
+        self.assertIn('DEPENDENCY_EVIDENCE_UNRESOLVED:PARENT', recovery['CHILD']['blockers'])
+        self.assertTrue(recovery['INDEPENDENT']['execution_candidate'])
 
     def test_v3_migration_preserves_legacy_view_and_exact_rollback(self):
         self.initialize()
