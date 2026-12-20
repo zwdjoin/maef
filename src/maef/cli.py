@@ -355,6 +355,7 @@ def _progress_recovery_summary(result):
         'task_stages': result.get('task_stages', {}),
         'task_verification': result.get('task_verification', {}),
         'task_recovery': result.get('task_recovery', {}),
+        'execution_candidates': result.get('execution_candidates', []),
         'task_pr_reconciliation': result.get('task_pr_reconciliation', {}),
         'task_pr_candidates': result.get('task_pr_candidates', {}),
         'test_integration': result.get('test_integration', {}),
