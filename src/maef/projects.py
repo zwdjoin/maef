@@ -77,7 +77,10 @@ def framework_status(path: str, runtime_version: str) -> dict:
             'MATCH' if lock_version and skill.get('version') == lock_version and skill['status'] == 'AVAILABLE' else
             'MISMATCH' if lock_version and skill.get('version') and skill['status'] == 'AVAILABLE' else 'UNKNOWN')
     comparisons = list(result['comparisons'].values())
+    incomplete = (result['project_lock']['status'] != 'AVAILABLE' or not result['project_skills'] or
+                  any(skill['status'] != 'AVAILABLE' for skill in result['project_skills']))
     result['status'] = ('MISMATCH' if 'MISMATCH' in comparisons else
+                        'UNKNOWN' if incomplete else
                         'MATCH' if comparisons and all(value == 'MATCH' for value in comparisons) else 'UNKNOWN')
     return result
 
