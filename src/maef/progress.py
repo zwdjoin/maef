@@ -3260,6 +3260,41 @@ def _task_at_commit(objects, commit, task_id, project_id=None):
     return None
 
 
+def _checkpoint_mainline_status(objects, checkpoint, live_mainline):
+    """Report whether the saved project checkpoint still matches the live mainline."""
+    if not isinstance(checkpoint, dict):
+        return dict(status='UNKNOWN', reason='CHECKPOINT_MISSING_OR_INVALID', changed_paths=[])
+    recorded = checkpoint.get('head_commit')
+    if not isinstance(recorded, str) or not SHA.fullmatch(recorded):
+        return dict(status='UNKNOWN', reason='CHECKPOINT_HEAD_MISSING_OR_INVALID', changed_paths=[])
+    if not isinstance(live_mainline, str) or not SHA.fullmatch(live_mainline):
+        return dict(status='UNKNOWN', reason='LIVE_MAINLINE_UNAVAILABLE', recorded=recorded,
+                    observed=None, changed_paths=[])
+    if recorded == live_mainline:
+        return dict(status='CURRENT', recorded=recorded, observed=live_mainline, changed_paths=[])
+    for sha in (recorded, live_mainline):
+        code, _, _ = _git_optional(objects, 'cat-file', '-e', f'{sha}^{{commit}}')
+        if code:
+            return dict(status='UNKNOWN', reason='COMMIT_OBJECT_UNAVAILABLE', recorded=recorded,
+                        observed=live_mainline, changed_paths=[])
+    code, _, _ = _git_optional(objects, 'merge-base', '--is-ancestor', recorded, live_mainline)
+    if code == 1:
+        return dict(status='DIVERGED', reason='CHECKPOINT_NOT_ANCESTOR_OF_LIVE_MAINLINE',
+                    recorded=recorded, observed=live_mainline, changed_paths=[])
+    if code:
+        return dict(status='UNKNOWN', reason='ANCESTRY_CHECK_UNAVAILABLE', recorded=recorded,
+                    observed=live_mainline, changed_paths=[])
+    code, stdout, _ = _git_optional(objects, 'diff', '--no-ext-diff', '--no-textconv', '--no-renames',
+                                    '--name-only', '-z', recorded, live_mainline)
+    if code:
+        return dict(status='UNKNOWN', reason='PATH_DIFF_UNAVAILABLE', recorded=recorded,
+                    observed=live_mainline, changed_paths=[])
+    changed = sorted(set(path for path in stdout.split('\\x00') if path))
+    return dict(status='BEHIND_MAINLINE', reason='LIVE_MAINLINE_ADVANCED_AFTER_CHECKPOINT',
+                recorded=recorded, observed=live_mainline, changed_paths=changed,
+                task_impact='NOT_ASSESSED_HERE; use task_verification and mainline_advancements')
+
+
 def _mainline_impact(objects, recorded, current, snapshot, dirty_paths=(), project_id=None):
     """Classify mainline advancement against declared task inputs without mutating evidence."""
     for sha in (recorded, current):
@@ -3868,6 +3903,7 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
             handover_consistency['stale_current_summaries'] = stale_current_summaries
             handover_consistency['unknown_current_pr_states'] = unknown_current_prs
             handover_consistency['conflicts'].extend(active_pr_conflicts)
+            checkpoint_mainline = _checkpoint_mainline_status(objects, checkpoint, live_main)
             mainline_advancements = []
             for selected in (changed_handover, project_status):
                 if not selected:
@@ -3942,6 +3978,8 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
             warnings.append('The GitHub PR list reached its limit; branches without an exact matching PR remain integration-unknown.')
         warnings.append('Branches and worktrees on other devices cannot be discovered from this repository.')
         warnings.append('Formal acceptance is project-specific and is not inferred from commits, tests, sync, or ledger status.')
+        if checkpoint_mainline.get('status') in ('BEHIND_MAINLINE', 'DIVERGED'):
+            warnings.append('The saved Progress checkpoint does not match the live mainline; inspect checkpoint_mainline and reconcile the existing checkpoint during the next normal authorized record update. No task or acceptance state is changed automatically.')
         if stale_current_summaries:
             warnings.append('A current summary still points to an already integrated PR; use the verified PR/mainline facts and reconcile the existing summary during the next normal record update, without creating a merge-only PR.')
         if unknown_current_prs:
@@ -3959,6 +3997,7 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
                     task_pr_candidates=task_pr_candidates,
                     test_integration=test_integration,
                     checkpoint_consistency=checkpoint_consistency,
+                    checkpoint_mainline=checkpoint_mainline,
                     mainline_advancements=mainline_advancements,
                     test_results={k: v['result'] for k, v in snapshot['tests'].items()},
                     test_evidence=test_evidence, historical_evidence=archive, stale_tests=stale_tests,
