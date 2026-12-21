@@ -2,6 +2,8 @@
 
 仅当任务需要相应能力时读取，不以安装MAEF替代Codex原生委派，也不将文字规则当执行权限。
 
+- 环境诊断：`maef doctor --project ROOT`除 CLI/Python/Codex 基本信息外，比较项目 `.maef/framework.lock.json`、项目内 `.agents/skills/maef-native-development/MAEF_VERSION.json` / `.codex/skills/maef-native-development/MAEF_VERSION.json` 与当前 CLI 版本。缺少文件或字段标记 `UNKNOWN`，版本不同标记 `MISMATCH`；该命令只读。CLI 无法证明 Codex 宿主 Plugin 是否已激活，`host_plugin` 必须保持 `UNKNOWN`，不能用版本文件推断宿主加载状态。
+
 - 项目资料：`maef project deploy/upgrade`默认只计划，显式apply才写入；`deployment-audit`核对管理文件/项目引用。已有项目可用project-sidecar保留项目AGENTS/config；不能覆盖现有文件或手改锁以消除漂移。
 - 交接恢复：`maef project handover --create/--recover`保存/读取获授权交接，不自动批准任务；部署中断按现有recover/clean契约处理，先核对外部状态，不盲目重放。
 - 范围检查：`maef project scope-audit --path ... --base ... --head ... --task-id TASK-001`读取base中的任务定义，核对实际提交路径。PASS只表示路径匹配；base可信性、任务批准及业务验收另行核实，不能伪造approved字段让检查通过。

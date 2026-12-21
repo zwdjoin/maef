@@ -1,6 +1,7 @@
 """Read-only audit and non-destructive, explicit framework registration."""
 from __future__ import annotations
 from pathlib import Path
+import json
 import re
 import os
 import tempfile
@@ -21,6 +22,68 @@ def audit(path: str) -> dict:
         'files': {item: (root/item).is_file() for item in items},
         'note': '仅盘点通用项目入口文件和 Git 状态，不代表规范完整、框架兼容或产品验收通过'
     }
+
+
+def framework_status(path: str, runtime_version: str) -> dict:
+    """Compare the running CLI with project-pinned MAEF and local Skill metadata."""
+    root = project_root(path)
+    lock_path = root / '.maef' / 'framework.lock.json'
+    result = {
+        'runtime_cli': {'status': 'AVAILABLE', 'version': runtime_version},
+        'project_lock': {'status': 'UNKNOWN', 'path': '.maef/framework.lock.json', 'version': None},
+        'project_skills': [],
+        'host_plugin': {'status': 'UNKNOWN', 'reason': 'The CLI cannot inspect Codex host plugin activation or loaded copies.'},
+        'comparisons': {},
+    }
+    if not lock_path.is_file() or lock_path.is_symlink():
+        result['project_lock']['status'] = 'NOT_CONFIGURED'
+    else:
+        try:
+            lock = json.loads(lock_path.read_text(encoding='utf-8'))
+            version = lock.get('framework_version') if isinstance(lock, dict) else None
+            if isinstance(version, str) and version.strip():
+                result['project_lock'].update(status='AVAILABLE', version=version)
+            else:
+                result['project_lock'].update(status='INVALID', reason='framework_version is missing')
+        except (OSError, ValueError, TypeError) as exc:
+            result['project_lock'].update(status='INVALID', reason=str(exc))
+
+    skill_roots = ('.agents/skills/maef-native-development', '.codex/skills/maef-native-development')
+    for relative in skill_roots:
+        version_path = root / relative / 'MAEF_VERSION.json'
+        if not version_path.is_file() or version_path.is_symlink():
+            continue
+        entry = {'path': relative, 'status': 'UNKNOWN', 'version': None, 'git_commit': None}
+        try:
+            metadata = json.loads(version_path.read_text(encoding='utf-8'))
+            if not isinstance(metadata, dict) or not isinstance(metadata.get('maef_version'), str):
+                entry.update(status='INVALID', reason='maef_version is missing')
+            else:
+                entry.update(status='AVAILABLE', version=metadata['maef_version'],
+                             git_commit=metadata.get('git_commit'),
+                             plugin_version=metadata.get('plugin_version'))
+        except (OSError, ValueError, TypeError) as exc:
+            entry.update(status='INVALID', reason=str(exc))
+        result['project_skills'].append(entry)
+
+    lock_version = result['project_lock'].get('version')
+    result['comparisons']['cli_vs_lock'] = (
+        'MATCH' if lock_version == runtime_version else
+        'MISMATCH' if lock_version and result['project_lock']['status'] == 'AVAILABLE' else 'UNKNOWN')
+    for skill in result['project_skills']:
+        result['comparisons'][f"cli_vs_skill:{skill['path']}"] = (
+            'MATCH' if skill.get('version') == runtime_version and skill['status'] == 'AVAILABLE' else
+            'MISMATCH' if skill.get('version') and skill['status'] == 'AVAILABLE' else 'UNKNOWN')
+        result['comparisons'][f"lock_vs_skill:{skill['path']}"] = (
+            'MATCH' if lock_version and skill.get('version') == lock_version and skill['status'] == 'AVAILABLE' else
+            'MISMATCH' if lock_version and skill.get('version') and skill['status'] == 'AVAILABLE' else 'UNKNOWN')
+    comparisons = list(result['comparisons'].values())
+    incomplete = (result['project_lock']['status'] != 'AVAILABLE' or not result['project_skills'] or
+                  any(skill['status'] != 'AVAILABLE' for skill in result['project_skills']))
+    result['status'] = ('MISMATCH' if 'MISMATCH' in comparisons else
+                        'UNKNOWN' if incomplete else
+                        'MATCH' if comparisons and all(value == 'MATCH' for value in comparisons) else 'UNKNOWN')
+    return result
 
 
 def initialize(path: str, name: str, mode: str = 'standard') -> dict:
