@@ -65,7 +65,7 @@
     "src/maef/usage_codex.py": "4618cbe0694208343e728a7171f9dc6d0ea19e999826ddb975b82b2111d387d6"
   },
   "skill_files": {
-    "skills/maef-native-development/SKILL.md": "a3f04bd3d70e92cfa895d5d427962e869055a330ff9dba8c74649d62d6763e22",
+    "skills/maef-native-development/SKILL.md": "48f83564efa119949ad56892b7779f2eb075d77beb7471fcdc597fa275418f90",
     "skills/maef-native-development/agents/openai.yaml": "08bde3d22ce84f7981cf336142c9ec55e66932bf351f803860fea2652f3bc145",
     "skills/maef-native-development/references/agent-contract.md": "f285697dc396006d555d845128ecb40e8230bd2054b7ad644982f9dce9238b49",
     "skills/maef-native-development/references/communication.md": "d68225d4ef25c6c2ae81502301c63778d46895628fdd6f8cdb6c68fbaa884ee3",
@@ -74,7 +74,7 @@
     "skills/maef-native-development/references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
     "skills/maef-native-development/references/maef-tools.md": "0f7a390db6c75faff61c132f67ecf236e0e77114d06cf14c020859757da5c4c4",
     "skills/maef-native-development/references/maintenance.md": "64c19008af8eec7ca6136ff6297a50e75b1ec249cafb5b4f5dd445b2108f06b6",
-    "skills/maef-native-development/references/progress.md": "b4c8732225ac90fcd404583b5127f6514df6858cf6f9600e369e8b8695904976",
+    "skills/maef-native-development/references/progress.md": "e5771d5b527bb4aa4a497c4dcabd4b31ecce16438a102e76e42dc25cf0b0b064",
     "skills/maef-native-development/references/project-bootstrap.md": "8fccc3ffdbaa69a599b3a75e51f26e50ca84be41209da455ef3d73f520eaf1be",
     "skills/maef-native-development/references/requirements.md": "9d2802b48d1711b023bb32d480de3915a61edd707360bc3757caf75ae1f86e5f",
     "skills/maef-native-development/references/rule-sources.md": "9e1e31a01064e64be37bbafa4bcd57e51627ba7d3410ad1665e9e9bdd8d81006",
