@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "framework_version": "0.5.4",
+  "framework_version": "0.5.5",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
     "docs/contracts/CONTRACTS.md": "b13efa699f72bb7477a2693b066a436b34c6cb394035a8e21c3df2635e97cc56",
@@ -12,9 +12,9 @@
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "b64a966e4946a8e5c4cbe5a5e2b96ef8c57f07dac98c48b5d8578dc016c38fed",
     "docs/contracts/USAGE_ACCOUNTING.md": "9ee401c2c9a3dfb10a1b926dc11aafeb38224d4d3d49cb0b47cde54800e6f305",
-    "pyproject.toml": "7d71dd71ff6d43d2c434633ce4097050404da312d886c99cac92e257f20d1e31",
+    "pyproject.toml": "039173b8d6d254f2e9184bcb40b26b5e32f4d475d63e0788508cceda274b16fb",
     "scripts/verify_skill_sync.py": "14935d267f9daa991eaa7b6edafea9f12e38f74c371e436d1c302d76c687dad9",
-    "src/maef/__init__.py": "c704c8ded8394f4bf7cd4fc67c6a804ebb8fe05947fcec75ab3a317ff95fe533",
+    "src/maef/__init__.py": "3dcb72af8a92b60f8237155a9cb94c5584c73dd51909b04f17c4bb1b5a2c049c",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
     "src/maef/choices.py": "b8d6c5516d3583c7927baf63ef79b3968c01d48bd20f7235f2fc2867fd3d7236",
