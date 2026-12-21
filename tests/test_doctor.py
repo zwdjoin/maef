@@ -1,6 +1,7 @@
 """Tests for read-only MAEF project version diagnostics."""
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 
@@ -12,6 +13,8 @@ class FrameworkStatusTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory(prefix='maef doctor ')
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
+        subprocess.run(['git', '-C', str(self.root), 'init', '-b', 'main'],
+                       check=True, capture_output=True, text=True)
         self.lock = self.root / '.maef/framework.lock.json'
         self.skill = self.root / '.agents/skills/maef-native-development/MAEF_VERSION.json'
         self.lock.parent.mkdir(parents=True)
