@@ -3270,6 +3270,11 @@ Branch feature/actual merge_sha: `{merge}`
         missing = {'tasks': {'TASK-1': {'dependencies': []}}}
         self.assertEqual(progress._mainline_impact(self.root, unrelated_sha, affected_sha, missing)['status'],
                          'MAINLINE_IMPACT_UNKNOWN')
+        no_tasks = progress._mainline_impact(
+            self.root, unrelated_sha, affected_sha, {'tasks': {}})
+        self.assertEqual(no_tasks['status'], 'MAINLINE_IMPACT_NOT_APPLICABLE')
+        self.assertEqual(no_tasks['reason'], 'NO_FORMAL_TASKS_TO_ASSESS')
+        self.assertEqual(no_tasks['task_impacts'], {})
         self.assertEqual(progress._mainline_impact(self.root, base, base, task)['status'], 'MAINLINE_UNCHANGED')
 
     def test_mainline_dependency_and_task_impacts_do_not_cross_attribute(self):
