@@ -54,7 +54,7 @@
     "src/maef/deployment_templates/maef-coordinator.toml": "cb4215d7c10b96e772552cef8cbf2941854bba35c511cae4affffa14c00d410d",
     "src/maef/feedback.py": "c0757e61ad762e67b96dbb73e2baf5b132fa1de2e50505804ad1b5a5b7b1a669",
     "src/maef/knowledge.py": "e9315b088ba499d911c079ee81535c0eabbe07c53bab7a9bd0c94bf0ca8ad8e9",
-    "src/maef/progress.py": "b3c6d0eeae98999f676f24c4b98dcde638c8f75af45d9aeb1a6ce3eab672c9fc",
+    "src/maef/progress.py": "7478e00c097305c36bc942f5521ff94606f3b14bbbf132fe22fa2944641fc2f5",
     "src/maef/projects.py": "f600f53f1ce7bf14adcec2bc07e73553a21692edf9805814dfe2970ae72ab79d",
     "src/maef/reference_review.py": "c3d016efe5a6f5c3c54177b6c2fb56d4417b5a51af706e1f413ccb4811ff23d0",
     "src/maef/requirements.py": "4f959d38f21f3376abd523acae8ba11b84ae098a46c49f733d313e240b38c5e6",
