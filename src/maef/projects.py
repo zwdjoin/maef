@@ -1,6 +1,7 @@
 """Read-only audit and non-destructive, explicit framework registration."""
 from __future__ import annotations
 from pathlib import Path
+import json
 import re
 import os
 import tempfile
