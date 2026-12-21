@@ -353,6 +353,7 @@ def _progress_recovery_summary(result):
         'repository_root': result.get('repository_root'),
         'checkpoint': result.get('checkpoint'),
         'checkpoint_consistency': result.get('checkpoint_consistency', []),
+        'checkpoint_mainline': result.get('checkpoint_mainline', {'status': 'UNKNOWN', 'reason': 'NOT_REPORTED'}),
         'task_stages': result.get('task_stages', {}),
         'task_verification': result.get('task_verification', {}),
         'task_recovery': result.get('task_recovery', {}),
