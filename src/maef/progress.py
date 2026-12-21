@@ -3318,13 +3318,18 @@ def _mainline_impact(objects, recorded, current, snapshot, dirty_paths=(), proje
         return dict(status='MAINLINE_IMPACT_UNKNOWN', reason='PATH_DIFF_UNAVAILABLE',
                     recorded=recorded, observed=current, changed_paths=[], task_impacts={})
     changed = sorted(set(path for path in stdout.split('\x00') if path))
+    tasks = snapshot.get('tasks', {})
+    if not tasks:
+        return dict(status='MAINLINE_IMPACT_NOT_APPLICABLE',
+                    reason='NO_FORMAL_TASKS_TO_ASSESS',
+                    recorded=recorded, observed=current, changed_paths=changed,
+                    task_impacts={})
     state_paths = ('.maef/progress.json', '.maef/progress/', '.maef/progress.v1.backup.json',
                    '.maef/progress.pre-v3.backup.json', '.maef/progress.migration.json')
     meaningful_dirty = [path for path in dirty_paths
                         if path and not any(path == item or path.startswith(item) for item in state_paths)]
     progress_metadata_changed = any(path == '.maef/progress.json' or path.startswith(V3_TASKS + '/')
                                     for path in changed)
-    tasks = snapshot.get('tasks', {})
     impacts = {}
     if meaningful_dirty:
         impacts = {task_id: dict(status='MAINLINE_IMPACT_UNKNOWN', reason='WORKTREE_DIRTY')
