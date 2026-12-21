@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "framework_version": "0.5.5",
+  "framework_version": "0.5.6",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
     "docs/contracts/CONTRACTS.md": "b13efa699f72bb7477a2693b066a436b34c6cb394035a8e21c3df2635e97cc56",
@@ -12,9 +12,9 @@
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "b64a966e4946a8e5c4cbe5a5e2b96ef8c57f07dac98c48b5d8578dc016c38fed",
     "docs/contracts/USAGE_ACCOUNTING.md": "9ee401c2c9a3dfb10a1b926dc11aafeb38224d4d3d49cb0b47cde54800e6f305",
-    "pyproject.toml": "039173b8d6d254f2e9184bcb40b26b5e32f4d475d63e0788508cceda274b16fb",
+    "pyproject.toml": "8ef2d8a7022e4b5bdb6337df4b2bab4dd93738c40ea75be0a3ccb90868f0665f",
     "scripts/verify_skill_sync.py": "14935d267f9daa991eaa7b6edafea9f12e38f74c371e436d1c302d76c687dad9",
-    "src/maef/__init__.py": "3dcb72af8a92b60f8237155a9cb94c5584c73dd51909b04f17c4bb1b5a2c049c",
+    "src/maef/__init__.py": "224faa3d1cd309e93f2761e490e9842dfcb35a43358398f5c10a5cf5d3f86f4d",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
     "src/maef/choices.py": "b8d6c5516d3583c7927baf63ef79b3968c01d48bd20f7235f2fc2867fd3d7236",
@@ -54,7 +54,7 @@
     "src/maef/deployment_templates/maef-coordinator.toml": "cb4215d7c10b96e772552cef8cbf2941854bba35c511cae4affffa14c00d410d",
     "src/maef/feedback.py": "c0757e61ad762e67b96dbb73e2baf5b132fa1de2e50505804ad1b5a5b7b1a669",
     "src/maef/knowledge.py": "e9315b088ba499d911c079ee81535c0eabbe07c53bab7a9bd0c94bf0ca8ad8e9",
-    "src/maef/progress.py": "7478e00c097305c36bc942f5521ff94606f3b14bbbf132fe22fa2944641fc2f5",
+    "src/maef/progress.py": "fc19c910dec38324ee5b4489f73420e747066267c74af9dc68a427191a38ed54",
     "src/maef/projects.py": "f600f53f1ce7bf14adcec2bc07e73553a21692edf9805814dfe2970ae72ab79d",
     "src/maef/reference_review.py": "c3d016efe5a6f5c3c54177b6c2fb56d4417b5a51af706e1f413ccb4811ff23d0",
     "src/maef/requirements.py": "4f959d38f21f3376abd523acae8ba11b84ae098a46c49f733d313e240b38c5e6",
