@@ -255,6 +255,7 @@ def execute(a):
         if a.project:
             from . import projects
             info['project'] = projects.audit(a.project)
+            info['framework_compatibility'] = projects.framework_status(a.project, __version__)
         return info
 
     if a.area == 'context':
