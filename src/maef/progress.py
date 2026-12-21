@@ -3289,7 +3289,7 @@ def _checkpoint_mainline_status(objects, checkpoint, live_mainline):
     if code:
         return dict(status='UNKNOWN', reason='PATH_DIFF_UNAVAILABLE', recorded=recorded,
                     observed=live_mainline, changed_paths=[])
-    changed = sorted(set(path for path in stdout.split('\\x00') if path))
+    changed = sorted(set(path for path in stdout.split('\x00') if path))
     return dict(status='BEHIND_MAINLINE', reason='LIVE_MAINLINE_ADVANCED_AFTER_CHECKPOINT',
                 recorded=recorded, observed=live_mainline, changed_paths=changed,
                 task_impact='NOT_ASSESSED_HERE; use task_verification and mainline_advancements')
