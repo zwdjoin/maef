@@ -765,7 +765,7 @@ PR #45 contains the collector implementation.
 
     def test_checkpoint_exact_merge_commit_can_be_reconciled_from_explicit_pr_reference(self):
         self.git('switch', '-c', 'feature/checkpoint-explicit-merge')
-        self.write('src/app.py', 'value = 2\\n')
+        self.write('src/app.py', 'value = 2\n')
         feature_head = self.make_commit('PR implementation', 'src/app.py')
         self.git('switch', 'main')
         self.git('-c', 'user.name=Progress fixture', '-c', 'user.email=fixture@example.invalid',
