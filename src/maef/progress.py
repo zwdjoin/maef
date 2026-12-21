@@ -2597,7 +2597,7 @@ def _checkpoint_pr_consistency(checkpoint, revision, snapshot, pr_query,
             (item for item in pr_query.get('items', []) if item.get('number') == number), None)
         if history and checkpoint_sha in history.get('commit_shas', ()):
             candidates.append((number, history, pr))
-        elif (number in inferred_numbers and history and checkpoint_sha == history.get('merge_sha')):
+        elif (history and checkpoint_sha == history.get('merge_sha')):
             candidates.append((number, history, pr))
         elif not history or history.get('status') not in ('AVAILABLE', 'PARTIAL'):
             incomplete.append((number, pr))

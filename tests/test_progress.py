@@ -763,6 +763,35 @@ PR #45 contains the collector implementation.
         self.assertEqual((unknown['kind'], unknown['status'], unknown['merge_commit_in_mainline']),
                          ('CHECKPOINT_MERGE_NOT_IN_MAINLINE', 'UNKNOWN', 'UNKNOWN'))
 
+    def test_checkpoint_exact_merge_commit_can_be_reconciled_from_explicit_pr_reference(self):
+        self.git('switch', '-c', 'feature/checkpoint-explicit-merge')
+        self.write('src/app.py', 'value = 2\n')
+        feature_head = self.make_commit('PR implementation', 'src/app.py')
+        self.git('switch', 'main')
+        self.git('-c', 'user.name=Progress fixture', '-c', 'user.email=fixture@example.invalid',
+                 'merge', '--no-ff', 'feature/checkpoint-explicit-merge', '-m', 'Merge pull request #51')
+        merge_sha = self.git('rev-parse', 'HEAD')
+        snapshot = self.snapshot(stage='IN_PROGRESS', result='NOT_RUN')
+        snapshot['checkpoint'].update(
+            head_commit=merge_sha, current_task=None,
+            next_action='PR #51 已普通合并；从该检查点继续')
+        pr = dict(number=51, state='MERGED', baseRefName='main', headRefOid=feature_head,
+                  mergeCommit={'oid': merge_sha})
+        query = dict(requested=True, status='AVAILABLE', repository='fixture/project',
+                     items=[pr], truncated=False)
+        history = {51: dict(status='AVAILABLE', commit_shas=[feature_head], pr_head_sha=feature_head,
+                            merge_sha=merge_sha, state='MERGED', target='main')}
+
+        reconciled, = progress._checkpoint_pr_consistency(
+            snapshot['checkpoint'], 9, snapshot, query, history, {'origin/main': merge_sha},
+            objects=self.root)
+        self.assertEqual((reconciled['kind'], reconciled['status'], reconciled['pr_number']),
+                         ('CHECKPOINT_MERGE_RECONCILED', 'RECONCILED', 51))
+        self.assertEqual(reconciled['checkpoint_commit_in_pr_history'], 'NOT_APPLICABLE_MERGE_COMMIT')
+        self.assertEqual(reconciled['merge_commit_in_mainline'], 'VERIFIED')
+        self.assertEqual(reconciled['git_relationship'],
+                         'EXACT_PR_MERGE_COMMIT_AND_MAINLINE_ANCESTOR_VERIFIED')
+
     def test_checkpoint_exact_merge_commit_can_be_reconciled_without_explicit_pr_reference(self):
         self.git('switch', '-c', 'feature/checkpoint-merge')
         self.write('src/app.py', 'value = 2\n')
