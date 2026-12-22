@@ -1,0 +1,29 @@
+{
+  "changes": {
+    "CHG-1": {
+      "title": "Fixture change",
+      "source_ref": "fixture request",
+      "status": "AUTHORIZED"
+    }
+  },
+  "tasks": {
+    "TASK-1": {
+      "title": "Fixture task",
+      "change_ids": [
+        "CHG-1"
+      ],
+      "dependencies": [],
+      "allowed_paths": [
+        "src/*"
+      ],
+      "owner": "fixture",
+      "run_id": "fixture-run",
+      "stage": "PLANNED",
+      "implementation_commit": null,
+      "required_tests": [],
+      "verification_inputs": []
+    }
+  },
+  "tests": {},
+  "checkpoint": null
+}

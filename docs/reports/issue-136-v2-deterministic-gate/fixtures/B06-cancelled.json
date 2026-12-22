@@ -1,0 +1,10 @@
+{
+  "marker": "TEST FIXTURE / NOT APPROVED / NO PRODUCT WRITE",
+  "fixture_id": "B06-cancelled",
+  "spec": {
+    "stage": "CANCELLED",
+    "implementation_commit": null,
+    "required_tests": [],
+    "tests": {}
+  }
+}

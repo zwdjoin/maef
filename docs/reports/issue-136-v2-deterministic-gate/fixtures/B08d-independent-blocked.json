@@ -1,0 +1,15 @@
+{
+  "marker": "TEST FIXTURE / NOT APPROVED / NO PRODUCT WRITE",
+  "fixture_id": "B08d-independent-blocked",
+  "spec": {
+    "stage": "PLANNED",
+    "dependencies": [
+      "PARENT"
+    ],
+    "extra_tasks": {
+      "PARENT": "READY",
+      "INDEPENDENT": "READY"
+    },
+    "required_tests": []
+  }
+}

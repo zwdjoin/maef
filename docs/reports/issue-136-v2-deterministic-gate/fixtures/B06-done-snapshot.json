@@ -1,0 +1,47 @@
+{
+  "changes": {
+    "CHG-1": {
+      "title": "Fixture change",
+      "source_ref": "fixture request",
+      "status": "AUTHORIZED"
+    }
+  },
+  "tasks": {
+    "TASK-1": {
+      "title": "Fixture task",
+      "change_ids": [
+        "CHG-1"
+      ],
+      "dependencies": [],
+      "allowed_paths": [
+        "src/*"
+      ],
+      "owner": "fixture",
+      "run_id": "fixture-run",
+      "stage": "DONE",
+      "implementation_commit": "4db0816e9fb855f995a40c8cc1a6c5f77b759245",
+      "required_tests": [
+        "TEST-1"
+      ],
+      "verification_inputs": []
+    }
+  },
+  "tests": {
+    "TEST-1": {
+      "task_ids": [
+        "TASK-1"
+      ],
+      "commit": "4db0816e9fb855f995a40c8cc1a6c5f77b759245",
+      "command": [
+        "fixture-test"
+      ],
+      "result": "PASS",
+      "exit_code": 0,
+      "artifact": {
+        "path": "quality/test.txt",
+        "sha256": "7b4cb9591292396163fe35f71b410ae6dd840094d334610f8b6f86dc8bcb0faf"
+      }
+    }
+  },
+  "checkpoint": null
+}

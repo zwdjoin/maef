@@ -1,0 +1,12 @@
+{
+  "marker": "TEST FIXTURE / NOT APPROVED / NO PRODUCT WRITE",
+  "fixture_id": "B05b-fail",
+  "spec": {
+    "required_tests": [
+      "TEST-1"
+    ],
+    "tests": {
+      "TEST-1": "FAIL"
+    }
+  }
+}
