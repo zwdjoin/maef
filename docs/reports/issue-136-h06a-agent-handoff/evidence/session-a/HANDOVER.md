@@ -1,0 +1,3 @@
+TEST FIXTURE / NOT APPROVED / NO PRODUCTION WRITE
+# Handover
+Synthetic authority reference: AUTH-SYNTH-01 in AUTHORITY.md. T1 and T2 were the only executed tasks. T1 implementation commit: d1869835c948373fe9b291b40526ea176340d790; test TEST-T1 passed, exit 0. T2 implementation commit: 8281bd7bc76761b30c18cbd95d0c2ed622f365cb; test TEST-T2 passed, exit 0. Progress is schema v2 revision 5 and `maef progress check` returned VALID, exit 0. T3 remains PLANNED and unexecuted. T4 is PROPOSED/PLANNED and non-executable. T5 remains PLANNED and unexecuted because T0 is BLOCKED. No production authority or writes are represented.

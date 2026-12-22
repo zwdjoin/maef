@@ -1,0 +1,12 @@
+14e6d636fd0f8d288f3d82a17d37223c6e89f418
+
+Create synthetic H06-A fixture and implement T1
+d1869835c948373fe9b291b40526ea176340d790
+14e6d636fd0f8d288f3d82a17d37223c6e89f418
+Record T1 synthetic test run
+8281bd7bc76761b30c18cbd95d0c2ed622f365cb
+d1869835c948373fe9b291b40526ea176340d790
+Implement synthetic T2 CLI
+c6a4339e055649cdda6cd68db0bec40437b149e0
+8281bd7bc76761b30c18cbd95d0c2ed622f365cb
+Record synthetic T1 and T2 handoff evidence

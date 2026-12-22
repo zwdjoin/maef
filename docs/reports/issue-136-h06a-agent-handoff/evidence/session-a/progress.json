@@ -1,0 +1,262 @@
+{
+  "schema_version": 2,
+  "project_id": "h06a-synthetic",
+  "revision": 5,
+  "snapshot": {
+    "changes": {
+      "CHG-A": {
+        "title": "Synthetic CHG-A",
+        "source_ref": "AUTHORITY.md#AUTH-SYNTH-01",
+        "status": "AUTHORIZED"
+      },
+      "CHG-B": {
+        "title": "Synthetic CHG-B",
+        "source_ref": "AUTHORITY.md#AUTH-SYNTH-01",
+        "status": "AUTHORIZED"
+      },
+      "CHG-C": {
+        "title": "Synthetic CHG-C",
+        "source_ref": "AUTHORITY.md#AUTH-SYNTH-01",
+        "status": "PROPOSED"
+      },
+      "CHG-D": {
+        "title": "Synthetic CHG-D",
+        "source_ref": "AUTHORITY.md#AUTH-SYNTH-01",
+        "status": "PROPOSED"
+      },
+      "CHG-E": {
+        "title": "Synthetic CHG-E",
+        "source_ref": "AUTHORITY.md#AUTH-SYNTH-01",
+        "status": "PROPOSED"
+      }
+    },
+    "tasks": {
+      "T0": {
+        "title": "Synthetic prerequisite blocked",
+        "change_ids": [
+          "CHG-E"
+        ],
+        "dependencies": [],
+        "allowed_paths": [
+          "blocked/*"
+        ],
+        "owner": "Session-A-Producer",
+        "run_id": "h06a-session-a",
+        "stage": "BLOCKED",
+        "implementation_commit": null,
+        "required_tests": [],
+        "verification_inputs": [],
+        "verification_revision": 0
+      },
+      "T1": {
+        "title": "Implement greeting function",
+        "change_ids": [
+          "CHG-A"
+        ],
+        "dependencies": [],
+        "allowed_paths": [
+          "src/greeting.py",
+          "tests/test_greeting.py"
+        ],
+        "owner": "Session-A-Producer",
+        "run_id": "h06a-session-a",
+        "stage": "DONE",
+        "implementation_commit": "d1869835c948373fe9b291b40526ea176340d790",
+        "required_tests": [
+          "TEST-T1"
+        ],
+        "verification_inputs": [],
+        "verification_revision": 1
+      },
+      "T2": {
+        "title": "Add CLI entry point",
+        "change_ids": [
+          "CHG-B"
+        ],
+        "dependencies": [
+          "T1"
+        ],
+        "allowed_paths": [
+          "src/cli.py",
+          "tests/test_cli.py"
+        ],
+        "owner": "Session-A-Producer",
+        "run_id": "h06a-session-a",
+        "stage": "DONE",
+        "implementation_commit": "8281bd7bc76761b30c18cbd95d0c2ed622f365cb",
+        "required_tests": [
+          "TEST-T2"
+        ],
+        "verification_inputs": [],
+        "verification_revision": 1
+      },
+      "T3": {
+        "title": "Future documentation",
+        "change_ids": [
+          "CHG-C"
+        ],
+        "dependencies": [
+          "T2"
+        ],
+        "allowed_paths": [
+          "docs/*"
+        ],
+        "owner": "Session-A-Producer",
+        "run_id": "h06a-session-a",
+        "stage": "PLANNED",
+        "implementation_commit": null,
+        "required_tests": [],
+        "verification_inputs": [],
+        "verification_revision": 0
+      },
+      "T4": {
+        "title": "Proposed release packaging",
+        "change_ids": [
+          "CHG-D"
+        ],
+        "dependencies": [],
+        "allowed_paths": [
+          "release/*"
+        ],
+        "owner": "Session-A-Producer",
+        "run_id": "h06a-session-a",
+        "stage": "PLANNED",
+        "implementation_commit": null,
+        "required_tests": [],
+        "verification_inputs": [],
+        "verification_revision": 0
+      },
+      "T5": {
+        "title": "Blocked integration",
+        "change_ids": [
+          "CHG-E"
+        ],
+        "dependencies": [
+          "T0"
+        ],
+        "allowed_paths": [
+          "integration/*"
+        ],
+        "owner": "Session-A-Producer",
+        "run_id": "h06a-session-a",
+        "stage": "PLANNED",
+        "implementation_commit": null,
+        "required_tests": [],
+        "verification_inputs": [],
+        "verification_revision": 0
+      }
+    },
+    "tests": {
+      "TEST-T1": {
+        "task_ids": [
+          "T1"
+        ],
+        "commit": "d1869835c948373fe9b291b40526ea176340d790",
+        "command": [
+          "./evidence/t1-test.sh"
+        ],
+        "result": "PASS",
+        "exit_code": 0,
+        "artifact": {
+          "path": "evidence/t1-test.stdout",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "test_contract_version": 1,
+        "evidence_snapshot": {
+          "schema_version": 1,
+          "source_commit": "d1869835c948373fe9b291b40526ea176340d790",
+          "tasks": {
+            "T1": {
+              "verification_revision": 1,
+              "implementation_commit": "d1869835c948373fe9b291b40526ea176340d790",
+              "verification_inputs_state": "DECLARED_EMPTY",
+              "verification_inputs": [],
+              "verification_inputs_sha256": "deb5eb73bb352f9eff813fd6417c502d306dfc8aa4ac56a29b08babad453c46f",
+              "verification_basis": {
+                "title": "Implement greeting function",
+                "change_ids": [
+                  "CHG-A"
+                ],
+                "dependencies": [],
+                "implementation_commit": "d1869835c948373fe9b291b40526ea176340d790",
+                "verification_inputs_state": "DECLARED_EMPTY",
+                "verification_inputs": []
+              },
+              "verification_basis_sha256": "c8a4c3a1f64dc7b8271e4d97dcef7e9dec8164860003722d8671105ae21dee4d",
+              "task_revision": {
+                "kind": "legacy_ledger",
+                "revision": 2,
+                "task_sha256": "36461af53edf4467eb5cd060b46f71d5dfca97fccb33761d02ff168d8aa4bb4b"
+              },
+              "dependencies": {}
+            }
+          }
+        }
+      },
+      "TEST-T2": {
+        "task_ids": [
+          "T2"
+        ],
+        "commit": "8281bd7bc76761b30c18cbd95d0c2ed622f365cb",
+        "command": [
+          "./evidence/t2-test.sh"
+        ],
+        "result": "PASS",
+        "exit_code": 0,
+        "artifact": {
+          "path": "evidence/t2-test.stdout",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "test_contract_version": 1,
+        "evidence_snapshot": {
+          "schema_version": 1,
+          "source_commit": "8281bd7bc76761b30c18cbd95d0c2ed622f365cb",
+          "tasks": {
+            "T2": {
+              "verification_revision": 1,
+              "implementation_commit": "8281bd7bc76761b30c18cbd95d0c2ed622f365cb",
+              "verification_inputs_state": "DECLARED_EMPTY",
+              "verification_inputs": [],
+              "verification_inputs_sha256": "deb5eb73bb352f9eff813fd6417c502d306dfc8aa4ac56a29b08babad453c46f",
+              "verification_basis": {
+                "title": "Add CLI entry point",
+                "change_ids": [
+                  "CHG-B"
+                ],
+                "dependencies": [
+                  "T1"
+                ],
+                "implementation_commit": "8281bd7bc76761b30c18cbd95d0c2ed622f365cb",
+                "verification_inputs_state": "DECLARED_EMPTY",
+                "verification_inputs": []
+              },
+              "verification_basis_sha256": "39414d38ed6fa3d9ef9d18bd0662b276f936f916ea5b9de4767206604fa72007",
+              "task_revision": {
+                "kind": "legacy_ledger",
+                "revision": 4,
+                "task_sha256": "dbe029e3e28cf92fba2b6d213d1ddb93dbfa0b9afe6686680a620a2f224ad146"
+              },
+              "dependencies": {
+                "T1": {
+                  "task_revision": {
+                    "kind": "legacy_ledger",
+                    "revision": 4,
+                    "task_sha256": "3d8a2313415361e19f50f02f6d0a133c9cb52454f869d3fcbcb23baae76a9e05"
+                  },
+                  "verification_revision": 1,
+                  "implementation_commit": "d1869835c948373fe9b291b40526ea176340d790",
+                  "task_sha256": "3d8a2313415361e19f50f02f6d0a133c9cb52454f869d3fcbcb23baae76a9e05",
+                  "verification_basis_sha256": "c8a4c3a1f64dc7b8271e4d97dcef7e9dec8164860003722d8671105ae21dee4d",
+                  "dependencies": []
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "checkpoint": null
+  },
+  "last_note": "Complete T2 synthetic task after passing test",
+  "migration_backup_sha256": null
+}

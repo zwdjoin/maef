@@ -1,0 +1,2 @@
+origin	/tmp/maef-issue-136-h06a-remote.git (fetch)
+origin	/tmp/maef-issue-136-h06a-remote.git (push)
