@@ -1,3 +1,11 @@
+## 当前检查点（Issue #135：基线归档与 P0 设计待授权）
+
+- 分支 `feature/issue-135-autonomous-planning`，基线/当前主线 `4435091ec635757809a06946f61f5ccc23648fea`；本检查点新增归档与设计文档，不改产品代码、Skill 或正式需求/授权。
+- Issue #135 仍为 OPEN Backlog；评论中的第二轮方案是设计提案，不构成实施授权。DEVLOOP-001 目前只许可审计、设计、需求细化和验收计划；P0 实施、UIM 产品验证及 P0-B CLI 扩展均未授权。
+- B1–B7 报告、矩阵、能力缺口、证据清单及 P0 设计/评审/验收/实施申请位于 `docs/reports/issue-135-autonomous-planning/`。原始临时清单已复核通过；归档 B7 为 UNKNOWN，理由和旧临时报告 FAIL 标注差异见 EVIDENCE-MANIFEST.md。
+- 当前归档基线结论：B1/B2/B4/B5 PARTIAL；B3/B6 FAIL；B7 UNKNOWN。没有完整 MAEF 自主规划能力被验证。Skill/Startup/Progress 已有支持和边界规则；无目标缺口扫描/全局任务排序/完成后事件调度器。P0 建议先收敛 Skill 主循环，CLI 复用现有 Progress 数据，CLI 扩展另行授权。
+- 本检查点不表示独立评审已通过：`ARCHITECTURE-REVIEW.md` 是设计自查。产品代码未实施；P0-A 授权申请见 `IMPLEMENTATION-PLAN.md`。后续先核对本分支最新 SHA、仓库规则、证据摘要及维护者对 P0-A 的明确决定；不得据本计划自行扩权。
+
 ## 当前恢复入口（2026-12-08：PR #100 已合入；Issue #48 部分验收）
 <!-- maef:current -->
 

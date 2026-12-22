@@ -1,0 +1,14 @@
+usage: maef [-h] [--version]
+            {usage,project,progress,contract,requirement,knowledge,task,context,session,feedback,doctor,events}
+            ...
+
+MAEF 项目知识与任务治理 CLI
+
+positional arguments:
+  {usage,project,progress,contract,requirement,knowledge,task,context,session,feedback,doctor,events}
+    usage               离线统计结构化用量文件或本地 Codex 会话
+    requirement         在项目自有 Markdown 需求注册表中查重和核验状态
+
+options:
+  -h, --help            show this help message and exit
+  --version             show program's version number and exit

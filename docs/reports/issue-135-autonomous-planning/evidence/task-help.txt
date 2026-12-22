@@ -1,0 +1,9 @@
+usage: maef task [-h]
+                 {create,show,transition,lease,start,verify,finish,recover}
+                 ...
+
+positional arguments:
+  {create,show,transition,lease,start,verify,finish,recover}
+
+options:
+  -h, --help            show this help message and exit

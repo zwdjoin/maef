@@ -1,0 +1,45 @@
+{
+  "status": "INVALID",
+  "exit_code": 1,
+  "schema_version": 1,
+  "revision": 11,
+  "issues": [
+    "TASK-MAEF-PHASE1: commit object unavailable",
+    "TASK-CONSUMER-COMPAT-READONLY: commit object unavailable",
+    "TEST-MAEF-PHASE1-FINAL: commit object unavailable",
+    "TEST-CONSUMER-COMPAT-FINAL: commit object unavailable",
+    "checkpoint: commit object unavailable"
+  ],
+  "historical_evidence_warnings": [
+    {
+      "record": "TEST-MAEF-PHASE1-CONSUMER-NEUTRALITY",
+      "kind": "COMMIT_OBJECT_UNAVAILABLE",
+      "message": "TEST-MAEF-PHASE1-CONSUMER-NEUTRALITY: commit object unavailable"
+    },
+    {
+      "record": "TEST-MAEF-PHASE1",
+      "kind": "COMMIT_OBJECT_UNAVAILABLE",
+      "message": "TEST-MAEF-PHASE1: commit object unavailable"
+    },
+    {
+      "record": "TEST-CONSUMER-COMPAT-READONLY",
+      "kind": "COMMIT_OBJECT_UNAVAILABLE",
+      "message": "TEST-CONSUMER-COMPAT-READONLY: commit object unavailable"
+    }
+  ],
+  "counts": {
+    "changes": 3,
+    "tasks": 4,
+    "tests": 9
+  },
+  "task_revisions": {},
+  "execution": {
+    "status": "COMPLETE",
+    "incomplete_tasks": []
+  },
+  "acceptance": {
+    "status": "NOT_ASSESSED",
+    "reason": "进度检查只验证记录一致性，不代表产品验收"
+  },
+  "notice": "Coordination records only; no authenticated approval, test execution, task lease or formal acceptance."
+}

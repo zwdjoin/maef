@@ -1,0 +1,7 @@
+branch=feature/issue-135-autonomous-planning
+head=4435091ec635757809a06946f61f5ccc23648fea
+origin_main=4435091ec635757809a06946f61f5ccc23648fea
+version=0.5.7
+working_tree=clean at collection time
+skill_loaded=UNKNOWN (source readable; no host load evidence)
+issue_135=OPEN

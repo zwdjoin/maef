@@ -1,0 +1,16 @@
+usage: maef progress tasks [-h] --project PROJECT [--task-id TASK_ID]
+                           [--format {json}] [--limit LIMIT] [--offset OFFSET]
+                           [--evidence-limit EVIDENCE_LIMIT]
+                           [--max-bytes MAX_BYTES]
+
+options:
+  -h, --help            show this help message and exit
+  --project PROJECT
+  --task-id TASK_ID     重复指定任务ID以筛选结果
+  --format {json}
+  --limit LIMIT
+  --offset OFFSET
+  --evidence-limit EVIDENCE_LIMIT
+                        每个任务最多返回的关联测试记录数（默认50，最大100）
+  --max-bytes MAX_BYTES
+                        最大JSON输出字节数（默认1MiB，最大4MiB）

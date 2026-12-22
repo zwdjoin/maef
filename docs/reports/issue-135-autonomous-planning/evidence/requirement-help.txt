@@ -1,0 +1,7 @@
+usage: maef requirement [-h] {check} ...
+
+positional arguments:
+  {check}
+
+options:
+  -h, --help  show this help message and exit

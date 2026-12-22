@@ -1,0 +1,17 @@
+{
+  "status": "VALID",
+  "exit_code": 0,
+  "registry": "/workspace/maef/docs/requirements/README.md",
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "state": "PROPOSED",
+      "approval_recorded": false,
+      "implementation_evidence_recorded": true,
+      "verification_evidence_recorded": false,
+      "product_acceptance": "NOT_ASSESSED"
+    }
+  ],
+  "issues": [],
+  "notice": "只检查记录格式和字段存在；不校验证据内容/真实性，不认证批准人，不代表正式产品验收。"
+}
