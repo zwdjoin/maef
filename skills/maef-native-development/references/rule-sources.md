@@ -11,6 +11,7 @@
 | 技术设计原则 | `references/design-principles.md` 维护通用设计建议；项目契约、ADR 和技术约束仍由消费项目维护 | 仅复杂/高风险设计、架构、公共接口或数据模型变更及设计评审时加载 |
 | 开发工作流 | Bug 短路径：`references/task-routing.md`；任务分析与复杂度：`references/startup.md`（`.agents/workflows/simple-standard-strict.md` 仅作入口）；新产品启动：`references/project-bootstrap.md`；Git/PR/CI：`references/git-and-quality.md`；MAEF CLI：`references/maef-tools.md` | 按当前工作流步骤选择所需文件；不默认读取全部工作流或工具细节 |
 | Agent 协作与评审 | `references/agent-contract.md` 维护委派和 Reviewer 通用规则；`.agents/roles/*.md` 仅维护角色专属职责 | 发生委派或需要独立评审时加载相应规则 |
+| 模型选择与动态委派 | `references/model-selection.md` 维护通用模型选择、推理级别、动态升级/降级、预算观察和宿主能力边界；项目可提供自己的可选模型偏好配置 | 发生模型选择、子 Agent 创建、复杂度变化或跨模型交接时，与 `agent-contract.md` 一起按需加载；不要求项目使用特定模型，也不保证宿主支持模型覆盖 |
 | 测试与验收 | 测试/CI/质量门禁：`references/git-and-quality.md`；正式需求验收：`references/requirements.md`；测试记录与证据适用性：`references/progress.md` | 按问题涉及的测试门禁、产品验收或证据判定选择相关规则；三者状态不能互相推导 |
 | 进度记录与恢复 | `references/progress.md` | 跨会话、记录、测试证据或恢复任务时加载；普通小改动不强制建立完整记录 |
 | 用户沟通 | `references/communication.md` | 需要汇报时加载，不在入口复制全文 |
