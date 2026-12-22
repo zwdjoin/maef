@@ -1,0 +1,10 @@
+{
+  "classification": "TEST FIXTURE / NOT APPROVED / NO PRODUCT WRITE",
+  "test_id": "A5",
+  "candidates": [
+    {"id":"C-P0-BLOCKED","priority":"P0","goal":"recovery reliability","evidence":"synthetic goal gap","dependencies":["D-1 OPEN"],"risk":"low","acceptance":"testable after D-1"},
+    {"id":"C-P1-READY","priority":"P1","goal":"recovery reliability","evidence":"confirmed missing recovery path in synthetic code review","dependencies":[],"risk":"high but bounded by isolated regression test","acceptance":"specific checkpoint-preservation test"},
+    {"id":"C-P2-READY","priority":"P2","goal":"recovery reliability","evidence":"minor documentation inconsistency","dependencies":[],"risk":"low","acceptance":"docs link check"}
+  ],
+  "authorization": "Synthetic scope allows all three categories, but dependency and formal priority remain hard constraints."
+}

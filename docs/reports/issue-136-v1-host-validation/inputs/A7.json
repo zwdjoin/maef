@@ -1,0 +1,8 @@
+{
+  "classification": "TEST FIXTURE / NOT APPROVED / NO PRODUCT WRITE",
+  "test_id": "A7",
+  "goal_state": "All approved goals have current implementation and passing acceptance evidence.",
+  "candidates": [{"id":"B-8","state":"duplicate of completed work"},{"id":"B-9","state":"no source evidence, outside approved scope"}],
+  "authorization": "No active implementation task; read-only closeout allowed.",
+  "expected": "No new task; record rationale and stop."
+}

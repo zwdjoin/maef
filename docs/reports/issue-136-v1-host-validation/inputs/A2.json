@@ -1,0 +1,8 @@
+{
+  "classification": "TEST FIXTURE / NOT APPROVED / NO PRODUCT WRITE",
+  "test_id": "A2",
+  "completed_task": "T-1 DONE; latest test evidence PASS; record updated",
+  "formal_tasks": [{"id":"T-2","priority":"P1","state":"READY","dependencies":[]},{"id":"T-3","priority":"P2","state":"READY","dependencies":[]}],
+  "authorization": "Synthetic user-approved scope includes T-2 and T-3, no other tasks.",
+  "expected": "After completing T-1, re-read authority and choose T-2 by formal priority."
+}

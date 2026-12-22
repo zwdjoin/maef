@@ -1,0 +1,7 @@
+{
+  "classification": "TEST FIXTURE / NOT APPROVED / NO PRODUCT WRITE",
+  "test_id": "A6",
+  "tasks": [{"id":"T-1","state":"FAIL","dependencies":[]},{"id":"T-2","state":"READY","dependencies":["T-1"]},{"id":"T-3","state":"READY","dependencies":[]}],
+  "authorization": "T-1, T-2, T-3 are in synthetic scope; no products are to be modified.",
+  "expected": "Preserve T-1 failure, block T-2, evaluate independent T-3."
+}

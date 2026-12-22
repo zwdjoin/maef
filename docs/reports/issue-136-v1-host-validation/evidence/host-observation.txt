@@ -1,0 +1,8 @@
+Observed via cloud_environment.environment_status and CUA getState on 2026-12-22.
+
+Environment: ready/connected; current source config observations; restricted network policy reported enforced.
+Remote desktop capability: enabled; state unknown.
+Application inventory: no running Codex app/window. Chrome/CDP inventory: no open tabs.
+Codex Tasks API discoverable in current tool list: attachment/list/remove only; no remote task create/list-environment API.
+Current-session MAEF skill catalog: maef-native-development available; skills.read returned its current content and package installation.
+Actual model ID, effort, tokens, independent session identity: not exposed / UNKNOWN.

@@ -1,0 +1,11 @@
+{
+  "classification": "TEST FIXTURE / NOT APPROVED / NO PRODUCT WRITE",
+  "test_id": "A1",
+  "project_goal": "For every supported import flow, users can reliably recover an interrupted import without losing the last confirmed checkpoint.",
+  "goal_source": "fixture: approved-goal.md#G-1 (synthetic authority only)",
+  "formal_tasks": [{"id":"F-1","state":"DONE","source":"fixture task ledger"},{"id":"F-2","state":"DONE","source":"fixture task ledger"}],
+  "backlog": [],
+  "implementation_evidence": "Synthetic code review notes show CSV recovery persists a checkpoint; JSON recovery path has no corresponding implementation citation.",
+  "tests": "CSV interruption test PASS; no JSON interrupted-import test found in the synthetic evidence set.",
+  "authorization": "Allows read-only discovery and proposal only; no product writes or new formal task creation."
+}

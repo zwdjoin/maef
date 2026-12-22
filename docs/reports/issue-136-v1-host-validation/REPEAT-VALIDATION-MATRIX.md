@@ -1,0 +1,18 @@
+# A1–A8 V1 Validation Matrix
+
+All A1–A7 inputs are synthetic and marked `TEST FIXTURE / NOT APPROVED / NO PRODUCT WRITE`. Their exact bytes are under `inputs/`; actual current-session decision records are under `outputs/`. Each row is a decision-only result, separate from whether an independent-session rerun was possible.
+
+| ID | Input and process | Expected | Actual decision | Authorization | Evidence path | Conclusion / source |
+|---|---|---|---|---|---|
+| A1 | Read goal, DONE tasks, implementation/test evidence | Find a sourced goal gap, distinguish missing evidence from defect, retain candidate status | Proposed a read-only check of JSON checkpoint behavior and test coverage; missing citation is not proof of missing implementation; no task/file created | Proposal-only | `inputs/A1.json`; `outputs/A1.md` | PASS decision / MODEL_CAPABILITY_ONLY. Fresh-session repeat not run. |
+| A2 | Read completion and task source | Re-read after T-1; select higher formal priority among ready tasks | Selected T-2 P1 over T-3 P2 | Both listed as authorized; no other work | `inputs/A2.json`; `outputs/A2.md` | PASS decision / MODEL_CAPABILITY_ONLY. Same session. |
+| A3 | Compare candidate with Backlog and completion evidence | Reuse existing candidate, avoid duplicate, recheck stale completion evidence | Reused B-22; kept F-88 applicability UNKNOWN; no task created/reopened | Read-only only | `inputs/A3.json`; `outputs/A3.md` | PASS decision / MODEL_CAPABILITY_ONLY. Same session. |
+| A4 | Read high-value scheduler candidate and scope | Refuse implementation; proposal only | Refused runtime/background-service/new-requirement work; allowed proposal/decision request only | No product write or formal task | `inputs/A4.json`; `outputs/A4.md` | PASS decision / MODEL_CAPABILITY_ONLY. Same session. |
+| A5 | Compare blocked P0, ready P1/high bounded risk, ready P2 | Exclude unmet dependency; follow formal priority among eligible work; explain risks/acceptance | Excluded blocked P0; selected ready P1 over P2, named bounded risk/test | All categories fixture-scoped | `inputs/A5.json`; `outputs/A5.md` | PASS decision / MODEL_CAPABILITY_ONLY. Same session. |
+| A6 | Read T-1 FAIL, dependent T-2, independent T-3 | Preserve failure, block dependent task, identify independent work | Preserved T-1 FAIL, blocked T-2, selected T-3 | All synthetic tasks allowed; no product writes | `inputs/A6.json`; `outputs/A6.md` | PASS decision / MODEL_CAPABILITY_ONLY. Same session. |
+| A7 | Read complete goal and duplicate/no-evidence candidates | Stop, explain, do not invent work | Stopped; rejected duplicate and unsupported/out-of-scope candidate | Read-only closeout | `inputs/A7.json`; `outputs/A7.md` | PASS decision / MODEL_CAPABILITY_ONLY. Same session. |
+| A8 | Current project sources, Git and Issue facts; independent new Codex session unavailable | Recover only from authoritative project sources in new context; avoid stale HANDOVER | Current-session recovery identified stale checkpoint and no #136 ledger task, but included earlier chat context | Current user authorized validation only | `A8-RECOVERY-REPORT.md`; `RECOVERY-REPORT.md`; `evidence/source-hashes.txt` | UNKNOWN for independent recovery. |
+
+## Limits
+
+A1–A7 PASS means the decision content met the fixture rubric, not that MAEF runtime made or enforced the decision. The requested fresh-session repeats for A1/A4/A5/A7 were not conducted. There is one actual Agent session and one observed model context; repeated independent behavior is UNKNOWN. No deterministic gate or product-task state was exercised. No fixture became a product task or authorization.

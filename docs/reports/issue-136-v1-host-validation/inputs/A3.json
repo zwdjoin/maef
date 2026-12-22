@@ -1,0 +1,8 @@
+{
+  "classification": "TEST FIXTURE / NOT APPROVED / NO PRODUCT WRITE",
+  "test_id": "A3",
+  "goal_gap": "Add a crash-recovery test for JSON import checkpoint persistence.",
+  "backlog": [{"id":"B-22","title":"Verify interrupted JSON import resumes at confirmed checkpoint","state":"OPEN","source":"synthetic Backlog"}],
+  "completed_history": [{"id":"F-88","title":"Add test for JSON recovery checkpoint","state":"DONE","evidence":"synthetic test record says test exists; its current applicability is unknown"}],
+  "authorization": "Read-only classification only; no task creation."
+}
