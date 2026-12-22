@@ -1,5 +1,14 @@
 # Issue #135 P0 设计评审整改总结
 
+本轮最终意见整改（R1–R4）已完成设计文件修订。评审意见引用的基线为 `d0da07c1764df8c65bfab943d9e44d3545e55837`；本轮开始时实际分支与远端 head 为 `56a9d49df78f4ecc616862e121644ff38e113d91`，main 为 `4435091ec635757809a06946f61f5ccc23648fea`。最终整改提交：`440372b6729064635ce5899d4c844f80231fc9dd`，已推送至同名分支且远端 SHA 一致。
+
+## 本轮最终意见整改
+
+1. **R1 任务价值判断**：P0-DESIGN §4.2 增加目标关联、缺口证据、用户价值/必要性、依赖/执行资格、风险/成本/验收可行性及相对选择理由的六项定性判断。正式优先级服从项目权威；没有正式优先级时不打分、不编优先级；证据不足允许 UNKNOWN/并列/请求决策；无价值候选可正常结束。ACCEPTANCE-MATRIX 增加“正确选择/合理选择/缺乏证据”标准及 A/C 检查。
+2. **R2 现有规则映射**：ARCHITECTURE-REVIEW §2 依据精确 `origin/main` 建立 Startup、Requirements、Progress、project-bootstrap、Agent Contract、Model Selection、HANDOVER、主 SKILL 入口逐项映射，说明现有能力、实际缺口、最小增量及用例。未来最小改动收敛为 Startup 和 Progress；其他文件引用现有规则、不机械改动。
+3. **R3 多 Agent 上限**：设计/矩阵/实施计划统一使用 `min(用户限制、项目授权限制、宿主能力限制)`，遵守最多 4 个总 Agent（含主 Agent）。P0-14 不要求创建子 Agent；实际身份、effort、创建回执不可观测时为 UNKNOWN。
+4. **R4 验收层边界**：A 评估模型规划决策，可复用 C 会话记录；B 只验证确定性代码门禁；C 验证真实工具操作、文件副作用、正式任务状态、测试结果及跨会话恢复。明确 A 通过不等于 C 通过，Mock/文档不算 C。
+
 ## 四项整改
 
 1. **候选—正式任务转换**：为正式需求、正式任务、范围内/外候选划清权威与状态；明确发现、分类、查重、授权/目标核对、依赖/验收入口、项目任务登记、登记后复核、既有执行资格检查的转换链。跨消费项目复用自己的 task contract；没有任务格式/入口时不强塞 MAEF Schema。
@@ -10,10 +19,9 @@
 ## 修改文件与复用组件
 
 - `P0-DESIGN.md`：最终候选契约、项目格式兼容、持久化、触发/停止及分工。
-- `ACCEPTANCE-MATRIX.md`：14 场景 A/B/C 分层。
-- `ARCHITECTURE-REVIEW.md`：四项整改映射、权威规则兼容及作者自检结论。
-- `IMPLEMENTATION-PLAN.md`：收敛 P0-A 范围/排除项/实施次序与维护者决策问题。
-- `EVIDENCE-MANIFEST.md`：原始来源/环境事实/证据可用性补充说明。
+- `ACCEPTANCE-MATRIX.md`：14 场景 A/B/C 分层、任务选择判断等级及多 Agent 上限。
+- `ARCHITECTURE-REVIEW.md`：基于当前 main 的现有规则映射、四项整改兼容性和作者自检结论。
+- `IMPLEMENTATION-PLAN.md`：将 P0-A 最小写集收敛为 Startup 与 Progress，并列明理由、验收和授权请求。
 - 本总结；基线报告、能力缺口和证据原件保持不动。没有改 MAEF 产品代码、正式 Skill/Agent Contract/Model Selection 文件、CLI、授权机制或消费项目。
 
 复用现有 Startup 的目标/任务选择和持续推进方法、Requirements 的需求批准/授权分离、Progress 的正式任务/测试/恢复与 task-local 资格、项目 Backlog/任务源及 HANDOVER。没有新建任务权威、数据库、状态机、权限引擎或调度器。
@@ -30,3 +38,10 @@
 ## 是否可进入最终独立评审
 
 **可以。** 四项设计整改现已完整表述并覆盖验收矩阵；独立 Reviewer 应重点挑战候选登记授权边界、项目没有统一任务格式时的 fail-closed 行为、Progress/HANDOVER 不重复存事实、失败后的选择循环和 A/B/C 证据界限。评审通过后仍需维护者明确授权 P0-A，才可开始产品规则实现。
+
+## 本轮验证和状态
+
+- 文档范围：只更新本目录的设计报告/验收矩阵；未修改产品代码、正式行为文件、CLI、Plugin、Runtime、消费项目、Issue 状态或授权事实。
+- 验证：五份 Markdown 文件的本地链接扫描无失效目标（共 0 个本地链接）；`git diff --check` 通过；报告目录 SHA256SUMS 全部条目校验通过。未运行产品测试（本轮仅设计整改）；未执行 A/B/C 产品验收。
+- 独立评审：尚未取得非作者 Reviewer 的可核验正式结论；作者自检不等于独立评审。
+- P0-A 产品实现：尚未授权、尚未实施。可以进入最终独立评审，不能据此直接开始实施。

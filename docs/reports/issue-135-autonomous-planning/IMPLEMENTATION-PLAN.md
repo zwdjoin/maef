@@ -4,7 +4,12 @@
 
 ## 1. 建议授权范围
 
-建议维护者在 MAEF 仓库批准一个 P0-A 规则/恢复入口批次：收敛现有 Startup、Requirements、Progress 中的候选—任务转换、持久化引用、规划触发/停止及测试分层规则，并按维护者指定写集同步 Skill 源副本摘要及必要专属规则测试。优先在现有文件最小增量修改；不预先指定必须改每份文件。
+建议维护者在 MAEF 仓库批准一个 P0-A 规则/恢复入口批次。按当前 main 规则映射，预期最小写集为：
+
+- `skills/maef-native-development/references/startup.md`：补充候选价值定性比较、正式优先级服从、UNKNOWN/并列/无候选结束口径，以及与已有三类规划触发点的简短交叉引用。已有目标差距分析和持续推进规则保持单一来源，不重写。
+- `skills/maef-native-development/references/progress.md`：补充跨会话候选只引用项目现有 canonical Backlog/提案项、Progress 只记录正式执行任务、HANDOVER 只作恢复索引并重核实时事实的边界。不得改 ledger schema 或资格门禁。
+
+Requirements、project-bootstrap、Agent Contract、Model Selection、HANDOVER 模板及主 `SKILL.md` 当前已有足够规则或入口；只引用，不预设改动。若实施时发现具体缺口，先形成证据和单独授权申请。Skill 源/包同步检查及测试按仓库规则执行，但不因此扩大本批产品规则写集。
 
 ### 明确排除
 
@@ -16,10 +21,10 @@
 
 ## 2. 授权后的实现顺序与交付
 
-1. **设计到规则映射**：维护者确认的写集和语义 → Startup 的规划触发流程 → Requirements 的正式需求/候选/授权关系 → Progress 的正式 task-only / Backlog / HANDOVER 引用边界。若某条已有等价规则只补交叉引用，不重复定义。
+1. **设计到规则映射**：仅修改 Startup 的选择判断增量和 Progress 的持久化/恢复增量；Requirements 的批准与授权分离、project-bootstrap 的目标差距分析、Agent Contract/Model Selection 的委派约束沿用并引用。若权威规则已等价，只补交叉引用，不重复定义。
 2. **回归准备**：A 层规则行为案例覆盖候选分类/去重/转正式任务前置/恢复/停止；B 层复用已有 Progress/Task/Lease/fencing 专项测试及全量测试；C 层由实际宿主隔离 MAEF fixture 验证。详细用例在 `ACCEPTANCE-MATRIX.md`。
 3. **真实宿主验证**：至少完成该矩阵中一个正式任务完成后下一任务、无明确下一任务时目标差距候选、授权外候选、候选去重、任务失败但独立任务继续、独立新会话恢复等流程。只在 MAEF 隔离项目测试，不修改 UIM。
-4. **质量闭环**：记录 Skill 安装/发现/加载事实（无法核实则 UNKNOWN）、源/包摘要、必要同步测试、相关专项和完整测试原始输出/sha、独立 Review 绑定精确 head、CLI/Plugin/版本与消费者兼容检查。文档/fixture/Mock 结果不得冒充 C 层。
+4. **质量闭环**：记录 Skill 安装/发现/加载事实（无法核实则 UNKNOWN）、源/包摘要、必要同步测试、相关专项和完整测试原始输出/sha、独立 Review 绑定精确 head、CLI/Plugin/版本与消费者兼容检查。A 评估决策质量，B 评估确定性代码门禁，C 必须观察真实工具操作、文件副作用、正式任务状态、测试和跨会话恢复；文档/fixture/Mock 结果不得冒充 C 层，A 通过不能代替 C。
 5. **决策闸门**：仅已授权且验收通过的范围按仓库既有 Git 规则交付；任何需要 CLI/runtime、更多写集、需求基线/架构/安全变更的发现先暂停该项，另行申请。
 
 ## 3. 目标级授权事实来源
@@ -29,7 +34,7 @@
 ## 4. 请维护者明确决定
 
 1. 是否批准上述 P0-A 规则/恢复入口范围及具体允许写入文件。
-2. 本批授权的有效期、资源/Agent预算、测试/评审/提交/推送边界及停止/撤销条件。
+2. 本批授权的有效期、资源/Agent预算、测试/评审/提交/推送边界及停止/撤销条件。Agent 总数上限按 `min(用户限制、项目授权限制、宿主能力限制)`；遵守最多 4 个（含主 Agent），但不为满足 P0-14 强制委派；模型/effort/创建回执无法观测时保持 UNKNOWN。
 3. 是否确认不改 Agent Contract/Model Selection、CLI/Plugin/runtime 和消费项目；若需要例外，请单独列明路径/接口及依据。
 4. 由谁在什么审查入口完成独立设计 Review；没有精确结论前设计状态为“待最终独立评审”，不是通过。
 

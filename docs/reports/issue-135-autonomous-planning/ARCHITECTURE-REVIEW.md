@@ -1,6 +1,6 @@
 # P0-A 架构兼容性、可行性与完整性复核（整改版）
 
-状态：作者自检完成，**尚无独立 Reviewer 正式结论**。评审基线：当前分支归档 head `d0da07c1764df8c65bfab943d9e44d3545e55837`；评审的是设计文档，不是实现。
+状态：作者自检完成，**尚无独立 Reviewer 正式结论**。最终意见所指设计基线为 `d0da07c1764df8c65bfab943d9e44d3545e55837`；本轮开始前已核实分支 head 与远端均为 `56a9d49df78f4ecc616862e121644ff38e113d91`，`origin/main` 为 `4435091ec635757809a06946f61f5ccc23648fea`。本次复核以该 main 的实际规则为比较基准，评审的是设计文档，不是实现。
 
 ## 1. 对四项独立意见的关闭情况
 
@@ -13,13 +13,20 @@
 
 ## 2. 权威规则兼容性
 
-- **SKILL.md**：既有基本边界已经区分项目需求、授权和 Skill 不是权限/加载证明。P0-DESIGN 与其一致，未建议改主入口。
-- **startup.md**：已有项目知识分析、任务选择与持续推进、依赖/授权/验收检查。整改将其流程具体化到无下一任务/任务完成/阶段结束三种时点及候选转换/排序理由，避免复制整套启动指南。
-- **requirements.md**：需求批准与实施授权分离，候选不自动晋级。新增规则只需引用此语义；不另起需求状态表或批准人认证。
-- **progress.md**：Progress 管任务/测试/提交/恢复，`execution_candidate` 是任务级信息性资格。整改把候选排除在正式执行 ledger 之外，使用项目 Backlog canonical item ref，避免改变 schema/状态语义。
-- **project-bootstrap.md**：已有目标、派生需求、提案、授权草案和持续产品演化方法。P0 复用这些分析原则；不要求消费项目初始化或迁移。
-- **agent-contract.md**：已有委派目标、边界、交付与负责 Agent 约定；本次不扩写/修改。
-- **model-selection.md**：已有按复杂度选模型、动态委派及身份 UNKNOWN 规则；本次不扩写/修改。
+以下规则位置均从上述精确 `origin/main` 读取。表中“最小增量”是维护者批准后建议的实现范围；本轮只改设计报告，不改正式规则文件。
+
+|现有规则位置（origin/main）|已具备能力|实际缺口|建议最小增量|对应验收|
+|---|---|---|---|---|
+|`skills/maef-native-development/references/startup.md` §“项目知识驱动分析”“任务选择与持续推进”（约 §§15–35）|目标差距分析、证据/事实/推断/候选区分、查重、授权与依赖门槛、正式优先级优先、阶段完成/失败后继续推进|未明确六项定性任务选择证据和“正确/合理/缺乏证据”判定；未集中说明三个规划触发点在同一循环中的衔接|仅在现有任务选择/持续段落增补定性比较标准、UNKNOWN/并列/无候选结束，不复制目标分析规则|P0-01/02/07/13；A/C 选择分级|
+|`skills/maef-native-development/references/requirements.md` §§9–21|项目需求源唯一；提案与已确认内容分开；需求批准和实施授权分离；有效范围内普通工作可持续推进；重大决策停下|无阻断缺口；候选转换需引用这些边界，不能新增需求状态/审批规则|不改文件；Startup 交叉引用 Requirements 现有语义|P0-03/04/09/11；A/B/C 分列|
+|`skills/maef-native-development/references/progress.md`（任务记录、资格/依赖、测试证据、恢复相关段落）|正式任务记录、状态边界、task-local 执行资格、证据适用性及恢复对账；不认证授权主体|需让候选跨会话时有项目 Backlog canonical ref，并明确 Progress/HANDOVER 不承载候选全文/第二权威|仅补候选持久化边界和 HANDOVER 指针/恢复核对；不改 ledger schema、执行门禁或资格语义|P0-05/06/08/12；B 门禁、C 恢复|
+|`skills/maef-native-development/references/project-bootstrap.md` §§愿景、需求分类、阶段授权及持续演化|愿景到候选的来源分类、差距分析、提案、授权草案和持续演化方法|无跨项目运行时入口缺口；这里只需防止将 bootstrap 设计误作已批准需求/自动授权|不改文件；复用其候选分析并引用 Requirements/Startup|P0-01/03/04/13|
+|`skills/maef-native-development/references/agent-contract.md` §§委派/完成后循环|按依赖委派、权限与写路径隔离、状态更新、下一任务选择、局部阻塞继续|本轮发现无必要新增通用委派规则；需明确上限取所有约束最小值|不改文件；P0 设计引用现行契约，测试不强制创建 Agent|P0-08/14|
+|`skills/maef-native-development/references/model-selection.md` §§动态选择、Agent 数量与资源预算、运行证据|复杂度驱动模型选择；总数默认不超过 4；请求和实际模型/effort分开，无法观察则 UNKNOWN|需把用户给出的最多 4 个 Agent 和多重上限公式明确带入 P0 验收口径|不改文件；矩阵写 `min(用户限制、项目授权限制、宿主能力限制)`，模型/effort/回执不可观测则 UNKNOWN|P0-14|
+|`HANDOVER.md` 当前恢复入口及 `src/maef/deployment_templates/HANDOVER.md` 模板|保存恢复状态、来源和下一步；模板属消费项目交接格式|不应把 HANDOVER 变成候选/授权第二权威；消费项目格式并不统一|不改通用文件；Progress 设计只要求引用项目 canonical 项及实时复核|P0-06/12|
+|`skills/maef-native-development/SKILL.md` 主入口|指向详细 references，已有授权边界及规则加载/入口指引|本轮没有证据显示需改主入口；细则应留在已有 reference 单一来源|不改主入口；后续若改 reference，按仓库同步机制核对 Skill 包/安装入口|C 层真实宿主加载验证|
+
+本映射显示 Startup 和 Progress 是未来最小规则改动候选；Requirements、project-bootstrap、Agent Contract、Model Selection、HANDOVER 与主 SKILL 入口足以提供既有规则或引用位置，不应为了“文件齐全”而机械改动。
 
 ## 3. 架构及权限风险复核
 
@@ -34,9 +41,9 @@
 
 ## 4. 可实施性与测试充分性
 
-实现拟最小修改 Startup/Requirements/Progress 现有段落并保持单一来源。Startup 承载主工作循环；Requirements 提醒候选与正式需求/授权分离；Progress 仅明确哪些数据可引用/哪些不该作为候选数据库。具体哪些文件实际需要改，应由实施 diff 证明；不是机械要求三份全改。Agent Contract/Model Selection、CLI/Plugin/runtime 均不预设修改。若接口数据不足，先提交独立证据/授权请求。
+实现拟最小修改 Startup 与 Progress 现有段落并保持单一来源。Startup 只补任务价值比较与持续规划衔接；Progress 只补候选 canonical ref、HANDOVER 指针和恢复复核边界。Requirements、project-bootstrap、Agent Contract、Model Selection、HANDOVER 模板及主 SKILL 入口只引用现行规则，不预设修改。若真实验证发现规则入口不能满足需要，先提交证据并另行申请授权，不据此自动扩展写集。
 
-ACCEPTANCE-MATRIX 将 14 个用例按 A/B/C 分层。A 可测规则行为，但非底层强制；B 复用现有代码测试，确认确定性执行门禁不回归；C 真实宿主验证完整循环和工具副作用。P0-A 只写规则时，B 层仍应运行相关既有 Progress/Task 回归和完整套件，不能声称新增权限强制。实际 P0 实施还须遵循仓库要求的独立 Review、CI、Skill sync、安装/加载入口核验和消费项目只读兼容。
+ACCEPTANCE-MATRIX 将 14 个用例按 A/B/C 分层，并增加正确/合理/缺乏证据的选择判断标准。A 评估模型规划决策（可复用 C 会话记录）；B 复用现有代码测试，确认确定性执行门禁不回归；C 真实宿主验证工具操作、文件副作用、正式任务状态、测试结果和跨会话恢复。A 通过不等于 C 通过；P0-A 只写规则时，B 层仍应运行相关既有 Progress/Task 回归和完整套件，不能声称新增权限强制。实际 P0 实施还须遵循仓库要求的独立 Review、CI、Skill sync、安装/加载入口核验和消费项目只读兼容。
 
 ## 5. 结论与剩余条件
 
