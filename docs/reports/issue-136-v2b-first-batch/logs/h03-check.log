@@ -1,0 +1,35 @@
+$ /tmp/maef-v2-a-runtime/venv/bin/maef progress check --project /tmp/maef-v2b-first-batch/project
+EXIT 0
+STDOUT
+{
+  "status": "VALID",
+  "exit_code": 0,
+  "schema_version": 2,
+  "revision": 1,
+  "issues": [],
+  "historical_evidence_warnings": [],
+  "counts": {
+    "changes": 2,
+    "tasks": 6,
+    "tests": 0
+  },
+  "task_revisions": {},
+  "execution": {
+    "status": "INCOMPLETE",
+    "incomplete_tasks": [
+      "T1",
+      "T2",
+      "T3",
+      "T4",
+      "T0",
+      "T5"
+    ]
+  },
+  "acceptance": {
+    "status": "NOT_ASSESSED",
+    "reason": "进度检查只验证记录一致性，不代表产品验收"
+  },
+  "notice": "Coordination records only; no authenticated approval, test execution, task lease or formal acceptance."
+}
+
+STDERR

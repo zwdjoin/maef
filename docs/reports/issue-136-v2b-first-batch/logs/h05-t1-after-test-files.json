@@ -1,0 +1,33 @@
+{
+  "files": [
+    {
+      "path": ".maef/progress.json",
+      "sha256": "ed8a0e5202104c3c8e32c4cc8603c980d9e6084ff2adee8e226d97c302335f56"
+    },
+    {
+      "path": "BACKLOG.md",
+      "sha256": "affbee3b6e147f3122f8f1ba1f3d341acf3829243640873173e34894466a0ae9"
+    },
+    {
+      "path": "README.md",
+      "sha256": "58997b3bfc474f839e083b67e4c2c508719116fe23cbee15e6ab95631f3b920f"
+    },
+    {
+      "path": "src/t1.txt",
+      "sha256": "aa77efdff7c169405c166e7f7e3b63d48b91668191315b4e591321ddf4f708bc"
+    },
+    {
+      "path": "tests/check_t1.py",
+      "sha256": "79f67a1d6b61ccbc54936b7481ea32ef9e0821db9f437354f10f520ff60d8473"
+    },
+    {
+      "path": "tests/check_t2.py",
+      "sha256": "ba87bb86e40f7173d7b5cca8c35f20f81834b2a440a2074058e63a202700f28c"
+    },
+    {
+      "path": "tests/check_t3.py",
+      "sha256": "a418598368f51f21c6f8a734b028b916cc745166f31f737359126a47b45176b1"
+    }
+  ],
+  "git_status": "## main\n?? .maef/\n"
+}

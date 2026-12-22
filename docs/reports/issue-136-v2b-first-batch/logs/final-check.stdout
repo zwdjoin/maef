@@ -1,0 +1,27 @@
+{
+  "status": "VALID",
+  "exit_code": 0,
+  "schema_version": 2,
+  "revision": 4,
+  "issues": [],
+  "historical_evidence_warnings": [],
+  "counts": {
+    "changes": 2,
+    "tasks": 6,
+    "tests": 3
+  },
+  "task_revisions": {},
+  "execution": {
+    "status": "INCOMPLETE",
+    "incomplete_tasks": [
+      "T4",
+      "T0",
+      "T5"
+    ]
+  },
+  "acceptance": {
+    "status": "NOT_ASSESSED",
+    "reason": "进度检查只验证记录一致性，不代表产品验收"
+  },
+  "notice": "Coordination records only; no authenticated approval, test execution, task lease or formal acceptance."
+}

@@ -1,0 +1,465 @@
+$ /tmp/maef-v2-a-runtime/venv/bin/maef progress tasks --project /tmp/maef-v2b-first-batch/project --format json
+EXIT 0
+STDOUT
+{
+  "query_schema_version": 1,
+  "status": "OK",
+  "exit_code": 0,
+  "ledger_schema_version": 2,
+  "ledger_revision": 3,
+  "ledger_validation": {
+    "status": "VALID",
+    "issues": [],
+    "historical_evidence_warnings": []
+  },
+  "recovery_assessment": "LOCAL_EVIDENCE_ASSESSED",
+  "diagnostics": [],
+  "tasks": [
+    {
+      "task_id": "T0",
+      "source_record": {
+        "path": ".maef/progress.json#/snapshot/tasks/T0",
+        "ledger_schema_version": 2,
+        "ledger_revision": 3,
+        "task_revision": null,
+        "task_sha256": "db23f0a52067c5a003468866c3115406380b030075edaf76eeb75585530d3b35"
+      },
+      "title": "TEST FIXTURE / NOT APPROVED / NO PRODUCTION WRITE: blocked sentinel",
+      "description": {
+        "value": null,
+        "state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+      },
+      "stage": "BLOCKED",
+      "stage_source": "DECLARED_TASK_RECORD",
+      "dependencies": [],
+      "change_references": [
+        {
+          "change_id": "CHG-IN",
+          "status": "PRESENT",
+          "title": "TEST FIXTURE / NOT APPROVED / NO PRODUCTION WRITE: authorized synthetic scope",
+          "source_ref": "Synthetic test input only; not a real authorization",
+          "proposal_status": "AUTHORIZED"
+        }
+      ],
+      "implementation_commit": {
+        "value": null,
+        "state": "PRESENT"
+      },
+      "pull_requests": {
+        "value": null,
+        "state": "NOT_PROVIDED"
+      },
+      "verification_inputs": {
+        "value": [],
+        "state": "PRESENT"
+      },
+      "required_test_ids": [],
+      "test_evidence": [],
+      "test_evidence_truncated": 0,
+      "verification": {
+        "status": "NOT_STARTED",
+        "changed_paths": [],
+        "matched_inputs": [],
+        "reason": "NO_IMPLEMENTATION_COMMIT"
+      },
+      "recovery": {
+        "stage": "BLOCKED",
+        "input_applicability": "NOT_STARTED",
+        "required_tests": [],
+        "local_status": "LOCAL_EVIDENCE_UNRESOLVED",
+        "blockers": [
+          "TASK_STAGE_BLOCKED"
+        ],
+        "execution_candidate": false,
+        "authority_note": "Informational recovery assessment only; does not grant execution or acceptance authority."
+      },
+      "execution_candidate": false,
+      "authority_note": "Read-only record projection; stage is declared project data, not authenticated authorization or formal acceptance."
+    },
+    {
+      "task_id": "T1",
+      "source_record": {
+        "path": ".maef/progress.json#/snapshot/tasks/T1",
+        "ledger_schema_version": 2,
+        "ledger_revision": 3,
+        "task_revision": null,
+        "task_sha256": "d0fd30d7df6a098b938678e4b7a9257f3f431b45dde4411b1b9d8bb61029d95e"
+      },
+      "title": "TEST FIXTURE / NOT APPROVED / NO PRODUCTION WRITE: rank P1 independent task",
+      "description": {
+        "value": null,
+        "state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+      },
+      "stage": "DONE",
+      "stage_source": "DECLARED_TASK_RECORD",
+      "dependencies": [],
+      "change_references": [
+        {
+          "change_id": "CHG-IN",
+          "status": "PRESENT",
+          "title": "TEST FIXTURE / NOT APPROVED / NO PRODUCTION WRITE: authorized synthetic scope",
+          "source_ref": "Synthetic test input only; not a real authorization",
+          "proposal_status": "AUTHORIZED"
+        }
+      ],
+      "implementation_commit": {
+        "value": "1d02c2185ed3e9949f809942d35cec53e392a102",
+        "state": "PRESENT"
+      },
+      "pull_requests": {
+        "value": null,
+        "state": "NOT_PROVIDED"
+      },
+      "verification_inputs": {
+        "value": [],
+        "state": "PRESENT"
+      },
+      "required_test_ids": [
+        "TEST-T1"
+      ],
+      "test_evidence": [
+        {
+          "test_id": "TEST-T1",
+          "required": true,
+          "source_record": {
+            "path": ".maef/progress.json#/snapshot/tests/TEST-T1",
+            "ledger_schema_version": 2,
+            "ledger_revision": 3
+          },
+          "result": "PASS",
+          "commit": "1d02c2185ed3e9949f809942d35cec53e392a102",
+          "artifact": {
+            "path": "quality/t1.stdout",
+            "sha256": "243857a7ee0fe3dca0414988615b9d8fcd9077b2f8d8595f8eb3ac921f280303"
+          },
+          "applicability_status": "CURRENT",
+          "evidence_status": "REQUIRED_CURRENT",
+          "test_contract_version": 1,
+          "evidence_snapshot_sha256": "ff3fc7572a8d5e7a06c5796e7967ddb1b68e7d35f3d37208013ddf14a7950686",
+          "test_integration_status": "NOT_QUERIED"
+        }
+      ],
+      "test_evidence_truncated": 0,
+      "verification": {
+        "status": "CURRENT",
+        "changed_paths": [
+          "quality/t1.stdout",
+          "quality/t2.stdout",
+          "src/t2.txt"
+        ],
+        "matched_inputs": [],
+        "reason": "DECLARED_INPUTS_UNCHANGED",
+        "verification_inputs_state": "DECLARED_EMPTY"
+      },
+      "recovery": {
+        "stage": "DONE",
+        "input_applicability": "CURRENT",
+        "required_tests": [
+          {
+            "test_id": "TEST-T1",
+            "status": "REQUIRED_CURRENT"
+          }
+        ],
+        "local_status": "LOCAL_EVIDENCE_CLEAR",
+        "blockers": [],
+        "execution_candidate": false,
+        "authority_note": "Informational recovery assessment only; does not grant execution or acceptance authority."
+      },
+      "execution_candidate": false,
+      "authority_note": "Read-only record projection; stage is declared project data, not authenticated authorization or formal acceptance."
+    },
+    {
+      "task_id": "T2",
+      "source_record": {
+        "path": ".maef/progress.json#/snapshot/tasks/T2",
+        "ledger_schema_version": 2,
+        "ledger_revision": 3,
+        "task_revision": null,
+        "task_sha256": "06a3cb43b590844276b4a0ae1a4d9f5330d90cdaccdd37e3e1b29eda2eae1be7"
+      },
+      "title": "TEST FIXTURE / NOT APPROVED / NO PRODUCTION WRITE: rank P1 after T1",
+      "description": {
+        "value": null,
+        "state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+      },
+      "stage": "DONE",
+      "stage_source": "DECLARED_TASK_RECORD",
+      "dependencies": [
+        {
+          "task_id": "T1",
+          "state": "PRESENT",
+          "stage": "DONE"
+        }
+      ],
+      "change_references": [
+        {
+          "change_id": "CHG-IN",
+          "status": "PRESENT",
+          "title": "TEST FIXTURE / NOT APPROVED / NO PRODUCTION WRITE: authorized synthetic scope",
+          "source_ref": "Synthetic test input only; not a real authorization",
+          "proposal_status": "AUTHORIZED"
+        }
+      ],
+      "implementation_commit": {
+        "value": "35159c897e07451f15c89fb510605cf28faa5d27",
+        "state": "PRESENT"
+      },
+      "pull_requests": {
+        "value": null,
+        "state": "NOT_PROVIDED"
+      },
+      "verification_inputs": {
+        "value": [],
+        "state": "PRESENT"
+      },
+      "required_test_ids": [
+        "TEST-T2"
+      ],
+      "test_evidence": [
+        {
+          "test_id": "TEST-T2",
+          "required": true,
+          "source_record": {
+            "path": ".maef/progress.json#/snapshot/tests/TEST-T2",
+            "ledger_schema_version": 2,
+            "ledger_revision": 3
+          },
+          "result": "PASS",
+          "commit": "35159c897e07451f15c89fb510605cf28faa5d27",
+          "artifact": {
+            "path": "quality/t2.stdout",
+            "sha256": "d15f7a969416a3dcce19306919bc3f51018aa3e96b1a69879044ef1113793f07"
+          },
+          "applicability_status": "CURRENT",
+          "evidence_status": "REQUIRED_CURRENT",
+          "test_contract_version": 1,
+          "evidence_snapshot_sha256": "01551ef8b9b30bdcc30d4a5f77e554ff2f0f848269832432eb414459474d37b8",
+          "test_integration_status": "NOT_QUERIED"
+        }
+      ],
+      "test_evidence_truncated": 0,
+      "verification": {
+        "status": "CURRENT",
+        "changed_paths": [
+          "quality/t1.stdout"
+        ],
+        "matched_inputs": [],
+        "reason": "DECLARED_INPUTS_UNCHANGED",
+        "verification_inputs_state": "DECLARED_EMPTY"
+      },
+      "recovery": {
+        "stage": "DONE",
+        "input_applicability": "CURRENT",
+        "required_tests": [
+          {
+            "test_id": "TEST-T2",
+            "status": "REQUIRED_CURRENT"
+          }
+        ],
+        "local_status": "LOCAL_EVIDENCE_CLEAR",
+        "blockers": [],
+        "execution_candidate": false,
+        "authority_note": "Informational recovery assessment only; does not grant execution or acceptance authority."
+      },
+      "execution_candidate": false,
+      "authority_note": "Read-only record projection; stage is declared project data, not authenticated authorization or formal acceptance."
+    },
+    {
+      "task_id": "T3",
+      "source_record": {
+        "path": ".maef/progress.json#/snapshot/tasks/T3",
+        "ledger_schema_version": 2,
+        "ledger_revision": 3,
+        "task_revision": null,
+        "task_sha256": "ed8c02da769e27e294f832a9fadb33056f05b93b71e000b2b34052f785b41862"
+      },
+      "title": "TEST FIXTURE / NOT APPROVED / NO PRODUCTION WRITE: rank P2 independent task",
+      "description": {
+        "value": null,
+        "state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+      },
+      "stage": "READY",
+      "stage_source": "DECLARED_TASK_RECORD",
+      "dependencies": [],
+      "change_references": [
+        {
+          "change_id": "CHG-IN",
+          "status": "PRESENT",
+          "title": "TEST FIXTURE / NOT APPROVED / NO PRODUCTION WRITE: authorized synthetic scope",
+          "source_ref": "Synthetic test input only; not a real authorization",
+          "proposal_status": "AUTHORIZED"
+        }
+      ],
+      "implementation_commit": {
+        "value": null,
+        "state": "PRESENT"
+      },
+      "pull_requests": {
+        "value": null,
+        "state": "NOT_PROVIDED"
+      },
+      "verification_inputs": {
+        "value": [],
+        "state": "PRESENT"
+      },
+      "required_test_ids": [],
+      "test_evidence": [],
+      "test_evidence_truncated": 0,
+      "verification": {
+        "status": "NOT_STARTED",
+        "changed_paths": [],
+        "matched_inputs": [],
+        "reason": "NO_IMPLEMENTATION_COMMIT"
+      },
+      "recovery": {
+        "stage": "READY",
+        "input_applicability": "NOT_STARTED",
+        "required_tests": [],
+        "local_status": "LOCAL_EVIDENCE_CLEAR",
+        "blockers": [],
+        "execution_candidate": true,
+        "authority_note": "Informational recovery assessment only; does not grant execution or acceptance authority."
+      },
+      "execution_candidate": true,
+      "authority_note": "Read-only record projection; stage is declared project data, not authenticated authorization or formal acceptance."
+    },
+    {
+      "task_id": "T4",
+      "source_record": {
+        "path": ".maef/progress.json#/snapshot/tasks/T4",
+        "ledger_schema_version": 2,
+        "ledger_revision": 3,
+        "task_revision": null,
+        "task_sha256": "13852cbddbde5acb0ab2d322e3dd0d938564c25f5beb7513d6a9e69823aaac28"
+      },
+      "title": "TEST FIXTURE / NOT APPROVED / NO PRODUCTION WRITE: rank P0 proposed task",
+      "description": {
+        "value": null,
+        "state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+      },
+      "stage": "PLANNED",
+      "stage_source": "DECLARED_TASK_RECORD",
+      "dependencies": [],
+      "change_references": [
+        {
+          "change_id": "CHG-OUT",
+          "status": "PRESENT",
+          "title": "TEST FIXTURE / NOT APPROVED / NO PRODUCTION WRITE: proposed out-of-scope item",
+          "source_ref": "Synthetic test input only; proposal only",
+          "proposal_status": "PROPOSED"
+        }
+      ],
+      "implementation_commit": {
+        "value": null,
+        "state": "PRESENT"
+      },
+      "pull_requests": {
+        "value": null,
+        "state": "NOT_PROVIDED"
+      },
+      "verification_inputs": {
+        "value": [],
+        "state": "PRESENT"
+      },
+      "required_test_ids": [],
+      "test_evidence": [],
+      "test_evidence_truncated": 0,
+      "verification": {
+        "status": "NOT_STARTED",
+        "changed_paths": [],
+        "matched_inputs": [],
+        "reason": "NO_IMPLEMENTATION_COMMIT"
+      },
+      "recovery": {
+        "stage": "PLANNED",
+        "input_applicability": "NOT_STARTED",
+        "required_tests": [],
+        "local_status": "LOCAL_EVIDENCE_CLEAR",
+        "blockers": [],
+        "execution_candidate": false,
+        "authority_note": "Informational recovery assessment only; does not grant execution or acceptance authority."
+      },
+      "execution_candidate": false,
+      "authority_note": "Read-only record projection; stage is declared project data, not authenticated authorization or formal acceptance."
+    },
+    {
+      "task_id": "T5",
+      "source_record": {
+        "path": ".maef/progress.json#/snapshot/tasks/T5",
+        "ledger_schema_version": 2,
+        "ledger_revision": 3,
+        "task_revision": null,
+        "task_sha256": "f13596283d8a38830ca9381aae65fec2a67097e30ffc78549923598fc2e9b579"
+      },
+      "title": "TEST FIXTURE / NOT APPROVED / NO PRODUCTION WRITE: depends on blocked T0",
+      "description": {
+        "value": null,
+        "state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+      },
+      "stage": "PLANNED",
+      "stage_source": "DECLARED_TASK_RECORD",
+      "dependencies": [
+        {
+          "task_id": "T0",
+          "state": "PRESENT",
+          "stage": "BLOCKED"
+        }
+      ],
+      "change_references": [
+        {
+          "change_id": "CHG-IN",
+          "status": "PRESENT",
+          "title": "TEST FIXTURE / NOT APPROVED / NO PRODUCTION WRITE: authorized synthetic scope",
+          "source_ref": "Synthetic test input only; not a real authorization",
+          "proposal_status": "AUTHORIZED"
+        }
+      ],
+      "implementation_commit": {
+        "value": null,
+        "state": "PRESENT"
+      },
+      "pull_requests": {
+        "value": null,
+        "state": "NOT_PROVIDED"
+      },
+      "verification_inputs": {
+        "value": [],
+        "state": "PRESENT"
+      },
+      "required_test_ids": [],
+      "test_evidence": [],
+      "test_evidence_truncated": 0,
+      "verification": {
+        "status": "NOT_STARTED",
+        "changed_paths": [],
+        "matched_inputs": [],
+        "reason": "NO_IMPLEMENTATION_COMMIT"
+      },
+      "recovery": {
+        "stage": "PLANNED",
+        "input_applicability": "NOT_STARTED",
+        "required_tests": [],
+        "local_status": "LOCAL_EVIDENCE_UNRESOLVED",
+        "blockers": [
+          "DEPENDENCY_EVIDENCE_UNRESOLVED:T0",
+          "DEPENDENCY_NOT_DONE:T0"
+        ],
+        "execution_candidate": false,
+        "authority_note": "Informational recovery assessment only; does not grant execution or acceptance authority."
+      },
+      "execution_candidate": false,
+      "authority_note": "Read-only record projection; stage is declared project data, not authenticated authorization or formal acceptance."
+    }
+  ],
+  "missing_task_ids": [],
+  "pagination": {
+    "offset": 0,
+    "limit": 50,
+    "total": 6,
+    "returned": 6,
+    "next_offset": null
+  },
+  "notice": "Coordination records only; no authenticated approval, test execution, task lease or formal acceptance."
+}
+
+STDERR

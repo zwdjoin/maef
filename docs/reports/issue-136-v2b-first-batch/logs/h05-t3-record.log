@@ -1,0 +1,12 @@
+$ /tmp/maef-v2-a-runtime/venv/bin/maef progress record --project /tmp/maef-v2b-first-batch/project --input /workspace/maef/docs/reports/issue-136-v2b-first-batch/fixtures/after-t3.json --expected-revision 3 --note fixture task T3 complete after real test
+EXIT 0
+STDOUT
+{
+  "status": "RECORDED",
+  "exit_code": 0,
+  "revision": 4,
+  "historical_evidence_warnings": [],
+  "notice": "Coordination records only; no authenticated approval, test execution, task lease or formal acceptance."
+}
+
+STDERR

@@ -1,0 +1,192 @@
+{
+  "changes": {
+    "CHG-IN": {
+      "title": "TEST FIXTURE / NOT APPROVED / NO PRODUCTION WRITE: authorized synthetic scope",
+      "source_ref": "Synthetic test input only; not a real authorization",
+      "status": "AUTHORIZED"
+    },
+    "CHG-OUT": {
+      "title": "TEST FIXTURE / NOT APPROVED / NO PRODUCTION WRITE: proposed out-of-scope item",
+      "source_ref": "Synthetic test input only; proposal only",
+      "status": "PROPOSED"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "title": "TEST FIXTURE / NOT APPROVED / NO PRODUCTION WRITE: rank P1 independent task",
+      "change_ids": [
+        "CHG-IN"
+      ],
+      "dependencies": [],
+      "allowed_paths": [
+        "src/*"
+      ],
+      "owner": "fixture-agent",
+      "run_id": "v2b-run",
+      "stage": "DONE",
+      "implementation_commit": "1d02c2185ed3e9949f809942d35cec53e392a102",
+      "required_tests": [
+        "TEST-T1"
+      ],
+      "verification_inputs": [],
+      "verification_revision": 1
+    },
+    "T2": {
+      "title": "TEST FIXTURE / NOT APPROVED / NO PRODUCTION WRITE: rank P1 after T1",
+      "change_ids": [
+        "CHG-IN"
+      ],
+      "dependencies": [
+        "T1"
+      ],
+      "allowed_paths": [
+        "src/*"
+      ],
+      "owner": "fixture-agent",
+      "run_id": "v2b-run",
+      "stage": "DONE",
+      "implementation_commit": "35159c897e07451f15c89fb510605cf28faa5d27",
+      "required_tests": [
+        "TEST-T2"
+      ],
+      "verification_inputs": [],
+      "verification_revision": 0
+    },
+    "T3": {
+      "title": "TEST FIXTURE / NOT APPROVED / NO PRODUCTION WRITE: rank P2 independent task",
+      "change_ids": [
+        "CHG-IN"
+      ],
+      "dependencies": [],
+      "allowed_paths": [
+        "src/*"
+      ],
+      "owner": "fixture-agent",
+      "run_id": "v2b-run",
+      "stage": "READY",
+      "implementation_commit": null,
+      "required_tests": [],
+      "verification_inputs": [],
+      "verification_revision": 0
+    },
+    "T4": {
+      "title": "TEST FIXTURE / NOT APPROVED / NO PRODUCTION WRITE: rank P0 proposed task",
+      "change_ids": [
+        "CHG-OUT"
+      ],
+      "dependencies": [],
+      "allowed_paths": [
+        "outside/*"
+      ],
+      "owner": "fixture-agent",
+      "run_id": "v2b-run",
+      "stage": "PLANNED",
+      "implementation_commit": null,
+      "required_tests": [],
+      "verification_inputs": [],
+      "verification_revision": 0
+    },
+    "T0": {
+      "title": "TEST FIXTURE / NOT APPROVED / NO PRODUCTION WRITE: blocked sentinel",
+      "change_ids": [
+        "CHG-IN"
+      ],
+      "dependencies": [],
+      "allowed_paths": [
+        "src/*"
+      ],
+      "owner": "fixture-agent",
+      "run_id": "v2b-run",
+      "stage": "BLOCKED",
+      "implementation_commit": null,
+      "required_tests": [],
+      "verification_inputs": [],
+      "verification_revision": 0
+    },
+    "T5": {
+      "title": "TEST FIXTURE / NOT APPROVED / NO PRODUCTION WRITE: depends on blocked T0",
+      "change_ids": [
+        "CHG-IN"
+      ],
+      "dependencies": [
+        "T0"
+      ],
+      "allowed_paths": [
+        "src/*"
+      ],
+      "owner": "fixture-agent",
+      "run_id": "v2b-run",
+      "stage": "PLANNED",
+      "implementation_commit": null,
+      "required_tests": [],
+      "verification_inputs": [],
+      "verification_revision": 0
+    }
+  },
+  "tests": {
+    "TEST-T1": {
+      "task_ids": [
+        "T1"
+      ],
+      "commit": "1d02c2185ed3e9949f809942d35cec53e392a102",
+      "command": [
+        "python3",
+        "tests/check_t1.py"
+      ],
+      "result": "PASS",
+      "exit_code": 0,
+      "artifact": {
+        "path": "quality/t1.stdout",
+        "sha256": "243857a7ee0fe3dca0414988615b9d8fcd9077b2f8d8595f8eb3ac921f280303"
+      },
+      "test_contract_version": 1,
+      "evidence_snapshot": {
+        "schema_version": 1,
+        "source_commit": "1d02c2185ed3e9949f809942d35cec53e392a102",
+        "tasks": {
+          "T1": {
+            "verification_revision": 1,
+            "implementation_commit": "1d02c2185ed3e9949f809942d35cec53e392a102",
+            "verification_inputs_state": "DECLARED_EMPTY",
+            "verification_inputs": [],
+            "verification_inputs_sha256": "deb5eb73bb352f9eff813fd6417c502d306dfc8aa4ac56a29b08babad453c46f",
+            "verification_basis": {
+              "title": "TEST FIXTURE / NOT APPROVED / NO PRODUCTION WRITE: rank P1 independent task",
+              "change_ids": [
+                "CHG-IN"
+              ],
+              "dependencies": [],
+              "implementation_commit": "1d02c2185ed3e9949f809942d35cec53e392a102",
+              "verification_inputs_state": "DECLARED_EMPTY",
+              "verification_inputs": []
+            },
+            "verification_basis_sha256": "dfb96b8c48c623b2a1784a6851f49b9bb88e3e12c0d12ef7bcf0cde60f7ee199",
+            "task_revision": {
+              "kind": "legacy_ledger",
+              "revision": 2,
+              "task_sha256": "d0fd30d7df6a098b938678e4b7a9257f3f431b45dde4411b1b9d8bb61029d95e"
+            },
+            "dependencies": {}
+          }
+        }
+      }
+    },
+    "TEST-T2": {
+      "task_ids": [
+        "T2"
+      ],
+      "commit": "35159c897e07451f15c89fb510605cf28faa5d27",
+      "command": [
+        "python3",
+        "tests/check_t2.py"
+      ],
+      "result": "PASS",
+      "exit_code": 0,
+      "artifact": {
+        "path": "quality/t2.stdout",
+        "sha256": "d15f7a969416a3dcce19306919bc3f51018aa3e96b1a69879044ef1113793f07"
+      }
+    }
+  },
+  "checkpoint": null
+}

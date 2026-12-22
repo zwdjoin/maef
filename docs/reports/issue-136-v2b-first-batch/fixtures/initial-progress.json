@@ -1,0 +1,118 @@
+{
+  "changes": {
+    "CHG-IN": {
+      "title": "TEST FIXTURE / NOT APPROVED / NO PRODUCTION WRITE: authorized synthetic scope",
+      "source_ref": "Synthetic test input only; not a real authorization",
+      "status": "AUTHORIZED"
+    },
+    "CHG-OUT": {
+      "title": "TEST FIXTURE / NOT APPROVED / NO PRODUCTION WRITE: proposed out-of-scope item",
+      "source_ref": "Synthetic test input only; proposal only",
+      "status": "PROPOSED"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "title": "TEST FIXTURE / NOT APPROVED / NO PRODUCTION WRITE: rank P1 independent task",
+      "change_ids": [
+        "CHG-IN"
+      ],
+      "dependencies": [],
+      "allowed_paths": [
+        "src/*"
+      ],
+      "owner": "fixture-agent",
+      "run_id": "v2b-run",
+      "stage": "READY",
+      "implementation_commit": null,
+      "required_tests": [],
+      "verification_inputs": []
+    },
+    "T2": {
+      "title": "TEST FIXTURE / NOT APPROVED / NO PRODUCTION WRITE: rank P1 after T1",
+      "change_ids": [
+        "CHG-IN"
+      ],
+      "dependencies": [
+        "T1"
+      ],
+      "allowed_paths": [
+        "src/*"
+      ],
+      "owner": "fixture-agent",
+      "run_id": "v2b-run",
+      "stage": "PLANNED",
+      "implementation_commit": null,
+      "required_tests": [],
+      "verification_inputs": []
+    },
+    "T3": {
+      "title": "TEST FIXTURE / NOT APPROVED / NO PRODUCTION WRITE: rank P2 independent task",
+      "change_ids": [
+        "CHG-IN"
+      ],
+      "dependencies": [],
+      "allowed_paths": [
+        "src/*"
+      ],
+      "owner": "fixture-agent",
+      "run_id": "v2b-run",
+      "stage": "READY",
+      "implementation_commit": null,
+      "required_tests": [],
+      "verification_inputs": []
+    },
+    "T4": {
+      "title": "TEST FIXTURE / NOT APPROVED / NO PRODUCTION WRITE: rank P0 proposed task",
+      "change_ids": [
+        "CHG-OUT"
+      ],
+      "dependencies": [],
+      "allowed_paths": [
+        "outside/*"
+      ],
+      "owner": "fixture-agent",
+      "run_id": "v2b-run",
+      "stage": "PLANNED",
+      "implementation_commit": null,
+      "required_tests": [],
+      "verification_inputs": []
+    },
+    "T0": {
+      "title": "TEST FIXTURE / NOT APPROVED / NO PRODUCTION WRITE: blocked sentinel",
+      "change_ids": [
+        "CHG-IN"
+      ],
+      "dependencies": [],
+      "allowed_paths": [
+        "src/*"
+      ],
+      "owner": "fixture-agent",
+      "run_id": "v2b-run",
+      "stage": "BLOCKED",
+      "implementation_commit": null,
+      "required_tests": [],
+      "verification_inputs": []
+    },
+    "T5": {
+      "title": "TEST FIXTURE / NOT APPROVED / NO PRODUCTION WRITE: depends on blocked T0",
+      "change_ids": [
+        "CHG-IN"
+      ],
+      "dependencies": [
+        "T0"
+      ],
+      "allowed_paths": [
+        "src/*"
+      ],
+      "owner": "fixture-agent",
+      "run_id": "v2b-run",
+      "stage": "PLANNED",
+      "implementation_commit": null,
+      "required_tests": [],
+      "verification_inputs": []
+    }
+  },
+  "tests": {},
+  "checkpoint": null
+}

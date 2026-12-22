@@ -1,0 +1,6 @@
+$ python3 tests/check_t1.py
+EXIT 0
+STDOUT
+TEST FIXTURE / NOT APPROVED / NO PRODUCTION WRITE; T1 fixture test PASS
+
+STDERR
