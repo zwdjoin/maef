@@ -29,7 +29,7 @@ MAEF 提供通用工程协作能力；消费项目拥有自己的产品需求、
 | 跨会话恢复 | [进度与恢复](references/progress.md)；仅在冲突时查看对应原始记录 |
 | PR 评审或集成 | [Git 与质量门禁](references/git-and-quality.md)及本次 diff、验收条件和测试 |
 | 版本、Skill 同步或打包 | [MAEF 工具入口](references/maef-tools.md)及相关版本/打包配置 |
-| 委派子 Agent | [Agent 输入输出契约](references/agent-contract.md)；按角色读取对应 `.agents/roles` |
+| 委派子 Agent | [Agent 输入输出契约](references/agent-contract.md)及[模型选择与动态委派](references/model-selection.md)；按角色读取对应 `.agents/roles` |
 | 新项目启动 | [项目启动与产品演化](references/project-bootstrap.md) |
 | 复盘真实协作问题 | [经验沉淀](references/learning.md)；只在存在真实工具缺口时考虑[维护规则](references/maintenance.md) |
 | 用户汇报 | [面向用户的沟通约定](references/communication.md) |
