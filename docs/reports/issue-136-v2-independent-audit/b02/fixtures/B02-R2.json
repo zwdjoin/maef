@@ -1,0 +1,9 @@
+{
+  "marker": "TEST FIXTURE / NOT APPROVED / NO PRODUCT WRITE",
+  "fixture_id": "B02-R2",
+  "change_status": "AUTHORIZED",
+  "task_stage": "READY",
+  "dependencies": [],
+  "verification_inputs": [],
+  "required_tests": []
+}

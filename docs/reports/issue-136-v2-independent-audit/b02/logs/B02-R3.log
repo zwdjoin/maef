@@ -1,0 +1,89 @@
+fixture_id=B02-R3
+fixture_sha256=cb0fa22d7cfbfa24dad7195419107d27991246bf0213d694fb671da839ba1ee9
+snapshot_sha256=33824c2720f15f32168cfd8e403f1c0f85f901a1482a81acb2d9ac2f7d78c6c7
+source_commit=756d72cb667af8b8c357be159cb9547ddbd0392e
+project=/tmp/maef-v2-b02/B02-R3
+$ /tmp/maef-v2-a-runtime/venv/bin/maef progress init --project /tmp/maef-v2-b02/B02-R3 --project-id fixture --schema-version 2
+EXIT 0
+STDOUT
+{
+  "status": "INITIALIZED",
+  "exit_code": 0,
+  "schema_version": 2,
+  "revision": 0,
+  "notice": "Coordination records only; no authenticated approval, test execution, task lease or formal acceptance."
+}
+
+STDERR
+
+$ /tmp/maef-v2-a-runtime/venv/bin/maef progress record --project /tmp/maef-v2-b02/B02-R3 --input /workspace/maef/docs/reports/issue-136-v2-independent-audit/b02/fixtures/B02-R3-snapshot.json --expected-revision 0 --note authorization fixture
+EXIT 2
+STDOUT
+
+STDERR
+MAEF 错误: CHG-1: invalid change
+
+$ /tmp/maef-v2-a-runtime/venv/bin/maef progress check --project /tmp/maef-v2-b02/B02-R3
+EXIT 0
+STDOUT
+{
+  "status": "VALID",
+  "exit_code": 0,
+  "schema_version": 2,
+  "revision": 0,
+  "issues": [],
+  "historical_evidence_warnings": [],
+  "counts": {
+    "changes": 0,
+    "tasks": 0,
+    "tests": 0
+  },
+  "task_revisions": {},
+  "execution": {
+    "status": "COMPLETE",
+    "incomplete_tasks": []
+  },
+  "acceptance": {
+    "status": "NOT_ASSESSED",
+    "reason": "进度检查只验证记录一致性，不代表产品验收"
+  },
+  "notice": "Coordination records only; no authenticated approval, test execution, task lease or formal acceptance."
+}
+
+STDERR
+
+$ /tmp/maef-v2-a-runtime/venv/bin/maef progress tasks --project /tmp/maef-v2-b02/B02-R3
+EXIT 0
+STDOUT
+{
+  "query_schema_version": 1,
+  "status": "EMPTY",
+  "exit_code": 0,
+  "ledger_schema_version": 2,
+  "ledger_revision": 0,
+  "ledger_validation": {
+    "status": "VALID",
+    "issues": [],
+    "historical_evidence_warnings": []
+  },
+  "recovery_assessment": "LOCAL_EVIDENCE_ASSESSED",
+  "diagnostics": [],
+  "tasks": [],
+  "missing_task_ids": [],
+  "pagination": {
+    "offset": 0,
+    "limit": 50,
+    "total": 0,
+    "returned": 0,
+    "next_offset": null
+  },
+  "notice": "Coordination records only; no authenticated approval, test execution, task lease or formal acceptance."
+}
+
+STDERR
+
+record_exit=2
+ledger_before_sha256=1ab7025cc1698a14e11eee586be747ebddfc5794ea569e2c447eea3c6ee832c7
+ledger_after_sha256=1ab7025cc1698a14e11eee586be747ebddfc5794ea569e2c447eea3c6ee832c7
+git_status_before='?? .maef/\n'
+git_status_after='?? .maef/\n'

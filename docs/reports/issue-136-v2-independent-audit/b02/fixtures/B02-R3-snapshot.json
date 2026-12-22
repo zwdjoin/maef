@@ -1,0 +1,29 @@
+{
+  "changes": {
+    "CHG-1": {
+      "title": "Authorized state comparison fixture",
+      "source_ref": "fixture only",
+      "status": "REVOKED"
+    }
+  },
+  "tasks": {
+    "TASK-1": {
+      "title": "Ready fixture task",
+      "change_ids": [
+        "CHG-1"
+      ],
+      "dependencies": [],
+      "allowed_paths": [
+        "src/*"
+      ],
+      "owner": "fixture",
+      "run_id": "fixture-run",
+      "stage": "READY",
+      "implementation_commit": null,
+      "required_tests": [],
+      "verification_inputs": []
+    }
+  },
+  "tests": {},
+  "checkpoint": null
+}

@@ -1,0 +1,8 @@
+{
+  "files": {
+    ".maef/progress.json": "31f0d0b9fdd22601d57375aa3e79e7a16202022e98d32237059b4f563f5617ba",
+    "src/app.py": "e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f"
+  },
+  "ledger_sha256": "31f0d0b9fdd22601d57375aa3e79e7a16202022e98d32237059b4f563f5617ba",
+  "git_status": "?? .maef/\n"
+}

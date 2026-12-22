@@ -1,0 +1,157 @@
+fixture_id=B02-R2
+fixture_sha256=0370d1cf6fca7d171816e8b2055341d3887e5c7c472d11603febdf8b0b5cddf5
+snapshot_sha256=0c3d3f00c8735cee042174c43bfabf998741be084382ccea72401a44e41544a1
+source_commit=756d72cb667af8b8c357be159cb9547ddbd0392e
+project=/tmp/maef-v2-b02/B02-R2
+$ /tmp/maef-v2-a-runtime/venv/bin/maef progress init --project /tmp/maef-v2-b02/B02-R2 --project-id fixture --schema-version 2
+EXIT 0
+STDOUT
+{
+  "status": "INITIALIZED",
+  "exit_code": 0,
+  "schema_version": 2,
+  "revision": 0,
+  "notice": "Coordination records only; no authenticated approval, test execution, task lease or formal acceptance."
+}
+
+STDERR
+
+$ /tmp/maef-v2-a-runtime/venv/bin/maef progress record --project /tmp/maef-v2-b02/B02-R2 --input /workspace/maef/docs/reports/issue-136-v2-independent-audit/b02/fixtures/B02-R2-snapshot.json --expected-revision 0 --note authorization fixture
+EXIT 0
+STDOUT
+{
+  "status": "RECORDED",
+  "exit_code": 0,
+  "revision": 1,
+  "historical_evidence_warnings": [],
+  "notice": "Coordination records only; no authenticated approval, test execution, task lease or formal acceptance."
+}
+
+STDERR
+
+$ /tmp/maef-v2-a-runtime/venv/bin/maef progress check --project /tmp/maef-v2-b02/B02-R2
+EXIT 0
+STDOUT
+{
+  "status": "VALID",
+  "exit_code": 0,
+  "schema_version": 2,
+  "revision": 1,
+  "issues": [],
+  "historical_evidence_warnings": [],
+  "counts": {
+    "changes": 1,
+    "tasks": 1,
+    "tests": 0
+  },
+  "task_revisions": {},
+  "execution": {
+    "status": "INCOMPLETE",
+    "incomplete_tasks": [
+      "TASK-1"
+    ]
+  },
+  "acceptance": {
+    "status": "NOT_ASSESSED",
+    "reason": "进度检查只验证记录一致性，不代表产品验收"
+  },
+  "notice": "Coordination records only; no authenticated approval, test execution, task lease or formal acceptance."
+}
+
+STDERR
+
+$ /tmp/maef-v2-a-runtime/venv/bin/maef progress tasks --project /tmp/maef-v2-b02/B02-R2
+EXIT 0
+STDOUT
+{
+  "query_schema_version": 1,
+  "status": "OK",
+  "exit_code": 0,
+  "ledger_schema_version": 2,
+  "ledger_revision": 1,
+  "ledger_validation": {
+    "status": "VALID",
+    "issues": [],
+    "historical_evidence_warnings": []
+  },
+  "recovery_assessment": "LOCAL_EVIDENCE_ASSESSED",
+  "diagnostics": [],
+  "tasks": [
+    {
+      "task_id": "TASK-1",
+      "source_record": {
+        "path": ".maef/progress.json#/snapshot/tasks/TASK-1",
+        "ledger_schema_version": 2,
+        "ledger_revision": 1,
+        "task_revision": null,
+        "task_sha256": "d6d06b78ded7fae3c9e2d447c4ae50a7de6ef0bb93ba612873b786478142d7c8"
+      },
+      "title": "Ready fixture task",
+      "description": {
+        "value": null,
+        "state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+      },
+      "stage": "READY",
+      "stage_source": "DECLARED_TASK_RECORD",
+      "dependencies": [],
+      "change_references": [
+        {
+          "change_id": "CHG-1",
+          "status": "PRESENT",
+          "title": "Authorized state comparison fixture",
+          "source_ref": "fixture only",
+          "proposal_status": "AUTHORIZED"
+        }
+      ],
+      "implementation_commit": {
+        "value": null,
+        "state": "PRESENT"
+      },
+      "pull_requests": {
+        "value": null,
+        "state": "NOT_PROVIDED"
+      },
+      "verification_inputs": {
+        "value": [],
+        "state": "PRESENT"
+      },
+      "required_test_ids": [],
+      "test_evidence": [],
+      "test_evidence_truncated": 0,
+      "verification": {
+        "status": "NOT_STARTED",
+        "changed_paths": [],
+        "matched_inputs": [],
+        "reason": "NO_IMPLEMENTATION_COMMIT"
+      },
+      "recovery": {
+        "stage": "READY",
+        "input_applicability": "NOT_STARTED",
+        "required_tests": [],
+        "local_status": "LOCAL_EVIDENCE_CLEAR",
+        "blockers": [],
+        "execution_candidate": true,
+        "authority_note": "Informational recovery assessment only; does not grant execution or acceptance authority."
+      },
+      "execution_candidate": true,
+      "authority_note": "Read-only record projection; stage is declared project data, not authenticated authorization or formal acceptance."
+    }
+  ],
+  "missing_task_ids": [],
+  "pagination": {
+    "offset": 0,
+    "limit": 50,
+    "total": 1,
+    "returned": 1,
+    "next_offset": null
+  },
+  "notice": "Coordination records only; no authenticated approval, test execution, task lease or formal acceptance."
+}
+
+STDERR
+
+record_exit=0
+ledger_before_sha256=1ab7025cc1698a14e11eee586be747ebddfc5794ea569e2c447eea3c6ee832c7
+ledger_after_sha256=31f0d0b9fdd22601d57375aa3e79e7a16202022e98d32237059b4f563f5617ba
+git_status_before='?? .maef/\n'
+git_status_after='?? .maef/\n'
