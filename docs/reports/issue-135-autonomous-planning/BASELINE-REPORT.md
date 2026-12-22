@@ -19,7 +19,7 @@ MAEF 0.5.7 **没有被证实具备产品目标驱动的自主任务发现、全�
 
 ## 实际命令与观察
 
-命令证据在 `logs/`：
+归档的关键原始命令证据在 `evidence/`：
 - `maef --help`；`maef progress tasks --help`；`maef task --help`；`maef requirement --help`。
 - `maef requirement check --registry docs/requirements/README.md` 返回 VALID；REQ-001 为 PROPOSED，未记录需求批准/正式验收。
 - `maef progress tasks --project /workspace/maef --format json` 返回 4 个任务，stage 全部 DONE，execution_candidate 全部 false；均有验证输入或必需测试证据未知/阻塞原因。
@@ -88,4 +88,4 @@ UIM 验证只能依据 Issue #135 收敛设计所列 UIM #101 / V0.3-A 自有授
 
 ## 证据清单
 
-完整原始命令输出在 `logs/`；Scenario 输入在 `scenarios/scenarios.json`；Draft authorization fixture 在 `fixtures/target-authorization.json`。文件摘要见 `SHA256SUMS`。隔离 Progress fixture `fixtures/tasks-project/` 仅用于检查结构/校验边界，不构成真实宿主行为、测试成功或正式任务事实。
+归档的关键原始命令输出、Scenario 输入和 Draft authorization fixture 均位于 `evidence/`；文件摘要见本目录 `SHA256SUMS`。隔离 Progress fixture `fixtures/tasks-project/` 保留在原临时目录，没有作为正式任务事实提交；它只用于检查结构/校验边界，不构成真实宿主行为或测试成功证据。

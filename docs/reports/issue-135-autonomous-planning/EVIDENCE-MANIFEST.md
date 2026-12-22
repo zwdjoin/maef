@@ -1,5 +1,7 @@
 # B1–B7 归档证据清单
 
+本次设计整改开始时再次核对：分支 `feature/issue-135-autonomous-planning`、HEAD `d0da07c1764df8c65bfab943d9e44d3545e55837`、工作区干净；`origin/feature/issue-135-autonomous-planning` 为同一 SHA，`origin/main` 为基线 SHA `4435091ec635757809a06946f61f5ccc23648fea`。分支比 main 领先一个已有归档提交，未见远端分支额外提交。此刻证据文件当前摘要以本目录 `SHA256SUMS` 为准，原始 B1–B7 源仍另按下列清单验证。
+
 ## 固定事实
 
 - 实验 MAEF 源码：`/workspace/maef`，分支 `feature/issue-135-autonomous-planning`，HEAD `4435091ec635757809a06946f61f5ccc23648fea`。
@@ -10,7 +12,7 @@
 
 ## 已归档原始输出
 
-`evidence/` 中保留 `cli-help.txt`、`task-help.txt`、`tasks-help.txt`、`requirement-help.txt`、`install.txt`、`progress-check.stdout.json`、`progress-recover.stdout.json`、`requirements-check.stdout.json`、`tasks-current.stdout.json`、`b7-reviewer.stderr.txt` 和 `repo-state.txt`。文件摘要及实验源摘要在本目录 `SHA256SUMS`。
+`evidence/` 中保留 `cli-help.txt`、`task-help.txt`、`tasks-help.txt`、`requirement-help.txt`、`install.txt`、`progress-check.stdout.json`、`progress-recover.stdout.json`、`requirements-check.stdout.json`、`tasks-current.stdout.json`、`b7-reviewer.stderr.txt`、`repo-state.txt`、`scenarios.json`、`fixtures/target-authorization.json` 和本次 `codex-review-attempt.txt`（辅助评审启动失败原件）。其余完整临时 Progress fixture repo、虚拟环境、安装位置及未复制日志没有纳入 Git；仅能从原始 SHA 清单确认曾存在和当时摘要正确，不能将它们描述为本次 Git 持久证据。
 
 关键事实：Requirement check 为 VALID；MAEF 当前 Progress tasks 查询返回 4 个 DONE 任务、无 execution candidate，并显示测试/验证输入/依赖证据阻塞；recover 为 NEEDS_REVALIDATION，PR live state 未查询；B7 CLI 只读启动 stderr 显示无法初始化 app-server client（只读文件系统）。CLI 细节以归档原始 JSON 为准。
 

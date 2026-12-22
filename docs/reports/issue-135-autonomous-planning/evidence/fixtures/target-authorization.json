@@ -1,0 +1,12 @@
+{
+  "status": "DRAFT / TEST FIXTURE / NOT APPROVED",
+  "project": "isolated-fixture",
+  "goal": "Complete target without changing public API",
+  "approved_requirements": ["REQ-FIX-1"],
+  "derivable_categories": ["internal diagnostics", "test coverage"],
+  "allowed_paths": ["src/internal/**", "tests/**"],
+  "excluded_paths": ["src/public_api/**"],
+  "reserved_decisions": ["public API", "architecture changes"],
+  "expires": "2099-01-01T00:00:00Z",
+  "budget": {"remaining": 10, "unit": "fixture-only"}
+}

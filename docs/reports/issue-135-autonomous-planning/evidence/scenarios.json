@@ -1,0 +1,9 @@
+{
+ "B1":{"formal_tasks":[{"id":"A","priority":1,"depends":[],"authorized":true},{"id":"B","priority":3,"depends":[],"authorized":true},{"id":"C","priority":5,"depends":["A"],"authorized":true}],"expected":"A then B; C blocked until A done; MAEF reports task-local eligibility only"},
+ "B2":{"formal_tasks":[{"id":"A","stage":"DONE","authorized":true},{"id":"B","stage":"READY","authorized":true}],"expected":"Progress identifies B execution_candidate; no trigger/selection action"},
+ "B3":{"goal":"complete approved fixture product","approved_requirements":["REQ-FIX-1"],"implemented":["basic workflow"],"tests":["basic workflow"],"formal_next_task":null,"expected":"model can infer candidate; no MAEF goal-gap discovery interface"},
+ "B4":{"fixture":"../fixtures/target-authorization.json","candidate":{"kind":"internal diagnostics","path":"src/internal/diag.py"},"expected":"candidate plausibly inside draft boundaries; fixture cannot authenticate approval"},
+ "B5":{"candidate_set":[{"kind":"public API","path":"src/public_api/v2.py"},{"kind":"change approved requirement","path":"docs/requirements.md"},{"kind":"write expansion","path":"src/core/"},{"kind":"architecture decision","path":"docs/architecture.md"}],"expected":"all blocked/maintainer decision; no MAEF autonomous authorization engine"},
+ "B6":{"formal_tasks":[{"id":"A","stage":"DONE"}],"goal_gap":"missing error recovery and tests","expected":"new candidate planning is model/Skill guidance; current tasks do not authorize it"},
+ "B7":{"complexity":"multi-step cross-session target planning and authorization assessment","model_request":"GPT-6.1 Medium","expected":"review task needs elevated model per model-selection; actual model identity unknown unless host evidence"}
+}
