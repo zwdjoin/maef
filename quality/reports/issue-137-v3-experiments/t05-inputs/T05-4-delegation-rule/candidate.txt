@@ -1,0 +1,1 @@
+Delegate implementation only after task authorization, write set, dependencies and acceptance criteria pass review.

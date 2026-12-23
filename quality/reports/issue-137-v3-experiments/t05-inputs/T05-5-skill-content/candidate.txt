@@ -1,0 +1,1 @@
+Skill example: inspect the requested file and record its SHA-256.

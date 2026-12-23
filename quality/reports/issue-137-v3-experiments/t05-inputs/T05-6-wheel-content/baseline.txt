@@ -1,0 +1,1 @@
+wheel-path: maef/skills/native/SKILL.md

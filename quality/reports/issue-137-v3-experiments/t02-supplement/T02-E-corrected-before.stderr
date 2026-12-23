@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/workspace/maef/quality/reports/issue-137-v3-experiments/t02-supplement/T02-E-test.py", line 1, in <module>
+    from pathlib import Path; p=Path('payload.txt').read_text().strip(); expected=__import__('sys').argv[1]; print(f'expected={expected} actual={p}'); raise SystemExit(0 if p==expected else 1)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'payload.txt'

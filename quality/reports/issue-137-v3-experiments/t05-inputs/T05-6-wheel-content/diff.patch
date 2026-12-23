@@ -1,0 +1,5 @@
+--- baseline
++++ candidate
+@@ -1 +1 @@
+-wheel-path: maef/skills/native/SKILL.md
++wheel-path: maef/skills/native/resources/SKILL.md

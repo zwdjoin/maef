@@ -1,0 +1,1 @@
+Example: authroization evidence is checked.
