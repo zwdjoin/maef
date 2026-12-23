@@ -210,7 +210,7 @@ An isolated temporary branch from latest `origin/main` (`4435091ec635757809a0694
 - `document-contract` failed at step “Required project documents”; this is the intended deterministic detection of the missing required file.
 - All six Python base/contracts matrix checks failed; job/step conclusions are preserved in `t08-negative-pr/*.json` and `checks.txt`.
 - PR #139 reported `mergeStateStatus: BLOCKED` and was closed without merging; its temporary remote branch and worktree were deleted after collecting status evidence.
-- GitHub Actions log download returned HTTP 403 in this environment. The checks/jobs REST records and failure step name are retained; no unavailable log body is claimed.
+- GitHub Actions log download returned HTTP 403 in this environment. The checks/jobs REST records and failure step name are retained; no unavailable log body is claimed. The exact `gh pr checks` stdout is preserved as base64 in `t08-negative-pr/checks.txt.base64` (decode with `base64 -d`); raw tabs are retained without introducing trailing-whitespace diff warnings.
 
 This is **PASS** for T08: the R0-sized documentation change could not bypass mandatory CI, the deterministic document-contract check detected the fault, and the PR was blocked. The temporary PR’s unrelated Python test failures are recorded as observed; their log bodies could not be retrieved. Formal PR #138 and main were unaffected.
 

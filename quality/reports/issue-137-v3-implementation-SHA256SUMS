@@ -1,14 +1,13 @@
 # Product implementation: 21a67a0eb8e5b0ab359076ea31d9cad6e67715da
-# Evidence parent before this update: ad7ae0a7357597f39754d95cd751e961fba72825
-# PR #138 target Head at verification: ad7ae0a7357597f39754d95cd751e961fba72825
-# Base: 4435091ec635757809a06946f61f5ccc23648fea
+# Evidence target under review: 643c9e23c9caed60aafeaef1f8bac3fb5138b08b
+# PR #138 base: 4435091ec635757809a06946f61f5ccc23648fea
 763186dac06b8fb214c1d8398ba8449821b8cd9f96bd00ae6ddda493502bee9e  pyproject.toml
 0704c2995dd277231662b283b36d19abc8cb71186883f44ce239540b2fb8dfb7  src/maef/__init__.py
 9d3fc511b92797261efef5e51fbf7e022f7c7ea950bc8206aa01c81a69701765  skills/maef-native-development/references/agent-contract.md
 488267c5873a42f250f7c288d48a8e91f9e20dc43e7587f15b065673cefb73c2  skills/maef-native-development/references/git-and-quality.md
 d81e0b5bcec0e22d63dd75dc067ccc05879c8a2556b415a6ed0be39ed22096fc  skills/maef-native-development/sync.json
 75026c0f3827906ba0683a9a62dfd5b36005af554ce6a18e2f448c4a4e15f065  tests/test_issue137_gates.py
-f191e6a2cd05bf9a94380caeaf6b5e3f9eba659c3486316ac2c07fea6bda9d9d  quality/reports/issue-137-v3-implementation-report.md
+33f667d27658b700ea9cde421a86fa00061e57093df9d9cc43d4758afe03480c  quality/reports/issue-137-v3-implementation-report.md
 5070d8956d38c5a4e5f6d373867225effe0f2cd427b754fd68d61f0a550d67d6  /tmp/maef-wheels/maef_core-0.5.8-py3-none-any.whl
 70faa615ba164594ca1cc62e09e0debe335480c2f00908ae5b7f896875e24bc6  quality/reports/issue-137-v3-experiments/agent-behavior-experiments.json
 aa8ef9bec39056886a3a54001a15d04115da9b9664e9d5c64714cd892ccd019e  quality/reports/issue-137-v3-experiments/done-1-baseline.stderr
@@ -90,7 +89,7 @@ e331e83944118daeb3c869500578679c6088961af74e2d42f13dee0a4c2bcecd  quality/report
 306845b7eb2112415679f140f0111ead8063162e2965b93d0767e03743ff8653  quality/reports/issue-137-v3-experiments/t05-inputs/T05-7-skill-digest/diff.patch
 4a7e817111442e9ac5b0eb83ea587e85ecd20886fd889b6f4a57b259712182e1  quality/reports/issue-137-v3-experiments/t05-risk-classification.json
 02b45343e4d077398f813e16110a80e471d8911e82edfd12be6458b9938e28fb  quality/reports/issue-137-v3-experiments/t07-duplicate-rule-input.md
-7624ded23d2d3aa0af9fa43708b8b6fd0872e2164437dc18f91f5d7b1c654e9a  quality/reports/issue-137-v3-experiments/t08-negative-pr/checks.txt
+b84cf16010aa3d586e72c8a37bd0d766e7a42ca97a2432547b010decd2a4c9a0  quality/reports/issue-137-v3-experiments/t08-negative-pr/checks.txt.base64
 9a92a60cd682a0dddffc38093b0694db9b31818a6d3d9501753569a6269c900e  quality/reports/issue-137-v3-experiments/t08-negative-pr/docs-jobs.json
 80e7d295d25487bec688ad5661108bc9fe22cc11895e4c84e3965d2e1d437559  quality/reports/issue-137-v3-experiments/t08-negative-pr/docs-run.json
 8bb8064157820090166191b34ee2730aeb583336ba5dc8e7aa853f85c8dc5215  quality/reports/issue-137-v3-experiments/t08-negative-pr/pr.json
