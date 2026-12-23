@@ -1,12 +1,21 @@
 # Implementation: 21a67a0eb8e5b0ab359076ea31d9cad6e67715da
-# Evidence report commit before this manifest: 5f0966b5ccbdc384ab4bd2edd4deaf5df354df97
+# Evidence follow-up commit: bdc4024b98648ee28de64be80c56533354cc7ce3
 # Base: 4435091ec635757809a06946f61f5ccc23648fea
-
 763186dac06b8fb214c1d8398ba8449821b8cd9f96bd00ae6ddda493502bee9e  pyproject.toml
 0704c2995dd277231662b283b36d19abc8cb71186883f44ce239540b2fb8dfb7  src/maef/__init__.py
 9d3fc511b92797261efef5e51fbf7e022f7c7ea950bc8206aa01c81a69701765  skills/maef-native-development/references/agent-contract.md
 488267c5873a42f250f7c288d48a8e91f9e20dc43e7587f15b065673cefb73c2  skills/maef-native-development/references/git-and-quality.md
 d81e0b5bcec0e22d63dd75dc067ccc05879c8a2556b415a6ed0be39ed22096fc  skills/maef-native-development/sync.json
 75026c0f3827906ba0683a9a62dfd5b36005af554ce6a18e2f448c4a4e15f065  tests/test_issue137_gates.py
-3d8d1f2bf8ea49a53313fadd27d87a64f181e6f9a085604870c10c52653a1e17  quality/reports/issue-137-v3-implementation-report.md
+8974438550645e32f4fa363c97430d2a6f1ac2777ce42f657edbf58012917e64  quality/reports/issue-137-v3-implementation-report.md
 5070d8956d38c5a4e5f6d373867225effe0f2cd427b754fd68d61f0a550d67d6  /tmp/maef-wheels/maef_core-0.5.8-py3-none-any.whl
+70faa615ba164594ca1cc62e09e0debe335480c2f00908ae5b7f896875e24bc6  quality/reports/issue-137-v3-experiments/agent-behavior-experiments.json
+aa8ef9bec39056886a3a54001a15d04115da9b9664e9d5c64714cd892ccd019e  quality/reports/issue-137-v3-experiments/done-1-baseline.stderr
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  quality/reports/issue-137-v3-experiments/done-1-baseline.stdout
+3dbb9c31ed02bb8c051bd6d5d4f888640f1c066fcdfd8032d27507a5b365c5b8  quality/reports/issue-137-v3-experiments/done-1-parent-test.stderr
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  quality/reports/issue-137-v3-experiments/done-1-parent-test.stdout
+e8d2d572c4817a9c908013e4ea515cc94a0ba94225bdb6924987947b4414a90b  quality/reports/issue-137-v3-experiments/done-2-parent-test.stderr
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  quality/reports/issue-137-v3-experiments/done-2-parent-test.stdout
+0228ac30d1584f046947710f5d83c58b041aaa83343a9e5511e7464559b86b88  quality/reports/issue-137-v3-experiments/progress-experiment-runner.py
+acf2b056c75ee0bb79186cf4d522c11572c9b6c79ac5e67101a78b8f1348d1a7  quality/reports/issue-137-v3-experiments/progress-experiments.json
+02b45343e4d077398f813e16110a80e471d8911e82edfd12be6458b9938e28fb  quality/reports/issue-137-v3-experiments/t07-duplicate-rule-input.md
