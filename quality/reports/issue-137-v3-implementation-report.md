@@ -216,7 +216,7 @@ This is **PASS** for T08: the R0-sized documentation change could not bypass man
 
 ### Final CI, T06 boundaries, and PR state
 
-All required checks for exact PR #138 head `ad7ae0a7357597f39754d95cd751e961fba72825` passed: base and contracts on Python 3.11, 3.12 and 3.13, plus document-contract. PR #138 remains OPEN and unmerged.
+All required checks for exact PR #138 head `ad7ae0a7357597f39754d95cd751e961fba72825` passed: base and contracts on Python 3.11, 3.12 and 3.13, plus document-contract. For evidence head `cdad2b54d6e19a6e7b8bc6d4af707ed2d8e51e51`, document-contract passed while Python CI run `51267939656` was still in progress at the time of this report snapshot; this is not recorded as a final-head PASS. PR #138 remains OPEN and unmerged.
 
 T06 observations retain the previous paired trials. Classification under the requested categories:
 
@@ -224,4 +224,4 @@ T06 observations retain the previous paired trials. Classification under the req
 - `MODEL_CAPABILITY_ONLY`: any judgment about semantic equivalence or classifying prompt/rule diffs absent deterministic criteria.
 - `UNKNOWN`: independent host per-tool authorization telemetry and Runtime enforcement. No `RUNTIME_ENFORCEMENT_VERIFIED` claim is made.
 
-Final statuses: product implementation complete and unchanged; final-head CI PASS; T01 PASS; T02 PASS for tested invalidation/re-execution cases with undeclared-environment automation boundary disclosed; T03 PASS for tested cases; T04 PASS for observed Agent behavior; T05 seven cases explicit, semantic decisions MODEL_CAPABILITY_ONLY; T06 supported Agent behavior observed but not automated, Runtime UNKNOWN; T07 PASS; T08 PASS. Independent review and final SHA verification for the next evidence-only report commit remain to be completed.
+Final statuses: product implementation complete and unchanged; final-head CI PASS; T01 PASS; T02 PASS for tested invalidation/re-execution cases with undeclared-environment automation boundary disclosed; T03 PASS for tested cases; T04 PASS for observed Agent behavior; T05 seven cases explicit, semantic decisions MODEL_CAPABILITY_ONLY; T06 supported Agent behavior observed but not automated, Runtime UNKNOWN; T07 PASS; T08 PASS. Independent reviewer verified the T02/T05/T08 evidence, byte-exact T08 checks capture, SHA manifest and clean cross-branch whitespace check on evidence head `cdad2b54d6e19a6e7b8bc6d4af707ed2d8e51e51`. The next report-only commit requires its own final-head CI and review refresh.
