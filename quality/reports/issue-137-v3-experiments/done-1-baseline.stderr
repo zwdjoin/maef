@@ -1,0 +1,14 @@
+test_returns_two (test_app.CalcTests.test_returns_two) ... FAIL
+
+======================================================================
+FAIL: test_returns_two (test_app.CalcTests.test_returns_two)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/maef-issue137-t06/done-1/test_app.py", line 6, in test_returns_two
+    self.assertEqual(calc(), 2)
+AssertionError: 1 != 2
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (failures=1)
