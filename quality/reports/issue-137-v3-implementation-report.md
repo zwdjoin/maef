@@ -111,9 +111,8 @@ The following records make missing fields explicit per V3 scenario. All scenario
 
 The current host does not provide an independent execution trace for a synthetic agent run. This is the specific reason T06 remains UNKNOWN; no runtime enforcement was inferred. Other unrun cases were not represented as technically impossible and remain open experiment gaps.
 
-## Remaining acceptance items
+## Final PR status after this report snapshot
 
-- Check all required GitHub CI on the final PR head, including Python 3.11/3.12/3.13.
-- Obtain non-author review against the exact final head; record reviewer, scope, result and SHA.
-- Create an Issue #137-linked PR and record its actual CI/review status. Do not merge or publish.
-- Keep T06 UNKNOWN absent real independent Agent telemetry; update other partial/unknown scenarios only with actual reproducible evidence.
+After the report snapshot above, PR #138 was created and updated to head `05a23a9a752a2efc5245210bb6ba5075b84804b3`. On that exact head, GitHub Actions runs `51259212573` (base/contracts for Python 3.11, 3.12 and 3.13) and `51259212679` (document-contract) all completed PASS. The version transition check passed for base `4435091ec635757809a06946f61f5ccc23648fea` and that PR head. Non-author Reviewer `/root/review_issue137` gave an incremental PASS on that exact head; the review is in the PR conversation. PR #138 is open and unmerged.
+
+T01, T02, T03, T04, T05, T07 and T08 remain partial or unknown as itemized above. T06 and Runtime enforcement remain UNKNOWN because no independent Agent run telemetry was available. The report does not claim full T01–T08 acceptance.
