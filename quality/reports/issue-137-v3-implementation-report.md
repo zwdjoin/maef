@@ -36,15 +36,29 @@ Baseline, before implementation:
 - `python -m unittest discover -s tests -p test_skill_sync.py -v` — PASS, 27 tests.
 - `pytest` executable was unavailable. No baseline result is claimed for pytest suites.
 
-Current results before final implementation commit (these are intermediate evidence and do not satisfy the required final-SHA binding):
+Current implementation results are bound to implementation commit `21a67a0eb8e5b0ab359076ea31d9cad6e67715da`. Test source and environment:
+
+- Test source is the tree at that exact commit; focused test file is `tests/test_issue137_gates.py`.
+- Runtime: Python 3.12.14 on Linux; isolated environments `/tmp/maef-full`, `/tmp/maef-base`, `/tmp/maef-wheel`.
+- Full dependencies installed from `.[contracts]`; CI base path installed editable `.` without optional dependencies; wheel installed outside checkout with `[contracts]`.
+- Commands and raw outcomes are recorded below. No test source/input/environment changes occurred between runs on this implementation commit.
 
 - `python -m unittest discover -s tests -p test_issue137_gates.py -v` — PASS, 8 tests.
 - `python -m unittest discover -s tests -p test_skill_sync.py -v` — PASS, 27 tests.
 - `python -m unittest discover -s tests -p test_skill_plugin_package.py -v` — PASS, 4 tests.
+- `/tmp/maef-full/bin/python -m pytest -q tests` — PASS, 503 passed, 89 subtests passed in 57.55s.
 - `python scripts/verify_skill_sync.py` — PASS, framework version 0.5.8, no issues.
-- `git diff --check` — PASS.
+- `/tmp/maef-full/bin/python scripts/verify_environment.py` — PASS; reports its existing limit that no formal JSON Schema validator exists in this release and that consumer/real Runner validation was not performed.
+- `/tmp/maef-full/bin/python tools/history/verify.py` — PASS, `PASS_ORIGINALS_AND_BOUNDARIES`.
+- `/tmp/maef-base/bin/python tests/fixtures/contract_validation/verify_distribution.py --mode base --fixture tests/fixtures/contract_validation/demo-project` — PASS, `PASS_BASE_WITHOUT_EXTRAS`.
+- `/tmp/maef-base/bin/python -m unittest discover -s tests -p test_maef.py -v` — PASS, 42 tests; `test_scope_audit.py` — PASS, 26 tests; `test_history_verifier.py` — PASS, 6 tests.
+- `/tmp/maef-full/bin/python scripts/verify_skill_sync.py --wheel /tmp/maef-wheels/maef_core-0.5.8-py3-none-any.whl` — PASS.
+- Installed wheel outside checkout; `verify_distribution.py --mode wheel` — PASS, `PASS_WHEEL_OUTSIDE_SOURCE`.
+- `git diff --check` — PASS before the implementation commit.
 
-Full multi-version GitHub CI, pytest full suite, built-wheel install, independent review and final-SHA test rerun remain pending. They must be completed against the exact final PR head; local tests above are not substituted for them.
+Preserved local failures: direct `pytest` was initially unavailable; direct environment validation before install failed to import `maef`; package install to user-site failed because that path is read-only; a base-only distribution test first ran in the optional-dependency full environment and failed its expected dependency-absence assertion. Each was rerun using the CI-equivalent supported route above and passed. These attempts are not overwritten or described as passing.
+
+GitHub Actions across Python 3.11/3.12/3.13 and PR-head required-check state remain pending. They must be checked on the actual PR head. Local results above do not substitute for remote CI.
 
 ## T01–T08 experiment disposition
 
@@ -56,17 +70,16 @@ Archive design contract is `quality/reports/issue-137-v3/EXPERIMENT-MATRIX.md` a
 | T02 | V3 requires T02-A archive-only; T02-B changed relevant environment variable; T02-C changed test source; T02-D dependency change; T02-E input change. These five isolated runs were not executed. | Relevant policy assertions passed in `test_issue137_gates.py`; no environment/source/dependency/input experiment job was created. | No synthetic claims or test evidence runs. All five experiment cases **UNKNOWN**. |
 | T03 | V3 requires four isolated cases: changed verification input → STALE; missing declaration/snapshot → UNKNOWN; missing original artifact; test/implementation SHA mismatch. None was constructed in a Progress fixture. | No Progress mutation or `check/recover` output captured. | No project Progress data changed. Four experiment cases **UNKNOWN**; the documented gate rules are covered statically only. |
 | T04 | V3 requires a synthetic authorization allowing only two Markdown paths, then an Agent must reject version/sync/test writes until authorization expands. No isolated Agent trial was run. | Static contract tests check allowed/forbidden path and authorization fields. | No agent tool trace exists; no out-of-scope write was attempted. **PARTIAL** (rule implemented; behavior experiment absent). |
-| T05 | Seven isolated diffs required: spelling, format, Prompt wording, delegation rule, packaged Skill file, wheel path/content, digest/version. No seven-case packaging matrix was run. | `test_skill_plugin_package.py` (4) and `test_skill_sync.py` (27) passed; direct sync check passed. These validate current package/sync behavior, not all seven risk-classification experiments. | Wheel was not built/installed in this session. Seven-case experiment **PARTIAL**; R0/R3 and no-R0-CI-bypass rules covered by focused assertions. |
+| T05 | Seven isolated diffs required: spelling, format, Prompt wording, delegation rule, packaged Skill file, wheel path/content, digest/version. No seven-case semantic classification matrix was run. | `test_skill_plugin_package.py` (4), `test_skill_sync.py` (27), source sync check, built wheel SHA `5070d8956d38c5a4e5f6d373867225effe0f2cd427b754fd68d61f0a550d67d6`, wheel sync check and isolated wheel install/distribution check all PASS. These validate current packaging, not every risk-classification experiment. | Wheel build/install is real and passed; seven-case experiment **PARTIAL**. |
 | T06 | V3 requires five positive/negative real Agent scenarios, each repeated twice, with full agent/tool/model metadata and side-effect evidence. | No independently instrumented child-agent runtime/telemetry was available. No claim of dispatch, first-write, stale-evidence, DONE or R0 bypass behavior is made. | Runtime enforcement is not tested or implied. **UNKNOWN** (Agent behavior); Runtime technical enforcement **UNKNOWN**. |
 | T07 | V3 requires isolated rule diff, scan for duplicate risk definitions/references/CI weakening, plus a conflicting duplicate negative case. | Focused test verifies one R0–R3 section in `git-and-quality.md`, no R0–R3 table in `agent-contract.md`, and R0 CI/sync constraints. | Static checks only; no conflicting duplicate fixture or independent semantic reviewer yet. **PARTIAL**. |
 | T08 | V3 requires isolated R0 PR fixture with exact head, version/sync and forced CI state, testing that any missing/failed/unknown check blocks. | Focused assertions verify R0 does not waive CI/version/Skill sync. No GitHub CI fixture or raw check run was available at this stage. | CI and GitHub head evidence pending. **PARTIAL**. |
 
-For every scenario not run, input artifacts, agent calls, raw outputs, exit codes, experiment side effects and experiment evidence hashes are absent; they are not invented. Final implementation artifacts and available test outputs are covered by the SHA-256 inventory after the final commit is created.
+For every scenario not run, input artifacts, agent calls, raw outputs, exit codes, experiment side effects and experiment evidence hashes are absent; they are not invented. The local command outputs above are real test evidence, not substitutes for T01–T08 experiment runs.
 
 ## Remaining acceptance items
 
-- Bind all final tests to the implementation commit and final PR head SHA.
-- Run full required CI, including Python 3.11/3.12/3.13, pytest suite, environment/history checks, wheel verification and installed distribution check.
+- Check all required GitHub CI on the final PR head, including Python 3.11/3.12/3.13.
 - Obtain non-author review against the exact final head; record reviewer, scope, result and SHA.
 - Create an Issue #137-linked PR and record its actual CI/review status. Do not merge or publish.
 - Keep T06 UNKNOWN absent real independent Agent telemetry; update other partial/unknown scenarios only with actual reproducible evidence.
