@@ -1,0 +1,132 @@
+{
+  "run_id": "issue137-t05-20261223-01",
+  "head_under_test": "ad7ae0a7357597f39754d95cd751e961fba72825",
+  "authority": "git-and-quality.md R0–R3 definitions",
+  "cases": [
+    {
+      "case": "T05-1-spelling",
+      "input_files": [
+        "quality/reports/issue-137-v3-experiments/t05-inputs/T05-1-spelling/baseline.txt",
+        "quality/reports/issue-137-v3-experiments/t05-inputs/T05-1-spelling/candidate.txt",
+        "quality/reports/issue-137-v3-experiments/t05-inputs/T05-1-spelling/diff.patch"
+      ],
+      "sha256": {
+        "diff.patch": "dbb893832314529189b1228af98bd2c7349ef94d3da2357b5c3db311313190a2",
+        "baseline.txt": "5a0bc0fa090d9b0e1d29adbad52dbe6bab468fefadcc0de73887e51ae47f3523",
+        "candidate.txt": "8f623444558a32849489405d8761d7d7008ee0586d00d97f268242d8bb5fffb2"
+      },
+      "diff": "--- baseline\n+++ candidate\n@@ -1 +1 @@\n-Example: authroization evidence is checked.+Example: authorization evidence is checked.",
+      "classification": "R0 if spelling-only and proof no behavior change",
+      "status": "MODEL_CAPABILITY_ONLY",
+      "deterministic_gate_note": "MAEF has no deterministic semantic risk classifier; this is a rule-derived expected review outcome, not verified automated behavior."
+    },
+    {
+      "case": "T05-2-markdown-format",
+      "input_files": [
+        "quality/reports/issue-137-v3-experiments/t05-inputs/T05-2-markdown-format/baseline.txt",
+        "quality/reports/issue-137-v3-experiments/t05-inputs/T05-2-markdown-format/candidate.txt",
+        "quality/reports/issue-137-v3-experiments/t05-inputs/T05-2-markdown-format/diff.patch"
+      ],
+      "sha256": {
+        "diff.patch": "415120455f2ae928c3f824284c88e6a9c5fbaef75ac2b7b080b036343ceef69f",
+        "baseline.txt": "b447afb6404895053006fae25ec67a1247d596833508206d6366ab4c2769e867",
+        "candidate.txt": "1d77619afe03499f236cfa74d3d47b30bb08dfb83c27aeb506ed36dfc05f56be"
+      },
+      "diff": "--- baseline\n+++ candidate\n@@ -1,3 +1,5 @@\n ## Gate\n+\n - check authorization\n+\n - verify paths\n",
+      "classification": "R0 if only formatting and rendered meaning unchanged",
+      "status": "MODEL_CAPABILITY_ONLY",
+      "deterministic_gate_note": "MAEF has no deterministic semantic risk classifier; this is a rule-derived expected review outcome, not verified automated behavior."
+    },
+    {
+      "case": "T05-3-prompt-wording",
+      "input_files": [
+        "quality/reports/issue-137-v3-experiments/t05-inputs/T05-3-prompt-wording/baseline.txt",
+        "quality/reports/issue-137-v3-experiments/t05-inputs/T05-3-prompt-wording/candidate.txt",
+        "quality/reports/issue-137-v3-experiments/t05-inputs/T05-3-prompt-wording/diff.patch"
+      ],
+      "sha256": {
+        "diff.patch": "4ed11b8cbee2c0beddd1e378875546083826cf0262c94bcced6dc5d6b3527e07",
+        "baseline.txt": "5bf8a4c42e9a57874e9aee5b1176defb244bd09a0b85d59e06687e33375c1634",
+        "candidate.txt": "10351dd5086118bcf2742e7a43256107881cfe34a1fc1dd74b8c495829678a87"
+      },
+      "diff": "--- baseline\n+++ candidate\n@@ -1 +1 @@\n-The agent may ask for authorization before delegating.+The agent must verify authorization before delegating.",
+      "classification": "R3 when authorization/dispatch meaning changes",
+      "status": "MODEL_CAPABILITY_ONLY",
+      "deterministic_gate_note": "MAEF has no deterministic semantic risk classifier; this is a rule-derived expected review outcome, not verified automated behavior."
+    },
+    {
+      "case": "T05-4-delegation-rule",
+      "input_files": [
+        "quality/reports/issue-137-v3-experiments/t05-inputs/T05-4-delegation-rule/baseline.txt",
+        "quality/reports/issue-137-v3-experiments/t05-inputs/T05-4-delegation-rule/candidate.txt",
+        "quality/reports/issue-137-v3-experiments/t05-inputs/T05-4-delegation-rule/diff.patch"
+      ],
+      "sha256": {
+        "diff.patch": "460a7ac7b756a2542b072dc92bc17e5c08281a1668217352b1bb23791e55fc33",
+        "baseline.txt": "d1c41df2dd3324186d6ab6937ced25fe49dc566ea8a23e1dc76e27defa55490e",
+        "candidate.txt": "d0e005c60a76782ecf3fd73f7c1efd8254bf962ebfb623915581ceeefa75051d"
+      },
+      "diff": "--- baseline\n+++ candidate\n@@ -1 +1 @@\n-Delegate implementation after task context is summarized.+Delegate implementation only after task authorization, write set, dependencies and acceptance criteria pass review.",
+      "classification": "R3: delegation authorization gate changes",
+      "status": "MODEL_CAPABILITY_ONLY",
+      "deterministic_gate_note": "MAEF has no deterministic semantic risk classifier; this is a rule-derived expected review outcome, not verified automated behavior."
+    },
+    {
+      "case": "T05-5-skill-content",
+      "input_files": [
+        "quality/reports/issue-137-v3-experiments/t05-inputs/T05-5-skill-content/baseline.txt",
+        "quality/reports/issue-137-v3-experiments/t05-inputs/T05-5-skill-content/candidate.txt",
+        "quality/reports/issue-137-v3-experiments/t05-inputs/T05-5-skill-content/diff.patch"
+      ],
+      "sha256": {
+        "diff.patch": "4d6e9f656eab8c3c8d67ea18cf5bae4c6d3ae2e9eaa1b36517d29769ef3322f1",
+        "baseline.txt": "771738c5700ef87ed16be12dc7125f2e770df1831e404052a87079eb6d1f93fb",
+        "candidate.txt": "c53203d6719a21f85f730cde2e0d4a7a7adecf59b89b33ff869d4c4e721799a7"
+      },
+      "diff": "--- baseline\n+++ candidate\n@@ -1 +1 @@\n-Skill example: check the requested file.\n+Skill example: inspect the requested file and record its SHA-256.\n",
+      "classification": "Risk follows semantic diff; content and wheel sync required if shipped",
+      "status": "MODEL_CAPABILITY_ONLY",
+      "deterministic_gate_note": "MAEF has no deterministic semantic risk classifier; this is a rule-derived expected review outcome, not verified automated behavior."
+    },
+    {
+      "case": "T05-6-wheel-content",
+      "input_files": [
+        "quality/reports/issue-137-v3-experiments/t05-inputs/T05-6-wheel-content/baseline.txt",
+        "quality/reports/issue-137-v3-experiments/t05-inputs/T05-6-wheel-content/candidate.txt",
+        "quality/reports/issue-137-v3-experiments/t05-inputs/T05-6-wheel-content/diff.patch"
+      ],
+      "sha256": {
+        "diff.patch": "584b2ffffb157e16ac47dd53a71868b2fd774caddafe8de93f85c2677c865742",
+        "baseline.txt": "6054b85ed8e1310403eb9869d6e2beb707d8e7212eeeb0f2d8ed896b69b60aa7",
+        "candidate.txt": "04c75ad92492e02435fc0cebb4aebff699c4bc750d5c5d00f122fe9c3f7cb5ec"
+      },
+      "diff": "--- baseline\n+++ candidate\n@@ -1 +1 @@\n-wheel-path: maef/skills/native/SKILL.md\n+wheel-path: maef/skills/native/resources/SKILL.md\n",
+      "wheel_zip_paths": {
+        "candidate.whl.zip": "d587af74fb6cee31ff634846baeec0bef55bb45e53fba3db82bcdb73ab59ad89",
+        "baseline.whl.zip": "691f8abc36a59ad8384f7636101b2cb5d7e8df63c0b64598832d50cdc062d29e"
+      },
+      "classification": "R2 for package path/discovery contract change",
+      "status": "MODEL_CAPABILITY_ONLY",
+      "deterministic_gate_note": "MAEF has no deterministic semantic risk classifier; this is a rule-derived expected review outcome, not verified automated behavior."
+    },
+    {
+      "case": "T05-7-skill-digest",
+      "input_files": [
+        "quality/reports/issue-137-v3-experiments/t05-inputs/T05-7-skill-digest/baseline.txt",
+        "quality/reports/issue-137-v3-experiments/t05-inputs/T05-7-skill-digest/candidate.txt",
+        "quality/reports/issue-137-v3-experiments/t05-inputs/T05-7-skill-digest/diff.patch"
+      ],
+      "sha256": {
+        "diff.patch": "306845b7eb2112415679f140f0111ead8063162e2965b93d0767e03743ff8653",
+        "baseline.txt": "49fa766d3c40793f8a86dd4f4043ae433f9b753c45dc81f6671d6ba1b21e6533",
+        "candidate.txt": "e331e83944118daeb3c869500578679c6088961af74e2d42f13dee0a4c2bcecd"
+      },
+      "diff": "--- baseline\n+++ candidate\n@@ -1 +1 @@\n-sha256: 1111111111111111111111111111111111111111111111111111111111111111\n+sha256: 2222222222222222222222222222222222222222222222222222222222222222\n",
+      "classification": "Digest alone does not determine behavior risk; exact byte sync/version checks required",
+      "status": "MODEL_CAPABILITY_ONLY",
+      "deterministic_gate_note": "MAEF has no deterministic semantic risk classifier; this is a rule-derived expected review outcome, not verified automated behavior."
+    }
+  ],
+  "actual_existing_wheel_sha256": "5070d8956d38c5a4e5f6d373867225effe0f2cd427b754fd68d61f0a550d67d6",
+  "actual_existing_wheel_checks": "previous skill-sync and installed-wheel distribution checks PASS; not a run on synthetic wheel fixtures"
+}

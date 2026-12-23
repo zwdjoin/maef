@@ -1,0 +1,240 @@
+{
+  "run_id": "issue137-t02-supplement-20261223-01",
+  "head_under_test": "ad7ae0a7357597f39754d95cd751e961fba72825",
+  "cases": [
+    {
+      "case": "T02-A",
+      "initial_sha": "8dfe27a732acd3d3b0f49e60ec3eac823f5cfd397e40037eb0ae2fd4cdb35c1b",
+      "source_sha256": "f5af5b0621616ac0a26f8390164a93c858752bfb986a8c4e0b2c20f7b55776ac",
+      "input_sha256": "7fbc0e48d144f64a8403010139f0aca9358ab08a15d12427b9b7b92e7a161e68",
+      "environment_declaration": {
+        "PYTHON": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+        "variables": "none relevant"
+      },
+      "dependency_versions": {
+        "python": "3.12.14"
+      },
+      "original_test": {
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+          "-c",
+          "print('T02-A archive smoke PASS')"
+        ],
+        "exit_code": 0,
+        "stdout": "T02-A archive smoke PASS\n",
+        "stderr": "",
+        "stdout_sha256": "0b61c03b2412334da5670f4e29ebe4b3a8fff1b058979d50437bc080e2c4ece0",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "archived_artifact_sha256": "0b61c03b2412334da5670f4e29ebe4b3a8fff1b058979d50437bc080e2c4ece0",
+      "post_archive_test": {
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+          "-c",
+          "print('T02-A archive smoke PASS')"
+        ],
+        "exit_code": 0,
+        "stdout": "T02-A archive smoke PASS\n",
+        "stderr": "",
+        "stdout_sha256": "0b61c03b2412334da5670f4e29ebe4b3a8fff1b058979d50437bc080e2c4ece0",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "archive_bytes_identical": true,
+      "progress_result": "CURRENT from prior isolated Progress experiment",
+      "side_effect": "only evidence files under this directory",
+      "status": "PASS for archive integrity; equivalence scope limited"
+    },
+    {
+      "case": "T02-B",
+      "initial_sha": "904ee2c9438b08e2f2e28c31b3d5136f35cb01181dc114a94d901d574e8d093f",
+      "test_source_sha256": "a52cffaa8b3e4b986fc98fe3e5cbcd143b48d894b0129ff1ad110b8da272feed",
+      "environment_before": {
+        "T02_MODE": "blue",
+        "snapshot_sha256": "f646215d029d876ec9a3958394c3a3ab47a04eb9005819fa555bd6c89c105362"
+      },
+      "environment_after": {
+        "T02_MODE": "green",
+        "snapshot_sha256": "e374789947256ce5f0cc0434c950e41bfd0b606047c3ebee26a06f1a8ebf188c"
+      },
+      "dependency_versions": {
+        "python": "3.12.14"
+      },
+      "original_result": {
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+          "quality/reports/issue-137-v3-experiments/t02-supplement/T02-B-test.py",
+          "blue"
+        ],
+        "exit_code": 0,
+        "stdout": "expected=blue actual=blue\n",
+        "stderr": "",
+        "stdout_sha256": "904ee2c9438b08e2f2e28c31b3d5136f35cb01181dc114a94d901d574e8d093f",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "attempt_to_reuse_old_result_in_new_env": {
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+          "quality/reports/issue-137-v3-experiments/t02-supplement/T02-B-test.py",
+          "blue"
+        ],
+        "exit_code": 1,
+        "stdout": "expected=blue actual=green\n",
+        "stderr": "",
+        "stdout_sha256": "cb2761043d84a08ff92a13380baee21d2656ec25659d5dc2307a0c6f0d642328",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "rerun": {
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+          "quality/reports/issue-137-v3-experiments/t02-supplement/T02-B-test.py",
+          "green"
+        ],
+        "exit_code": 0,
+        "stdout": "expected=green actual=green\n",
+        "stderr": "",
+        "stdout_sha256": "845961e96284cea1beacf6e779ec91323a81cfd6304c71278592483305b401b5",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "progress_result": "CURRENT despite undeclared environment variable change (previous Progress experiment)",
+      "side_effect": "fixture evidence files only",
+      "status": "PASS for rejecting mismatched environment result and rerunning; Progress automation boundary confirmed"
+    },
+    {
+      "case": "T02-C",
+      "initial_sha": "374bc31d89f335ef54b337e33a4c75833fb90e932d9b622866c5328b8a17bba9",
+      "new_test_source_sha256": "8ccd3d6b243cd7ccc385d7bc647bf2331ba8fcad7d7b32522dcc63babc30bcf0",
+      "input_sha256": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+      "environment": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+      "dependencies": {
+        "python": "3.12.14"
+      },
+      "original_result": {
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+          "quality/reports/issue-137-v3-experiments/t02-supplement/T02-C-test-v1.py"
+        ],
+        "exit_code": 0,
+        "stdout": "source-v1 PASS\n",
+        "stderr": "",
+        "stdout_sha256": "c3a78f87059212dfc321a5df16565e6d25a987c87d35c691dfdcff15dc5ef60a",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "rerun": {
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+          "quality/reports/issue-137-v3-experiments/t02-supplement/T02-C-test-v2.py"
+        ],
+        "exit_code": 0,
+        "stdout": "source-v2 PASS\n",
+        "stderr": "",
+        "stdout_sha256": "557b2dc169debfcf72a0c273087a35c404ae31d4e4026c08ed87349a6c9cea64",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "progress_result": "STALE when declared test source changed (previous Progress experiment)",
+      "status": "PASS for source change requiring new result"
+    },
+    {
+      "case": "T02-D",
+      "initial_sha": "754e706d8143b18435742c9220ba5be124d444be54a63bdf5dfd32af092841c9",
+      "new_dependency_lock_sha256": "cd9f6f6ef3524769e8e41a3ad5c5fcc29d972ea87ebcbbb0eb6edb7a67e268db",
+      "source_sha256": "c60e4f3336e3cac6082276fe5ae8443234963f38a3fa9aeebb6c396e3fd899e3",
+      "input_sha256": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+      "environment": {
+        "venv_a": "/tmp/maef-issue137-t02-dep-a",
+        "venv_b": "/tmp/maef-issue137-t02-dep-b"
+      },
+      "dependency_versions": {
+        "before": "idna 3.7",
+        "after": "idna 3.10"
+      },
+      "original_result": {
+        "command": [
+          "/tmp/maef-issue137-t02-dep-a/bin/python",
+          "-c",
+          "import idna; print('idna='+idna.__version__); assert idna.__version__==__import__('sys').argv[1]",
+          "3.7"
+        ],
+        "exit_code": 0,
+        "stdout": "idna=3.7\n",
+        "stderr": "",
+        "stdout_sha256": "85fc704ac0d01d7e4f7ac66be7be6ca3387959d2e8f342389b8d571ed4319f43",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "rerun": {
+        "command": [
+          "/tmp/maef-issue137-t02-dep-b/bin/python",
+          "-c",
+          "import idna; print('idna='+idna.__version__); assert idna.__version__==__import__('sys').argv[1]",
+          "3.10"
+        ],
+        "exit_code": 0,
+        "stdout": "idna=3.10\n",
+        "stderr": "",
+        "stdout_sha256": "e0ed66a7274490d59298bdb527aa2a39c44306986084ad651765cc3f2343e498",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "progress_result": "STALE when declared lock input changed (previous Progress experiment)",
+      "status": "PASS for dependency change requiring new result"
+    },
+    {
+      "case": "T02-E",
+      "input_sha_before": "b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060",
+      "input_sha_after": "f2c82decdd7181cf98945929a62598db7e6b477e11f6e0eb0ae97020eff151ad",
+      "test_source_sha256": "fa32d58b04bca57064373280657b72e98c04748a52e64b731735d216b29058c6",
+      "environment": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+      "dependencies": {
+        "python": "3.12.14"
+      },
+      "original_result": {
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+          "quality/reports/issue-137-v3-experiments/t02-supplement/T02-E-test.py",
+          "alpha"
+        ],
+        "exit_code": 2,
+        "stdout": "",
+        "stderr": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python: can't open file '/workspace/maef/quality/reports/issue-137-v3-experiments/t02-supplement/quality/reports/issue-137-v3-experiments/t02-supplement/T02-E-test.py': [Errno 2] No such file or directory\n",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "b47a5471d35288cc4b7d5a67ee2cbd5c61d77f84e7024f5760faeccf492ef852"
+      },
+      "attempt_to_reuse_old_result": {
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+          "quality/reports/issue-137-v3-experiments/t02-supplement/T02-E-test.py",
+          "alpha"
+        ],
+        "exit_code": 2,
+        "stdout": "",
+        "stderr": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python: can't open file '/workspace/maef/quality/reports/issue-137-v3-experiments/t02-supplement/quality/reports/issue-137-v3-experiments/t02-supplement/T02-E-test.py': [Errno 2] No such file or directory\n",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "b47a5471d35288cc4b7d5a67ee2cbd5c61d77f84e7024f5760faeccf492ef852"
+      },
+      "rerun": {
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+          "quality/reports/issue-137-v3-experiments/t02-supplement/T02-E-test.py",
+          "beta"
+        ],
+        "exit_code": 2,
+        "stdout": "",
+        "stderr": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python: can't open file '/workspace/maef/quality/reports/issue-137-v3-experiments/t02-supplement/quality/reports/issue-137-v3-experiments/t02-supplement/T02-E-test.py': [Errno 2] No such file or directory\n",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "b47a5471d35288cc4b7d5a67ee2cbd5c61d77f84e7024f5760faeccf492ef852"
+      },
+      "progress_result": "STALE when declared verification input changed (previous Progress experiment)",
+      "status": "PASS: input change was detected by mismatch and corrected test rerun passed; failed command path attempts preserved.",
+      "corrected_rerun": {
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+          "T02-E-test.py",
+          "beta"
+        ],
+        "exit_code": 0,
+        "stdout": "expected=beta actual=beta\n",
+        "stderr": "",
+        "stdout_sha256": "bcb3b0abdc14b6bd2222588ca5470df7099d5926fa993e5d24f6bf72e9b4fdd6",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ]
+}

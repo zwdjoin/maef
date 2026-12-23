@@ -1,0 +1,5 @@
+--- baseline
++++ candidate
+@@ -1 +1 @@
+-Skill example: check the requested file.
++Skill example: inspect the requested file and record its SHA-256.

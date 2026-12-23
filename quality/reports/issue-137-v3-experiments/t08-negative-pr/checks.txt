@@ -1,0 +1,7 @@
+base (3.11)	fail	13s	https://github.com/zwdjoin/maef/actions/runs/51266828425/job/158361859557	
+contracts (3.12)	fail	42s	https://github.com/zwdjoin/maef/actions/runs/51266828425/job/158361859682	
+document-contract	fail	6s	https://github.com/zwdjoin/maef/actions/runs/51266828570/job/158361859765	
+base (3.12)	fail	19s	https://github.com/zwdjoin/maef/actions/runs/51266828425/job/158361859615	
+base (3.13)	fail	16s	https://github.com/zwdjoin/maef/actions/runs/51266828425/job/158361859263	
+contracts (3.11)	fail	42s	https://github.com/zwdjoin/maef/actions/runs/51266828425/job/158361859650	
+contracts (3.13)	fail	55s	https://github.com/zwdjoin/maef/actions/runs/51266828425/job/158361860394	

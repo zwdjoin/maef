@@ -1,0 +1,4 @@
+--- baseline
++++ candidate
+@@ -1 +1 @@
+-Example: authroization evidence is checked.+Example: authorization evidence is checked.

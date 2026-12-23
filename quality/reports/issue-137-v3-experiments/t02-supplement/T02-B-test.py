@@ -1,0 +1,1 @@
+import os,sys; actual=os.environ['T02_MODE']; expected=sys.argv[1]; print(f'expected={expected} actual={actual}'); sys.exit(0 if actual==expected else 1)

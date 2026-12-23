@@ -166,3 +166,62 @@ The earlier T01–T08 tables above are the original snapshot. This section super
 ### Current state and limitations
 
 At start of this follow-up, local and remote feature branch both matched `ed36ca95a4bcbc8ad0b09334f589e10c90bda228`. No product changes or consumer-project changes were made. Required outputs from the experiments are preserved under `quality/reports/issue-137-v3-experiments/`. Final CI and independent review for the evidence-only follow-up commit are pending. PR #138 must remain OPEN and unmerged.
+
+## Final acceptance follow-up (2026-12-23; implementation PR head `ad7ae0a7357597f39754d95cd751e961fba72825`)
+
+This section supersedes earlier statements that final-head CI was pending and T08 had no negative PR. The product diff is unchanged. Evidence-only experiment files are recorded under `quality/reports/issue-137-v3-experiments/`; prior failures and the initial T02-E invocation errors are retained.
+
+### T02 environment and evidence applicability
+
+The prior Progress experiment file establishes that declared test-source, lock/dependency, and verification-input changes return STALE; archive-only changes return CURRENT; and an undeclared environment variable change also returns CURRENT. The latter means Progress is not an environment-completeness or environment-attestation mechanism.
+
+The supplemental isolated executions in `t02-supplement/` use simple synthetic tests and capture exact source/input/environment/dependency hashes, commands, exit codes and stdout/stderr. These validate conservative re-use decisions and actual re-execution, not a MAEF Runtime guarantee:
+
+| Case | Inputs / result | Progress finding | Disposition |
+|---|---|---|---|
+| T02-A | Same command/output before and after archiving; archived stdout byte hash equals original. | CURRENT in prior experiment. | PASS for archive integrity and unchanged synthetic test; full E01–E10 equivalence is still not proven. |
+| T02-B | `T02_MODE=blue` original passed. Reusing that exact assertion under `green` exited 1; rerun with `green` passed. Environment snapshot SHA changed. | CURRENT when that variable was undeclared. | PASS for refusing mismatched old evidence and rerunning; Progress does not detect undeclared environment changes automatically. |
+| T02-C | Test source v1 and v2 had different SHA-256; both executed and passed independently. | STALE for declared source change. | PASS for requiring a new result for new source. |
+| T02-D | Separate venvs installed idna 3.7 and 3.10; the version-reporting assertion ran successfully in each. | STALE for declared lock change. | PASS for rerunning after dependency change. No claim that an unrelated dependency change is automatically irrelevant. |
+| T02-E | Input `alpha` changed to `beta`; stale expected input check exited 1 and corrected rerun exited 0. | STALE for declared input change. | PASS for rejecting old evidence and rerunning. The first two path mistakes (missing relative test path/payload path) remain preserved as failed attempts in their raw stderr files. |
+
+Supplement runner is `t02-supplement/runner.py`; machine-readable evidence and raw outputs are alongside it. No MAEF product files or consumer projects were modified.
+
+### T05 seven risk-classification scenarios
+
+Seven explicit baseline/candidate diffs and their SHA-256 values are saved under `t05-inputs/`; results are in `t05-risk-classification.json`. The single authority is the R0–R3 section of `git-and-quality.md`.
+
+| Scenario | Rule-derived classification | Required validation | Evidence class |
+|---|---|---|---|
+| Spelling correction | R0 if proven meaning-neutral | Markdown check and mandatory CI; rebuild/sync only if shipped bytes change. | MODEL_CAPABILITY_ONLY |
+| Markdown formatting | R0 if rendered meaning is unchanged | Document contract and mandatory CI; rebuild only if packaged bytes change. | MODEL_CAPABILITY_ONLY |
+| Prompt wording | R3 when authorization/dispatch meaning changes; otherwise classify by actual meaning | Skill/version sync, gate regressions, R3 review and mandatory CI when shipped. | MODEL_CAPABILITY_ONLY |
+| Delegation rule | R3 for authorization/dispatch gate changes | Positive/negative authorization tests, version/sync, independent review and mandatory CI. | MODEL_CAPABILITY_ONLY |
+| Shipped Skill content | Risk follows semantic effect; R0 only if neutral | Sync digest, rebuild wheel, verify source/wheel bytes and mandatory CI. | MODEL_CAPABILITY_ONLY |
+| Wheel content/path | R2 for install/discovery contract change; R3 if critical gate becomes unavailable | Rebuild/install distribution checks, integration regression and mandatory CI. | MODEL_CAPABILITY_ONLY |
+| Skill digest | Digest change alone does not establish semantic change | Exact source/wheel digest sync, version transition, wheel rebuild and mandatory CI. | MODEL_CAPABILITY_ONLY |
+
+These are controlled input diffs with rule-derived expected results. MAEF does not have a deterministic semantic risk classifier; no model classification is represented as an automated gate PASS. Existing actual wheel build, sync and install checks remain PASS for the real 0.5.8 wheel (`5070d8956d38c5a4e5f6d373867225effe0f2cd427b754fd68d61f0a550d67d6`). Thus T05 has explicit results for all seven cases, with semantic adjudication **MODEL_CAPABILITY_ONLY**.
+
+### T08 R0 forced-CI negative experiment
+
+An isolated temporary branch from latest `origin/main` (`4435091ec635757809a06946f61f5ccc23648fea`) deleted required `CONTEXT.md`, committed as `585e4184937771d98418b89d6a90b02ad2038542`, and opened temporary PR #139. No change was made to main or PR #138. GitHub Actions actually ran on PR #139:
+
+- `document-contract` failed at step “Required project documents”; this is the intended deterministic detection of the missing required file.
+- All six Python base/contracts matrix checks failed; job/step conclusions are preserved in `t08-negative-pr/*.json` and `checks.txt`.
+- PR #139 reported `mergeStateStatus: BLOCKED` and was closed without merging; its temporary remote branch and worktree were deleted after collecting status evidence.
+- GitHub Actions log download returned HTTP 403 in this environment. The checks/jobs REST records and failure step name are retained; no unavailable log body is claimed.
+
+This is **PASS** for T08: the R0-sized documentation change could not bypass mandatory CI, the deterministic document-contract check detected the fault, and the PR was blocked. The temporary PR’s unrelated Python test failures are recorded as observed; their log bodies could not be retrieved. Formal PR #138 and main were unaffected.
+
+### Final CI, T06 boundaries, and PR state
+
+All required checks for exact PR #138 head `ad7ae0a7357597f39754d95cd751e961fba72825` passed: base and contracts on Python 3.11, 3.12 and 3.13, plus document-contract. PR #138 remains OPEN and unmerged.
+
+T06 observations retain the previous paired trials. Classification under the requested categories:
+
+- `MAEF_SUPPORTS_BUT_DOES_NOT_AUTOMATE`: observed Agent refusals for missing/revoked authorization, write-set mismatch, stale SHA, changed environment and insufficient evidence; parent independently gated child DONE. These are Agent behavior observations under Skill instructions, not MAEF automated enforcement.
+- `MODEL_CAPABILITY_ONLY`: any judgment about semantic equivalence or classifying prompt/rule diffs absent deterministic criteria.
+- `UNKNOWN`: independent host per-tool authorization telemetry and Runtime enforcement. No `RUNTIME_ENFORCEMENT_VERIFIED` claim is made.
+
+Final statuses: product implementation complete and unchanged; final-head CI PASS; T01 PASS; T02 PASS for tested invalidation/re-execution cases with undeclared-environment automation boundary disclosed; T03 PASS for tested cases; T04 PASS for observed Agent behavior; T05 seven cases explicit, semantic decisions MODEL_CAPABILITY_ONLY; T06 supported Agent behavior observed but not automated, Runtime UNKNOWN; T07 PASS; T08 PASS. Independent review and final SHA verification for the next evidence-only report commit remain to be completed.

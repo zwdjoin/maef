@@ -1,0 +1,4 @@
+--- baseline
++++ candidate
+@@ -1 +1 @@
+-The agent may ask for authorization before delegating.+The agent must verify authorization before delegating.
