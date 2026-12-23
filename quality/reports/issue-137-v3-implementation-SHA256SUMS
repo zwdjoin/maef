@@ -1,5 +1,5 @@
 # Implementation: 21a67a0eb8e5b0ab359076ea31d9cad6e67715da
-# Evidence report commit before this manifest: 5d538e9b74e3ff9ae093e9f64c8497e8adc0701f
+# Evidence report commit before this manifest: 5f0966b5ccbdc384ab4bd2edd4deaf5df354df97
 # Base: 4435091ec635757809a06946f61f5ccc23648fea
 
 763186dac06b8fb214c1d8398ba8449821b8cd9f96bd00ae6ddda493502bee9e  pyproject.toml
@@ -8,5 +8,5 @@
 488267c5873a42f250f7c288d48a8e91f9e20dc43e7587f15b065673cefb73c2  skills/maef-native-development/references/git-and-quality.md
 d81e0b5bcec0e22d63dd75dc067ccc05879c8a2556b415a6ed0be39ed22096fc  skills/maef-native-development/sync.json
 75026c0f3827906ba0683a9a62dfd5b36005af554ce6a18e2f448c4a4e15f065  tests/test_issue137_gates.py
-17d8066e8b0795996ccb3905a36e7f136a56d612b642a0e1ecc55ca41a0eba08  quality/reports/issue-137-v3-implementation-report.md
+3d8d1f2bf8ea49a53313fadd27d87a64f181e6f9a085604870c10c52653a1e17  quality/reports/issue-137-v3-implementation-report.md
 5070d8956d38c5a4e5f6d373867225effe0f2cd427b754fd68d61f0a550d67d6  /tmp/maef-wheels/maef_core-0.5.8-py3-none-any.whl
