@@ -10,10 +10,10 @@
     "docs/contracts/PROJECT_REFERENCE_REVIEW.md": "64797282780bff30f31448f0ec82c6459333abb137aa81692f0e2446d0801f96",
     "docs/contracts/PROJECT_REFERENCE_REVIEW_GAP.md": "900ce15b1b9552a84bde0d475f0af083963f55da316d7f169515913207490a42",
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
-    "docs/contracts/SKILL_SYNC.md": "b64a966e4946a8e5c4cbe5a5e2b96ef8c57f07dac98c48b5d8578dc016c38fed",
+    "docs/contracts/SKILL_SYNC.md": "cad387ebb513d0a138608161040e7b3fb07cd9fbea150dcf5231c9a3979ab31d",
     "docs/contracts/USAGE_ACCOUNTING.md": "9ee401c2c9a3dfb10a1b926dc11aafeb38224d4d3d49cb0b47cde54800e6f305",
     "pyproject.toml": "90e0a042f23e44bbf2b9225f78c6c9d6c9755f3580b12a03f1e2b2f26831e067",
-    "scripts/verify_skill_sync.py": "95ff2138666842616ec0b3a487ab401e2af727ef500bbcc15bf158a93bd61125",
+    "scripts/verify_skill_sync.py": "814f11df015f72547982054f9be3dba7a1f6119b53380201702729418f3b4ece",
     "src/maef/__init__.py": "3fa69fe2e89efc6d9024dbd998640ae09f8b6ae1ceb68829833df02678740ccc",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
@@ -62,7 +62,8 @@
     "src/maef/storage.py": "7c02fbab50b3ad632803fc0835ca8bfa68dd328a56ba0ab5d8bab4c0389d27e6",
     "src/maef/tasks.py": "4b46beef9b207bc4c4e2f6a7896ee3935f61e4a96210af340a2b32bf7e2498f1",
     "src/maef/usage.py": "8196795655e92ea5e5fb3c8b17f52fac31ac5b99ac297048182ddfc04434693e",
-    "src/maef/usage_codex.py": "4618cbe0694208343e728a7171f9dc6d0ea19e999826ddb975b82b2111d387d6"
+    "src/maef/usage_codex.py": "4618cbe0694208343e728a7171f9dc6d0ea19e999826ddb975b82b2111d387d6",
+    "scripts/package_skill_plugin.py": "b6eaa19c96c258cee36b659286aac162fefa7ff631d13a35221d4bb38f731ba3"
   },
   "skill_files": {
     "skills/maef-native-development/SKILL.md": "f10a30de034eb134431e52812aeb3c201591662d42eeb3128ba50c2211d8f124",
