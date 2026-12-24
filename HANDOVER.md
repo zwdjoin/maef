@@ -3,7 +3,7 @@
 
 - 授权：维护者采纳 #140 v1.0，持续实施 #143/#144/#147/#148；不扩展 Issue、消费项目、发布、数据库迁移或仓库保护范围。Skill activation UNKNOWN；规则已读取并遵守，不声称宿主激活。
 - #143 已通过 PR #150 合并：PR head `30c180f2d96260dfe00d66be37cac06c730c025b`，Merge Commit/main `5f731020d14cf7536dffa06be968e7346d6999fb`；head 为第二父提交。PR head 与合并后 main 的 Python 3.11/3.12/3.13 及 Docs CI 成功，独立技术 Review PASS。已知剩余 TOCTOU：Progress/artifact 可在其读取后、SQLite 事务前变化；未增加数据库表。
-- #144 当前在 `/workspace/maef-issue144`，分支 `feature/issue-144-lease-state-preconditions`，基线 `5f731020d14cf7536dffa06be968e7346d6999fb`。实现/测试候选文件：`src/maef/tasks.py`、`src/maef/cli.py`、`tests/test_maef.py`、`docs/contracts/CONTRACTS.md`。补丁版本将从 0.5.9 升至 0.5.10。TaskTests 12 项最近通过；正在补测结构化恢复证据与 stale blocker，之后全量回归、Review、PR 和 CI 均待完成。
+- #144 当前在 `/workspace/maef-issue144`，分支 `feature/issue-144-lease-state-preconditions`，基线 `5f731020d14cf7536dffa06be968e7346d6999fb`。实现/测试候选文件：`src/maef/tasks.py`、`src/maef/cli.py`、`tests/test_maef.py`、`docs/contracts/CONTRACTS.md`。补丁版本已从 0.5.9 升至 0.5.10；版本转换门禁 PASS。第一轮精确提交全量 pytest 为 510 passed、89 subtests、1 failed：Skill 打包测试检测到实现提交后的 `sync.json` 摘要未刷新；已刷新并通过同步自检，必须在更新后的最终 head 重跑全量测试。最近相关恢复用例 4 passed；PR、独立 Review 和 CI 仍待完成。
 - #144 当前实现要求所有写入口提交精确 revision；执行态同时核 owner/token/expiry；BLOCKED/FAILED 恢复需绑定当前阻塞事件的结构化 JSON 证据。owner、verified_by、recovered_by 都是调用者声明标签，不是认证身份。拒绝不写 events/outbox；拒绝审计由调用方/宿主保留。
 - #147、#148 的独立 worktree 修改仍受保护；需在各自开始前从最新 main 对齐并重新核验 diff。PR #142 未触碰。MAEF `.maef/progress.json` revision 11 仍 INVALID（历史 Git objects 缺失），不迁移或改写；以 PROJECT_STATUS 与本交接保存当前检查点。
 - 下一步：完成 #144 新测试与全量测试、Skill/版本/历史门禁；提交前对 diff 和版本检查，再请求独立 Reviewer 针对最终 head 复核。门禁通过后按仓库 Merge Commit 规则合并，验证 head 祖先和合并后 main CI，然后继续 #147/#148。

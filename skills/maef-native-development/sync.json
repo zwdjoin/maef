@@ -60,7 +60,7 @@
     "src/maef/requirements.py": "4f959d38f21f3376abd523acae8ba11b84ae098a46c49f733d313e240b38c5e6",
     "src/maef/scope_audit.py": "e29add0f069d4d952a21c6e5ae55a75c3f9520b32da51fc1f2401cf9b322b275",
     "src/maef/storage.py": "7c02fbab50b3ad632803fc0835ca8bfa68dd328a56ba0ab5d8bab4c0389d27e6",
-    "src/maef/tasks.py": "508f0ca7176d8d44553bd0d4814e6dec04243aee358ef82425d208c0307b70ed",
+    "src/maef/tasks.py": "820ee7773096adfd6fb5da4b3c7d2739e8e3ae88c9238e150099fac8232be9f8",
     "src/maef/usage.py": "8196795655e92ea5e5fb3c8b17f52fac31ac5b99ac297048182ddfc04434693e",
     "src/maef/usage_codex.py": "4618cbe0694208343e728a7171f9dc6d0ea19e999826ddb975b82b2111d387d6"
   },
@@ -82,5 +82,5 @@
     "skills/maef-native-development/references/startup.md": "2ec57073e042f668fb2a4d18d58ecc515e0824a3a22db56f51dd2fcf46207a79",
     "skills/maef-native-development/references/task-routing.md": "95c34bb3fedd6ddd2f87a7a3488903893f6d05c5b099fb677923f4f7ad02d1a7"
   },
-  "review_note": "Issue #144 Lease/Fencing and state preconditions; maintainer-authorized scope; sync refreshed for 0.5.10."
+  "review_note": "Issue #144 implementation checkpoint and exact test history refreshed for 0.5.10."
 }
