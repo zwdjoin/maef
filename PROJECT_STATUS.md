@@ -1,11 +1,11 @@
 ## 当前持续研发批次（2026-12-25）
 <!-- maef:current -->
 
-- 维护者正式采纳 #140 统一架构总设计 v1.0，并授权持续实施 #143、#144、#147、#148；不包含其他 Issue、消费项目、正式发布、数据库迁移或仓库保护变更。MAEF Skill 宿主激活状态 UNKNOWN；当前依权威项目规则和已采纳的 #140 继续，不声称宿主激活。
-- #143 已通过 PR [#150](https://github.com/zwdjoin/maef/pull/150) 合入。最终 PR head `30c180f2d96260dfe00d66be37cac06c730c025b` 是 merge `5f731020d14cf7536dffa06be968e7346d6999fb` 的第二父提交且为 main 祖先；PR head 和合并后 main 的 Python CI（3.11/3.12/3.13）与 Docs CI 均 SUCCESS。独立技术 Reviewer 对最终 head PASS。已知限制：Progress 检查到 SQLite 完成提交间的跨存储 TOCTOU 仍不能原子消除；未增加数据库表。
-- #144 PR [#151](https://github.com/zwdjoin/maef/pull/151) OPEN，目标 main，原 head `f7a96c7be4abc562eac2730a0872caf74bb54c99`。独立 Review 无 BLOCKER/MAJOR；指出跃迁矩阵覆盖缺口，已补全允许/拒绝状态边用例，并把 RUNNING→VERIFYING 限定到证据校验的 `verify` API；恢复证据现严格检查整数 schema version 和 UTC 时区。Review 整改 head 的 TaskTests 14 项通过；完整套件、当前 head CI 和针对最终 head 的复评待完成。
-- #147 与 #148 保持独立 worktree 和功能分支，现有未提交内容受保护；它们仍需以最新集成 main 对齐后复核。PR #142 是已有独立开放 PR，本批不触碰。
-- `.maef/progress.json` revision 11 的校验仍 INVALID，因历史 Git objects 缺失；不修改或迁移其 schema。以本文件和 HANDOVER 留存当前检查点。每个任务将继续按真实 PR head、CI、Review 和 merge SHA 更新。
+- 维护者正式采纳 #140 统一架构总设计 v1.0，并授权持续实施 #143、#144、#147、#148；范围不含其他 Issue、消费项目、发布、数据库迁移或仓库保护变更。Skill activation UNKNOWN；权威规则已读取并遵守，不声称宿主激活。
+- #143 由 PR [#150](https://github.com/zwdjoin/maef/pull/150) 合入 main `5f731020d14cf7536dffa06be968e7346d6999fb`；最终 PR head `30c180f2d96260dfe00d66be37cac06c730c025b` 是 merge commit 第二父提交且为 main 祖先。PR 与合并后 main CI 成功，独立技术 Review PASS。保留的限制是 Progress 证据与 SQLite 提交间存在跨存储 TOCTOU。
+- #144 由 PR [#151](https://github.com/zwdjoin/maef/pull/151) 以 Merge Commit `4378efa6184eb451225a81ccdc1b4afc7fd7cca6` 合入；PR head `18516d129793611d8e1ba3dabb3e7d5b262b608f` 为第二父提交并已验证是 main 祖先。PR 的 7 个检查和 main run 528 的 Python CI/Docs 均 SUCCESS；独立 Review PASS。Python 3.12 本地完整测试 512 passed、168 subtests。拒绝的调用不会写 Runtime event/outbox；调用方/宿主日志负责保留拒绝事实。Issue #144 已按完成条件关闭。
+- #147 PR [#152](https://github.com/zwdjoin/maef/pull/152)，版本 0.5.11，base main `4378efa6184eb451225a81ccdc1b4afc7fd7cca6`。实现/验证 Head `0af24c2d35f6c23750e7095351fd294f4f205730`：full pytest 518 passed、201 subtests；Skill sync、environment verifier（刷新虚拟环境 metadata 后）、history verifier、版本转换、wheel payload 与 diff check PASS。wheel SHA-256 `7aa203b61957f7cbc98943c6a8194a3293ad4dacac73e43905ee50a6713cf5`。状态检查点 Head `6ee5560290389e76c914f94dcc6f698ebdd27588` 仅更新状态页与 Skill sync review note。独立复评绑定 `6ee5560`，结论 PASS_WITH_CHANGES；两项 MAJOR（Skill 来源矩阵、`INSTALLED` 状态）已修复。评审指出状态摘要滞后，当前检查点已明确区分实现证据 Head 与状态检查点 Head。`6ee5560` 的 7 项 GitHub Actions 均 SUCCESS，PR MERGEABLE。技术评审不是 GitHub 正式 Review；正式 Review submissions 为空。此记录更新将触发新 Head 的 CI 与精确 Head 复评。
+- #148 在 `/workspace/maef-issue148` 独立进行；PR #142 未触碰。MAEF `.maef/progress.json` revision 11 的检查仍 INVALID（历史 Git objects 缺失），本批不迁移/改写；检查点由本文件及 HANDOVER 保留。
 
 ## 历史状态（2026-12-08 及以前）
 
