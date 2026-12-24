@@ -80,5 +80,12 @@ jobs:
           python -m venv /tmp/maef-wheel
           wheels=(/tmp/maef-wheels/*.whl)
           /tmp/maef-wheel/bin/python -m pip install "${wheels[0]}[contracts]"
+          cd "$GITHUB_WORKSPACE"
+          python scripts/package_skill_plugin.py --output-dir /tmp/maef-skill-packages
+          python scripts/verify_skill_sync.py --distribution-audit \
+            --scan-dir /tmp/maef-skill-packages/maef/skills \
+            --package /tmp/maef-skill-packages/maef-plugin.zip \
+            --package /tmp/maef-skill-packages/maef-skill.zip \
+            --package /tmp/maef-skill-packages/develop-cloud-environment-skill.zip
           cd /tmp
           PYTHONPATH='' /tmp/maef-wheel/bin/python "$GITHUB_WORKSPACE/tests/fixtures/contract_validation/verify_distribution.py" --mode wheel --fixture "$GITHUB_WORKSPACE/tests/fixtures/contract_validation/demo-project"
