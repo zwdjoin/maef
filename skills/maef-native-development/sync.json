@@ -13,7 +13,7 @@
     "docs/contracts/SKILL_SYNC.md": "65bf5cad6f0dee98e5ec5031b3bfb7c44618ef4ce759d5f9d6d31cb3bad6a3ac",
     "docs/contracts/USAGE_ACCOUNTING.md": "9ee401c2c9a3dfb10a1b926dc11aafeb38224d4d3d49cb0b47cde54800e6f305",
     "pyproject.toml": "f3dab0664d1ff74d593bf610a79f423a4672ceb6a59563dd697237365dc98268",
-    "scripts/verify_skill_sync.py": "98e04dff7d0f46f94de3577a80000ca8077db6b7a43f010d4eb119a9ac815f85",
+    "scripts/verify_skill_sync.py": "c9a3c5a1a35312e002700cd0ab2aaaa9bad8ffbcd7be1bc794c43719c2cdf6ac",
     "src/maef/__init__.py": "6b6044c1a042c33cbf9ed9d3ec87505707a85743ce956e788c80b9c651c17561",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
