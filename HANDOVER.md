@@ -1,5 +1,17 @@
-## 当前恢复入口（2026-12-08：PR #100 已合入；Issue #48 部分验收）
+## 当前恢复入口（2026-12-25：MAEF #143/#144/#147/#148 批次）
 <!-- maef:current -->
+
+- 授权：维护者采纳 #140 v1.0，持续实施 #143/#144/#147/#148；不扩展 Issue、消费项目、发布、数据库迁移或仓库保护范围。Skill activation UNKNOWN；规则已读取并遵守，不声称宿主激活。
+- #143 已通过 PR #150 合并：PR head `30c180f2d96260dfe00d66be37cac06c730c025b`，Merge Commit/main `5f731020d14cf7536dffa06be968e7346d6999fb`；head 为第二父提交。PR head 与合并后 main 的 Python 3.11/3.12/3.13 及 Docs CI 成功，独立技术 Review PASS。已知剩余 TOCTOU：Progress/artifact 可在其读取后、SQLite 事务前变化；未增加数据库表。
+- #144 PR [#151](https://github.com/zwdjoin/maef/pull/151) 的独立 Review 对 `f7a96c7be4abc562eac2730a0872caf74bb54c99` 无 BLOCKER/MAJOR，仅要求完整正/负状态跃迁矩阵。已新增所有合法直接边、所有非法边和 `verify`/`finish` 专用边测试，并要求恢复证据 schema version 是整数且时间戳带 UTC 时区。整改后 `TaskTests` 14 passed；完整测试/版本同步/构建/wheel及最终 head Review/CI 待跑。
+- #144 当前实现要求所有写入口提交精确 revision；执行态同时核 owner/token/expiry；BLOCKED/FAILED 恢复需绑定当前阻塞事件的结构化 JSON 证据。owner、verified_by、recovered_by 都是调用者声明标签，不是认证身份。拒绝不写 events/outbox；拒绝审计由调用方/宿主保留。
+- #147、#148 的独立 worktree 修改仍受保护；需在各自开始前从最新 main 对齐并重新核验 diff。PR #142 未触碰。MAEF `.maef/progress.json` revision 11 仍 INVALID（历史 Git objects 缺失），不迁移或改写；以 PROJECT_STATUS 与本交接保存当前检查点。
+- 下一步：完成 #144 新测试与全量测试、Skill/版本/历史门禁；提交前对 diff 和版本检查，再请求独立 Reviewer 针对最终 head 复核。门禁通过后按仓库 Merge Commit 规则合并，验证 head 祖先和合并后 main CI，然后继续 #147/#148。
+
+## 历史恢复快照
+
+## 当前恢复入口（2026-12-08：PR #100 已合入；Issue #48 部分验收）
+<!-- maef:historical -->
 
 - MAEF main `0a55933d22194e496468733562597d73db305f84`，版本 0.3.17；PR #100 Head `9927771f28fde8cb01828c2ae35a5af09350c223` 经 Merge Commit `0a55933d22194e496468733562597d73db305f84` 集成，双父与 head 祖先验证通过。合并后 Python CI run `47975104581`、Docs CI run `47975104609` 均成功。
 - PR #100 技术独立评审绑定最终 Head 并 PASS；GitHub 正式 Review submissions 为空，不能混称账户审批。正常 Merge Commit 被 GitHub 接受，无绕过参数；保护设置 API 对当前身份不可读（403）。

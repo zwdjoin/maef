@@ -1,5 +1,16 @@
-## 当前状态（2026-12-08：PR #100 已集成；Issue #48 保持待验证）
+## 当前持续研发批次（2026-12-25）
 <!-- maef:current -->
+
+- 维护者正式采纳 #140 统一架构总设计 v1.0，并授权持续实施 #143、#144、#147、#148；不包含其他 Issue、消费项目、正式发布、数据库迁移或仓库保护变更。MAEF Skill 宿主激活状态 UNKNOWN；当前依权威项目规则和已采纳的 #140 继续，不声称宿主激活。
+- #143 已通过 PR [#150](https://github.com/zwdjoin/maef/pull/150) 合入。最终 PR head `30c180f2d96260dfe00d66be37cac06c730c025b` 是 merge `5f731020d14cf7536dffa06be968e7346d6999fb` 的第二父提交且为 main 祖先；PR head 和合并后 main 的 Python CI（3.11/3.12/3.13）与 Docs CI 均 SUCCESS。独立技术 Reviewer 对最终 head PASS。已知限制：Progress 检查到 SQLite 完成提交间的跨存储 TOCTOU 仍不能原子消除；未增加数据库表。
+- #144 PR [#151](https://github.com/zwdjoin/maef/pull/151) OPEN，目标 main，原 head `f7a96c7be4abc562eac2730a0872caf74bb54c99`。独立 Review 无 BLOCKER/MAJOR；指出跃迁矩阵覆盖缺口，已补全允许/拒绝状态边用例，并把 RUNNING→VERIFYING 限定到证据校验的 `verify` API；恢复证据现严格检查整数 schema version 和 UTC 时区。Review 整改 head 的 TaskTests 14 项通过；完整套件、当前 head CI 和针对最终 head 的复评待完成。
+- #147 与 #148 保持独立 worktree 和功能分支，现有未提交内容受保护；它们仍需以最新集成 main 对齐后复核。PR #142 是已有独立开放 PR，本批不触碰。
+- `.maef/progress.json` revision 11 的校验仍 INVALID，因历史 Git objects 缺失；不修改或迁移其 schema。以本文件和 HANDOVER 留存当前检查点。每个任务将继续按真实 PR head、CI、Review 和 merge SHA 更新。
+
+## 历史状态（2026-12-08 及以前）
+
+## 当前状态（2026-12-08：PR #100 已集成；Issue #48 保持待验证）
+<!-- maef:historical -->
 
 - PR [#100](https://github.com/zwdjoin/maef/pull/100) 以 Merge Commit `0a55933d22194e496468733562597d73db305f84` 合入；PR 最终 Head `9927771f28fde8cb01828c2ae35a5af09350c223` 是 `main` 祖先，合并提交有两个父提交。当前 main 为 `0a55933d22194e496468733562597d73db305f84`，版本 0.3.17。PR 的 7 项必需 CI 和合并后 Python CI、Docs CI 均成功。
 - PR #100 最终 Head 的独立只读技术评审为 PASS，无阻断；评审记录明确不是 GitHub 账户审批。GitHub Review submissions 为空；普通 Merge Commit 执行成功，未传入绕过参数。分支保护查询 API 对当前集成身份返回 403，因此不推断具体保护配置。
