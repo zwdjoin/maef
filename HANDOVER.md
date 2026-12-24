@@ -4,7 +4,7 @@
 - 维护者已正式采纳 #140 统一架构总设计 v1.0，并授权持续实施 #143、#144、#147、#148。不得扩展到其他 Issue、消费项目、发布、数据库迁移或仓库保护配置。优先 #143 → #144，#147/#148 保持可独立推进。
 - 当前 worktree `/workspace/maef-issue143`、分支 `feature/issue-143-evidence-sha`，起点 `85ab288c1509ae0eb78c38b2039b054ad28a8846`。实现尚未提交/推送/开 PR。最新测试需在最终候选 SHA 上重跑并记录。
 - #143 设计：Task Engine 状态仍由 SQLite 管理，Progress Test Record 是测试证据权威。`verify` 和 `finish` 每次都校验关联同 ID task 的 required Test ID 为 PASS/REQUIRED_CURRENT、实现与依赖快照仍适用、任务/记录对象无结构或 artifact 错误；`finish` 还核对 artifact 路径。未读取或 stale 时拒绝，不使用 `execution_candidate` 授权，不新增数据库表。
-- 当前源码回归 45 passed；完整 pytest 506 passed、89 subtests passed。`verify_skill_sync.py` 在刷新同步清单后 PASS；history verify、environment verify、scope audit 26 passed、history verifier 6 passed、native inventory 15 passed；`git diff --check` 和 py_compile PASS。上面结果仍需在最终候选 SHA 上复核；GitHub CI 和独立 Review 未开始。
+- 上一轮完整 pytest 为 506 passed、89 subtests passed；Review 补充事件/outbox 拒绝原子性和明确无关文件复用后，TaskTests 9 passed。新增用例后的完整套件待重跑。上一轮 `verify_skill_sync.py`、版本转换、history/environment verify、scope audit 26、history verifier 6、native inventory 15 及 wheel Skill 内容检查通过；这些还需对最终候选 SHA 重复。GitHub CI 尚未开始。
 - `.maef/progress.json` 为 v1 revision 11，`progress check` INVALID：若干旧 commit objects unavailable。不要迁移或覆盖它；为本批提供新 Progress 记录前需先解决可验证历史链问题。当前阶段事实已加到 `PROJECT_STATUS.md`。
 - Skill 宿主激活是 UNKNOWN；Skill 和适用 References 已读取，按 #140 正式采纳的 Rule Gate 执行，不宣称宿主已激活。
 - 下一步：完成最终本地门禁，提交并精确 SHA 复核；启动独立 Review；推送 #143 分支、创建 PR、等待必需 CI 与 Review。门禁满足后按仓库 Merge Commit 规则集成，再重读 main/Issue/PR 自动进入下一项。

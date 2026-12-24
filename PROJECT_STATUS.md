@@ -3,7 +3,7 @@
 
 - 维护者在当前对话中正式采纳 MAEF #140 统一架构总设计 v1.0，并授权持续实施 #143、#144、#147、#148；范围不含其他产品议题、消费项目、发布、数据库迁移和仓库保护变更。宿主 Skill 激活状态记录为 UNKNOWN；依照已采纳的 #140 规则，权威项目规则可读取时继续遵守规则执行，不声称宿主已激活。
 - 当前优先项 #143：Task API `verify` / `finish` 重新核验 Progress 的当前 PASS Test Record；精确实现 SHA、测试快照、依赖及 artifact 完整性通过时才推进状态。实现复用 `progress.recover`，不新增 SQLite 表。当前隔离 worktree `/workspace/maef-issue143`，分支 `feature/issue-143-evidence-sha`，基线 `85ab288c1509ae0eb78c38b2039b054ad28a8846`；尚未提交或创建 PR。
-- 初步验证：Task/项目回归 45 项通过；完整 pytest 506 passed、89 subtests passed；Skill 同步核验 PASS、历史核验 PASS、环境核验 PASS、scope audit 26 项通过、history verifier 6 项通过、native inventory 15 项通过。最终候选提交 SHA 上的完整回归、独立评审和 GitHub CI 尚未完成。
+- 初步验证：Task/项目回归 45 项通过；Reviewer 指出的失效后事件原子性和无关文件复用用例已补充，TaskTests 当前 9 项通过；完整 pytest 上一轮为 506 passed、89 subtests passed，新增用例后的完整套件待重跑。Skill 同步、历史、环境、scope audit、history verifier 和 native inventory 的上一轮检查均通过。最终候选提交 SHA 上的完整回归、独立评审和 GitHub CI 尚未完成。
 - MAEF `.maef/progress.json` revision 11 的 `progress check` 为 INVALID，原因是多个历史提交对象不可用。为避免覆盖/迁移历史账本，本批未修改它；以本文件和 HANDOVER 记录当前阶段，并保留此限制。
 - 后续顺序：完成 #143 的精确 SHA 验证、独立评审和集成；然后 #144；再独立推进 #147 和 #148。每项单独复核授权、写集、测试、Review、CI 与主线状态。PR #142 仍是仓库里已有的独立开放 PR，其版本路径可能造成版本门禁基线变化；本批不修改它，集成时按实时 main 重新核对。
 

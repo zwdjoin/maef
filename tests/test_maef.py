@@ -576,9 +576,19 @@ class TaskTests(Base):
         (self.root / 'README.md').write_text('# Changed again after verify\n', encoding='utf-8')
         subprocess.run(['git', '-C', str(self.root), 'add', 'README.md'], check=True)
         subprocess.run(['git', '-C', str(self.root), 'commit', '-qm', 'change implementation after verify'], check=True)
+        events_before_finish = self.store.con.execute("SELECT COUNT(*) FROM events WHERE entity_id=?",
+                                                      ('T-EVIDENCE',)).fetchone()[0]
+        outbox_before_finish = self.store.con.execute(
+            "SELECT COUNT(*) FROM outbox WHERE event_id IN (SELECT id FROM events WHERE entity_id=?)",
+            ('T-EVIDENCE',)).fetchone()[0]
         with self.assertRaisesRegex(MAEFError, 'Test Record 未通过'):
             tasks.finish(self.store, self.root, 'T-EVIDENCE', token, evidence_path, 'TEST-CURRENT')
         self.assertEqual(tasks.get(self.store, 'T-EVIDENCE'), verified)
+        self.assertEqual(self.store.con.execute("SELECT COUNT(*) FROM events WHERE entity_id=?",
+                                                ('T-EVIDENCE',)).fetchone()[0], events_before_finish)
+        self.assertEqual(self.store.con.execute(
+            "SELECT COUNT(*) FROM outbox WHERE event_id IN (SELECT id FROM events WHERE entity_id=?)",
+            ('T-EVIDENCE',)).fetchone()[0], outbox_before_finish)
 
         evidence_path, task_revision = self._record_current_test('T-EVIDENCE', 'TEST-FINAL', task_revision)
         self.assertEqual(tasks.finish(self.store, self.root, 'T-EVIDENCE', token,
@@ -605,6 +615,23 @@ class TaskTests(Base):
         with self.assertRaises(MAEFError):
             tasks.verify(self.store, 'T-ARTIFACT', token, 'TEST-ARTIFACT')
         self.assertEqual(tasks.get(self.store, 'T-ARTIFACT'), before)
+
+    def test_current_test_record_can_be_reused_after_explicitly_unrelated_change(self):
+        tasks.create(self.store, 'T-UNRELATED', 'unrelated-change evidence fixture')
+        tasks.transition(self.store, 'T-UNRELATED', 'READY', 0, 'ready')
+        evidence_path, _ = self._record_current_test('T-UNRELATED', 'TEST-UNRELATED', None)
+        token = tasks.lease(self.store, 'T-UNRELATED', 'agent', 60)['fencing_token']
+        tasks.start(self.store, 'T-UNRELATED', token)
+
+        unrelated = self.root / 'docs/unrelated.md'
+        unrelated.parent.mkdir(parents=True)
+        unrelated.write_text('This path is outside verification_inputs.\n', encoding='utf-8')
+        subprocess.run(['git', '-C', str(self.root), 'add', 'docs/unrelated.md'], check=True)
+        subprocess.run(['git', '-C', str(self.root), 'commit', '-qm', 'unrelated documentation change'], check=True)
+
+        self.assertEqual(tasks.verify(self.store, 'T-UNRELATED', token, 'TEST-UNRELATED')['status'], 'VERIFYING')
+        self.assertEqual(tasks.finish(self.store, self.root, 'T-UNRELATED', token,
+                                      evidence_path, 'TEST-UNRELATED')['status'], 'DONE')
 
     def test_revision_conflict(self):
         tasks.create(self.store,'T-02','test')
