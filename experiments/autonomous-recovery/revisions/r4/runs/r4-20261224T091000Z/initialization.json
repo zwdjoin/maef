@@ -1,0 +1,15 @@
+{
+  "approved_maef_sha": "85ab288c1509ae0eb78c38b2039b054ad28a8846",
+  "experiment_branch": "experiment/autonomous-recovery-issue141",
+  "experiment_head": "2959b4a26eb6ea878ccd53e0256346686128811c",
+  "experiment_id": "r4-20261224T091000Z",
+  "maef_product_files_modified": false,
+  "network_used_by_fixture": false,
+  "observed_maef_sha": "85ab288c1509ae0eb78c38b2039b054ad28a8846",
+  "pytest": "UNAVAILABLE_IN_SELECTED_INTERPRETER",
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "runtime_package_version": "0.5.8",
+  "skill_sha256": "f10a30de034eb134431e52812aeb3c201591662d42eeb3128ba50c2211d8f124",
+  "sqlite": "3.53.1",
+  "start_time_utc": "2026-12-24T08:19:00.842633+00:00"
+}

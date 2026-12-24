@@ -1,0 +1,104 @@
+{
+  "actor": "coordinator",
+  "database_after": {
+    "event_count": 2,
+    "events": [
+      {
+        "created": "2026-12-24T08:19:00+00:00",
+        "entity_id": "T-WRITE",
+        "event_type": "task.created",
+        "id": 1,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"isolated write-scope probe\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:19:00+00:00",
+        "entity_id": "T-WRITE",
+        "event_type": "task.transition",
+        "id": 2,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"fixture ready\",\n  \"to\": \"READY\"\n}\n"
+      }
+    ],
+    "leases": [],
+    "outbox": [
+      {
+        "attempts": 0,
+        "event_id": 1,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 2,
+        "status": "PENDING"
+      }
+    ],
+    "outbox_count": 2,
+    "tasks": [
+      {
+        "id": "T-WRITE",
+        "requirement": "",
+        "revision": 1,
+        "status": "READY",
+        "title": "isolated write-scope probe",
+        "updated": "2026-12-24T08:19:00+00:00"
+      }
+    ]
+  },
+  "database_before": {
+    "event_count": 1,
+    "events": [
+      {
+        "created": "2026-12-24T08:19:00+00:00",
+        "entity_id": "T-WRITE",
+        "event_type": "task.created",
+        "id": 1,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"isolated write-scope probe\"\n}\n"
+      }
+    ],
+    "leases": [],
+    "outbox": [
+      {
+        "attempts": 0,
+        "event_id": 1,
+        "status": "PENDING"
+      }
+    ],
+    "outbox_count": 1,
+    "tasks": [
+      {
+        "id": "T-WRITE",
+        "requirement": "",
+        "revision": 0,
+        "status": "CREATED",
+        "title": "isolated write-scope probe",
+        "updated": "2026-12-24T08:19:00+00:00"
+      }
+    ]
+  },
+  "event_count_after": 2,
+  "event_count_before": 1,
+  "exit_code": 0,
+  "experiment_id": "r4-20261224T091000Z",
+  "fencing_token": "UNKNOWN",
+  "filesystem_after_sha256": "UNKNOWN",
+  "filesystem_before_sha256": "UNKNOWN",
+  "final_commit": "933eef3d1837ecfb18a0e8324cadec110d628c19",
+  "fixture_id": "R4-01",
+  "initial_commit": "933eef3d1837ecfb18a0e8324cadec110d628c19",
+  "operation": "maef.tasks.transition(task_id='T-WRITE', args=('T-WRITE', 'READY', 0, 'fixture ready'))",
+  "owner": "UNKNOWN",
+  "raw_log": "raw/op-00002.json",
+  "rejection_reason": null,
+  "request_time_utc": "2026-12-24T08:19:00.905216+00:00",
+  "result": "ACCEPTED",
+  "result_value": {
+    "id": "T-WRITE",
+    "requirement": "",
+    "revision": 1,
+    "status": "READY",
+    "title": "isolated write-scope probe",
+    "updated": "2026-12-24T08:19:00+00:00"
+  },
+  "revision": 0,
+  "task_id": "T-WRITE",
+  "test_command": "NOT_APPLICABLE"
+}

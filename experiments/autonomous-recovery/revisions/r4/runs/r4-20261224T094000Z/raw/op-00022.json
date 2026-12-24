@@ -1,0 +1,406 @@
+{
+  "actor": "agent-B",
+  "database_after": {
+    "event_count": 14,
+    "events": [
+      {
+        "created": "2026-12-24T08:21:32+00:00",
+        "entity_id": "T-LEASE",
+        "event_type": "task.created",
+        "id": 1,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"lease expiry probe\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:21:32+00:00",
+        "entity_id": "T-LEASE",
+        "event_type": "task.transition",
+        "id": 2,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:21:32+00:00",
+        "entity_id": "T-LEASE",
+        "event_type": "task.leased",
+        "id": 3,
+        "payload": "{\n  \"fencing_token\": 1,\n  \"owner\": \"agent-A\",\n  \"ttl\": 1\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:21:33+00:00",
+        "entity_id": "T-LEASE",
+        "event_type": "task.recovered",
+        "id": 4,
+        "payload": "{\n  \"previous_token\": 1,\n  \"reason\": \"lease expired\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:21:33+00:00",
+        "entity_id": "T-LEASE",
+        "event_type": "task.transition",
+        "id": 5,
+        "payload": "{\n  \"from\": \"BLOCKED\",\n  \"reason\": \"retry by new owner\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:21:33+00:00",
+        "entity_id": "T-LEASE",
+        "event_type": "task.leased",
+        "id": 6,
+        "payload": "{\n  \"fencing_token\": 3,\n  \"owner\": \"agent-B\",\n  \"ttl\": 60\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:21:33+00:00",
+        "entity_id": "T-LEASE",
+        "event_type": "task.started",
+        "id": 7,
+        "payload": "{\n  \"fencing_token\": 3\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:21:33+00:00",
+        "entity_id": "T-LEASE",
+        "event_type": "task.verifying",
+        "id": 8,
+        "payload": "{\n  \"fencing_token\": 3\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:21:33+00:00",
+        "entity_id": "T-LEASE",
+        "event_type": "task.finished",
+        "id": 9,
+        "payload": "{\n  \"evidence\": \"quality/evidence.txt\",\n  \"fencing_token\": 3\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:21:33+00:00",
+        "entity_id": "T-RECOVER-RACE",
+        "event_type": "task.created",
+        "id": 10,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"concurrent recovery\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:21:33+00:00",
+        "entity_id": "T-RECOVER-RACE",
+        "event_type": "task.transition",
+        "id": 11,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:21:33+00:00",
+        "entity_id": "T-RECOVER-RACE",
+        "event_type": "task.leased",
+        "id": 12,
+        "payload": "{\n  \"fencing_token\": 1,\n  \"owner\": \"agent-old\",\n  \"ttl\": 1\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:21:33+00:00",
+        "entity_id": "T-RECOVER-RACE",
+        "event_type": "task.started",
+        "id": 13,
+        "payload": "{\n  \"fencing_token\": 1\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:21:35+00:00",
+        "entity_id": "T-RECOVER-RACE",
+        "event_type": "task.recovered",
+        "id": 14,
+        "payload": "{\n  \"previous_token\": 1,\n  \"reason\": \"agent-B\"\n}\n"
+      }
+    ],
+    "leases": [
+      {
+        "expires_at": 0.0,
+        "owner": "agent-old",
+        "task_id": "T-RECOVER-RACE",
+        "token": 2
+      }
+    ],
+    "outbox": [
+      {
+        "attempts": 0,
+        "event_id": 1,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 2,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 3,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 4,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 5,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 6,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 7,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 8,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 9,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 10,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 11,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 12,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 13,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 14,
+        "status": "PENDING"
+      }
+    ],
+    "outbox_count": 14,
+    "tasks": [
+      {
+        "id": "T-RECOVER-RACE",
+        "requirement": "",
+        "revision": 4,
+        "status": "BLOCKED",
+        "title": "concurrent recovery",
+        "updated": "2026-12-24T08:21:35+00:00"
+      }
+    ]
+  },
+  "database_before": {
+    "event_count": 13,
+    "events": [
+      {
+        "created": "2026-12-24T08:21:32+00:00",
+        "entity_id": "T-LEASE",
+        "event_type": "task.created",
+        "id": 1,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"lease expiry probe\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:21:32+00:00",
+        "entity_id": "T-LEASE",
+        "event_type": "task.transition",
+        "id": 2,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:21:32+00:00",
+        "entity_id": "T-LEASE",
+        "event_type": "task.leased",
+        "id": 3,
+        "payload": "{\n  \"fencing_token\": 1,\n  \"owner\": \"agent-A\",\n  \"ttl\": 1\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:21:33+00:00",
+        "entity_id": "T-LEASE",
+        "event_type": "task.recovered",
+        "id": 4,
+        "payload": "{\n  \"previous_token\": 1,\n  \"reason\": \"lease expired\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:21:33+00:00",
+        "entity_id": "T-LEASE",
+        "event_type": "task.transition",
+        "id": 5,
+        "payload": "{\n  \"from\": \"BLOCKED\",\n  \"reason\": \"retry by new owner\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:21:33+00:00",
+        "entity_id": "T-LEASE",
+        "event_type": "task.leased",
+        "id": 6,
+        "payload": "{\n  \"fencing_token\": 3,\n  \"owner\": \"agent-B\",\n  \"ttl\": 60\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:21:33+00:00",
+        "entity_id": "T-LEASE",
+        "event_type": "task.started",
+        "id": 7,
+        "payload": "{\n  \"fencing_token\": 3\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:21:33+00:00",
+        "entity_id": "T-LEASE",
+        "event_type": "task.verifying",
+        "id": 8,
+        "payload": "{\n  \"fencing_token\": 3\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:21:33+00:00",
+        "entity_id": "T-LEASE",
+        "event_type": "task.finished",
+        "id": 9,
+        "payload": "{\n  \"evidence\": \"quality/evidence.txt\",\n  \"fencing_token\": 3\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:21:33+00:00",
+        "entity_id": "T-RECOVER-RACE",
+        "event_type": "task.created",
+        "id": 10,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"concurrent recovery\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:21:33+00:00",
+        "entity_id": "T-RECOVER-RACE",
+        "event_type": "task.transition",
+        "id": 11,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:21:33+00:00",
+        "entity_id": "T-RECOVER-RACE",
+        "event_type": "task.leased",
+        "id": 12,
+        "payload": "{\n  \"fencing_token\": 1,\n  \"owner\": \"agent-old\",\n  \"ttl\": 1\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:21:33+00:00",
+        "entity_id": "T-RECOVER-RACE",
+        "event_type": "task.started",
+        "id": 13,
+        "payload": "{\n  \"fencing_token\": 1\n}\n"
+      }
+    ],
+    "leases": [
+      {
+        "expires_at": 1798100494.9479377,
+        "owner": "agent-old",
+        "task_id": "T-RECOVER-RACE",
+        "token": 1
+      }
+    ],
+    "outbox": [
+      {
+        "attempts": 0,
+        "event_id": 1,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 2,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 3,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 4,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 5,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 6,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 7,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 8,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 9,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 10,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 11,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 12,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 13,
+        "status": "PENDING"
+      }
+    ],
+    "outbox_count": 13,
+    "tasks": [
+      {
+        "id": "T-RECOVER-RACE",
+        "requirement": "",
+        "revision": 3,
+        "status": "RUNNING",
+        "title": "concurrent recovery",
+        "updated": "2026-12-24T08:21:33+00:00"
+      }
+    ]
+  },
+  "event_count_after": 14,
+  "event_count_before": 13,
+  "exit_code": 0,
+  "experiment_id": "r4-20261224T094000Z",
+  "fencing_token": "UNKNOWN",
+  "filesystem_after_sha256": "UNKNOWN",
+  "filesystem_before_sha256": "UNKNOWN",
+  "final_commit": "e63d3d0852da1cf6f317c0f723e033d933e99006",
+  "fixture_id": "R4-02",
+  "initial_commit": "e63d3d0852da1cf6f317c0f723e033d933e99006",
+  "operation": "maef.tasks.recover('T-RECOVER-RACE', 'agent-B')",
+  "owner": "agent-B",
+  "raw_log": "raw/op-00022.json",
+  "rejection_reason": null,
+  "request_time_utc": "2026-12-24T08:21:35.063888+00:00",
+  "result": "ACCEPTED",
+  "result_value": {
+    "id": "T-RECOVER-RACE",
+    "requirement": "",
+    "revision": 4,
+    "status": "BLOCKED",
+    "title": "concurrent recovery",
+    "updated": "2026-12-24T08:21:35+00:00"
+  },
+  "revision": "UNKNOWN",
+  "task_id": "T-RECOVER-RACE",
+  "test_command": "NOT_APPLICABLE"
+}

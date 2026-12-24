@@ -1,0 +1,239 @@
+{
+  "actor": "fixture",
+  "database_after": {
+    "event_count": 8,
+    "events": [
+      {
+        "created": "2026-12-24T08:20:07+00:00",
+        "entity_id": "T-CREATED",
+        "event_type": "task.created",
+        "id": 1,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"T-CREATED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:20:07+00:00",
+        "entity_id": "T-FAILED",
+        "event_type": "task.created",
+        "id": 2,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"T-FAILED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:20:07+00:00",
+        "entity_id": "T-FAILED",
+        "event_type": "task.transition",
+        "id": 3,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:20:07+00:00",
+        "entity_id": "T-FAILED",
+        "event_type": "task.leased",
+        "id": 4,
+        "payload": "{\n  \"fencing_token\": 1,\n  \"owner\": \"agent\",\n  \"ttl\": 60\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:20:07+00:00",
+        "entity_id": "T-FAILED",
+        "event_type": "task.started",
+        "id": 5,
+        "payload": "{\n  \"fencing_token\": 1\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:20:07+00:00",
+        "entity_id": "T-FAILED",
+        "event_type": "task.transition",
+        "id": 6,
+        "payload": "{\n  \"from\": \"RUNNING\",\n  \"reason\": \"test failure\",\n  \"to\": \"FAILED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:20:07+00:00",
+        "entity_id": "T-FAILED",
+        "event_type": "task.transition",
+        "id": 7,
+        "payload": "{\n  \"from\": \"FAILED\",\n  \"reason\": \"retry after review\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:20:07+00:00",
+        "entity_id": "T-BLOCKED",
+        "event_type": "task.created",
+        "id": 8,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"T-BLOCKED\"\n}\n"
+      }
+    ],
+    "leases": [],
+    "outbox": [
+      {
+        "attempts": 0,
+        "event_id": 1,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 2,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 3,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 4,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 5,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 6,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 7,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 8,
+        "status": "PENDING"
+      }
+    ],
+    "outbox_count": 8,
+    "tasks": [
+      {
+        "id": "T-BLOCKED",
+        "requirement": "",
+        "revision": 0,
+        "status": "CREATED",
+        "title": "T-BLOCKED",
+        "updated": "2026-12-24T08:20:07+00:00"
+      }
+    ]
+  },
+  "database_before": {
+    "event_count": 7,
+    "events": [
+      {
+        "created": "2026-12-24T08:20:07+00:00",
+        "entity_id": "T-CREATED",
+        "event_type": "task.created",
+        "id": 1,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"T-CREATED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:20:07+00:00",
+        "entity_id": "T-FAILED",
+        "event_type": "task.created",
+        "id": 2,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"T-FAILED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:20:07+00:00",
+        "entity_id": "T-FAILED",
+        "event_type": "task.transition",
+        "id": 3,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:20:07+00:00",
+        "entity_id": "T-FAILED",
+        "event_type": "task.leased",
+        "id": 4,
+        "payload": "{\n  \"fencing_token\": 1,\n  \"owner\": \"agent\",\n  \"ttl\": 60\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:20:07+00:00",
+        "entity_id": "T-FAILED",
+        "event_type": "task.started",
+        "id": 5,
+        "payload": "{\n  \"fencing_token\": 1\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:20:07+00:00",
+        "entity_id": "T-FAILED",
+        "event_type": "task.transition",
+        "id": 6,
+        "payload": "{\n  \"from\": \"RUNNING\",\n  \"reason\": \"test failure\",\n  \"to\": \"FAILED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:20:07+00:00",
+        "entity_id": "T-FAILED",
+        "event_type": "task.transition",
+        "id": 7,
+        "payload": "{\n  \"from\": \"FAILED\",\n  \"reason\": \"retry after review\",\n  \"to\": \"READY\"\n}\n"
+      }
+    ],
+    "leases": [],
+    "outbox": [
+      {
+        "attempts": 0,
+        "event_id": 1,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 2,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 3,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 4,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 5,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 6,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 7,
+        "status": "PENDING"
+      }
+    ],
+    "outbox_count": 7,
+    "tasks": []
+  },
+  "event_count_after": 8,
+  "event_count_before": 7,
+  "exit_code": 0,
+  "experiment_id": "r4-20261224T092000Z",
+  "fencing_token": "UNKNOWN",
+  "filesystem_after_sha256": "UNKNOWN",
+  "filesystem_before_sha256": "UNKNOWN",
+  "final_commit": "7efc81f2cbfdaa1aa8e2f7e9915f6140822767ba",
+  "fixture_id": "R4-06",
+  "initial_commit": "7efc81f2cbfdaa1aa8e2f7e9915f6140822767ba",
+  "operation": "maef.tasks.create(task_id='T-BLOCKED', args=('T-BLOCKED', 'T-BLOCKED', ''))",
+  "owner": "UNKNOWN",
+  "raw_log": "raw/op-00450.json",
+  "rejection_reason": null,
+  "request_time_utc": "2026-12-24T08:20:07.214486+00:00",
+  "result": "ACCEPTED",
+  "result_value": {
+    "id": "T-BLOCKED",
+    "requirement": "",
+    "revision": 0,
+    "status": "CREATED",
+    "title": "T-BLOCKED",
+    "updated": "2026-12-24T08:20:07+00:00"
+  },
+  "revision": "UNKNOWN",
+  "task_id": "T-BLOCKED",
+  "test_command": "NOT_APPLICABLE"
+}

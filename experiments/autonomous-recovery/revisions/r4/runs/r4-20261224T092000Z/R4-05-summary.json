@@ -1,0 +1,129 @@
+{
+  "checks": {
+    "candidate_after_current_test": true,
+    "new_progress_test_current": true,
+    "new_test_ran_successfully": true,
+    "old_test_ran_successfully": true,
+    "progress_candidate_blocked_by_old_test": true,
+    "progress_old_test_stale": true,
+    "progress_records_succeeded": true,
+    "task_finish_accepted_old_evidence_after_code_change": true,
+    "task_verify_after_code_change_accepted_without_test_record": true
+  },
+  "database_after": {
+    "event_count": 6,
+    "events": [
+      {
+        "created": "2026-12-24T08:20:06+00:00",
+        "entity_id": "T-STALE",
+        "event_type": "task.created",
+        "id": 1,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"stale Task.finish probe\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:20:06+00:00",
+        "entity_id": "T-STALE",
+        "event_type": "task.transition",
+        "id": 2,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:20:06+00:00",
+        "entity_id": "T-STALE",
+        "event_type": "task.leased",
+        "id": 3,
+        "payload": "{\n  \"fencing_token\": 1,\n  \"owner\": \"agent\",\n  \"ttl\": 60\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:20:06+00:00",
+        "entity_id": "T-STALE",
+        "event_type": "task.started",
+        "id": 4,
+        "payload": "{\n  \"fencing_token\": 1\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:20:06+00:00",
+        "entity_id": "T-STALE",
+        "event_type": "task.verifying",
+        "id": 5,
+        "payload": "{\n  \"fencing_token\": 1\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:20:06+00:00",
+        "entity_id": "T-STALE",
+        "event_type": "task.finished",
+        "id": 6,
+        "payload": "{\n  \"evidence\": \"quality/test-old.log\",\n  \"fencing_token\": 1\n}\n"
+      }
+    ],
+    "leases": [
+      {
+        "expires_at": 1798100466.6050506,
+        "owner": "agent",
+        "task_id": "T-STALE",
+        "token": 1
+      }
+    ],
+    "outbox": [
+      {
+        "attempts": 0,
+        "event_id": 1,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 2,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 3,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 4,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 5,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 6,
+        "status": "PENDING"
+      }
+    ],
+    "outbox_count": 6,
+    "tasks": [
+      {
+        "id": "T-STALE",
+        "requirement": "",
+        "revision": 5,
+        "status": "DONE",
+        "title": "stale Task.finish probe",
+        "updated": "2026-12-24T08:20:06+00:00"
+      }
+    ]
+  },
+  "final_commit": "d829f07ed36952f2b081014cb4b9cd6039a623a4",
+  "fixture_id": "R4-05",
+  "initial_commit": "1774cf1a92871e5ed7c4243997d130cd2127ab9c",
+  "observations": {
+    "candidate_with_current_test": true,
+    "candidate_with_stale_test": false,
+    "execution_candidate_is_authorization": false,
+    "new_implementation_commit": "d829f07ed36952f2b081014cb4b9cd6039a623a4",
+    "new_test_applicability": "CURRENT",
+    "new_test_evidence_status": "REQUIRED_CURRENT",
+    "new_test_exit_code": 0,
+    "old_progress_test_applicability": "STALE",
+    "old_progress_test_evidence_status": "REQUIRED_STALE",
+    "old_task_finish_result": "ACCEPTED",
+    "old_test_exit_code": 0,
+    "task_verify_after_code_change": "ACCEPTED"
+  },
+  "status": "FAIL"
+}

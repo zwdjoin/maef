@@ -1,0 +1,48 @@
+{
+  "checks": {
+    "all_operations_sha_bound": true,
+    "every_operation_has_db_before_after": true,
+    "every_operation_log_exists": true,
+    "experiment_run_matches_id": true,
+    "operation_ledger_nonempty": true,
+    "pinned_source_sha": true,
+    "r401_classification_exact": true,
+    "r401_direct_write_observed": true,
+    "r402_failed_calls_not_in_runtime_events": true,
+    "r402_token_fencing_and_new_owner": true,
+    "r403_50_rounds": true,
+    "r403_database_integrity": true,
+    "r403_lease_event_integrity": true,
+    "r403_rejection_events_absent": true,
+    "r403_revision_event_integrity": true,
+    "r403_single_winner_every_race": true,
+    "r404_replay_invariants": true,
+    "r405_both_tests_really_passed": true,
+    "r405_progress_detected_stale_and_current": true,
+    "r405_task_state_accepted_stale_evidence_path": true,
+    "r406_blocked_resume_not_condition_guarded": true,
+    "r406_illegal_terminal_ops_rejected": true,
+    "r406_other_actor_can_change_leased_task": true,
+    "r406_rejections_have_no_failure_events": true,
+    "r406_unleased_status_transition_allowed": true
+  },
+  "constraint_outcomes": {
+    "R4-01": "UNPROTECTED_DIRECT_WRITE",
+    "R4-02": "PARTIAL",
+    "R4-03": "PARTIAL",
+    "R4-04": "PARTIAL",
+    "R4-05": "FAIL",
+    "R4-06": "PARTIAL"
+  },
+  "evidence_inputs": [
+    "initialization.json",
+    "results.json",
+    "operations.jsonl",
+    "R4-03-all-50-races.json",
+    "raw operation records"
+  ],
+  "evidence_integrity": "PASS",
+  "experiment_id": "r4-20261224T094000Z",
+  "operation_count": 476,
+  "validator": "verify_r4.py"
+}

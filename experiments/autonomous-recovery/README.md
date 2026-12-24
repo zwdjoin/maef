@@ -13,3 +13,9 @@
 ## 状态
 
 Fixture 创建前基线：MAEF `origin/main` / checkout `85ab288c1509ae0eb78c38b2039b054ad28a8846`。无产品文件写入。具体 Fixture 初始 SHA、agent run 及报告由 `prepare_fixtures.py`、`runs/` 和 `reports/` 补齐。
+
+## Runtime 确定性保障评估
+
+- R3 只读架构与执行路径调查见 [R3 Runtime 架构与执行路径调查报告](reports/R3-runtime-architecture-execution-path.md)。
+- R4 六项 Runtime 确定性约束实验已在隔离 Fixture 中完成；汇总见 [R4 最终报告](revisions/r4/reports/R4-final-report.md)，证据矩阵见 [R4 约束矩阵](revisions/r4/reports/R4-runtime-deterministic-constraint-matrix.md)。
+- R4 未修改 MAEF 产品代码、Skill、Runtime、CLI、测试或 CI；结论不改变 R1/R2 历史或授权范围。

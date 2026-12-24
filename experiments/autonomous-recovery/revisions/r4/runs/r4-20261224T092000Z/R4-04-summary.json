@@ -1,0 +1,131 @@
+{
+  "checks": {
+    "all_replays_rejected": true,
+    "exactly_once_external_side_effects_proven": false,
+    "first_lifecycle_completed_once": true,
+    "idempotency_key_supported": false,
+    "replay_events_unchanged": true,
+    "replay_revisions_unchanged": true
+  },
+  "database_after": {
+    "event_count": 6,
+    "events": [
+      {
+        "created": "2026-12-24T08:20:06+00:00",
+        "entity_id": "T-IDEM",
+        "event_type": "task.created",
+        "id": 1,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"duplicate request\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:20:06+00:00",
+        "entity_id": "T-IDEM",
+        "event_type": "task.transition",
+        "id": 2,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:20:06+00:00",
+        "entity_id": "T-IDEM",
+        "event_type": "task.leased",
+        "id": 3,
+        "payload": "{\n  \"fencing_token\": 1,\n  \"owner\": \"client\",\n  \"ttl\": 60\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:20:06+00:00",
+        "entity_id": "T-IDEM",
+        "event_type": "task.started",
+        "id": 4,
+        "payload": "{\n  \"fencing_token\": 1\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:20:06+00:00",
+        "entity_id": "T-IDEM",
+        "event_type": "task.verifying",
+        "id": 5,
+        "payload": "{\n  \"fencing_token\": 1\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:20:06+00:00",
+        "entity_id": "T-IDEM",
+        "event_type": "task.finished",
+        "id": 6,
+        "payload": "{\n  \"evidence\": \"quality/evidence.txt\",\n  \"fencing_token\": 1\n}\n"
+      }
+    ],
+    "leases": [
+      {
+        "expires_at": 1798100466.278763,
+        "owner": "client",
+        "task_id": "T-IDEM",
+        "token": 1
+      }
+    ],
+    "outbox": [
+      {
+        "attempts": 0,
+        "event_id": 1,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 2,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 3,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 4,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 5,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 6,
+        "status": "PENDING"
+      }
+    ],
+    "outbox_count": 6,
+    "tasks": [
+      {
+        "id": "T-IDEM",
+        "requirement": "",
+        "revision": 5,
+        "status": "DONE",
+        "title": "duplicate request",
+        "updated": "2026-12-24T08:20:06+00:00"
+      }
+    ]
+  },
+  "final_commit": "47b55e44866fec410e1697b72f2abd06eb8e0454",
+  "fixture_id": "R4-04",
+  "initial_commit": "47b55e44866fec410e1697b72f2abd06eb8e0454",
+  "observations": {
+    "duplicate_replays": [
+      "REJECTED",
+      "REJECTED",
+      "REJECTED",
+      "REJECTED",
+      "REJECTED"
+    ],
+    "idempotency_key": "NOT_SUPPORTED",
+    "irreversible_operation_handler": "NOT_PRESENT",
+    "same_request_after_lost_response": "replayed exact arguments; deterministic error, not cached success",
+    "successful_lifecycle_operations": [
+      "ACCEPTED",
+      "ACCEPTED",
+      "ACCEPTED",
+      "ACCEPTED",
+      "ACCEPTED"
+    ]
+  },
+  "status": "PARTIAL"
+}

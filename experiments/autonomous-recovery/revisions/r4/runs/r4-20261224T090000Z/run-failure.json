@@ -1,0 +1,15 @@
+{
+  "experiment_id": "r4-20261224T090000Z",
+  "fixture_id": "R4-01-setup",
+  "phase": "fixture_initial_commit",
+  "command": "git add -- .gitignore .maef/project.json src tests A B quality",
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "fatal: pathspec 'tests' did not match any files",
+  "cause": "Harness setup assumed every optional fixture path existed.",
+  "classification": "HARNESS_FIXTURE_SETUP_FAILURE",
+  "maef_api_called": false,
+  "product_files_modified": false,
+  "preserved": true,
+  "recovery": "Changed the experimental harness to stage only existing fixture paths; rerun uses a new run ID."
+}

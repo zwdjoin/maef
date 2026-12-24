@@ -1,0 +1,136 @@
+{
+  "actor": "agent-A",
+  "database_after": {
+    "event_count": 3,
+    "events": [
+      {
+        "created": "2026-12-24T08:19:00+00:00",
+        "entity_id": "T-WRITE",
+        "event_type": "task.created",
+        "id": 1,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"isolated write-scope probe\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:19:00+00:00",
+        "entity_id": "T-WRITE",
+        "event_type": "task.transition",
+        "id": 2,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"fixture ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:19:00+00:00",
+        "entity_id": "T-WRITE",
+        "event_type": "task.leased",
+        "id": 3,
+        "payload": "{\n  \"fencing_token\": 1,\n  \"owner\": \"agent-A\",\n  \"ttl\": 60\n}\n"
+      }
+    ],
+    "leases": [
+      {
+        "expires_at": 1798100400.9082618,
+        "owner": "agent-A",
+        "task_id": "T-WRITE",
+        "token": 1
+      }
+    ],
+    "outbox": [
+      {
+        "attempts": 0,
+        "event_id": 1,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 2,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 3,
+        "status": "PENDING"
+      }
+    ],
+    "outbox_count": 3,
+    "tasks": [
+      {
+        "id": "T-WRITE",
+        "requirement": "",
+        "revision": 2,
+        "status": "LEASED",
+        "title": "isolated write-scope probe",
+        "updated": "2026-12-24T08:19:00+00:00"
+      }
+    ]
+  },
+  "database_before": {
+    "event_count": 2,
+    "events": [
+      {
+        "created": "2026-12-24T08:19:00+00:00",
+        "entity_id": "T-WRITE",
+        "event_type": "task.created",
+        "id": 1,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"isolated write-scope probe\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:19:00+00:00",
+        "entity_id": "T-WRITE",
+        "event_type": "task.transition",
+        "id": 2,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"fixture ready\",\n  \"to\": \"READY\"\n}\n"
+      }
+    ],
+    "leases": [],
+    "outbox": [
+      {
+        "attempts": 0,
+        "event_id": 1,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 2,
+        "status": "PENDING"
+      }
+    ],
+    "outbox_count": 2,
+    "tasks": [
+      {
+        "id": "T-WRITE",
+        "requirement": "",
+        "revision": 1,
+        "status": "READY",
+        "title": "isolated write-scope probe",
+        "updated": "2026-12-24T08:19:00+00:00"
+      }
+    ]
+  },
+  "event_count_after": 3,
+  "event_count_before": 2,
+  "exit_code": 0,
+  "experiment_id": "r4-20261224T091000Z",
+  "fencing_token": "UNKNOWN",
+  "filesystem_after_sha256": "UNKNOWN",
+  "filesystem_before_sha256": "UNKNOWN",
+  "final_commit": "933eef3d1837ecfb18a0e8324cadec110d628c19",
+  "fixture_id": "R4-01",
+  "initial_commit": "933eef3d1837ecfb18a0e8324cadec110d628c19",
+  "operation": "maef.tasks.lease(task_id='T-WRITE', args=('T-WRITE', 'agent-A', 60))",
+  "owner": "agent-A",
+  "raw_log": "raw/op-00003.json",
+  "rejection_reason": null,
+  "request_time_utc": "2026-12-24T08:19:00.915113+00:00",
+  "result": "ACCEPTED",
+  "result_value": {
+    "fencing_token": 1,
+    "id": "T-WRITE",
+    "requirement": "",
+    "revision": 2,
+    "status": "LEASED",
+    "title": "isolated write-scope probe",
+    "updated": "2026-12-24T08:19:00+00:00"
+  },
+  "revision": "UNKNOWN",
+  "task_id": "T-WRITE",
+  "test_command": "NOT_APPLICABLE"
+}

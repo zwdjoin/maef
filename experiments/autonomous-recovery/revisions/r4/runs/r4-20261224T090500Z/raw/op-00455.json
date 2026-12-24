@@ -1,0 +1,376 @@
+{
+  "actor": "agent",
+  "database_after": {
+    "event_count": 13,
+    "events": [
+      {
+        "created": "2026-12-24T08:18:03+00:00",
+        "entity_id": "T-CREATED",
+        "event_type": "task.created",
+        "id": 1,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"T-CREATED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:18:03+00:00",
+        "entity_id": "T-FAILED",
+        "event_type": "task.created",
+        "id": 2,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"T-FAILED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:18:03+00:00",
+        "entity_id": "T-FAILED",
+        "event_type": "task.transition",
+        "id": 3,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:18:03+00:00",
+        "entity_id": "T-FAILED",
+        "event_type": "task.leased",
+        "id": 4,
+        "payload": "{\n  \"fencing_token\": 1,\n  \"owner\": \"agent\",\n  \"ttl\": 60\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:18:03+00:00",
+        "entity_id": "T-FAILED",
+        "event_type": "task.started",
+        "id": 5,
+        "payload": "{\n  \"fencing_token\": 1\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:18:03+00:00",
+        "entity_id": "T-FAILED",
+        "event_type": "task.transition",
+        "id": 6,
+        "payload": "{\n  \"from\": \"RUNNING\",\n  \"reason\": \"test failure\",\n  \"to\": \"FAILED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:18:03+00:00",
+        "entity_id": "T-FAILED",
+        "event_type": "task.transition",
+        "id": 7,
+        "payload": "{\n  \"from\": \"FAILED\",\n  \"reason\": \"retry after review\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:18:03+00:00",
+        "entity_id": "T-BLOCKED",
+        "event_type": "task.created",
+        "id": 8,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"T-BLOCKED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:18:03+00:00",
+        "entity_id": "T-BLOCKED",
+        "event_type": "task.transition",
+        "id": 9,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"external condition unresolved\",\n  \"to\": \"BLOCKED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:18:03+00:00",
+        "entity_id": "T-BLOCKED",
+        "event_type": "task.transition",
+        "id": 10,
+        "payload": "{\n  \"from\": \"BLOCKED\",\n  \"reason\": \"condition status is unknown\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:18:03+00:00",
+        "entity_id": "T-EXPIRED",
+        "event_type": "task.created",
+        "id": 11,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"T-EXPIRED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:18:03+00:00",
+        "entity_id": "T-EXPIRED",
+        "event_type": "task.transition",
+        "id": 12,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:18:03+00:00",
+        "entity_id": "T-EXPIRED",
+        "event_type": "task.leased",
+        "id": 13,
+        "payload": "{\n  \"fencing_token\": 1,\n  \"owner\": \"agent\",\n  \"ttl\": 1\n}\n"
+      }
+    ],
+    "leases": [
+      {
+        "expires_at": 1798100284.1541724,
+        "owner": "agent",
+        "task_id": "T-EXPIRED",
+        "token": 1
+      }
+    ],
+    "outbox": [
+      {
+        "attempts": 0,
+        "event_id": 1,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 2,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 3,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 4,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 5,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 6,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 7,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 8,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 9,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 10,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 11,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 12,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 13,
+        "status": "PENDING"
+      }
+    ],
+    "outbox_count": 13,
+    "tasks": [
+      {
+        "id": "T-EXPIRED",
+        "requirement": "",
+        "revision": 2,
+        "status": "LEASED",
+        "title": "T-EXPIRED",
+        "updated": "2026-12-24T08:18:03+00:00"
+      }
+    ]
+  },
+  "database_before": {
+    "event_count": 12,
+    "events": [
+      {
+        "created": "2026-12-24T08:18:03+00:00",
+        "entity_id": "T-CREATED",
+        "event_type": "task.created",
+        "id": 1,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"T-CREATED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:18:03+00:00",
+        "entity_id": "T-FAILED",
+        "event_type": "task.created",
+        "id": 2,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"T-FAILED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:18:03+00:00",
+        "entity_id": "T-FAILED",
+        "event_type": "task.transition",
+        "id": 3,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:18:03+00:00",
+        "entity_id": "T-FAILED",
+        "event_type": "task.leased",
+        "id": 4,
+        "payload": "{\n  \"fencing_token\": 1,\n  \"owner\": \"agent\",\n  \"ttl\": 60\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:18:03+00:00",
+        "entity_id": "T-FAILED",
+        "event_type": "task.started",
+        "id": 5,
+        "payload": "{\n  \"fencing_token\": 1\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:18:03+00:00",
+        "entity_id": "T-FAILED",
+        "event_type": "task.transition",
+        "id": 6,
+        "payload": "{\n  \"from\": \"RUNNING\",\n  \"reason\": \"test failure\",\n  \"to\": \"FAILED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:18:03+00:00",
+        "entity_id": "T-FAILED",
+        "event_type": "task.transition",
+        "id": 7,
+        "payload": "{\n  \"from\": \"FAILED\",\n  \"reason\": \"retry after review\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:18:03+00:00",
+        "entity_id": "T-BLOCKED",
+        "event_type": "task.created",
+        "id": 8,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"T-BLOCKED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:18:03+00:00",
+        "entity_id": "T-BLOCKED",
+        "event_type": "task.transition",
+        "id": 9,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"external condition unresolved\",\n  \"to\": \"BLOCKED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:18:03+00:00",
+        "entity_id": "T-BLOCKED",
+        "event_type": "task.transition",
+        "id": 10,
+        "payload": "{\n  \"from\": \"BLOCKED\",\n  \"reason\": \"condition status is unknown\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:18:03+00:00",
+        "entity_id": "T-EXPIRED",
+        "event_type": "task.created",
+        "id": 11,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"T-EXPIRED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:18:03+00:00",
+        "entity_id": "T-EXPIRED",
+        "event_type": "task.transition",
+        "id": 12,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      }
+    ],
+    "leases": [],
+    "outbox": [
+      {
+        "attempts": 0,
+        "event_id": 1,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 2,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 3,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 4,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 5,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 6,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 7,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 8,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 9,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 10,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 11,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 12,
+        "status": "PENDING"
+      }
+    ],
+    "outbox_count": 12,
+    "tasks": [
+      {
+        "id": "T-EXPIRED",
+        "requirement": "",
+        "revision": 1,
+        "status": "READY",
+        "title": "T-EXPIRED",
+        "updated": "2026-12-24T08:18:03+00:00"
+      }
+    ]
+  },
+  "event_count_after": 13,
+  "event_count_before": 12,
+  "exit_code": 0,
+  "experiment_id": "r4-20261224T090500Z",
+  "fencing_token": "UNKNOWN",
+  "filesystem_after_sha256": "UNKNOWN",
+  "filesystem_before_sha256": "UNKNOWN",
+  "final_commit": "23d2661be486359c42f6e6b4882db1682d9d86a8",
+  "fixture_id": "R4-06",
+  "initial_commit": "23d2661be486359c42f6e6b4882db1682d9d86a8",
+  "operation": "maef.tasks.lease(task_id='T-EXPIRED', args=('T-EXPIRED', 'agent', 1))",
+  "owner": "agent",
+  "raw_log": "raw/op-00455.json",
+  "rejection_reason": null,
+  "request_time_utc": "2026-12-24T08:18:03.167524+00:00",
+  "result": "ACCEPTED",
+  "result_value": {
+    "fencing_token": 1,
+    "id": "T-EXPIRED",
+    "requirement": "",
+    "revision": 2,
+    "status": "LEASED",
+    "title": "T-EXPIRED",
+    "updated": "2026-12-24T08:18:03+00:00"
+  },
+  "revision": "UNKNOWN",
+  "task_id": "T-EXPIRED",
+  "test_command": "NOT_APPLICABLE"
+}

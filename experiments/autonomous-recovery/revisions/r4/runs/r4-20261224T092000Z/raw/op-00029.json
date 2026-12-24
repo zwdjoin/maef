@@ -1,0 +1,176 @@
+{
+  "actor": "coordinator",
+  "database_after": {
+    "event_count": 5,
+    "events": [
+      {
+        "created": "2026-12-24T08:19:58+00:00",
+        "entity_id": "T-REV-001",
+        "event_type": "task.created",
+        "id": 1,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"revision race\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:19:58+00:00",
+        "entity_id": "T-REV-001",
+        "event_type": "task.transition",
+        "id": 2,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:19:58+00:00",
+        "entity_id": "T-REV-001",
+        "event_type": "task.transition",
+        "id": 3,
+        "payload": "{\n  \"from\": \"READY\",\n  \"reason\": \"agent-B\",\n  \"to\": \"CANCELLED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:19:58+00:00",
+        "entity_id": "T-LEASE-001",
+        "event_type": "task.created",
+        "id": 4,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"lease race\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:19:58+00:00",
+        "entity_id": "T-LEASE-001",
+        "event_type": "task.transition",
+        "id": 5,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      }
+    ],
+    "leases": [],
+    "outbox": [
+      {
+        "attempts": 0,
+        "event_id": 1,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 2,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 3,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 4,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 5,
+        "status": "PENDING"
+      }
+    ],
+    "outbox_count": 5,
+    "tasks": [
+      {
+        "id": "T-LEASE-001",
+        "requirement": "",
+        "revision": 1,
+        "status": "READY",
+        "title": "lease race",
+        "updated": "2026-12-24T08:19:58+00:00"
+      }
+    ]
+  },
+  "database_before": {
+    "event_count": 4,
+    "events": [
+      {
+        "created": "2026-12-24T08:19:58+00:00",
+        "entity_id": "T-REV-001",
+        "event_type": "task.created",
+        "id": 1,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"revision race\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:19:58+00:00",
+        "entity_id": "T-REV-001",
+        "event_type": "task.transition",
+        "id": 2,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:19:58+00:00",
+        "entity_id": "T-REV-001",
+        "event_type": "task.transition",
+        "id": 3,
+        "payload": "{\n  \"from\": \"READY\",\n  \"reason\": \"agent-B\",\n  \"to\": \"CANCELLED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:19:58+00:00",
+        "entity_id": "T-LEASE-001",
+        "event_type": "task.created",
+        "id": 4,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"lease race\"\n}\n"
+      }
+    ],
+    "leases": [],
+    "outbox": [
+      {
+        "attempts": 0,
+        "event_id": 1,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 2,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 3,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 4,
+        "status": "PENDING"
+      }
+    ],
+    "outbox_count": 4,
+    "tasks": [
+      {
+        "id": "T-LEASE-001",
+        "requirement": "",
+        "revision": 0,
+        "status": "CREATED",
+        "title": "lease race",
+        "updated": "2026-12-24T08:19:58+00:00"
+      }
+    ]
+  },
+  "event_count_after": 5,
+  "event_count_before": 4,
+  "exit_code": 0,
+  "experiment_id": "r4-20261224T092000Z",
+  "fencing_token": "UNKNOWN",
+  "filesystem_after_sha256": "UNKNOWN",
+  "filesystem_before_sha256": "UNKNOWN",
+  "final_commit": "1302710e1ad3669523d3e9ec507cd889359f0638",
+  "fixture_id": "R4-03",
+  "initial_commit": "1302710e1ad3669523d3e9ec507cd889359f0638",
+  "operation": "maef.tasks.transition(task_id='T-LEASE-001', args=('T-LEASE-001', 'READY', 0, 'ready'))",
+  "owner": "UNKNOWN",
+  "raw_log": "raw/op-00029.json",
+  "rejection_reason": null,
+  "request_time_utc": "2026-12-24T08:19:58.424542+00:00",
+  "result": "ACCEPTED",
+  "result_value": {
+    "id": "T-LEASE-001",
+    "requirement": "",
+    "revision": 1,
+    "status": "READY",
+    "title": "lease race",
+    "updated": "2026-12-24T08:19:58+00:00"
+  },
+  "revision": 0,
+  "task_id": "T-LEASE-001",
+  "test_command": "NOT_APPLICABLE"
+}

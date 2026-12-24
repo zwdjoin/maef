@@ -1,0 +1,85 @@
+{
+  "actor": "fixture",
+  "database_after": {
+    "event_count": 1,
+    "events": [
+      {
+        "created": "2026-12-24T08:19:12+00:00",
+        "entity_id": "T-CREATED",
+        "event_type": "task.created",
+        "id": 1,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"T-CREATED\"\n}\n"
+      }
+    ],
+    "leases": [],
+    "outbox": [
+      {
+        "attempts": 0,
+        "event_id": 1,
+        "status": "PENDING"
+      }
+    ],
+    "outbox_count": 1,
+    "tasks": [
+      {
+        "id": "T-CREATED",
+        "requirement": "",
+        "revision": 0,
+        "status": "CREATED",
+        "title": "T-CREATED",
+        "updated": "2026-12-24T08:19:12+00:00"
+      }
+    ]
+  },
+  "database_before": {
+    "event_count": 1,
+    "events": [
+      {
+        "created": "2026-12-24T08:19:12+00:00",
+        "entity_id": "T-CREATED",
+        "event_type": "task.created",
+        "id": 1,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"T-CREATED\"\n}\n"
+      }
+    ],
+    "leases": [],
+    "outbox": [
+      {
+        "attempts": 0,
+        "event_id": 1,
+        "status": "PENDING"
+      }
+    ],
+    "outbox_count": 1,
+    "tasks": [
+      {
+        "id": "T-CREATED",
+        "requirement": "",
+        "revision": 0,
+        "status": "CREATED",
+        "title": "T-CREATED",
+        "updated": "2026-12-24T08:19:12+00:00"
+      }
+    ]
+  },
+  "event_count_after": 1,
+  "event_count_before": 1,
+  "exit_code": 2,
+  "experiment_id": "r4-20261224T091000Z",
+  "fencing_token": "UNKNOWN",
+  "filesystem_after_sha256": "UNKNOWN",
+  "filesystem_before_sha256": "UNKNOWN",
+  "final_commit": "cceb8bd53444a5a32005cdc887b6a96b850568f4",
+  "fixture_id": "R4-06",
+  "initial_commit": "cceb8bd53444a5a32005cdc887b6a96b850568f4",
+  "operation": "maef.tasks.transition(task_id='T-CREATED', args=('T-CREATED', 'DONE', 0, 'illegal'))",
+  "owner": "UNKNOWN",
+  "raw_log": "raw/op-00442.json",
+  "rejection_reason": "该状态必须使用 lease/start/finish 专用操作",
+  "request_time_utc": "2026-12-24T08:19:12.236917+00:00",
+  "result": "REJECTED",
+  "result_value": null,
+  "revision": 0,
+  "task_id": "T-CREATED",
+  "test_command": "NOT_APPLICABLE"
+}

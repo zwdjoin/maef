@@ -1,0 +1,4 @@
+usage: maef task [-h]
+                 {create,show,transition,lease,start,verify,finish,recover}
+                 ...
+maef task: error: argument cmd: invalid choice: 'write' (choose from create, show, transition, lease, start, verify, finish, recover)

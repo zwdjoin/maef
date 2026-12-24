@@ -1,0 +1,104 @@
+{
+  "actor": "coordinator",
+  "database_after": {
+    "event_count": 2,
+    "events": [
+      {
+        "created": "2026-12-24T08:19:11+00:00",
+        "entity_id": "T-STALE",
+        "event_type": "task.created",
+        "id": 1,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"stale Task.finish probe\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:19:11+00:00",
+        "entity_id": "T-STALE",
+        "event_type": "task.transition",
+        "id": 2,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      }
+    ],
+    "leases": [],
+    "outbox": [
+      {
+        "attempts": 0,
+        "event_id": 1,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 2,
+        "status": "PENDING"
+      }
+    ],
+    "outbox_count": 2,
+    "tasks": [
+      {
+        "id": "T-STALE",
+        "requirement": "",
+        "revision": 1,
+        "status": "READY",
+        "title": "stale Task.finish probe",
+        "updated": "2026-12-24T08:19:11+00:00"
+      }
+    ]
+  },
+  "database_before": {
+    "event_count": 1,
+    "events": [
+      {
+        "created": "2026-12-24T08:19:11+00:00",
+        "entity_id": "T-STALE",
+        "event_type": "task.created",
+        "id": 1,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"stale Task.finish probe\"\n}\n"
+      }
+    ],
+    "leases": [],
+    "outbox": [
+      {
+        "attempts": 0,
+        "event_id": 1,
+        "status": "PENDING"
+      }
+    ],
+    "outbox_count": 1,
+    "tasks": [
+      {
+        "id": "T-STALE",
+        "requirement": "",
+        "revision": 0,
+        "status": "CREATED",
+        "title": "stale Task.finish probe",
+        "updated": "2026-12-24T08:19:11+00:00"
+      }
+    ]
+  },
+  "event_count_after": 2,
+  "event_count_before": 1,
+  "exit_code": 0,
+  "experiment_id": "r4-20261224T091000Z",
+  "fencing_token": "UNKNOWN",
+  "filesystem_after_sha256": "UNKNOWN",
+  "filesystem_before_sha256": "UNKNOWN",
+  "final_commit": "7d09a1c1577f7435d6866427c4f3fcf18dfcb362",
+  "fixture_id": "R4-05",
+  "initial_commit": "7d09a1c1577f7435d6866427c4f3fcf18dfcb362",
+  "operation": "maef.tasks.transition(task_id='T-STALE', args=('T-STALE', 'READY', 0, 'ready'))",
+  "owner": "UNKNOWN",
+  "raw_log": "raw/op-00436.json",
+  "rejection_reason": null,
+  "request_time_utc": "2026-12-24T08:19:11.673195+00:00",
+  "result": "ACCEPTED",
+  "result_value": {
+    "id": "T-STALE",
+    "requirement": "",
+    "revision": 1,
+    "status": "READY",
+    "title": "stale Task.finish probe",
+    "updated": "2026-12-24T08:19:11+00:00"
+  },
+  "revision": 0,
+  "task_id": "T-STALE",
+  "test_command": "NOT_APPLICABLE"
+}

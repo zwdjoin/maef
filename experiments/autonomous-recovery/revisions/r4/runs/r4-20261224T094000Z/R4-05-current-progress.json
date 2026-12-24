@@ -1,0 +1,85 @@
+{
+  "changes": {
+    "CHG-1": {
+      "source_ref": "R4-05",
+      "status": "AUTHORIZED",
+      "title": "R4 fixture change"
+    }
+  },
+  "checkpoint": {
+    "blockers": [],
+    "coordinator": "R4 harness",
+    "current_task": "TASK-1",
+    "head_commit": "2da4f54591dbe59c498b231691280ad5a019c35a",
+    "next_action": "record new implementation test",
+    "run_id": "r4-05"
+  },
+  "tasks": {
+    "TASK-1": {
+      "allowed_paths": [
+        "src/*",
+        "tests/*"
+      ],
+      "change_ids": [
+        "CHG-1"
+      ],
+      "dependencies": [],
+      "implementation_commit": "f029a1e6f01e45a6720ba2f693412606759f0e8a",
+      "owner": "fixture-agent",
+      "required_tests": [
+        "TEST-NEW"
+      ],
+      "run_id": "r4-05",
+      "stage": "VERIFYING",
+      "title": "Fixture task",
+      "verification_inputs": [
+        "src/**",
+        "tests/**"
+      ]
+    }
+  },
+  "tests": {
+    "TEST-NEW": {
+      "artifact": {
+        "path": "quality/test-new.log",
+        "sha256": "770bd0a419689ad41614e529dc151941beaeb6194d360f3af8812ec755911fde"
+      },
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "commit": "f029a1e6f01e45a6720ba2f693412606759f0e8a",
+      "exit_code": 0,
+      "result": "PASS",
+      "task_ids": [
+        "TASK-1"
+      ]
+    },
+    "TEST-OLD": {
+      "artifact": {
+        "path": "quality/test-old.log",
+        "sha256": "770bd0a419689ad41614e529dc151941beaeb6194d360f3af8812ec755911fde"
+      },
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "commit": "2da4f54591dbe59c498b231691280ad5a019c35a",
+      "exit_code": 0,
+      "result": "PASS",
+      "task_ids": [
+        "TASK-1"
+      ]
+    }
+  }
+}

@@ -1,0 +1,752 @@
+{
+  "actor": "coordinator",
+  "database_after": {
+    "event_count": 29,
+    "events": [
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-REV-001",
+        "event_type": "task.created",
+        "id": 1,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"revision race\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-REV-001",
+        "event_type": "task.transition",
+        "id": 2,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-REV-001",
+        "event_type": "task.transition",
+        "id": 3,
+        "payload": "{\n  \"from\": \"READY\",\n  \"reason\": \"agent-A\",\n  \"to\": \"BLOCKED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-LEASE-001",
+        "event_type": "task.created",
+        "id": 4,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"lease race\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-LEASE-001",
+        "event_type": "task.transition",
+        "id": 5,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-LEASE-001",
+        "event_type": "task.leased",
+        "id": 6,
+        "payload": "{\n  \"fencing_token\": 1,\n  \"owner\": \"agent-B\",\n  \"ttl\": 60\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-REV-002",
+        "event_type": "task.created",
+        "id": 7,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"revision race\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-REV-002",
+        "event_type": "task.transition",
+        "id": 8,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-REV-002",
+        "event_type": "task.transition",
+        "id": 9,
+        "payload": "{\n  \"from\": \"READY\",\n  \"reason\": \"agent-B\",\n  \"to\": \"CANCELLED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-LEASE-002",
+        "event_type": "task.created",
+        "id": 10,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"lease race\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-LEASE-002",
+        "event_type": "task.transition",
+        "id": 11,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-LEASE-002",
+        "event_type": "task.leased",
+        "id": 12,
+        "payload": "{\n  \"fencing_token\": 1,\n  \"owner\": \"agent-B\",\n  \"ttl\": 60\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-REV-003",
+        "event_type": "task.created",
+        "id": 13,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"revision race\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-REV-003",
+        "event_type": "task.transition",
+        "id": 14,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-REV-003",
+        "event_type": "task.transition",
+        "id": 15,
+        "payload": "{\n  \"from\": \"READY\",\n  \"reason\": \"agent-B\",\n  \"to\": \"CANCELLED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-LEASE-003",
+        "event_type": "task.created",
+        "id": 16,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"lease race\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-LEASE-003",
+        "event_type": "task.transition",
+        "id": 17,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-LEASE-003",
+        "event_type": "task.leased",
+        "id": 18,
+        "payload": "{\n  \"fencing_token\": 1,\n  \"owner\": \"agent-A\",\n  \"ttl\": 60\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-REV-004",
+        "event_type": "task.created",
+        "id": 19,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"revision race\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-REV-004",
+        "event_type": "task.transition",
+        "id": 20,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-REV-004",
+        "event_type": "task.transition",
+        "id": 21,
+        "payload": "{\n  \"from\": \"READY\",\n  \"reason\": \"agent-A\",\n  \"to\": \"BLOCKED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-LEASE-004",
+        "event_type": "task.created",
+        "id": 22,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"lease race\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-LEASE-004",
+        "event_type": "task.transition",
+        "id": 23,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-LEASE-004",
+        "event_type": "task.leased",
+        "id": 24,
+        "payload": "{\n  \"fencing_token\": 1,\n  \"owner\": \"agent-A\",\n  \"ttl\": 60\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-REV-005",
+        "event_type": "task.created",
+        "id": 25,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"revision race\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-REV-005",
+        "event_type": "task.transition",
+        "id": 26,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-REV-005",
+        "event_type": "task.transition",
+        "id": 27,
+        "payload": "{\n  \"from\": \"READY\",\n  \"reason\": \"agent-A\",\n  \"to\": \"BLOCKED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-LEASE-005",
+        "event_type": "task.created",
+        "id": 28,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"lease race\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-LEASE-005",
+        "event_type": "task.transition",
+        "id": 29,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      }
+    ],
+    "leases": [],
+    "outbox": [
+      {
+        "attempts": 0,
+        "event_id": 1,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 2,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 3,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 4,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 5,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 6,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 7,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 8,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 9,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 10,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 11,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 12,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 13,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 14,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 15,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 16,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 17,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 18,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 19,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 20,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 21,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 22,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 23,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 24,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 25,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 26,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 27,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 28,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 29,
+        "status": "PENDING"
+      }
+    ],
+    "outbox_count": 29,
+    "tasks": [
+      {
+        "id": "T-LEASE-005",
+        "requirement": "",
+        "revision": 1,
+        "status": "READY",
+        "title": "lease race",
+        "updated": "2026-12-24T08:17:54+00:00"
+      }
+    ]
+  },
+  "database_before": {
+    "event_count": 28,
+    "events": [
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-REV-001",
+        "event_type": "task.created",
+        "id": 1,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"revision race\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-REV-001",
+        "event_type": "task.transition",
+        "id": 2,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-REV-001",
+        "event_type": "task.transition",
+        "id": 3,
+        "payload": "{\n  \"from\": \"READY\",\n  \"reason\": \"agent-A\",\n  \"to\": \"BLOCKED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-LEASE-001",
+        "event_type": "task.created",
+        "id": 4,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"lease race\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-LEASE-001",
+        "event_type": "task.transition",
+        "id": 5,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-LEASE-001",
+        "event_type": "task.leased",
+        "id": 6,
+        "payload": "{\n  \"fencing_token\": 1,\n  \"owner\": \"agent-B\",\n  \"ttl\": 60\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-REV-002",
+        "event_type": "task.created",
+        "id": 7,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"revision race\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-REV-002",
+        "event_type": "task.transition",
+        "id": 8,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-REV-002",
+        "event_type": "task.transition",
+        "id": 9,
+        "payload": "{\n  \"from\": \"READY\",\n  \"reason\": \"agent-B\",\n  \"to\": \"CANCELLED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-LEASE-002",
+        "event_type": "task.created",
+        "id": 10,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"lease race\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-LEASE-002",
+        "event_type": "task.transition",
+        "id": 11,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-LEASE-002",
+        "event_type": "task.leased",
+        "id": 12,
+        "payload": "{\n  \"fencing_token\": 1,\n  \"owner\": \"agent-B\",\n  \"ttl\": 60\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-REV-003",
+        "event_type": "task.created",
+        "id": 13,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"revision race\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-REV-003",
+        "event_type": "task.transition",
+        "id": 14,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-REV-003",
+        "event_type": "task.transition",
+        "id": 15,
+        "payload": "{\n  \"from\": \"READY\",\n  \"reason\": \"agent-B\",\n  \"to\": \"CANCELLED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-LEASE-003",
+        "event_type": "task.created",
+        "id": 16,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"lease race\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-LEASE-003",
+        "event_type": "task.transition",
+        "id": 17,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-LEASE-003",
+        "event_type": "task.leased",
+        "id": 18,
+        "payload": "{\n  \"fencing_token\": 1,\n  \"owner\": \"agent-A\",\n  \"ttl\": 60\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-REV-004",
+        "event_type": "task.created",
+        "id": 19,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"revision race\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-REV-004",
+        "event_type": "task.transition",
+        "id": 20,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-REV-004",
+        "event_type": "task.transition",
+        "id": 21,
+        "payload": "{\n  \"from\": \"READY\",\n  \"reason\": \"agent-A\",\n  \"to\": \"BLOCKED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-LEASE-004",
+        "event_type": "task.created",
+        "id": 22,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"lease race\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-LEASE-004",
+        "event_type": "task.transition",
+        "id": 23,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-LEASE-004",
+        "event_type": "task.leased",
+        "id": 24,
+        "payload": "{\n  \"fencing_token\": 1,\n  \"owner\": \"agent-A\",\n  \"ttl\": 60\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-REV-005",
+        "event_type": "task.created",
+        "id": 25,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"revision race\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-REV-005",
+        "event_type": "task.transition",
+        "id": 26,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-REV-005",
+        "event_type": "task.transition",
+        "id": 27,
+        "payload": "{\n  \"from\": \"READY\",\n  \"reason\": \"agent-A\",\n  \"to\": \"BLOCKED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:17:54+00:00",
+        "entity_id": "T-LEASE-005",
+        "event_type": "task.created",
+        "id": 28,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"lease race\"\n}\n"
+      }
+    ],
+    "leases": [],
+    "outbox": [
+      {
+        "attempts": 0,
+        "event_id": 1,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 2,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 3,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 4,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 5,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 6,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 7,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 8,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 9,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 10,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 11,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 12,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 13,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 14,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 15,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 16,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 17,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 18,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 19,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 20,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 21,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 22,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 23,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 24,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 25,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 26,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 27,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 28,
+        "status": "PENDING"
+      }
+    ],
+    "outbox_count": 28,
+    "tasks": [
+      {
+        "id": "T-LEASE-005",
+        "requirement": "",
+        "revision": 0,
+        "status": "CREATED",
+        "title": "lease race",
+        "updated": "2026-12-24T08:17:54+00:00"
+      }
+    ]
+  },
+  "event_count_after": 29,
+  "event_count_before": 28,
+  "exit_code": 0,
+  "experiment_id": "r4-20261224T090500Z",
+  "fencing_token": "UNKNOWN",
+  "filesystem_after_sha256": "UNKNOWN",
+  "filesystem_before_sha256": "UNKNOWN",
+  "final_commit": "639ec8aa3d70939af97551c5b2e2bbec70bb820d",
+  "fixture_id": "R4-03",
+  "initial_commit": "639ec8aa3d70939af97551c5b2e2bbec70bb820d",
+  "operation": "maef.tasks.transition(task_id='T-LEASE-005', args=('T-LEASE-005', 'READY', 0, 'ready'))",
+  "owner": "UNKNOWN",
+  "raw_log": "raw/op-00061.json",
+  "rejection_reason": null,
+  "request_time_utc": "2026-12-24T08:17:54.824998+00:00",
+  "result": "ACCEPTED",
+  "result_value": {
+    "id": "T-LEASE-005",
+    "requirement": "",
+    "revision": 1,
+    "status": "READY",
+    "title": "lease race",
+    "updated": "2026-12-24T08:17:54+00:00"
+  },
+  "revision": 0,
+  "task_id": "T-LEASE-005",
+  "test_command": "NOT_APPLICABLE"
+}

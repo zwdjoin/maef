@@ -1,0 +1,2052 @@
+[
+  {
+    "iteration": 1,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-B",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 2,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-A",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 3,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-A",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 4,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-A",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 5,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-A",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 6,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-B",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 7,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-A",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 8,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-A",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 9,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-B",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 10,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-A",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 11,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-A",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 12,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-A",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 13,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-A",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 14,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-A",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 15,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-A",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 16,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-B",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 17,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-B",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 18,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-B",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 19,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-B",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 20,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-B",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 21,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-B",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 22,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-A",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 23,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-B",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 24,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-A",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 25,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-A",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 26,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-B",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 27,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-B",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 28,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-B",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 29,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-B",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 30,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-B",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 31,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-A",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 32,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-B",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 33,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-A",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 34,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-A",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 35,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-B",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 36,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-B",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 37,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-A",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 38,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-B",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 39,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-B",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 40,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-B",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 41,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-B",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 42,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-A",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 43,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-A",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 44,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-A",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 45,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-B",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 46,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-A",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 47,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-A",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 48,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-B",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 49,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-B",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  },
+  {
+    "iteration": 50,
+    "lease_event_delta": 1,
+    "lease_ok": true,
+    "lease_owner": "agent-B",
+    "lease_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "owner": "agent-A",
+        "reason": "只有 READY 任务可领取",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "owner": "agent-B",
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "rejected_event_present": false,
+    "revision_event_delta": 1,
+    "revision_final": 2,
+    "revision_ok": true,
+    "revision_race": [
+      {
+        "actor": "agent-A",
+        "event_delta": 1,
+        "reason": "revision 冲突，先读取最新状态",
+        "result": "REJECTED"
+      },
+      {
+        "actor": "agent-B",
+        "event_delta": 1,
+        "reason": null,
+        "result": "ACCEPTED"
+      }
+    ],
+    "sqlite_integrity": "ok"
+  }
+]

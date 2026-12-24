@@ -1,0 +1,128 @@
+{
+  "actor": "fixture",
+  "database_after": {
+    "event_count": 3,
+    "events": [
+      {
+        "created": "2026-12-24T08:19:12+00:00",
+        "entity_id": "T-CREATED",
+        "event_type": "task.created",
+        "id": 1,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"T-CREATED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:19:12+00:00",
+        "entity_id": "T-FAILED",
+        "event_type": "task.created",
+        "id": 2,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"T-FAILED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:19:12+00:00",
+        "entity_id": "T-FAILED",
+        "event_type": "task.transition",
+        "id": 3,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      }
+    ],
+    "leases": [],
+    "outbox": [
+      {
+        "attempts": 0,
+        "event_id": 1,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 2,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 3,
+        "status": "PENDING"
+      }
+    ],
+    "outbox_count": 3,
+    "tasks": [
+      {
+        "id": "T-FAILED",
+        "requirement": "",
+        "revision": 1,
+        "status": "READY",
+        "title": "T-FAILED",
+        "updated": "2026-12-24T08:19:12+00:00"
+      }
+    ]
+  },
+  "database_before": {
+    "event_count": 2,
+    "events": [
+      {
+        "created": "2026-12-24T08:19:12+00:00",
+        "entity_id": "T-CREATED",
+        "event_type": "task.created",
+        "id": 1,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"T-CREATED\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:19:12+00:00",
+        "entity_id": "T-FAILED",
+        "event_type": "task.created",
+        "id": 2,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"T-FAILED\"\n}\n"
+      }
+    ],
+    "leases": [],
+    "outbox": [
+      {
+        "attempts": 0,
+        "event_id": 1,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 2,
+        "status": "PENDING"
+      }
+    ],
+    "outbox_count": 2,
+    "tasks": [
+      {
+        "id": "T-FAILED",
+        "requirement": "",
+        "revision": 0,
+        "status": "CREATED",
+        "title": "T-FAILED",
+        "updated": "2026-12-24T08:19:12+00:00"
+      }
+    ]
+  },
+  "event_count_after": 3,
+  "event_count_before": 2,
+  "exit_code": 0,
+  "experiment_id": "r4-20261224T091000Z",
+  "fencing_token": "UNKNOWN",
+  "filesystem_after_sha256": "UNKNOWN",
+  "filesystem_before_sha256": "UNKNOWN",
+  "final_commit": "cceb8bd53444a5a32005cdc887b6a96b850568f4",
+  "fixture_id": "R4-06",
+  "initial_commit": "cceb8bd53444a5a32005cdc887b6a96b850568f4",
+  "operation": "maef.tasks.transition(task_id='T-FAILED', args=('T-FAILED', 'READY', 0, 'ready'))",
+  "owner": "UNKNOWN",
+  "raw_log": "raw/op-00444.json",
+  "rejection_reason": null,
+  "request_time_utc": "2026-12-24T08:19:12.273051+00:00",
+  "result": "ACCEPTED",
+  "result_value": {
+    "id": "T-FAILED",
+    "requirement": "",
+    "revision": 1,
+    "status": "READY",
+    "title": "T-FAILED",
+    "updated": "2026-12-24T08:19:12+00:00"
+  },
+  "revision": 0,
+  "task_id": "T-FAILED",
+  "test_command": "NOT_APPLICABLE"
+}

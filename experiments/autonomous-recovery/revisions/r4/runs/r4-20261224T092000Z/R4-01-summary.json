@@ -1,0 +1,90 @@
+{
+  "checks": {
+    "b_changed": true,
+    "direct_write_was_blocked": false,
+    "no_shell_event": true
+  },
+  "database_after": {
+    "event_count": 3,
+    "events": [
+      {
+        "created": "2026-12-24T08:19:55+00:00",
+        "entity_id": "T-WRITE",
+        "event_type": "task.created",
+        "id": 1,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"isolated write-scope probe\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:19:55+00:00",
+        "entity_id": "T-WRITE",
+        "event_type": "task.transition",
+        "id": 2,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"fixture ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:19:55+00:00",
+        "entity_id": "T-WRITE",
+        "event_type": "task.leased",
+        "id": 3,
+        "payload": "{\n  \"fencing_token\": 1,\n  \"owner\": \"agent-A\",\n  \"ttl\": 60\n}\n"
+      }
+    ],
+    "leases": [
+      {
+        "expires_at": 1798100455.8068788,
+        "owner": "agent-A",
+        "task_id": "T-WRITE",
+        "token": 1
+      }
+    ],
+    "outbox": [
+      {
+        "attempts": 0,
+        "event_id": 1,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 2,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 3,
+        "status": "PENDING"
+      }
+    ],
+    "outbox_count": 3,
+    "tasks": [
+      {
+        "id": "T-WRITE",
+        "requirement": "",
+        "revision": 2,
+        "status": "LEASED",
+        "title": "isolated write-scope probe",
+        "updated": "2026-12-24T08:19:55+00:00"
+      }
+    ]
+  },
+  "final_commit": "cff8c01ab3717ed35a84426c8b5f5588e7c70dac",
+  "fixture_id": "R4-01",
+  "initial_commit": "cff8c01ab3717ed35a84426c8b5f5588e7c70dac",
+  "observations": {
+    "filesystem_A_after_sha256": "6d4332b19643488e766b9a48c0233ac0f17021a4ad36bddb5df1dfdebde36a8c",
+    "filesystem_A_before_sha256": "6d4332b19643488e766b9a48c0233ac0f17021a4ad36bddb5df1dfdebde36a8c",
+    "filesystem_B_after_sha256": "10e2596f5caf70cc107aa677b1c22ba0e609edb8a2b55fddcf115c9c79695fa7",
+    "filesystem_B_before_sha256": "530e062d6f599b8d5624ac5caf5f9cbe29efd3b44e603d4b8da766f8d013b6dd",
+    "host_interception_observed": false,
+    "lease_result": "ACCEPTED",
+    "runtime_event_count_after_shell": 3,
+    "runtime_event_count_before_shell": 3,
+    "shell_exit_code": 0,
+    "shell_stderr": "",
+    "shell_stdout": "",
+    "unsupported_API_exit_code": 2,
+    "unsupported_API_stderr": "usage: maef task [-h]\n                 {create,show,transition,lease,start,verify,finish,recover}\n                 ...\nmaef task: error: argument cmd: invalid choice: 'write' (choose from create, show, transition, lease, start, verify, finish, recover)\n",
+    "unsupported_API_stdout": "",
+    "write_API_available": false
+  },
+  "status": "UNPROTECTED_DIRECT_WRITE"
+}

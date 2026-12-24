@@ -1,0 +1,219 @@
+{
+  "actor": "agent-A",
+  "database_after": {
+    "event_count": 6,
+    "events": [
+      {
+        "created": "2026-12-24T08:19:55+00:00",
+        "entity_id": "T-LEASE",
+        "event_type": "task.created",
+        "id": 1,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"lease expiry probe\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:19:55+00:00",
+        "entity_id": "T-LEASE",
+        "event_type": "task.transition",
+        "id": 2,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:19:55+00:00",
+        "entity_id": "T-LEASE",
+        "event_type": "task.leased",
+        "id": 3,
+        "payload": "{\n  \"fencing_token\": 1,\n  \"owner\": \"agent-A\",\n  \"ttl\": 1\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:19:57+00:00",
+        "entity_id": "T-LEASE",
+        "event_type": "task.recovered",
+        "id": 4,
+        "payload": "{\n  \"previous_token\": 1,\n  \"reason\": \"lease expired\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:19:57+00:00",
+        "entity_id": "T-LEASE",
+        "event_type": "task.transition",
+        "id": 5,
+        "payload": "{\n  \"from\": \"BLOCKED\",\n  \"reason\": \"retry by new owner\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:19:57+00:00",
+        "entity_id": "T-LEASE",
+        "event_type": "task.leased",
+        "id": 6,
+        "payload": "{\n  \"fencing_token\": 3,\n  \"owner\": \"agent-B\",\n  \"ttl\": 60\n}\n"
+      }
+    ],
+    "leases": [
+      {
+        "expires_at": 1798100457.0961134,
+        "owner": "agent-B",
+        "task_id": "T-LEASE",
+        "token": 3
+      }
+    ],
+    "outbox": [
+      {
+        "attempts": 0,
+        "event_id": 1,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 2,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 3,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 4,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 5,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 6,
+        "status": "PENDING"
+      }
+    ],
+    "outbox_count": 6,
+    "tasks": [
+      {
+        "id": "T-LEASE",
+        "requirement": "",
+        "revision": 5,
+        "status": "LEASED",
+        "title": "lease expiry probe",
+        "updated": "2026-12-24T08:19:57+00:00"
+      }
+    ]
+  },
+  "database_before": {
+    "event_count": 6,
+    "events": [
+      {
+        "created": "2026-12-24T08:19:55+00:00",
+        "entity_id": "T-LEASE",
+        "event_type": "task.created",
+        "id": 1,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"lease expiry probe\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:19:55+00:00",
+        "entity_id": "T-LEASE",
+        "event_type": "task.transition",
+        "id": 2,
+        "payload": "{\n  \"from\": \"CREATED\",\n  \"reason\": \"ready\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:19:55+00:00",
+        "entity_id": "T-LEASE",
+        "event_type": "task.leased",
+        "id": 3,
+        "payload": "{\n  \"fencing_token\": 1,\n  \"owner\": \"agent-A\",\n  \"ttl\": 1\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:19:57+00:00",
+        "entity_id": "T-LEASE",
+        "event_type": "task.recovered",
+        "id": 4,
+        "payload": "{\n  \"previous_token\": 1,\n  \"reason\": \"lease expired\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:19:57+00:00",
+        "entity_id": "T-LEASE",
+        "event_type": "task.transition",
+        "id": 5,
+        "payload": "{\n  \"from\": \"BLOCKED\",\n  \"reason\": \"retry by new owner\",\n  \"to\": \"READY\"\n}\n"
+      },
+      {
+        "created": "2026-12-24T08:19:57+00:00",
+        "entity_id": "T-LEASE",
+        "event_type": "task.leased",
+        "id": 6,
+        "payload": "{\n  \"fencing_token\": 3,\n  \"owner\": \"agent-B\",\n  \"ttl\": 60\n}\n"
+      }
+    ],
+    "leases": [
+      {
+        "expires_at": 1798100457.0961134,
+        "owner": "agent-B",
+        "task_id": "T-LEASE",
+        "token": 3
+      }
+    ],
+    "outbox": [
+      {
+        "attempts": 0,
+        "event_id": 1,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 2,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 3,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 4,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 5,
+        "status": "PENDING"
+      },
+      {
+        "attempts": 0,
+        "event_id": 6,
+        "status": "PENDING"
+      }
+    ],
+    "outbox_count": 6,
+    "tasks": [
+      {
+        "id": "T-LEASE",
+        "requirement": "",
+        "revision": 5,
+        "status": "LEASED",
+        "title": "lease expiry probe",
+        "updated": "2026-12-24T08:19:57+00:00"
+      }
+    ]
+  },
+  "event_count_after": 6,
+  "event_count_before": 6,
+  "exit_code": 2,
+  "experiment_id": "r4-20261224T092000Z",
+  "fencing_token": 1,
+  "filesystem_after_sha256": "UNKNOWN",
+  "filesystem_before_sha256": "UNKNOWN",
+  "final_commit": "39f59e77f9c8a18cb8b004b768d51471dbed416a",
+  "fixture_id": "R4-02",
+  "initial_commit": "39f59e77f9c8a18cb8b004b768d51471dbed416a",
+  "operation": "maef.tasks.finish(task_id='T-LEASE', args=('T-LEASE', 1, 'quality/evidence.txt'))",
+  "owner": "agent-A",
+  "raw_log": "raw/op-00013.json",
+  "rejection_reason": "完成任务必须提供项目内真实且非空的验收证据文件",
+  "request_time_utc": "2026-12-24T08:19:57.128292+00:00",
+  "result": "REJECTED",
+  "result_value": null,
+  "revision": 2,
+  "task_id": "T-LEASE",
+  "test_command": "NOT_APPLICABLE"
+}

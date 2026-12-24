@@ -1,0 +1,69 @@
+{
+  "actor": "fixture",
+  "database_after": {
+    "event_count": 1,
+    "events": [
+      {
+        "created": "2026-12-24T08:18:03+00:00",
+        "entity_id": "T-CREATED",
+        "event_type": "task.created",
+        "id": 1,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"T-CREATED\"\n}\n"
+      }
+    ],
+    "leases": [],
+    "outbox": [
+      {
+        "attempts": 0,
+        "event_id": 1,
+        "status": "PENDING"
+      }
+    ],
+    "outbox_count": 1,
+    "tasks": [
+      {
+        "id": "T-CREATED",
+        "requirement": "",
+        "revision": 0,
+        "status": "CREATED",
+        "title": "T-CREATED",
+        "updated": "2026-12-24T08:18:03+00:00"
+      }
+    ]
+  },
+  "database_before": {
+    "event_count": 0,
+    "events": [],
+    "leases": [],
+    "outbox": [],
+    "outbox_count": 0,
+    "tasks": []
+  },
+  "event_count_after": 1,
+  "event_count_before": 0,
+  "exit_code": 0,
+  "experiment_id": "r4-20261224T090500Z",
+  "fencing_token": "UNKNOWN",
+  "filesystem_after_sha256": "UNKNOWN",
+  "filesystem_before_sha256": "UNKNOWN",
+  "final_commit": "23d2661be486359c42f6e6b4882db1682d9d86a8",
+  "fixture_id": "R4-06",
+  "initial_commit": "23d2661be486359c42f6e6b4882db1682d9d86a8",
+  "operation": "maef.tasks.create(task_id='T-CREATED', args=('T-CREATED', 'T-CREATED', ''))",
+  "owner": "UNKNOWN",
+  "raw_log": "raw/op-00441.json",
+  "rejection_reason": null,
+  "request_time_utc": "2026-12-24T08:18:03.023825+00:00",
+  "result": "ACCEPTED",
+  "result_value": {
+    "id": "T-CREATED",
+    "requirement": "",
+    "revision": 0,
+    "status": "CREATED",
+    "title": "T-CREATED",
+    "updated": "2026-12-24T08:18:03+00:00"
+  },
+  "revision": "UNKNOWN",
+  "task_id": "T-CREATED",
+  "test_command": "NOT_APPLICABLE"
+}

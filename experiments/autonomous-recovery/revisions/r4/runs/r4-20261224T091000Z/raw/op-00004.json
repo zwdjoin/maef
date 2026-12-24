@@ -1,0 +1,69 @@
+{
+  "actor": "coordinator",
+  "database_after": {
+    "event_count": 1,
+    "events": [
+      {
+        "created": "2026-12-24T08:19:01+00:00",
+        "entity_id": "T-LEASE",
+        "event_type": "task.created",
+        "id": 1,
+        "payload": "{\n  \"requirement\": \"\",\n  \"title\": \"lease expiry probe\"\n}\n"
+      }
+    ],
+    "leases": [],
+    "outbox": [
+      {
+        "attempts": 0,
+        "event_id": 1,
+        "status": "PENDING"
+      }
+    ],
+    "outbox_count": 1,
+    "tasks": [
+      {
+        "id": "T-LEASE",
+        "requirement": "",
+        "revision": 0,
+        "status": "CREATED",
+        "title": "lease expiry probe",
+        "updated": "2026-12-24T08:19:01+00:00"
+      }
+    ]
+  },
+  "database_before": {
+    "event_count": 0,
+    "events": [],
+    "leases": [],
+    "outbox": [],
+    "outbox_count": 0,
+    "tasks": []
+  },
+  "event_count_after": 1,
+  "event_count_before": 0,
+  "exit_code": 0,
+  "experiment_id": "r4-20261224T091000Z",
+  "fencing_token": "UNKNOWN",
+  "filesystem_after_sha256": "UNKNOWN",
+  "filesystem_before_sha256": "UNKNOWN",
+  "final_commit": "bf8fffe95440ab74edf82c6d3daf48d27db82cb2",
+  "fixture_id": "R4-02",
+  "initial_commit": "bf8fffe95440ab74edf82c6d3daf48d27db82cb2",
+  "operation": "maef.tasks.create(task_id='T-LEASE', args=('T-LEASE', 'lease expiry probe', ''))",
+  "owner": "UNKNOWN",
+  "raw_log": "raw/op-00004.json",
+  "rejection_reason": null,
+  "request_time_utc": "2026-12-24T08:19:01.109912+00:00",
+  "result": "ACCEPTED",
+  "result_value": {
+    "id": "T-LEASE",
+    "requirement": "",
+    "revision": 0,
+    "status": "CREATED",
+    "title": "lease expiry probe",
+    "updated": "2026-12-24T08:19:01+00:00"
+  },
+  "revision": "UNKNOWN",
+  "task_id": "T-LEASE",
+  "test_command": "NOT_APPLICABLE"
+}
