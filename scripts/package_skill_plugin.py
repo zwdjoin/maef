@@ -151,8 +151,11 @@ def build(root: Path, output: Path, commit: str = "HEAD") -> dict:
 
     archive = output / "maef-plugin.zip"
     with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as bundle:
-        for item in sorted(package_root.rglob("*")):
-            if item.is_file():
+        for item in sorted((package_root / "plugin.json").parent.rglob("*")):
+            if item.is_file() and (
+                item == package_root / "plugin.json"
+                or item.is_relative_to(skill_targets[SKILL_PATH])
+            ):
                 bundle.write(item, item.relative_to(package_root).as_posix())
 
     skill_archives = {}
