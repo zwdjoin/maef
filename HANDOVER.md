@@ -1,13 +1,12 @@
 ## 当前恢复入口（2026-12-25：MAEF #143/#144/#147/#148 批次）
 <!-- maef:current -->
 
-- 维护者已正式采纳 #140 统一架构总设计 v1.0，并授权持续实施 #143、#144、#147、#148。不得扩展到其他 Issue、消费项目、发布、数据库迁移或仓库保护配置。优先 #143 → #144，#147/#148 保持可独立推进。
-- 当前 worktree `/workspace/maef-issue143`、分支 `feature/issue-143-evidence-sha`，起点 `85ab288c1509ae0eb78c38b2039b054ad28a8846`。PR #150 已开且 OPEN，目标 main；实现代码和测试绑定 `8bbdf3395be6772192818279a84b97949e633386`，其后是仅状态文档的 checkpoint commits。GitHub run 523 在 head `23073b9637471ecb7b9ebd94afae0179fc616877` 上 MAEF Python CI 六个 job 与 MAEF Docs 全部 SUCCESS；本次记录提交后必须重新读取最新 head 并核验其 CI。
-- #143 设计：Task Engine 状态仍由 SQLite 管理，Progress Test Record 是测试证据权威。`verify` 和 `finish` 每次都校验关联同 ID task 的 required Test ID 为 PASS/REQUIRED_CURRENT、实现与依赖快照仍适用、任务/记录对象无结构或 artifact 错误；`finish` 还核对 artifact 路径。未读取或 stale 时拒绝，不使用 `execution_candidate` 授权，不新增数据库表。
-- 最终本地代码候选 `8bbdf3395be6772192818279a84b97949e633386` 的全量 pytest 为 507 passed、89 subtests passed；base CI 等价回归包括 test_maef、scope audit 26 passed、history verifier 6 passed、deployment 41 passed。`verify_skill_sync.py`、Skill wheel 内容校验、0.5.8→0.5.9 版本转换、history/environment verify、`py_compile`、`git diff --check` 均通过。wheel SHA256 `6c4b6ea22c2a71ae83667dc8e4dfdb06b621f9b9bdf79d9bc5a4cc9dbb6cda6a`。代码 Reviewer 在代码 SHA PASS；其对 PR 文档 checkpoint 的独立复核发现并要求修正 head 引用与旧状态句。PR #150 head 为 `d8448a0087a34e1bcb66c9f03dd25bf897ea323b`，MAEF Python CI 与 Docs 正在该 head 上排队/运行；不得视作通过。
-- `.maef/progress.json` 为 v1 revision 11，`progress check` INVALID：若干旧 commit objects unavailable。不要迁移或覆盖它；为本批提供新 Progress 记录前需先解决可验证历史链问题。当前阶段事实已加到 `PROJECT_STATUS.md`。
-- Skill 宿主激活是 UNKNOWN；Skill 和适用 References 已读取，按 #140 正式采纳的 Rule Gate 执行，不宣称宿主已激活。
-- 最近一次独立复核对 head `23073b9637471ecb7b9ebd94afae0179fc616877` 给出 PASS；d844 checkpoint 的 head/状态文字错误已更正。下一步：等待这次 CI 状态记录提交后最新 head 的全部必需 CI 终态，并由 Reviewer 对最新 head 复核；如有失败，取日志并修复。门禁通过后按仓库 Merge Commit 规则集成，再重读 main/Issue/PR 自动进入 #144。
+- 授权：维护者采纳 #140 v1.0，持续实施 #143/#144/#147/#148；不扩展 Issue、消费项目、发布、数据库迁移或仓库保护范围。Skill activation UNKNOWN；规则已读取并遵守，不声称宿主激活。
+- #143 已通过 PR #150 合并：PR head `30c180f2d96260dfe00d66be37cac06c730c025b`，Merge Commit/main `5f731020d14cf7536dffa06be968e7346d6999fb`；head 为第二父提交。PR head 与合并后 main 的 Python 3.11/3.12/3.13 及 Docs CI 成功，独立技术 Review PASS。已知剩余 TOCTOU：Progress/artifact 可在其读取后、SQLite 事务前变化；未增加数据库表。
+- #144 PR [#151](https://github.com/zwdjoin/maef/pull/151) 的独立 Review 对 `f7a96c7be4abc562eac2730a0872caf74bb54c99` 无 BLOCKER/MAJOR，仅要求完整正/负状态跃迁矩阵。已新增所有合法直接边、所有非法边和 `verify`/`finish` 专用边测试，并要求恢复证据 schema version 是整数且时间戳带 UTC 时区。整改后 `TaskTests` 14 passed；完整测试/版本同步/构建/wheel及最终 head Review/CI 待跑。
+- #144 当前实现要求所有写入口提交精确 revision；执行态同时核 owner/token/expiry；BLOCKED/FAILED 恢复需绑定当前阻塞事件的结构化 JSON 证据。owner、verified_by、recovered_by 都是调用者声明标签，不是认证身份。拒绝不写 events/outbox；拒绝审计由调用方/宿主保留。
+- #147、#148 的独立 worktree 修改仍受保护；需在各自开始前从最新 main 对齐并重新核验 diff。PR #142 未触碰。MAEF `.maef/progress.json` revision 11 仍 INVALID（历史 Git objects 缺失），不迁移或改写；以 PROJECT_STATUS 与本交接保存当前检查点。
+- 下一步：完成 #144 新测试与全量测试、Skill/版本/历史门禁；提交前对 diff 和版本检查，再请求独立 Reviewer 针对最终 head 复核。门禁通过后按仓库 Merge Commit 规则合并，验证 head 祖先和合并后 main CI，然后继续 #147/#148。
 
 ## 历史恢复快照
 

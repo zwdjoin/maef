@@ -1,11 +1,11 @@
 ## 当前持续研发批次（2026-12-25）
 <!-- maef:current -->
 
-- 维护者在当前对话中正式采纳 MAEF #140 统一架构总设计 v1.0，并授权持续实施 #143、#144、#147、#148；范围不含其他产品议题、消费项目、发布、数据库迁移和仓库保护变更。宿主 Skill 激活状态记录为 UNKNOWN；依照已采纳的 #140 规则，权威项目规则可读取时继续遵守规则执行，不声称宿主已激活。
-- 当前优先项 #143：Task API `verify` / `finish` 重新核验 Progress 的当前 PASS Test Record；精确实现 SHA、测试快照、依赖及 artifact 完整性通过时才推进状态。实现复用 `progress.recover`，不新增 SQLite 表。隔离 worktree `/workspace/maef-issue143`，分支 `feature/issue-143-evidence-sha`，基线 `85ab288c1509ae0eb78c38b2039b054ad28a8846`。PR #150 OPEN，目标 main；在 head `23073b9637471ecb7b9ebd94afae0179fc616877` 的 GitHub run 523 中，MAEF Python CI 六个 job、MAEF Docs 均 SUCCESS。当前最新 head 与检查状态以 GitHub PR 快照为准。
-- 代码候选 `8bbdf3395be6772192818279a84b97949e633386`：完整 pytest 507 passed、89 subtests passed；base CI 等价回归（test_maef、scope audit 26、history verifier 6、deployment 41）通过；Skill 同步与 wheel 内容校验、0.5.8→0.5.9 版本门禁、环境和历史检查通过。独立 Reviewer 对代码 PASS；对较早文档 checkpoint 提出的 head/状态矛盾已在后续文档提交中更正。须对 GitHub 最新 PR head 重新确认 Reviewer 覆盖和 CI 终态。
-- MAEF `.maef/progress.json` revision 11 的 `progress check` 为 INVALID，原因是多个历史提交对象不可用。为避免覆盖/迁移历史账本，本批未修改它；以本文件和 HANDOVER 记录当前阶段，并保留此限制。
-- 后续顺序：完成 #143 的精确 SHA 验证、独立评审和集成；然后 #144；再独立推进 #147 和 #148。每项单独复核授权、写集、测试、Review、CI 与主线状态。PR #142 仍是仓库里已有的独立开放 PR，其版本路径可能造成版本门禁基线变化；本批不修改它，集成时按实时 main 重新核对。
+- 维护者正式采纳 #140 统一架构总设计 v1.0，并授权持续实施 #143、#144、#147、#148；不包含其他 Issue、消费项目、正式发布、数据库迁移或仓库保护变更。MAEF Skill 宿主激活状态 UNKNOWN；当前依权威项目规则和已采纳的 #140 继续，不声称宿主激活。
+- #143 已通过 PR [#150](https://github.com/zwdjoin/maef/pull/150) 合入。最终 PR head `30c180f2d96260dfe00d66be37cac06c730c025b` 是 merge `5f731020d14cf7536dffa06be968e7346d6999fb` 的第二父提交且为 main 祖先；PR head 和合并后 main 的 Python CI（3.11/3.12/3.13）与 Docs CI 均 SUCCESS。独立技术 Reviewer 对最终 head PASS。已知限制：Progress 检查到 SQLite 完成提交间的跨存储 TOCTOU 仍不能原子消除；未增加数据库表。
+- #144 PR [#151](https://github.com/zwdjoin/maef/pull/151) OPEN，目标 main，原 head `f7a96c7be4abc562eac2730a0872caf74bb54c99`。独立 Review 无 BLOCKER/MAJOR；指出跃迁矩阵覆盖缺口，已补全允许/拒绝状态边用例，并把 RUNNING→VERIFYING 限定到证据校验的 `verify` API；恢复证据现严格检查整数 schema version 和 UTC 时区。Review 整改 head 的 TaskTests 14 项通过；完整套件、当前 head CI 和针对最终 head 的复评待完成。
+- #147 与 #148 保持独立 worktree 和功能分支，现有未提交内容受保护；它们仍需以最新集成 main 对齐后复核。PR #142 是已有独立开放 PR，本批不触碰。
+- `.maef/progress.json` revision 11 的校验仍 INVALID，因历史 Git objects 缺失；不修改或迁移其 schema。以本文件和 HANDOVER 留存当前检查点。每个任务将继续按真实 PR head、CI、Review 和 merge SHA 更新。
 
 ## 历史状态（2026-12-08 及以前）
 
