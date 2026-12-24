@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "framework_version": "0.5.12",
+  "framework_version": "0.5.13",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
     "docs/contracts/CONTRACTS.md": "4dc110f86cd5bfb60312ddd2ea7791f1d9fd521dc0d053e8c6f98a07a7fcb8fd",
@@ -12,9 +12,9 @@
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "b64a966e4946a8e5c4cbe5a5e2b96ef8c57f07dac98c48b5d8578dc016c38fed",
     "docs/contracts/USAGE_ACCOUNTING.md": "9ee401c2c9a3dfb10a1b926dc11aafeb38224d4d3d49cb0b47cde54800e6f305",
-    "pyproject.toml": "b4e94912dfaa1c941c8714dd7f1da108bacc794b8f8ec36ff9e6d696e361a363",
+    "pyproject.toml": "4e518eab4ebc8fdadf8d1e97a768ad42c259c13808a90324d1c266efcbc45598",
     "scripts/verify_skill_sync.py": "14935d267f9daa991eaa7b6edafea9f12e38f74c371e436d1c302d76c687dad9",
-    "src/maef/__init__.py": "4daa271213f5d2edee27175ea03af0c7fd25c3551706976d911c2701e38bc043",
+    "src/maef/__init__.py": "88694b8a9bdea59e409b204fee55e599aa474fed23e42d3c0a72edccef5c0c0e",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
     "src/maef/choices.py": "b8d6c5516d3583c7927baf63ef79b3968c01d48bd20f7235f2fc2867fd3d7236",
@@ -83,5 +83,5 @@
     "skills/maef-native-development/references/startup.md": "2ec57073e042f668fb2a4d18d58ecc515e0824a3a22db56f51dd2fcf46207a79",
     "skills/maef-native-development/references/task-routing.md": "95c34bb3fedd6ddd2f87a7a3488903893f6d05c5b099fb677923f4f7ad02d1a7"
   },
-  "review_note": "Issue #148 exact d6acb56 verification checkpoint: full suite 525/222; 7 CI jobs success; PR #142 technical PASS with formal approval pending. Digest refresh only; not identity or approval."
+  "review_note": "Final status checkpoint after #148 PR #153 Merge Commit f8d98bf and successful post-merge CI. Framework version 0.5.13; digest refresh only, not identity or approval."
 }
