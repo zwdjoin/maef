@@ -60,7 +60,8 @@
 - 普通代码变更默认需要非作者 Agent 的独立技术评审；纯文档、注释和非行为模板继续遵循上面的低风险短路径，除非触及规则、授权、契约或安全语义，或项目另有强制要求。
 - 主 Agent 对开放 PR 及恢复接手的待评审 PR 负有主动触发责任：在授权和宿主能力允许时，主动委派宿主原生 Reviewer，不等待用户提醒，也不把“规则已写入 Skill”当作评审已经发生。
 - Reviewer 必须从仓库/GitHub 重新读取当前 PR diff、base/head、原始 Issue/验收条件、相关代码和测试，并直接核验当前 CI；开发者摘要不能作为唯一依据。Reviewer 身份必须与 Developer 执行实例区分；同一模型或 GitHub 用户可参与不同技术角色，但同一执行实例不得自评同一变更。
-- 评审记录必须可追溯，至少包含 repository、PR number、base SHA、精确 head SHA、审查范围/策略版本、Reviewer 执行实例（宿主提供时记 session/run ID；不可得时为 `UNKNOWN`）、Reviewer GitHub login（如有）、评审时间、证据来源及技术结论。技术结论使用 `PASS`、`PASS_WITH_CHANGES`、`FAIL`、`INCOMPLETE` 或 `STALE`。
+- 独立性必须有可核验的执行边界证据。Developer 与 Reviewer 的执行实例相同，或证据表明 Reviewer 自评时，记录 `FAIL`，不得计作独立评审。若任一执行实例身份或两者分离关系为 `UNKNOWN` / 无法核验，记录 `INCOMPLETE`，不得给出技术 `PASS` 或 `PASS_WITH_CHANGES`，也不得满足依赖独立评审的合并门禁。可用证据包括宿主提供的不同 Agent task/run/session ID 或清楚记录的独立执行边界；不同 GitHub login 不是独立技术评审的必要条件，也不能单独证明执行独立。
+- 评审记录必须可追溯，至少包含 repository、PR number、base SHA、精确 head SHA、审查范围/策略版本、Developer 与 Reviewer 执行实例 ID（宿主 ID 不可得时写 `UNKNOWN`）、分离证据及独立性结论、Reviewer GitHub login（如有）、评审时间、证据来源及技术结论。技术结论使用 `PASS`、`PASS_WITH_CHANGES`、`FAIL`、`INCOMPLETE` 或 `STALE`。
 - 技术评审状态与 GitHub Review 状态分开记录。GitHub Review 记录真实提交账号及 `COMMENT`、`APPROVE`、`REQUEST_CHANGES` 或 `NOT_SUBMITTED`；无法读取时为 `UNKNOWN`。技术 `PASS` 或 `COMMENT` 都不等于正式 `APPROVE`。同一 GitHub 用户更换会话/Agent 不会变成非作者审批身份；不得伪造或代理账号。
 - 建议在原 PR Conversation 留存以下最小记录（字段不可得时写 `UNKNOWN`，不省略身份边界）：
 
@@ -73,6 +74,8 @@
   scope: [<paths-or-behaviors>]
   developer_instance: <run-id-or-UNKNOWN>
   reviewer_instance: <distinct-run-id-or-UNKNOWN>
+  instance_separation_evidence: <host task/session boundary or UNKNOWN>
+  independence_status: VERIFIED | FAILED | UNKNOWN
   reviewer_github_login: <login-or-UNKNOWN>
   reviewed_at_utc: <timestamp>
   evidence: [<diff/test/CI links or exact SHAs>]
@@ -81,6 +84,8 @@
   github_review_login: <actual-login-or-UNKNOWN>
   formal_approval_gate: NOT_REQUIRED | PENDING | SATISFIED | UNKNOWN
   ```
+
+  只有 `independence_status: VERIFIED` 才能给出 `PASS` / `PASS_WITH_CHANGES`。`FAILED` 必须记 `FAIL`；`UNKNOWN` 必须记 `INCOMPLETE` 并阻断任何要求独立评审的合并，直到独立性可核验。不能仅凭两份署名、不同 GitHub 用户或模型自述推断 `VERIFIED`。
 
 - PR Head、base、审查范围或适用契约变化后，旧结论默认 `STALE`。Reviewer 应复核差异及旧意见是否受影响；未能证明可安全复用时，针对新 Head 重评。保留历史评审，不覆写旧 SHA 记录。
 - 阻断意见应在原变更分支内由开发者处理，再由非作者 Reviewer 对修复和最新 Head 复评；保留首轮发现及处理记录，不覆盖历史结论。

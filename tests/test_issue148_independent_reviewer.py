@@ -18,6 +18,7 @@ class IndependentReviewerWorkflowTests(unittest.TestCase):
     def test_review_evidence_binds_identity_scope_base_head_and_time(self):
         for field in ("repository:", "pull_request:", "base_sha:", "head_sha:", "review_contract:",
                       "scope:", "developer_instance:", "reviewer_instance:", "reviewer_github_login:",
+                      "instance_separation_evidence:", "independence_status:",
                       "reviewed_at_utc:", "evidence:", "technical_result:", "github_review:",
                       "github_review_login:", "formal_approval_gate:"):
             with self.subTest(field=field):
@@ -37,6 +38,16 @@ class IndependentReviewerWorkflowTests(unittest.TestCase):
         self.assertIn("保留历史评审，不覆写旧 SHA 记录", CONTRACT)
         self.assertIn("针对新 Head 重评", CONTRACT)
         self.assertIn("修复和最新 Head 复评", CONTRACT)
+
+    def test_unverifiable_or_same_execution_instance_fails_closed(self):
+        self.assertIn("执行实例相同", CONTRACT)
+        self.assertIn("记录 `FAIL`，不得计作独立评审", CONTRACT)
+        self.assertIn("无法核验", CONTRACT)
+        self.assertIn("记录 `INCOMPLETE`", CONTRACT)
+        self.assertIn("不得给出技术 `PASS` 或 `PASS_WITH_CHANGES`", CONTRACT)
+        self.assertIn("不得满足依赖独立评审的合并门禁", CONTRACT)
+        self.assertIn("只有 `independence_status: VERIFIED`", CONTRACT)
+        self.assertIn("UNKNOWN` 必须记 `INCOMPLETE`", CONTRACT)
 
     def test_no_reviewer_or_unknown_gate_blocks_only_protected_merge(self):
         self.assertIn("无法实际委派 Reviewer", CONTRACT)
