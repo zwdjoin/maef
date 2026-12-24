@@ -8,5 +8,5 @@
     "references/setup-and-persistence.md": "06c4239b19b53e46cc183b27bf2cc93c74861609664719c9835a9c23925e3c91",
     "references/troubleshooting.md": "bb19d1bf8027ca4403d01ab2674fb0dc6279f4d6479b487fdfaa2bd6caa89040"
   },
-  "review_note": "MAEF 0.5.9: add Codex Cloud environment development Skill; verify source/wheel synchronization and preserve distinct environment/task lifecycle states."
+  "review_note": "Fix wheel Skill prefix syntax and add per-Skill wheel regression coverage; review both Skill payloads and SHA-256 checks."
 }

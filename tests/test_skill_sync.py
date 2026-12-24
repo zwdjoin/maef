@@ -91,22 +91,28 @@ class SkillSyncTests(unittest.TestCase):
         self.assertEqual(source['provenance_status'], 'UNVERIFIED')
         self.assertNotIn('source_commit', source)
 
-    def wheel(self, missing=False, altered=False, extra=False, duplicate=False):
+    def wheel(self, missing=False, altered=False, extra=False, duplicate=False,
+              missing_skill=None, altered_skill=None, duplicate_skill=None, unrelated=False):
         target = self.root / 'test.whl'
         with zipfile.ZipFile(target, 'w') as archive:
             for skill_dir in (guard.SKILL, guard.CLOUD_SKILL):
                 for p in sorted((self.root / skill_dir).rglob('*')):
                     if not p.is_file(): continue
                     name = p.relative_to(self.root / skill_dir).as_posix()
-                    if missing and skill_dir == guard.SKILL and name == 'SKILL.md': continue
+                    if ((missing and skill_dir == guard.SKILL and name == 'SKILL.md')
+                            or (missing_skill == skill_dir.name and name == 'SKILL.md')):
+                        continue
                     prefix = f'maef_core-0.1.0.data/data/share/maef/skills/{skill_dir.name}/'
-                    archive.writestr(prefix + name, b'changed' if altered else p.read_bytes())
-                    if duplicate:
+                    changed = altered or altered_skill == skill_dir.name
+                    archive.writestr(prefix + name, b'changed' if changed else p.read_bytes())
+                    if duplicate or duplicate_skill == skill_dir.name:
                         with warnings.catch_warnings():
                             warnings.simplefilter('ignore', UserWarning)
                             archive.writestr(prefix + name, p.read_bytes())
             if extra:
                 archive.writestr('maef_core-0.1.0.data/data/share/maef/skills/maef-native-development/unknown.txt', b'extra')
+            if unrelated:
+                archive.writestr('maef_core-0.1.0.data/data/share/maef/skills/maef-native-development-extra/SKILL.md', b'unrelated')
         return target
 
     def test_cloud_skill_has_independent_manifest_and_detects_drift(self):
@@ -490,6 +496,39 @@ class SkillSyncTests(unittest.TestCase):
         for option in ['missing', 'altered', 'extra', 'duplicate']:
             with self.subTest(option=option):
                 self.assertEqual(guard.verify(self.root, self.wheel(**{option: True}))['status'], 'FAIL')
+
+    def test_wheel_checks_each_skill_directory_without_cross_matching(self):
+        self.assertEqual(guard.verify(self.root, self.wheel())['status'], 'PASS')
+        for skill_dir, other in ((guard.SKILL, guard.CLOUD_SKILL),
+                                 (guard.CLOUD_SKILL, guard.SKILL)):
+            with self.subTest(skill=skill_dir.name, mutation='missing'):
+                result = guard.verify(self.root, self.wheel(missing_skill=skill_dir.name))
+                self.assertEqual(result['status'], 'FAIL')
+                self.assertIn(f'wheel_skill_files:{skill_dir.name}', result['issues'])
+                self.assertNotIn(f'wheel_skill_files:{other.name}', result['issues'])
+            with self.subTest(skill=skill_dir.name, mutation='altered'):
+                result = guard.verify(self.root, self.wheel(altered_skill=skill_dir.name))
+                self.assertEqual(result['status'], 'FAIL')
+                self.assertIn(f'wheel_skill_files:{skill_dir.name}', result['issues'])
+                self.assertNotIn(f'wheel_skill_files:{other.name}', result['issues'])
+            with self.subTest(skill=skill_dir.name, mutation='duplicate'):
+                result = guard.verify(self.root, self.wheel(duplicate_skill=skill_dir.name))
+                self.assertEqual(result['status'], 'FAIL')
+                self.assertTrue(any(issue.startswith(f'wheel_duplicate:{skill_dir.name}/')
+                                    for issue in result['issues']))
+
+    def test_wheel_ignores_near_matching_skill_directory_names(self):
+        result = guard.verify(self.root, self.wheel(unrelated=True))
+        self.assertEqual(result['status'], 'PASS')
+        self.assertEqual(result['issues'], [])
+
+    def test_wheel_accepts_empty_files_and_special_filenames_for_both_skills(self):
+        for skill_dir in (guard.SKILL, guard.CLOUD_SKILL):
+            (self.root / skill_dir / 'empty file.md').write_bytes(b'')
+            (self.root / skill_dir / 'guide [β] + special.md').write_bytes(b'special-name payload')
+        guard.refresh(self.root, 'reviewed empty and special wheel filenames')
+        result = guard.verify(self.root, self.wheel())
+        self.assertEqual(result['status'], 'PASS', result)
 
     def test_symlink_is_rejected(self):
         p = self.root / 'src/maef/linked.py'; p.symlink_to(self.root / 'pyproject.toml')
