@@ -3,7 +3,7 @@
 
 - 维护者正式采纳 #140 统一架构总设计 v1.0，并授权持续实施 #143、#144、#147、#148；不包含其他 Issue、消费项目、正式发布、数据库迁移或仓库保护变更。MAEF Skill 宿主激活状态 UNKNOWN；当前依权威项目规则和已采纳的 #140 继续，不声称宿主激活。
 - #143 已通过 PR [#150](https://github.com/zwdjoin/maef/pull/150) 合入。最终 PR head `30c180f2d96260dfe00d66be37cac06c730c025b` 是 merge `5f731020d14cf7536dffa06be968e7346d6999fb` 的第二父提交且为 main 祖先；PR head 和合并后 main 的 Python CI（3.11/3.12/3.13）与 Docs CI 均 SUCCESS。独立技术 Reviewer 对最终 head PASS。已知限制：Progress 检查到 SQLite 完成提交间的跨存储 TOCTOU 仍不能原子消除；未增加数据库表。
-- #144 当前实施于 `/workspace/maef-issue144`、分支 `feature/issue-144-lease-state-preconditions`，基于已更新的 main `5f731020d14cf7536dffa06be968e7346d6999fb`。候选写集为 `src/maef/tasks.py`、`src/maef/cli.py`、`tests/test_maef.py`、`docs/contracts/CONTRACTS.md`，并按仓库规则将补丁版本从 0.5.9 提升到 0.5.10。已实现 revision/owner/token/lease 前置条件、原子成功事件和结构化 BLOCKED/FAILED 恢复证据；拒绝不写 Runtime event/outbox，明确记录为调用方/宿主责任。TaskTests 最近通过 12 项；新增 stale blocker 和畸形证据测试待本轮重跑。尚未全量测试、独立 Review、PR、CI 或集成。
+- #144 当前候选位于 `/workspace/maef-issue144`、分支 `feature/issue-144-lease-state-preconditions`，基于 main `5f731020d14cf7536dffa06be968e7346d6999fb`，本地 Head `6e94805cd1a20d0c09b7530a0872caf74bb54c99`。写集限定 Task API/CLI、相应测试、Task 契约及本批状态记录。已实现 revision/owner/token/lease 前置条件、原子成功事件和绑定当前阻塞事件的结构化恢复证据；拒绝不写 Runtime event/outbox，由调用方/宿主保留拒绝审计。Python 3.12 全量测试 511 passed、89 subtests；Skill 同步测试 27 passed，环境检查、历史校验、26 项历史参考校验、Skill/wheel SHA、0.5.9→0.5.10 版本门禁和 diff 检查通过。首轮完整运行有 1 个 Skill package 测试因清单陈旧失败；刷新 `sync.json` 后本轮全量通过。独立 Review、PR 与远端 CI 尚待完成。
 - #147 与 #148 保持独立 worktree 和功能分支，现有未提交内容受保护；它们仍需以最新集成 main 对齐后复核。PR #142 是已有独立开放 PR，本批不触碰。
 - `.maef/progress.json` revision 11 的校验仍 INVALID，因历史 Git objects 缺失；不修改或迁移其 schema。以本文件和 HANDOVER 留存当前检查点。每个任务将继续按真实 PR head、CI、Review 和 merge SHA 更新。
 
