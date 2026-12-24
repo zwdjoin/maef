@@ -659,6 +659,94 @@ class TaskTests(Base):
         tasks.transition(self.store,'T-02','READY',0,'go')
         with self.assertRaises(MAEFError): tasks.transition(self.store,'T-02','BLOCKED',0,'stale')
 
+    def test_task_transition_matrix_covers_every_edge_and_rejects_invalid_edges(self):
+        expected = {
+            'CREATED': {'READY', 'BLOCKED', 'CANCELLED'},
+            'READY': {'BLOCKED', 'CANCELLED'},
+            'LEASED': {'READY', 'BLOCKED'},
+            'RUNNING': {'VERIFYING', 'FAILED', 'BLOCKED'},
+            'VERIFYING': {'DONE', 'FAILED'},
+            'FAILED': {'READY', 'CANCELLED'},
+            'BLOCKED': {'READY', 'CANCELLED'},
+            'DONE': set(),
+            'CANCELLED': set(),
+        }
+        self.assertEqual(tasks.ALLOWED, expected)
+        owner, token = 'matrix-agent', 1
+
+        def seed(ident, status):
+            tasks.create(self.store, ident, 'transition matrix fixture')
+            revision = 0
+            if status != 'CREATED':
+                revision = 1
+                with self.store.transaction() as con:
+                    con.execute('UPDATE tasks SET status=?,revision=? WHERE id=?', (status, revision, ident))
+                    if status in ('LEASED', 'RUNNING', 'VERIFYING'):
+                        con.execute('INSERT INTO leases(task_id,token,owner,expires_at) VALUES(?,?,?,?)',
+                                    (ident, token, owner, time.time() + 60))
+                    Store.event(con, 'task.transition', ident,
+                                {'from': 'CREATED', 'to': status, 'reason': 'matrix fixture'})
+            return revision
+
+        allowed_edges = [
+            ('CREATED', 'READY'), ('CREATED', 'BLOCKED'), ('CREATED', 'CANCELLED'),
+            ('READY', 'BLOCKED'), ('READY', 'CANCELLED'),
+            ('LEASED', 'READY'), ('LEASED', 'BLOCKED'),
+            ('RUNNING', 'FAILED'), ('RUNNING', 'BLOCKED'), ('VERIFYING', 'FAILED'),
+            ('FAILED', 'READY'), ('FAILED', 'CANCELLED'),
+            ('BLOCKED', 'READY'), ('BLOCKED', 'CANCELLED'),
+        ]
+        for index, (source, target) in enumerate(allowed_edges):
+            with self.subTest(allowed=f'{source}->{target}'):
+                ident = f'T-MATRIX-ALLOW-{index}'
+                revision = seed(ident, source)
+                recovery = None
+                if source in ('FAILED', 'BLOCKED') and target == 'READY':
+                    recovery = self._record_recovery_evidence(ident, f'quality/reports/{ident}.json', 'resolved')
+                result = tasks.transition(self.store, ident, target, revision, 'matrix positive case',
+                                          owner if source in ('LEASED', 'RUNNING', 'VERIFYING') else None,
+                                          token if source in ('LEASED', 'RUNNING', 'VERIFYING') else None,
+                                          recovery)
+                self.assertEqual((result['status'], result['revision']), (target, revision + 1))
+
+        # RUNNING->VERIFYING and VERIFYING->DONE are legal lifecycle edges,
+        # but only their evidence-aware dedicated APIs may perform them.
+        ident = 'T-MATRIX-VERIFY'
+        revision = seed(ident, 'RUNNING')
+        evidence_path, _ = self._record_current_test(ident, 'TEST-MATRIX-VERIFY', None)
+        before = tasks.get(self.store, ident)
+        with self.assertRaisesRegex(MAEFError, 'verify/finish 专用操作'):
+            tasks.transition(self.store, ident, 'VERIFYING', revision, 'bypass verify', owner, token)
+        self.assertEqual(tasks.get(self.store, ident), before)
+        tasks.verify(self.store, ident, token, owner, revision, 'TEST-MATRIX-VERIFY')
+        finished = tasks.finish(self.store, self.root, ident, token, owner, revision + 1,
+                                evidence_path, 'TEST-MATRIX-VERIFY')
+        self.assertEqual((finished['status'], finished['revision']), ('DONE', revision + 2))
+
+        state_names = tuple(expected)
+        for index, source in enumerate(state_names):
+            for target in state_names:
+                if target in expected[source]:
+                    continue
+                with self.subTest(invalid=f'{source}->{target}'):
+                    ident = f'T-MATRIX-REJECT-{index}-{target}'
+                    revision = seed(ident, source)
+                    before = tasks.get(self.store, ident)
+                    counts = self.store.con.execute(
+                        'SELECT (SELECT COUNT(*) FROM events WHERE entity_id=?), '
+                        '(SELECT COUNT(*) FROM outbox WHERE event_id IN '
+                        '(SELECT id FROM events WHERE entity_id=?))', (ident, ident)).fetchone()
+                    with self.assertRaises(MAEFError):
+                        tasks.transition(self.store, ident, target, revision, 'matrix negative case',
+                                          owner if source in ('LEASED', 'RUNNING', 'VERIFYING') else None,
+                                          token if source in ('LEASED', 'RUNNING', 'VERIFYING') else None)
+                    self.assertEqual(tasks.get(self.store, ident), before)
+                    after_counts = self.store.con.execute(
+                        'SELECT (SELECT COUNT(*) FROM events WHERE entity_id=?), '
+                        '(SELECT COUNT(*) FROM outbox WHERE event_id IN '
+                        '(SELECT id FROM events WHERE entity_id=?))', (ident, ident)).fetchone()
+                    self.assertEqual(tuple(after_counts), tuple(counts))
+
     def test_fencing_and_recovery(self):
         tasks.create(self.store,'T-03','test')
         tasks.transition(self.store,'T-03','READY',0,'go')
@@ -856,6 +944,20 @@ class TaskTests(Base):
         with self.assertRaisesRegex(MAEFError, '未绑定当前阻塞事件'):
             tasks.transition(self.store, ident, 'READY', blocked['revision'], 'resolved',
                              recovery_evidence='quality/reports/recovery-malformed.json')
+        recovery_path = self._record_recovery_evidence(ident, 'quality/reports/recovery-schema.json', 'resolved')
+        recovery_file = self.root / recovery_path
+        recovery_payload = json.loads(recovery_file.read_text(encoding='utf-8'))
+        recovery_payload['schema_version'] = True
+        recovery_file.write_text(json.dumps(recovery_payload), encoding='utf-8')
+        with self.assertRaisesRegex(MAEFError, '未绑定当前阻塞事件'):
+            tasks.transition(self.store, ident, 'READY', blocked['revision'], 'boolean schema version',
+                             recovery_evidence=recovery_path)
+        recovery_payload['schema_version'] = 1
+        recovery_payload['verified_at_utc'] = '2026-12-25T12:00:00'
+        recovery_file.write_text(json.dumps(recovery_payload), encoding='utf-8')
+        with self.assertRaisesRegex(MAEFError, '必须包含 UTC 时区'):
+            tasks.transition(self.store, ident, 'READY', blocked['revision'], 'timezone missing',
+                             recovery_evidence=recovery_path)
         self.assertEqual(tasks.get(self.store, ident), before)
 
     def test_revision_and_lease_races_have_one_winner_for_50_rounds(self):

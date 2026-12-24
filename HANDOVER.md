@@ -3,7 +3,7 @@
 
 - 授权：维护者采纳 #140 v1.0，持续实施 #143/#144/#147/#148；不扩展 Issue、消费项目、发布、数据库迁移或仓库保护范围。Skill activation UNKNOWN；规则已读取并遵守，不声称宿主激活。
 - #143 已通过 PR #150 合并：PR head `30c180f2d96260dfe00d66be37cac06c730c025b`，Merge Commit/main `5f731020d14cf7536dffa06be968e7346d6999fb`；head 为第二父提交。PR head 与合并后 main 的 Python 3.11/3.12/3.13 及 Docs CI 成功，独立技术 Review PASS。已知剩余 TOCTOU：Progress/artifact 可在其读取后、SQLite 事务前变化；未增加数据库表。
-- #144 当前 worktree `/workspace/maef-issue144`、分支 `feature/issue-144-lease-state-preconditions`，基线 main `5f731020d14cf7536dffa06be968e7346d6999fb`，代码与测试 head `6e94805cd1a20d0c09b7530a0872caf74bb54c99`。版本从 0.5.9→0.5.10；最终版本门禁 PASS。最终完整 pytest 511 passed、89 subtests passed；`test_skill_sync.py` 27 passed；环境、历史校验、26 项历史 reference fixture、Skill sync/wheel 校验和 `git diff --check` PASS。wheel `maef_core-0.5.10-py3-none-any.whl` SHA-256 `067619c1de5086d908cf26dab048c706a858f597d358299237e409bda9d97abd`。初轮 1 项失败是 manifest 清单陈旧；刷新清单后最终全量通过。当前仍待 Reviewer、PR、3.11/3.13 CI 和集成。
+- #144 PR [#151](https://github.com/zwdjoin/maef/pull/151) 的独立 Review 对 `f7a96c7be4abc562eac2730a0872caf74bb54c99` 无 BLOCKER/MAJOR，仅要求完整正/负状态跃迁矩阵。已新增所有合法直接边、所有非法边和 `verify`/`finish` 专用边测试，并要求恢复证据 schema version 是整数且时间戳带 UTC 时区。整改后 `TaskTests` 14 passed；完整测试/版本同步/构建/wheel及最终 head Review/CI 待跑。
 - #144 当前实现要求所有写入口提交精确 revision；执行态同时核 owner/token/expiry；BLOCKED/FAILED 恢复需绑定当前阻塞事件的结构化 JSON 证据。owner、verified_by、recovered_by 都是调用者声明标签，不是认证身份。拒绝不写 events/outbox；拒绝审计由调用方/宿主保留。
 - #147、#148 的独立 worktree 修改仍受保护；需在各自开始前从最新 main 对齐并重新核验 diff。PR #142 未触碰。MAEF `.maef/progress.json` revision 11 仍 INVALID（历史 Git objects 缺失），不迁移或改写；以 PROJECT_STATUS 与本交接保存当前检查点。
 - 下一步：完成 #144 新测试与全量测试、Skill/版本/历史门禁；提交前对 diff 和版本检查，再请求独立 Reviewer 针对最终 head 复核。门禁通过后按仓库 Merge Commit 规则合并，验证 head 祖先和合并后 main CI，然后继续 #147/#148。

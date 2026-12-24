@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import time
+from datetime import datetime, timedelta
 from pathlib import Path
 from .common import MAEFError, now, under
 from . import progress
@@ -79,11 +80,18 @@ def _recovery_evidence(con, root: Path, ident: str, blocked_status: str,
                 'verified_by', 'verified_at_utc')
     if any(key not in payload for key in required):
         raise MAEFError('恢复证据缺少必需字段')
-    if (payload.get('schema_version') != 1 or payload.get('task_id') != ident or
+    if (type(payload.get('schema_version')) is not int or payload.get('schema_version') != 1 or
+            payload.get('task_id') != ident or
             payload.get('blocked_event_id') != blocking_event['id'] or payload.get('result') != 'RESOLVED' or
             any(not isinstance(payload.get(key), str) or not payload[key].strip()
                 for key in ('resolution', 'verified_by', 'verified_at_utc'))):
         raise MAEFError('恢复证据未绑定当前阻塞事件或未证明 RESOLVED')
+    try:
+        verified_at = datetime.fromisoformat(payload['verified_at_utc'].replace('Z', '+00:00'))
+    except ValueError as exc:
+        raise MAEFError('恢复证据 verified_at_utc 必须是有效 UTC 时间') from exc
+    if verified_at.tzinfo is None or verified_at.utcoffset() != timedelta(0):
+        raise MAEFError('恢复证据 verified_at_utc 必须包含 UTC 时区')
     return {'path': evidence, 'sha256': hashlib.sha256(raw).hexdigest(),
             'blocked_event_id': blocking_event['id'], 'resolution': payload['resolution'],
             'verified_by': payload['verified_by'], 'verified_at_utc': payload['verified_at_utc']}
@@ -93,8 +101,8 @@ def transition(store: Store, ident: str, target: str, expected_revision: int, re
                owner: str | None = None, token: int | None = None,
                recovery_evidence: str | None = None) -> dict:
     target = target.upper()
-    if target not in ALLOWED or target in ('LEASED', 'RUNNING', 'DONE'):
-        raise MAEFError('该状态必须使用 lease/start/finish 专用操作')
+    if target not in ALLOWED or target in ('LEASED', 'RUNNING', 'VERIFYING', 'DONE'):
+        raise MAEFError('该状态必须使用 lease/start/verify/finish 专用操作')
     if not isinstance(reason, str) or not reason.strip():
         raise MAEFError('状态跃迁必须提供非空 reason')
     root = store.db.parents[2]

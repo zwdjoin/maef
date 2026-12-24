@@ -3,7 +3,7 @@
   "framework_version": "0.5.10",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
-    "docs/contracts/CONTRACTS.md": "45fd099e36321acc029b4956e29b950ec874050c17a8f19a5b1bf5ea5d4550ed",
+    "docs/contracts/CONTRACTS.md": "4dc110f86cd5bfb60312ddd2ea7791f1d9fd521dc0d053e8c6f98a07a7fcb8fd",
     "docs/contracts/CONTRACT_VALIDATION.md": "4657b8aad4e07a4a9d4f2ced7f936baa930e835c3f965ea59bc9506d8178b029",
     "docs/contracts/PROJECT_DEPLOYMENT.md": "21f5beb823a866853f7debb940e768662c0d7f9f0efc468de706792d7bd72002",
     "docs/contracts/PROJECT_PROGRESS.md": "ec5eb42eb3027954f433c42a4dbc20e8ee7665e8e57aa52f369e97e346b639ef",
@@ -60,7 +60,7 @@
     "src/maef/requirements.py": "4f959d38f21f3376abd523acae8ba11b84ae098a46c49f733d313e240b38c5e6",
     "src/maef/scope_audit.py": "e29add0f069d4d952a21c6e5ae55a75c3f9520b32da51fc1f2401cf9b322b275",
     "src/maef/storage.py": "7c02fbab50b3ad632803fc0835ca8bfa68dd328a56ba0ab5d8bab4c0389d27e6",
-    "src/maef/tasks.py": "820ee7773096adfd6fb5da4b3c7d2739e8e3ae88c9238e150099fac8232be9f8",
+    "src/maef/tasks.py": "530ff7af4dcda4c48f8efe56fa0542ac9f5ea88c5e7d5dd1a8e167900acdd646",
     "src/maef/usage.py": "8196795655e92ea5e5fb3c8b17f52fac31ac5b99ac297048182ddfc04434693e",
     "src/maef/usage_codex.py": "4618cbe0694208343e728a7171f9dc6d0ea19e999826ddb975b82b2111d387d6"
   },
@@ -82,5 +82,5 @@
     "skills/maef-native-development/references/startup.md": "2ec57073e042f668fb2a4d18d58ecc515e0824a3a22db56f51dd2fcf46207a79",
     "skills/maef-native-development/references/task-routing.md": "95c34bb3fedd6ddd2f87a7a3488903893f6d05c5b099fb677923f4f7ad02d1a7"
   },
-  "review_note": "Issue #144 verification checkpoint: 511 tests and 89 subtests; independent review pending."
+  "review_note": "Issue #144 independent review remediation: exhaustive transition matrix and stricter recovery evidence."
 }
