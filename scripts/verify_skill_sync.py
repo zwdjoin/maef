@@ -19,6 +19,8 @@ from pathlib import Path
 
 SKILL = Path('skills/maef-native-development')
 MANIFEST = SKILL / 'sync.json'
+CLOUD_SKILL = Path('skills/develop-cloud-environment')
+CLOUD_MANIFEST = CLOUD_SKILL / 'sync.json'
 MAEF_040_RELEASE_BASE_COMMIT = '57f1f8ec06a44bd956fa441a9dcbeb434876ed69'
 MAEF_050_RELEASE_BASE_COMMIT = '42a8b55faa505d33fc21bb4806f9af3c0964b25c'
 EXTENSIONS = {'.py', '.json', '.toml', '.md', '.yaml', '.yml'}
@@ -42,7 +44,7 @@ def _files(root, directory, extensions=None):
             continue
         if path.is_symlink():
             raise ValueError(f'Linked resource: {rel}')
-        if path.is_file() and rel != MANIFEST and (extensions is None or path.suffix in extensions):
+        if path.is_file() and rel not in {MANIFEST, CLOUD_MANIFEST} and (extensions is None or path.suffix in extensions):
             result[rel.as_posix()] = _digest(path)
     return result
 
@@ -67,9 +69,13 @@ def snapshot(root):
         runtime[name] = _digest(root / name)
     skill = _files(root, SKILL)
     if (SKILL / 'SKILL.md').as_posix() not in skill:
-        raise ValueError('Skill entrypoint missing')
+        raise ValueError('Native Skill entrypoint missing')
+    cloud_skill = _files(root, CLOUD_SKILL)
+    if (CLOUD_SKILL / 'SKILL.md').as_posix() not in cloud_skill:
+        raise ValueError('Cloud environment Skill entrypoint missing')
     return dict(schema_version=1, framework_version=version,
-                runtime_files=dict(sorted(runtime.items())), skill_files=skill)
+                runtime_files=dict(sorted(runtime.items())), skill_files=skill,
+                cloud_skill_files=cloud_skill)
 
 
 def _git_text(root, *args):
@@ -169,7 +175,16 @@ def refresh(root, note):
     if target.is_symlink():
         raise ValueError('Manifest must not be a symlink')
     target.write_text(json.dumps(current, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    return dict(status='REFRESHED', exit_code=0, manifest=MANIFEST.as_posix(), notice=NOTICE)
+    cloud_target = root / CLOUD_MANIFEST
+    if cloud_target.is_symlink():
+        raise ValueError('Cloud Skill manifest must not be a symlink')
+    cloud_manifest = dict(schema_version=1, framework_version=current['framework_version'],
+                          skill_files={name.removeprefix(CLOUD_SKILL.as_posix() + '/'): digest
+                                       for name, digest in current['cloud_skill_files'].items()},
+                          review_note=note.strip())
+    cloud_target.write_text(json.dumps(cloud_manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    return dict(status='REFRESHED', exit_code=0, manifest=MANIFEST.as_posix(),
+                additional_manifests=[CLOUD_MANIFEST.as_posix()], notice=NOTICE)
 
 
 def verify(root, wheel=None):
@@ -182,22 +197,41 @@ def verify(root, wheel=None):
             or not isinstance(recorded.get('review_note'), str) or not recorded['review_note'].strip()):
         raise ValueError('Malformed synchronization manifest')
     issues = [field for field, value in current.items() if recorded.get(field) != value]
+    cloud_target = root / CLOUD_MANIFEST
+    _digest(cloud_target)
+    cloud_recorded = json.loads(cloud_target.read_text(encoding='utf-8'), object_pairs_hook=_object)
+    expected_cloud = {name.removeprefix(CLOUD_SKILL.as_posix() + '/'): digest
+                      for name, digest in current['cloud_skill_files'].items()}
+    if (not isinstance(cloud_recorded, dict)
+            or set(cloud_recorded) != {'schema_version', 'framework_version', 'skill_files', 'review_note'}
+            or cloud_recorded.get('schema_version') != 1
+            or cloud_recorded.get('framework_version') != current['framework_version']
+            or cloud_recorded.get('skill_files') != expected_cloud
+            or not isinstance(cloud_recorded.get('review_note'), str)
+            or not cloud_recorded['review_note'].strip()):
+        issues.append('cloud_skill_manifest')
     if wheel is not None:
-        expected = {name.removeprefix(SKILL.as_posix() + '/'): digest for name, digest in current['skill_files'].items()}
-        expected['sync.json'] = _digest(target)
-        actual = {}
-        prefix = re.compile(r'^[^/]+\.data/data/share/maef/skills/maef-native-development/(.+)$')
         with zipfile.ZipFile(wheel) as archive:
-            for entry in archive.infolist():
-                match = prefix.fullmatch(entry.filename)
-                if not match:
-                    continue
-                name = match[1]
-                if name in actual:
-                    issues.append('wheel_duplicate:' + name)
-                actual[name] = hashlib.sha256(archive.read(entry)).hexdigest()
-        if actual != expected:
-            issues.append('wheel_skill_files')
+            for skill_dir, file_map, manifest_path in (
+                (SKILL, current['skill_files'], target),
+                (CLOUD_SKILL, current['cloud_skill_files'], cloud_target),
+            ):
+                expected = {name.removeprefix(skill_dir.as_posix() + '/'): digest
+                            for name, digest in file_map.items()}
+                expected['sync.json'] = _digest(manifest_path)
+                actual = {}
+                prefix = re.compile(
+                    rf'^[^/]+\\.data/data/share/maef/skills/{re.escape(skill_dir.name)}/(.+)$')
+                for entry in archive.infolist():
+                    match = prefix.fullmatch(entry.filename)
+                    if not match:
+                        continue
+                    name = match[1]
+                    if name in actual:
+                        issues.append(f'wheel_duplicate:{skill_dir.name}/' + name)
+                    actual[name] = hashlib.sha256(archive.read(entry)).hexdigest()
+                if actual != expected:
+                    issues.append(f'wheel_skill_files:{skill_dir.name}')
     return dict(status='FAIL' if issues else 'PASS', exit_code=1 if issues else 0,
                 issues=issues, framework_version=current['framework_version'], notice=NOTICE)
 
