@@ -40,6 +40,7 @@ jobs:
         run: |
           /tmp/maef-base/bin/python scripts/verify_skill_sync.py
           /tmp/maef-base/bin/python -m unittest discover -s tests -p test_skill_sync.py -v
+          /tmp/maef-base/bin/python -m unittest discover -s tests -p test_package_skill_plugin.py -v
       - name: Changed PR increments patch version
         if: github.event_name == 'pull_request'
         run: >-
