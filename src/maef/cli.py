@@ -130,7 +130,10 @@ def make_parser():
             v.add_argument('--reason', required=True)
         if cmd == 'lease': v.add_argument('--owner', required=True); v.add_argument('--ttl', type=int, default=300)
         if cmd in ('start','verify','finish'): v.add_argument('--token', type=int, required=True)
-        if cmd == 'finish': v.add_argument('--evidence', required=True)
+        if cmd in ('verify','finish'): v.add_argument('--test-id', required=True,
+                                                       help='Progress 中关联到当前任务的有效 PASS Test Record ID')
+        if cmd == 'finish': v.add_argument('--evidence', required=True,
+                                           help='必须与 Test Record 的 artifact 路径一致')
         if cmd == 'recover': v.add_argument('--reason', required=True,
                                            help='说明恢复原因；只允许过期的 LEASED / RUNNING / VERIFYING 任务，恢复后进入 BLOCKED')
 
@@ -293,8 +296,8 @@ def execute(a):
             if a.cmd == 'transition': return tasks.transition(store,a.id,a.to,a.expected_revision,a.reason)
             if a.cmd == 'lease': return tasks.lease(store,a.id,a.owner,a.ttl)
             if a.cmd == 'start': return tasks.start(store,a.id,a.token)
-            if a.cmd == 'verify': return tasks.verify(store,a.id,a.token)
-            if a.cmd == 'finish': return tasks.finish(store,root,a.id,a.token,a.evidence)
+            if a.cmd == 'verify': return tasks.verify(store,a.id,a.token,a.test_id)
+            if a.cmd == 'finish': return tasks.finish(store,root,a.id,a.token,a.evidence,a.test_id)
             if a.cmd == 'recover': return tasks.recover(store,a.id,a.reason)
         if a.area == 'events':
             rows = store.con.execute('SELECT * FROM events ORDER BY id DESC LIMIT ?', (max(1,min(a.limit,100)),)).fetchall()
