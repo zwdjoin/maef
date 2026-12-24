@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "framework_version": "0.5.8",
+  "framework_version": "0.5.9",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
     "docs/contracts/CONTRACTS.md": "b13efa699f72bb7477a2693b066a436b34c6cb394035a8e21c3df2635e97cc56",
@@ -12,9 +12,9 @@
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "b64a966e4946a8e5c4cbe5a5e2b96ef8c57f07dac98c48b5d8578dc016c38fed",
     "docs/contracts/USAGE_ACCOUNTING.md": "9ee401c2c9a3dfb10a1b926dc11aafeb38224d4d3d49cb0b47cde54800e6f305",
-    "pyproject.toml": "763186dac06b8fb214c1d8398ba8449821b8cd9f96bd00ae6ddda493502bee9e",
-    "scripts/verify_skill_sync.py": "14935d267f9daa991eaa7b6edafea9f12e38f74c371e436d1c302d76c687dad9",
-    "src/maef/__init__.py": "0704c2995dd277231662b283b36d19abc8cb71186883f44ce239540b2fb8dfb7",
+    "pyproject.toml": "90e0a042f23e44bbf2b9225f78c6c9d6c9755f3580b12a03f1e2b2f26831e067",
+    "scripts/verify_skill_sync.py": "95ff2138666842616ec0b3a487ab401e2af727ef500bbcc15bf158a93bd61125",
+    "src/maef/__init__.py": "3fa69fe2e89efc6d9024dbd998640ae09f8b6ae1ceb68829833df02678740ccc",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
     "src/maef/choices.py": "b8d6c5516d3583c7927baf63ef79b3968c01d48bd20f7235f2fc2867fd3d7236",
@@ -82,5 +82,12 @@
     "skills/maef-native-development/references/startup.md": "2ec57073e042f668fb2a4d18d58ecc515e0824a3a22db56f51dd2fcf46207a79",
     "skills/maef-native-development/references/task-routing.md": "95c34bb3fedd6ddd2f87a7a3488903893f6d05c5b099fb677923f4f7ad02d1a7"
   },
-  "review_note": "MAEF 0.5.8: implement Issue #137 V3 agent delegation and delivery gates; R0–R3 and E01–E10 are defined in git-and-quality.md."
+  "review_note": "MAEF 0.5.9: add Codex Cloud environment development Skill; native and Cloud Skills are independently manifested and included in wheel distribution.",
+  "cloud_skill_files": {
+    "skills/develop-cloud-environment/SKILL.md": "0e0be8e26edb7bbba4edb5b3b178ba97f198fa42c81a677bb1ae18e15b77603f",
+    "skills/develop-cloud-environment/agents/openai.yaml": "410d68b883bc4fc48e9a4ca0f8523c1c3f5d24047a1e0067e1b50dfbcf453d1c",
+    "skills/develop-cloud-environment/references/environment-architecture.md": "ff1f90579c4f4b519a0cce706238921aeac7720d32dea78248a3417ba735fe60",
+    "skills/develop-cloud-environment/references/setup-and-persistence.md": "f144fb7c07b169c7392b08467d9b3d19dfbbeb2f4b9d848af541b279372c4151",
+    "skills/develop-cloud-environment/references/troubleshooting.md": "dc63ba370195d07e846cc7a5e4847638a79a46cc00a89b3158c994d020bd4fe8"
+  }
 }
