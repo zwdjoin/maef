@@ -83,5 +83,5 @@
     "skills/maef-native-development/references/startup.md": "2ec57073e042f668fb2a4d18d58ecc515e0824a3a22db56f51dd2fcf46207a79",
     "skills/maef-native-development/references/task-routing.md": "95c34bb3fedd6ddd2f87a7a3488903893f6d05c5b099fb677923f4f7ad02d1a7"
   },
-  "review_note": "Updated current project checkpoint after independent technical review of PR #152 head 0af24c2d35f6c23750e7095351fd294f4f205730; PASS_WITH_CHANGES with two MAJOR findings fixed. PR description updated. This note records digest refresh only and does not authenticate identity or constitute GitHub approval."
+  "review_note": "Issue #147 final exact-head checkpoint: implementation evidence 0af24c2; checkpoint 6ee5560, all seven GitHub checks successful; independent technical review PASS_WITH_CHANGES, stale summary finding clarified. Digest refresh only; not authentication or approval."
 }
