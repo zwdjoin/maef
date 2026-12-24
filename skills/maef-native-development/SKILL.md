@@ -13,9 +13,9 @@ MAEF 提供通用工程协作能力；消费项目拥有自己的产品需求、
 
 ## 启动与规则来源
 
-本 Skill 被宿主发现不代表已激活。项目 `AGENTS.md` 应在研发动作前明确要求显式调用 `$maef-native-development`；如果当前会话尚未激活，先完成激活再继续。若无法激活，必须报告 MAEF 流程未激活，不得声称已遵循本 Skill。
+显式激活取决于宿主能力。宿主支持时按其方式调用 `$maef-native-development`；不支持或状态不可观测时，读取项目 `AGENTS.md`、本仓库权威 Skill 和当前任务必需的 References，并把激活状态如实记为 `UNSUPPORTED` 或 `UNKNOWN`。只要操作所需的强制规则可读取且其他门禁满足，状态本身不阻断工作。不得把读取规则说成已激活或已加载；规则来源与宿主状态的详细契约见[Skill 激活与规则读取](references/skill-activation.md)。
 
-激活后，先读项目根 `AGENTS.md`、当前任务/Issue，以及 `git status --short --branch` 和 `git rev-parse HEAD`。判断任务类型后只加载对应参考文件；不要默认读取全部 references、完整状态历史或全仓源码。规则权威与宿主副本的区别见[规则来源与加载](references/rule-sources.md)。
+启动时先读项目根 `AGENTS.md`、当前任务/Issue，以及 `git status --short --branch` 和 `git rev-parse HEAD`。判断任务类型后只加载对应参考文件；不要默认读取全部 references、完整状态历史或全仓源码。规则权威与宿主副本的区别见[规则来源与加载](references/rule-sources.md)。
 
 ## 按任务加载
 

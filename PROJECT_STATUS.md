@@ -1,6 +1,11 @@
 ## 当前状态（2026-12-08：PR #100 已集成；Issue #48 保持待验证）
 <!-- maef:current -->
 
+- 维护者已采纳 MAEF #140 v1.0，并在当前会话授权持续实施 #143、#144、#147、#148；不得扩大到其他 Issue、消费项目、发布、数据库迁移或仓库保护变更。Skill 宿主激活状态 UNKNOWN 时按 #140 的规则读取与操作门禁继续，不声称已激活。
+- #143 已由 PR #150 Merge Commit `5f731020d14cf7536dffa06be968e7346d6999fb` 集成；原 PR head `30c180f2d96260dfe00d66be37cac06c730c025b` 是 main 祖先。合并后 Python CI run 525 仍在运行，Docs 已成功；合并后 CI 未终态前不记整体集成门禁全绿。
+- #147 当前隔离 worktree `/workspace/maef-issue147`、分支 `feature/issue-147-skill-rule-gate`，从基线 `85ab288c1509ae0eb78c38b2039b054ad28a8846` 开发。工作树仍未提交/推送/开 PR；改动在仓库 AGENTS、部署模板、Skill 入口和任务契约回归，未修改消费项目。
+- #147 的独立 Python 3.12 venv 完整 pytest：508 passed、108 subtests passed；新增 5 项契约测试与 Issue #137/Skill Sync 回归通过。Skill sync、environment、history verifier、`git diff --check` 通过。初次完整运行因复用指向 #143 worktree 的 editable venv 有 3 项失败；独立安装 #147 源码后重跑全套通过。当前版本候选 0.5.9 仍以旧基线为准，合入最新 main 后须按真实目标基线调整并重跑。
+
 - PR [#100](https://github.com/zwdjoin/maef/pull/100) 以 Merge Commit `0a55933d22194e496468733562597d73db305f84` 合入；PR 最终 Head `9927771f28fde8cb01828c2ae35a5af09350c223` 是 `main` 祖先，合并提交有两个父提交。当前 main 为 `0a55933d22194e496468733562597d73db305f84`，版本 0.3.17。PR 的 7 项必需 CI 和合并后 Python CI、Docs CI 均成功。
 - PR #100 最终 Head 的独立只读技术评审为 PASS，无阻断；评审记录明确不是 GitHub 账户审批。GitHub Review submissions 为空；普通 Merge Commit 执行成功，未传入绕过参数。分支保护查询 API 对当前集成身份返回 403，因此不推断具体保护配置。
 - 对两个真实消费项目执行合并后 main 的只读恢复探针：发现当前 HANDOVER 的已合并 PR 描述过期、主线 checkpoint 过期或关联未知；任务阶段和正式验收未被自动提升。详细 PR/Head/Merge 事实、状态及文件哈希见 [`Issue #48 最终验收报告`](docs/reports/issue-48-final-acceptance/report.md)。

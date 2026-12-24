@@ -1,6 +1,12 @@
 ## 当前恢复入口（2026-12-08：PR #100 已合入；Issue #48 部分验收）
 <!-- maef:current -->
 
+- 当前恢复目标为维护者授权的 #143/#144/#147/#148 批次，#140 v1.0 已正式采纳；范围禁止扩至其他 Issue、消费项目、发布、数据库迁移和仓库保护修改。Skill 激活 UNKNOWN 与规则可读时的操作门禁按 #140 执行，不声称已激活。
+- #143 PR #150 已按 Merge Commit 合入，merge `5f731020d14cf7536dffa06be968e7346d6999fb`，head `30c180f2d96260dfe00d66be37cac06c730c025b` 为祖先；run 525 的 Python CI 当前 `in_progress`，Docs success。恢复时刷新 GitHub 状态，记录 main CI 终态。
+- #147 worktree `/workspace/maef-issue147`，branch `feature/issue-147-skill-rule-gate`，base `85ab288c1509ae0eb78c38b2039b054ad28a8846`。当前本地修改未提交/推送；目标是强制规则遵守与宿主能力相关的显式激活分离，最小改动在根 AGENTS、默认模板、Skill 启动入口和新增规则 Reference/测试；没有改消费项目。
+- #147 在独立 `/tmp/maef-issue147-venv`（Python 3.12.14）全量 `pytest -q tests` 通过：508 passed、108 subtests。新增 5 个 Skill Rule Gate 测试、Issue #137 和 Skill Sync 回归合计 40 项通过；Skill sync、environment、history verify 与 diff check 通过。首次复用 #143 venv 时发现 3 项测试导入了错误 editable source，保留该失败记录，独立 venv 重跑全绿。
+- #148 已起 worktree `/workspace/maef-issue148`，只读/本地方案正在准备；PR #142 端到端核对：head `d661ae28da2ed0807a1e990d693e2d5d10802dcd` 对 base `85ab288c1509ae0eb78c38b2039b054ad28a8846` 的独立技术审查 PASS，Python CI 六个 job 与 Docs 全成功；PR 仍 OPEN/DRAFT。现有 GitHub COMMENT 是 `zwdjoin`（与 PR 作者相同 login），不是 formal APPROVE；独立 Reviewer Agent 的本次只读审查为另一个执行实例，但无独立 GitHub 身份证据。
+
 - MAEF main `0a55933d22194e496468733562597d73db305f84`，版本 0.3.17；PR #100 Head `9927771f28fde8cb01828c2ae35a5af09350c223` 经 Merge Commit `0a55933d22194e496468733562597d73db305f84` 集成，双父与 head 祖先验证通过。合并后 Python CI run `47975104581`、Docs CI run `47975104609` 均成功。
 - PR #100 技术独立评审绑定最终 Head 并 PASS；GitHub 正式 Review submissions 为空，不能混称账户审批。正常 Merge Commit 被 GitHub 接受，无绕过参数；保护设置 API 对当前身份不可读（403）。
 - Issue #48：OPEN / `status:verifying`。真实消费项目探针验证了 HANDOVER 当前过期摘要、checkpoint stale/unknown 诊断和任务/验收边界；仍有一个框架缺口：一个项目的 PROJECT_STATUS 当前入口中，已合并 PR 仍写作 OPEN，但 recover 只将其列为历史差异，未列为当前摘要过期。具体项目信息仅在验收报告中记录；不修改消费项目文件，不关闭 #48。

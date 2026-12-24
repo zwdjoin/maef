@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "framework_version": "0.5.8",
+  "framework_version": "0.5.9",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
     "docs/contracts/CONTRACTS.md": "b13efa699f72bb7477a2693b066a436b34c6cb394035a8e21c3df2635e97cc56",
@@ -12,9 +12,9 @@
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "b64a966e4946a8e5c4cbe5a5e2b96ef8c57f07dac98c48b5d8578dc016c38fed",
     "docs/contracts/USAGE_ACCOUNTING.md": "9ee401c2c9a3dfb10a1b926dc11aafeb38224d4d3d49cb0b47cde54800e6f305",
-    "pyproject.toml": "763186dac06b8fb214c1d8398ba8449821b8cd9f96bd00ae6ddda493502bee9e",
+    "pyproject.toml": "a5d2fe111d8e8ce282fea5a98eb9bc34b8a6a1d6dc5cf1e0976dfb8c784ce686",
     "scripts/verify_skill_sync.py": "14935d267f9daa991eaa7b6edafea9f12e38f74c371e436d1c302d76c687dad9",
-    "src/maef/__init__.py": "0704c2995dd277231662b283b36d19abc8cb71186883f44ce239540b2fb8dfb7",
+    "src/maef/__init__.py": "6b6044c1a042c33cbf9ed9d3ec87505707a85743ce956e788c80b9c651c17561",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
     "src/maef/choices.py": "b8d6c5516d3583c7927baf63ef79b3968c01d48bd20f7235f2fc2867fd3d7236",
@@ -45,7 +45,7 @@
     "src/maef/contract_schemas/v1_1/task-execution.schema.json": "ada60d40141cbfcff5c493fe8c23e0a8edb65be6b4e701c81ac4f67958e5cd22",
     "src/maef/contract_validation.py": "4208db5c1425ffe94c5fd160be481c041e95899f2d5c172a69371cdb1fb5c25e",
     "src/maef/deployment.py": "de3ebad9d05a4c2b2cc836f884dcb83ee069a6b7e3f91594688f15fa53b0809a",
-    "src/maef/deployment_templates/AGENTS.md": "4b3ec792edc3a4f36e7919224bcf5b90bceb51c6ad4f489afd5d4798f3e350b9",
+    "src/maef/deployment_templates/AGENTS.md": "e8c472c2e4c9c2970139d985895e17b656cbe173327d8fa53f9d795fec3e4497",
     "src/maef/deployment_templates/HANDOVER.md": "d90b7c8b7688d7625d68e92fd93a7c7ddb1ac8c62748a5bb6f0864775c834917",
     "src/maef/deployment_templates/STATUS.md": "c679e165c8d2592696dbbbed9da426c00fab8a88a90555f3db73e57df2e6381e",
     "src/maef/deployment_templates/TASK.md": "da4a9200d587cd3c341652f01ec4d9ac2ff41f2a2ef624b8ac303a9dc034337a",
@@ -65,7 +65,7 @@
     "src/maef/usage_codex.py": "4618cbe0694208343e728a7171f9dc6d0ea19e999826ddb975b82b2111d387d6"
   },
   "skill_files": {
-    "skills/maef-native-development/SKILL.md": "f10a30de034eb134431e52812aeb3c201591662d42eeb3128ba50c2211d8f124",
+    "skills/maef-native-development/SKILL.md": "213626c09ca0cb225124b875bb543dcf23d2b6b6f19fb764263be8a503f33d55",
     "skills/maef-native-development/agents/openai.yaml": "08bde3d22ce84f7981cf336142c9ec55e66932bf351f803860fea2652f3bc145",
     "skills/maef-native-development/references/agent-contract.md": "9d3fc511b92797261efef5e51fbf7e022f7c7ea950bc8206aa01c81a69701765",
     "skills/maef-native-development/references/communication.md": "d68225d4ef25c6c2ae81502301c63778d46895628fdd6f8cdb6c68fbaa884ee3",
@@ -78,9 +78,10 @@
     "skills/maef-native-development/references/progress.md": "f5b5db2dcd7d779e6df7403fcff58a0fae188baf2dd10bceeea4e1e614a4a394",
     "skills/maef-native-development/references/project-bootstrap.md": "8fccc3ffdbaa69a599b3a75e51f26e50ca84be41209da455ef3d73f520eaf1be",
     "skills/maef-native-development/references/requirements.md": "9d2802b48d1711b023bb32d480de3915a61edd707360bc3757caf75ae1f86e5f",
-    "skills/maef-native-development/references/rule-sources.md": "3aa9306c6b42eda7fab9a76e40495bffa05d5aaa637ac4c14cdc538b643feb65",
+    "skills/maef-native-development/references/rule-sources.md": "a9a6fe029c1b4d97cf3d1890a20b239127bbb62efd851fcb47aed7430fa6da30",
+    "skills/maef-native-development/references/skill-activation.md": "e1ef0af7c672d7340fbe3bdb5eed1101b220e58a92e715be5409b97cc82f9ad5",
     "skills/maef-native-development/references/startup.md": "2ec57073e042f668fb2a4d18d58ecc515e0824a3a22db56f51dd2fcf46207a79",
     "skills/maef-native-development/references/task-routing.md": "95c34bb3fedd6ddd2f87a7a3488903893f6d05c5b099fb677923f4f7ad02d1a7"
   },
-  "review_note": "MAEF 0.5.8: implement Issue #137 V3 agent delegation and delivery gates; R0–R3 and E01–E10 are defined in git-and-quality.md."
+  "review_note": "User-authorized MAEF Issue #147: separate mandatory rule compliance from host-dependent explicit Skill activation; preserve authorization and quality gates."
 }
