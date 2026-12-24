@@ -282,8 +282,11 @@ def _package_provenance(root, path, identity):
                 version.get('maef_version') != identity['framework_version']):
             return
         identity['provenance_status'] = 'MANIFEST_MATCH'
-        if (_matches_blob(root, commit, SKILL / 'SKILL.md', identity['sha256']) and
-                _matches_blob(root, commit, MANIFEST, sync_digest)):
+        skill_root = Path(path.parent)
+        source_skill = skill_root.relative_to(root) / 'SKILL.md'
+        source_manifest = skill_root.relative_to(root) / 'sync.json'
+        if (_matches_blob(root, commit, source_skill, identity['sha256']) and
+                _matches_blob(root, commit, source_manifest, sync_digest)):
             identity.update(provenance_status='SOURCE_COMMIT_VERIFIED', source_commit=commit)
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         pass
