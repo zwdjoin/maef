@@ -126,7 +126,7 @@ def build(root: Path, output: Path, commit: str = "HEAD") -> dict:
             "plugin_version": package_version,
         }
         (target_root / "MAEF_VERSION.json").write_text(
-            json.dumps(provenance, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+            json.dumps(provenance, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
 
     plugin_manifest = {
@@ -145,7 +145,7 @@ def build(root: Path, output: Path, commit: str = "HEAD") -> dict:
     }
     package_root.mkdir(parents=True, exist_ok=True)
     (package_root / "plugin.json").write_text(
-        json.dumps(plugin_manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(plugin_manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
 
     marketplace = {
@@ -161,7 +161,7 @@ def build(root: Path, output: Path, commit: str = "HEAD") -> dict:
     marketplace_file = output / ".agents" / "plugins" / "marketplace.json"
     marketplace_file.parent.mkdir(parents=True)
     marketplace_file.write_text(
-        json.dumps(marketplace, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(marketplace, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     native_provenance = {
         "maef_version": project_version,
@@ -170,7 +170,7 @@ def build(root: Path, output: Path, commit: str = "HEAD") -> dict:
         "plugin_version": package_versions[SKILL_PATH],
     }
     (output / "provenance.json").write_text(
-        json.dumps(native_provenance, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(native_provenance, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
 
     plugin_archive = output / "maef-plugin.zip"
