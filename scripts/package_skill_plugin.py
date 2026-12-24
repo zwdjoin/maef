@@ -198,7 +198,8 @@ def build(root: Path, output: Path, commit: str = "HEAD") -> dict:
         "package_root": str(package_root),
         "marketplace_root": str(output),
         "plugin_archive": str(plugin_archive),
-        "skill_archive": skill_archives[PurePosixPath(SKILL_PATH).name],\n        "skill_archives": skill_archives,
+        "skill_archive": skill_archives[PurePosixPath(SKILL_PATH).name],
+        "skill_archives": skill_archives,
         "maef_version": project_version,
         "git_commit": resolved,
     }
