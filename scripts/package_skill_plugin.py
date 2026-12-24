@@ -23,11 +23,12 @@ SYNC_PATH = f"{SKILL_PATH}/sync.json"
 RUNTIME_PATHS = (
     "pyproject.toml",
     "scripts/verify_skill_sync.py",
+    "scripts/package_skill_plugin.py",
     "src/maef",
     "docs/contracts",
     *SKILL_PATHS,
 )
-INPUT_PATHS = ("pyproject.toml", "scripts/verify_skill_sync.py", *SKILL_PATHS)
+INPUT_PATHS = ("pyproject.toml", "scripts/verify_skill_sync.py", "scripts/package_skill_plugin.py", *SKILL_PATHS)
 
 
 def _git(root: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
