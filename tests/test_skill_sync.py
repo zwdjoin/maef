@@ -25,6 +25,9 @@ class SkillSyncTests(unittest.TestCase):
             'src/maef/__init__.py': '__version__="0.1.0"\n',
             'docs/contracts/EXISTING.md': 'Original contract\n',
             'scripts/verify_skill_sync.py': '# verifier fixture\n',
+            'scripts/package_skill_plugin.py': '# package fixture\n',
+            'skills/develop-cloud-environment/SKILL.md': 'Cloud Skill text\n',
+            'skills/develop-cloud-environment/references/entry.md': 'Cloud reference\n',
             'skills/maef-native-development/SKILL.md': 'Skill text\n',
             'skills/maef-native-development/references/entry.md': 'Reference\n',
         }.items():
