@@ -14,10 +14,12 @@
 
 状态：CREATED / READY / LEASED / RUNNING / VERIFYING / DONE / FAILED / BLOCKED / CANCELLED。
 
-- 通过 `expected_revision` 拒绝旧版本更新。
-- `lease` 生成单调递增 fencing token；`start/verify/finish` 校验 token 和期限。
-- 过期的 `LEASED` / `RUNNING` / `VERIFYING` 任务可通过 `task recover` 撤销旧 fencing token 并进入 `BLOCKED`；随后须由执行者依据当前任务/证据显式以最新 revision 转回 `READY`，再领取新租约。重复恢复、未过期租约恢复及旧 token 的 `start` / `verify` / `finish` 均拒绝。该机制不认证执行者身份，也不等于正式验收。
-- 完成时需非空的项目证据文件；并不能代替独立验收。
+- 所有修改任务状态的入口都要求精确 `expected_revision`；比较与状态写入、revision 递增、成功事件/outbox 插入在同一 `BEGIN IMMEDIATE` 事务中。
+- `lease` 仅接受 READY + 当前 revision + 非空 owner/正 TTL，创建下一 fencing token 并进入 LEASED。`start`、`verify`、`finish` 及从 LEASED/RUNNING/VERIFYING 发起的 transition，均要求同一事务内当前 revision、有效 token、匹配 owner 和未过期 Lease。`owner` 是调用者声明并与 Lease 字段比较的标签，不是身份认证或权限隔离。
+- `FAILED/BLOCKED -> READY` 还要求项目内 UTF-8 JSON 恢复证据，包含 `schema_version: 1`、`task_id`、当前阻塞事件的 `blocked_event_id`、`result: RESOLVED`、非空 `resolution`、`verified_by` 和 `verified_at_utc`。成功事件保存路径、SHA-256、阻塞事件和声明字段。`verified_by` 是证据中的声明，不是身份认证；Task API 不证明外部条件真实解除。过期的 LEASED/RUNNING/VERIFYING 只能由 `recover` 在当前 revision、显式 `recovered_by` 和 Lease 确已过期时处理；它原子地递增 fencing token、使旧 owner/token 失效并进入 BLOCKED。再次执行需先以当前 revision 和恢复证据转回 READY，再获取新 Lease。
+- 非法跃迁、缺失/错误 owner、旧 token、旧 revision、未过期 recover 或缺少/越界恢复证据均拒绝。拒绝操作不修改任务、revision、events 或 outbox；Task API 不生成拒绝事件，拒绝尝试须由调用方/宿主日志保留，不能描述为已由 Runtime 审计。成功状态变化与对应事件/outbox 原子提交。
+- CLI `lease/start/verify/finish/recover` 要求调用方显式携带当前 revision；执行态写入另需 owner/token，恢复另需 `recovered_by`。这是兼容性变更，旧调用需先读取最新任务再提交前置条件。
+- 完成时仍需 #143 规定的当前 PASS Test Record 与非空项目证据文件；并不能代替独立验收。
 
 **状态分离：** 消费项目的静态任务定义不被自动导入 SQLite 或改变正式状态。
 

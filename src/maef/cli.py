@@ -128,14 +128,23 @@ def make_parser():
         if cmd == 'transition':
             v.add_argument('--to', required=True); v.add_argument('--expected-revision', type=int, required=True)
             v.add_argument('--reason', required=True)
-        if cmd == 'lease': v.add_argument('--owner', required=True); v.add_argument('--ttl', type=int, default=300)
-        if cmd in ('start','verify','finish'): v.add_argument('--token', type=int, required=True)
+            v.add_argument('--owner'); v.add_argument('--token', type=int)
+            v.add_argument('--recovery-evidence')
+        if cmd == 'lease':
+            v.add_argument('--owner', required=True); v.add_argument('--ttl', type=int, default=300)
+            v.add_argument('--expected-revision', type=int, required=True)
+        if cmd in ('start','verify','finish'):
+            v.add_argument('--token', type=int, required=True); v.add_argument('--owner', required=True)
+            v.add_argument('--expected-revision', type=int, required=True)
         if cmd in ('verify','finish'): v.add_argument('--test-id', required=True,
                                                        help='Progress 中关联到当前任务的有效 PASS Test Record ID')
         if cmd == 'finish': v.add_argument('--evidence', required=True,
                                            help='必须与 Test Record 的 artifact 路径一致')
-        if cmd == 'recover': v.add_argument('--reason', required=True,
-                                           help='说明恢复原因；只允许过期的 LEASED / RUNNING / VERIFYING 任务，恢复后进入 BLOCKED')
+        if cmd == 'recover':
+            v.add_argument('--reason', required=True,
+                           help='说明恢复原因；只允许过期的 LEASED / RUNNING / VERIFYING 任务，恢复后进入 BLOCKED')
+            v.add_argument('--expected-revision', type=int, required=True)
+            v.add_argument('--recovered-by', required=True)
 
     v = sub.add_parser('context'); vs = v.add_subparsers(dest='cmd', required=True)
     v = vs.add_parser('build'); v.add_argument('--project', required=True); v.add_argument('--task')
@@ -293,12 +302,13 @@ def execute(a):
         if a.area == 'task':
             if a.cmd == 'create': return tasks.create(store,a.id,a.title,a.requirement)
             if a.cmd == 'show': return tasks.get(store,a.id)
-            if a.cmd == 'transition': return tasks.transition(store,a.id,a.to,a.expected_revision,a.reason)
-            if a.cmd == 'lease': return tasks.lease(store,a.id,a.owner,a.ttl)
-            if a.cmd == 'start': return tasks.start(store,a.id,a.token)
-            if a.cmd == 'verify': return tasks.verify(store,a.id,a.token,a.test_id)
-            if a.cmd == 'finish': return tasks.finish(store,root,a.id,a.token,a.evidence,a.test_id)
-            if a.cmd == 'recover': return tasks.recover(store,a.id,a.reason)
+            if a.cmd == 'transition':
+                return tasks.transition(store,a.id,a.to,a.expected_revision,a.reason,a.owner,a.token,a.recovery_evidence)
+            if a.cmd == 'lease': return tasks.lease(store,a.id,a.owner,a.ttl,a.expected_revision)
+            if a.cmd == 'start': return tasks.start(store,a.id,a.token,a.owner,a.expected_revision)
+            if a.cmd == 'verify': return tasks.verify(store,a.id,a.token,a.owner,a.expected_revision,a.test_id)
+            if a.cmd == 'finish': return tasks.finish(store,root,a.id,a.token,a.owner,a.expected_revision,a.evidence,a.test_id)
+            if a.cmd == 'recover': return tasks.recover(store,a.id,a.reason,a.expected_revision,a.recovered_by)
         if a.area == 'events':
             rows = store.con.execute('SELECT * FROM events ORDER BY id DESC LIMIT ?', (max(1,min(a.limit,100)),)).fetchall()
             return [dict(row) for row in rows]
