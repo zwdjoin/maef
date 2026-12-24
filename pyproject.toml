@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "maef-core"
-version = "0.5.8"
+version = "0.5.9"
 description = "Multi-Agent Engineering Framework: project knowledge, evidence and task governance"
 requires-python = ">=3.11"
 readme = "README.md"
@@ -26,3 +26,6 @@ maef = ["contract_schemas/v1_1/*.schema.json", "deployment_templates/*.md", "dep
 "share/maef/skills/maef-native-development" = ["skills/maef-native-development/SKILL.md", "skills/maef-native-development/sync.json"]
 "share/maef/skills/maef-native-development/references" = ["skills/maef-native-development/references/*.md"]
 "share/maef/skills/maef-native-development/agents" = ["skills/maef-native-development/agents/*.yaml"]
+"share/maef/skills/develop-cloud-environment" = ["skills/develop-cloud-environment/SKILL.md", "skills/develop-cloud-environment/sync.json"]
+"share/maef/skills/develop-cloud-environment/references" = ["skills/develop-cloud-environment/references/*.md"]
+"share/maef/skills/develop-cloud-environment/agents" = ["skills/develop-cloud-environment/agents/*.yaml"]
