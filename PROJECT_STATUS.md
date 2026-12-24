@@ -2,8 +2,8 @@
 <!-- maef:current -->
 
 - 维护者在当前对话中正式采纳 MAEF #140 统一架构总设计 v1.0，并授权持续实施 #143、#144、#147、#148；范围不含其他产品议题、消费项目、发布、数据库迁移和仓库保护变更。宿主 Skill 激活状态记录为 UNKNOWN；依照已采纳的 #140 规则，权威项目规则可读取时继续遵守规则执行，不声称宿主已激活。
-- 当前优先项 #143：Task API `verify` / `finish` 重新核验 Progress 的当前 PASS Test Record；精确实现 SHA、测试快照、依赖及 artifact 完整性通过时才推进状态。实现复用 `progress.recover`，不新增 SQLite 表。当前隔离 worktree `/workspace/maef-issue143`，分支 `feature/issue-143-evidence-sha`，基线 `85ab288c1509ae0eb78c38b2039b054ad28a8846`；尚未提交或创建 PR。
-- 最终本地候选 `8bbdf3395be6772192818279a84b97949e633386`：完整 pytest 507 passed、89 subtests passed；base CI 等价回归（test_maef、scope audit 26、history verifier 6、deployment 41）通过；Skill 同步与 wheel 内容校验、0.5.8→0.5.9 版本门禁、环境和历史检查通过。独立 Reviewer 在该 SHA 上 PASS。GitHub PR/CI 还未创建/运行。
+- 当前优先项 #143：Task API `verify` / `finish` 重新核验 Progress 的当前 PASS Test Record；精确实现 SHA、测试快照、依赖及 artifact 完整性通过时才推进状态。实现复用 `progress.recover`，不新增 SQLite 表。隔离 worktree `/workspace/maef-issue143`，分支 `feature/issue-143-evidence-sha`，基线 `85ab288c1509ae0eb78c38b2039b054ad28a8846`。PR #150 OPEN，head `f7398f63163e82923c3f829a6f9f74002d5aaf80`；GitHub Actions MAEF Python CI 和 MAEF Docs 均为 queued，尚无通过结论。
+- 代码候选 `8bbdf3395be6772192818279a84b97949e633386`：完整 pytest 507 passed、89 subtests passed；base CI 等价回归（test_maef、scope audit 26、history verifier 6、deployment 41）通过；Skill 同步与 wheel 内容校验、0.5.8→0.5.9 版本门禁、环境和历史检查通过。独立 Reviewer 在代码候选 SHA 上 PASS。GitHub head 只有随后提交的阶段文档增量；需确认其评审覆盖并以 PR 最新 head 核对所有 CI。
 - MAEF `.maef/progress.json` revision 11 的 `progress check` 为 INVALID，原因是多个历史提交对象不可用。为避免覆盖/迁移历史账本，本批未修改它；以本文件和 HANDOVER 记录当前阶段，并保留此限制。
 - 后续顺序：完成 #143 的精确 SHA 验证、独立评审和集成；然后 #144；再独立推进 #147 和 #148。每项单独复核授权、写集、测试、Review、CI 与主线状态。PR #142 仍是仓库里已有的独立开放 PR，其版本路径可能造成版本门禁基线变化；本批不修改它，集成时按实时 main 重新核对。
 
