@@ -4,17 +4,19 @@ MAEF 是独立、通用、可复用的 AI 软件研发协作框架，由 Codex �
 
 MAEF 的目标是帮助交付可运行、可测试、可验证的产品功能。先用自然语言开始开发，只在实际需要时调用框架工具；不要求先补齐全套需求文档或建立任务数据库。
 
-当前 main 的开发版本元数据为 `0.5.1`，最新正式版本为 `v0.5.0`。MAEF 0.5.0 的 Wheel、Native Skill ZIP、Plugin ZIP、SHA-256 和验收边界见 [MAEF 0.5.0 发布记录](MAEF_RELEASE_050.md)及 [GitHub Release](https://github.com/zwdjoin/maef/releases/tag/v0.5.0)。0.4.0 资产见 [MAEF 0.4.0 Release](https://github.com/zwdjoin/maef/releases/tag/v0.4.0)。隔离升级和回滚步骤见 [0.5.0 Upgrade Guide](UPGRADE_GUIDE_050.md)。
+当前开发分支的版本元数据为 `0.5.9`，最新正式版本为 `v0.5.0`。MAEF 0.5.0 的 Wheel、Native Skill ZIP、Plugin ZIP、SHA-256 和验收边界见 [MAEF 0.5.0 发布记录](MAEF_RELEASE_050.md)及 [GitHub Release](https://github.com/zwdjoin/maef/releases/tag/v0.5.0)。0.4.0 资产见 [MAEF 0.4.0 Release](https://github.com/zwdjoin/maef/releases/tag/v0.4.0)。隔离升级和回滚步骤见 [0.5.0 Upgrade Guide](UPGRADE_GUIDE_050.md)。
 
 ## 快速开始
 
 ### 首次启用 MAEF
 
-从 MAEF 仓库生成只包含 Skill 的插件包。打包会检查唯一 Skill 来源及同步记录；输出版本包含 MAEF 版本、Git 提交和 `sync.json` 摘要：
+从 MAEF 仓库生成 Codex Plugin、原生协作 Skill ZIP，以及独立的 Cloud 环境 Skill ZIP。打包会检查两个 Skill 的来源和同步记录；输出版本包含 MAEF 版本、Git 提交和各自 `sync.json` 摘要：
 
 ```bash
 python scripts/package_skill_plugin.py --output-dir /tmp/maef-plugin-build
 ```
+
+输出包括 `maef-plugin.zip`（保留原有 MAEF Native Development Plugin）和 `develop-cloud-environment-skill.zip`（单独安装/上传的 Codex Cloud 环境 Skill）。Cloud Skill 不会被悄悄设为 Plugin onboarding Skill，也不会改变现有插件入口。
 
 在 Codex CLI 中，在当前用户配置安装一次：
 
@@ -169,6 +171,7 @@ maef usage report --auto-codex --project . --group-by source_type,model_id,threa
 ## 参考
 
 - [原生协作 Skill](skills/maef-native-development/SKILL.md)
+- [Codex Cloud 环境开发 Skill](skills/develop-cloud-environment/SKILL.md)
 - [Skill 同步契约](docs/contracts/SKILL_SYNC.md)
 - [项目进度与恢复契约](docs/contracts/PROJECT_PROGRESS.md)
 - [项目部署契约](docs/contracts/PROJECT_DEPLOYMENT.md)
