@@ -67,7 +67,7 @@
   "skill_files": {
     "skills/maef-native-development/SKILL.md": "f10a30de034eb134431e52812aeb3c201591662d42eeb3128ba50c2211d8f124",
     "skills/maef-native-development/agents/openai.yaml": "08bde3d22ce84f7981cf336142c9ec55e66932bf351f803860fea2652f3bc145",
-    "skills/maef-native-development/references/agent-contract.md": "9d3fc511b92797261efef5e51fbf7e022f7c7ea950bc8206aa01c81a69701765",
+    "skills/maef-native-development/references/agent-contract.md": "5ddf0daf1148cdd74a1375f1ec9be2a494c6a4593e1aeed2d1cefc1e4d6cdada",
     "skills/maef-native-development/references/communication.md": "d68225d4ef25c6c2ae81502301c63778d46895628fdd6f8cdb6c68fbaa884ee3",
     "skills/maef-native-development/references/design-principles.md": "33155ec0684f5e8557c7718fcc14c108910e04d459e8a32766c9fd6861b155ad",
     "skills/maef-native-development/references/git-and-quality.md": "488267c5873a42f250f7c288d48a8e91f9e20dc43e7587f15b065673cefb73c2",
@@ -82,5 +82,5 @@
     "skills/maef-native-development/references/startup.md": "2ec57073e042f668fb2a4d18d58ecc515e0824a3a22db56f51dd2fcf46207a79",
     "skills/maef-native-development/references/task-routing.md": "95c34bb3fedd6ddd2f87a7a3488903893f6d05c5b099fb677923f4f7ad02d1a7"
   },
-  "review_note": "MAEF 0.5.8: implement Issue #137 V3 agent delegation and delivery gates; R0–R3 and E01–E10 are defined in git-and-quality.md."
+  "review_note": "Issue #148 initial reviewer identity contract and regression tests."
 }
