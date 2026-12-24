@@ -124,6 +124,7 @@ def build(root: Path, output: Path, commit: str = "HEAD") -> dict:
             "git_commit": resolved,
             "sync_json_sha256": sync_sha,
             "plugin_version": package_version,
+            "skill_path": skill_path,
         }
         (target_root / "MAEF_VERSION.json").write_text(
             json.dumps(provenance, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
