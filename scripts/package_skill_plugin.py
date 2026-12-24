@@ -50,7 +50,7 @@ def _commit_tree(root: Path, commit: str) -> tuple[str, dict[str, bytes]]:
 def _validate_checkout(root: Path, commit: str) -> None:
     changed = _git(root, "diff", "--quiet", commit, "--", *INPUT_PATHS, check=False)
     if changed.returncode:
-        raise ValueError("Tracked Skill, package, or version inputs differ from the selected commit")
+        raise ValueError(\n            "Tracked Skill or version inputs differ from the selected commit; "\n            "commit or discard those changes before packaging"\n        )
 
 
 def _verify_committed_snapshot(files: dict[str, bytes]) -> dict:
@@ -195,7 +195,7 @@ def build(root: Path, output: Path, commit: str = "HEAD") -> dict:
         "package_root": str(package_root),
         "marketplace_root": str(output),
         "plugin_archive": str(plugin_archive),
-        "skill_archives": skill_archives,
+        "skill_archive": skill_archives[PurePosixPath(SKILL_PATH).name],\n        "skill_archives": skill_archives,
         "maef_version": project_version,
         "git_commit": resolved,
     }
