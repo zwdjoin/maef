@@ -106,6 +106,42 @@ class SkillSyncTests(unittest.TestCase):
                 archive.writestr('maef_core-0.1.0.data/data/share/maef/skills/maef-native-development/unknown.txt', b'extra')
         return target
 
+    def test_cloud_skill_has_independent_manifest_and_detects_drift(self):
+        cloud = self.root / guard.CLOUD_SKILL
+        identity = guard._skill_identity(cloud / 'SKILL.md')
+        self.assertEqual(identity['manifest_status'], 'ENTRYPOINT_MATCH')
+        self.assertEqual(identity['skill_files_status'], 'MATCH')
+        original = (cloud / 'references/entry.md').read_text()
+        (cloud / 'references/entry.md').write_text('changed Cloud reference')
+        self.assertEqual(guard.verify(self.root)['status'], 'FAIL')
+        (cloud / 'references/entry.md').write_text(original)
+        self.assertEqual(guard.verify(self.root)['status'], 'PASS')
+
+    def test_cloud_skill_archive_audit_checks_its_own_manifest_and_provenance(self):
+        commit = self.commit_fixture()
+        cloud = self.root / guard.CLOUD_SKILL
+        identity = guard._skill_identity(cloud / 'SKILL.md')
+        sync_sha = guard._digest(cloud / 'sync.json')
+        package = self.root / 'cloud-skill.zip'
+        version = {
+            'maef_version': '0.1.0', 'git_commit': commit,
+            'sync_json_sha256': sync_sha, 'skill_path': guard.CLOUD_SKILL.as_posix(),
+        }
+        with zipfile.ZipFile(package, 'w') as archive:
+            archive.writestr('develop-cloud-environment/MAEF_VERSION.json', json.dumps(version))
+            archive.writestr('develop-cloud-environment/sync.json', (cloud / 'sync.json').read_bytes())
+            for name in identity['skill_file_sha256']:
+                relative = name.removeprefix(guard.CLOUD_SKILL.as_posix() + '/')
+                archive.write(cloud / relative, 'develop-cloud-environment/' + relative)
+        target = {
+            'maef_version': '0.1.0',
+            'cloud_sync_manifest_sha256': sync_sha,
+            'cloud_skill_files': identity['skill_file_sha256'],
+        }
+        result = guard._package_audit(self.root, target, package, lambda p: str(p))
+        self.assertEqual(result['built'], 'BUILT')
+        self.assertEqual(result['provenance_status'], 'SOURCE_COMMIT_VERIFIED')
+
     def test_synced_and_default_read_only(self):
         before = {str(p): (p.read_bytes(), p.stat().st_mtime_ns) for p in self.root.rglob('*') if p.is_file()}
         self.assertEqual(guard.verify(self.root)['status'], 'PASS')
