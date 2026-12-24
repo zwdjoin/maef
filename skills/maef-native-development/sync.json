@@ -63,7 +63,7 @@
     "src/maef/tasks.py": "4b46beef9b207bc4c4e2f6a7896ee3935f61e4a96210af340a2b32bf7e2498f1",
     "src/maef/usage.py": "8196795655e92ea5e5fb3c8b17f52fac31ac5b99ac297048182ddfc04434693e",
     "src/maef/usage_codex.py": "4618cbe0694208343e728a7171f9dc6d0ea19e999826ddb975b82b2111d387d6",
-    "scripts/package_skill_plugin.py": "cbed54dcdc5f0422a5a416a8f505b66c47799dae77f0393aae60d98bd99145b2"
+    "scripts/package_skill_plugin.py": "4ff73aad6d25c3bd38a860f24b3e146de7809ddd32db5629d76c95e1ac149dfd"
   },
   "skill_files": {
     "skills/maef-native-development/SKILL.md": "f10a30de034eb134431e52812aeb3c201591662d42eeb3128ba50c2211d8f124",
