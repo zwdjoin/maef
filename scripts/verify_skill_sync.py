@@ -394,29 +394,46 @@ def _package_audit(root, target, package, display_path):
         result['package_sha256'] = _digest(path)
         with zipfile.ZipFile(path) as archive:
             names = archive.namelist()
-            prefixes = ('maef-native-development/', 'skills/maef-native-development/')
-            matching_prefixes = [p for p in prefixes if any(n.startswith(p) for n in names)]
-            if len(matching_prefixes) > 1: raise ValueError('ambiguous Skill package layout')
-            prefix = matching_prefixes[0] if matching_prefixes else None
-            if prefix is None: raise ValueError('Skill resources not found in package')
-            result['package_type'] = 'skill-zip' if prefix.startswith('maef-native') else 'plugin-zip'
+            candidates = (
+                ('maef-native-development/', SKILL, target.get('skill_files', {}),
+                 target.get('sync_manifest_sha256')),
+                ('skills/maef-native-development/', SKILL, target.get('skill_files', {}),
+                 target.get('sync_manifest_sha256')),
+                ('develop-cloud-environment/', CLOUD_SKILL, target.get('cloud_skill_files', {}),
+                 target.get('cloud_sync_manifest_sha256')),
+                ('skills/develop-cloud-environment/', CLOUD_SKILL, target.get('cloud_skill_files', {}),
+                 target.get('cloud_sync_manifest_sha256')),
+            )
+            matches = [item for item in candidates if any(n.startswith(item[0]) for n in names)]
+            if len(matches) != 1:
+                raise ValueError('Skill package layout missing or ambiguous')
+            prefix, skill_dir, skill_files, sync_digest = matches[0]
+            if not skill_files or not sync_digest:
+                raise ValueError('Skill source manifest unavailable for package audit')
+            result['package_type'] = 'plugin-zip' if any(
+                n in names for n in ('plugin.json', '.codex-plugin/plugin.json')) else 'skill-zip'
             actual = {}
             for info in archive.infolist():
-                if info.is_dir(): continue
+                if info.is_dir():
+                    continue
                 archive_path = Path(info.filename)
                 if not info.filename or '..' in archive_path.parts or archive_path.is_absolute():
                     raise ValueError('unsafe package path')
                 mode = info.external_attr >> 16
-                if stat.S_ISLNK(mode): raise ValueError('symlink resource in package')
-                if info.filename in actual: raise ValueError('duplicate package path: ' + info.filename)
+                if stat.S_ISLNK(mode):
+                    raise ValueError('symlink resource in package')
+                if info.filename in actual:
+                    raise ValueError('duplicate package path: ' + info.filename)
                 raw = archive.read(info)
                 actual[info.filename] = dict(size=len(raw), sha256=hashlib.sha256(raw).hexdigest())
-            expected = dict((name,
-                             dict(size=(root / SKILL / name).stat().st_size, sha256=digest))
-                            for name, digest in target['skill_files'].items())
-            expected = {prefix + name: record for name, record in expected.items()}
-            expected[prefix + 'sync.json'] = dict(size=(root / MANIFEST).stat().st_size,
-                                                  sha256=target['sync_manifest_sha256'])
+
+            expected = {}
+            for name, digest in skill_files.items():
+                relative = name.removeprefix(skill_dir.as_posix() + '/')
+                source_file = root / skill_dir / relative
+                expected[prefix + relative] = dict(size=source_file.stat().st_size, sha256=digest)
+            manifest_path = root / skill_dir / 'sync.json'
+            expected[prefix + 'sync.json'] = dict(size=manifest_path.stat().st_size, sha256=sync_digest)
             version_file_name = prefix + 'MAEF_VERSION.json'
             version_raw = archive.read(version_file_name)
             version_file_digest = dict(size=len(version_raw), sha256=hashlib.sha256(version_raw).hexdigest())
@@ -425,18 +442,15 @@ def _package_audit(root, target, package, display_path):
             result['source_commit'] = version_entry.get('git_commit')
             result['version_metadata'] = version_entry
             result['metadata_files'] = {version_file_name: version_file_digest}
-            # MAEF_VERSION.json is generated for each build (source commit and
-            # package metadata), so validate its fields below rather than
-            # comparing it byte-for-byte with the source checkout.
             expected[version_file_name] = version_file_digest
+
             plugin_issue = False
             plugin_manifest = next((n for n in ('plugin.json', '.codex-plugin/plugin.json') if n in names), None)
             if result['package_type'] == 'plugin-zip' and plugin_manifest is None:
                 plugin_issue = True
                 result['issues'].append('plugin.json: required manifest missing')
             if plugin_manifest:
-                info = archive.getinfo(plugin_manifest)
-                raw = archive.read(info)
+                raw = archive.read(plugin_manifest)
                 result['metadata_files'][plugin_manifest] = dict(size=len(raw), sha256=hashlib.sha256(raw).hexdigest())
                 plugin_data = json.loads(raw, object_pairs_hook=_object)
                 if (not isinstance(plugin_data, dict) or plugin_data.get('name') != 'maef'
@@ -444,21 +458,29 @@ def _package_audit(root, target, package, display_path):
                         or plugin_data.get('version') != version_entry.get('plugin_version')):
                     plugin_issue = True
                 expected[plugin_manifest] = result['metadata_files'][plugin_manifest]
-            metadata_ok = (version_entry.get('sync_json_sha256') == target['sync_manifest_sha256'] and
-                           version_entry.get('maef_version') == target['maef_version'] and
-                           isinstance(version_entry.get('git_commit'), str) and
-                           re.fullmatch(r'(?:[0-9a-f]{40}|[0-9a-f]{64})', version_entry['git_commit']) is not None)
+
+            metadata_ok = (
+                version_entry.get('sync_json_sha256') == sync_digest
+                and version_entry.get('maef_version') == target['maef_version']
+                and version_entry.get('skill_path', skill_dir.as_posix()) == skill_dir.as_posix()
+                and isinstance(version_entry.get('git_commit'), str)
+                and re.fullmatch(r'(?:[0-9a-f]{40}|[0-9a-f]{64})', version_entry['git_commit']) is not None
+            )
             result['files'] = actual
             result['issues'].extend(sorted(set(expected) ^ set(actual)) + [
                 name for name in set(expected) & set(actual) if expected[name] != actual[name]])
-            if not metadata_ok: result['issues'].append(version_file_name)
-            if plugin_issue: result['issues'].append(plugin_manifest)
+            if not metadata_ok:
+                result['issues'].append(version_file_name)
+            if plugin_issue:
+                result['issues'].append(plugin_manifest)
             if metadata_ok and not result['issues']:
                 commit = version_entry['git_commit']
-                source_files_match = all(_matches_blob(root, commit, SKILL / name,
-                    hashlib.sha256(archive.read(prefix + name)).hexdigest())
-                    for name in target['skill_files'])
-                sync_matches = _matches_blob(root, commit, MANIFEST, target['sync_manifest_sha256'])
+                source_files_match = all(
+                    _matches_blob(root, commit, skill_dir / name.removeprefix(skill_dir.as_posix() + '/'),
+                                  hashlib.sha256(archive.read(prefix + name.removeprefix(skill_dir.as_posix() + '/'))).hexdigest())
+                    for name in skill_files
+                )
+                sync_matches = _matches_blob(root, commit, skill_dir / 'sync.json', sync_digest)
                 result['provenance_status'] = 'SOURCE_COMMIT_VERIFIED' if source_files_match and sync_matches else 'UNVERIFIED'
             else:
                 result['provenance_status'] = 'UNVERIFIED'
