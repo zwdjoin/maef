@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "framework_version": "0.5.10",
+  "framework_version": "0.5.11",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
     "docs/contracts/CONTRACTS.md": "4dc110f86cd5bfb60312ddd2ea7791f1d9fd521dc0d053e8c6f98a07a7fcb8fd",
@@ -12,9 +12,9 @@
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "b64a966e4946a8e5c4cbe5a5e2b96ef8c57f07dac98c48b5d8578dc016c38fed",
     "docs/contracts/USAGE_ACCOUNTING.md": "9ee401c2c9a3dfb10a1b926dc11aafeb38224d4d3d49cb0b47cde54800e6f305",
-    "pyproject.toml": "f0327e29052babb3eb70d6b44962ba102c84ff9620e1b56342822f900fd4ffde",
+    "pyproject.toml": "a273542e1721e1cbd6509113fc85fed5e84b9675ffe47ead40a6112cee4bf50b",
     "scripts/verify_skill_sync.py": "14935d267f9daa991eaa7b6edafea9f12e38f74c371e436d1c302d76c687dad9",
-    "src/maef/__init__.py": "8140f739b3f06c060b1b2c2b943063125847611cc70e6bb9709c4546281f3ab0",
+    "src/maef/__init__.py": "2b697fa70421da51f01c518759437001f33e6cf53ba39cf8e72647c76263e0e0",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
     "src/maef/choices.py": "b8d6c5516d3583c7927baf63ef79b3968c01d48bd20f7235f2fc2867fd3d7236",
@@ -67,7 +67,7 @@
   "skill_files": {
     "skills/maef-native-development/SKILL.md": "f10a30de034eb134431e52812aeb3c201591662d42eeb3128ba50c2211d8f124",
     "skills/maef-native-development/agents/openai.yaml": "08bde3d22ce84f7981cf336142c9ec55e66932bf351f803860fea2652f3bc145",
-    "skills/maef-native-development/references/agent-contract.md": "9d3fc511b92797261efef5e51fbf7e022f7c7ea950bc8206aa01c81a69701765",
+    "skills/maef-native-development/references/agent-contract.md": "5ddf0daf1148cdd74a1375f1ec9be2a494c6a4593e1aeed2d1cefc1e4d6cdada",
     "skills/maef-native-development/references/communication.md": "d68225d4ef25c6c2ae81502301c63778d46895628fdd6f8cdb6c68fbaa884ee3",
     "skills/maef-native-development/references/design-principles.md": "33155ec0684f5e8557c7718fcc14c108910e04d459e8a32766c9fd6861b155ad",
     "skills/maef-native-development/references/git-and-quality.md": "488267c5873a42f250f7c288d48a8e91f9e20dc43e7587f15b065673cefb73c2",
@@ -82,5 +82,5 @@
     "skills/maef-native-development/references/startup.md": "2ec57073e042f668fb2a4d18d58ecc515e0824a3a22db56f51dd2fcf46207a79",
     "skills/maef-native-development/references/task-routing.md": "95c34bb3fedd6ddd2f87a7a3488903893f6d05c5b099fb677923f4f7ad02d1a7"
   },
-  "review_note": "Issue #144 independent review remediation: exhaustive transition matrix and stricter recovery evidence."
+  "review_note": "Issue #148: precise independent technical review evidence contract and regression tests; digest refresh only, not identity or approval."
 }
