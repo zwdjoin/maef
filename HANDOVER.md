@@ -4,10 +4,10 @@
 - 维护者已正式采纳 #140 统一架构总设计 v1.0，并授权持续实施 #143、#144、#147、#148。不得扩展到其他 Issue、消费项目、发布、数据库迁移或仓库保护配置。优先 #143 → #144，#147/#148 保持可独立推进。
 - 当前 worktree `/workspace/maef-issue143`、分支 `feature/issue-143-evidence-sha`，起点 `85ab288c1509ae0eb78c38b2039b054ad28a8846`。PR #150 已开且 OPEN；CI 当前排队，不能视作通过。代码回归绑定 `8bbdf3395be6772192818279a84b97949e633386`，当前 PR head `f7398f63163e82923c3f829a6f9f74002d5aaf80` 只有状态文档增量。
 - #143 设计：Task Engine 状态仍由 SQLite 管理，Progress Test Record 是测试证据权威。`verify` 和 `finish` 每次都校验关联同 ID task 的 required Test ID 为 PASS/REQUIRED_CURRENT、实现与依赖快照仍适用、任务/记录对象无结构或 artifact 错误；`finish` 还核对 artifact 路径。未读取或 stale 时拒绝，不使用 `execution_candidate` 授权，不新增数据库表。
-- 最终本地候选 `8bbdf3395be6772192818279a84b97949e633386` 的全量 pytest 为 507 passed、89 subtests passed；base CI 等价回归包括 test_maef、scope audit 26 passed、history verifier 6 passed、deployment 41 passed。`verify_skill_sync.py`、Skill wheel 内容校验、0.5.8→0.5.9 版本转换、history/environment verify、`py_compile`、`git diff --check` 均通过。wheel SHA256 `6c4b6ea22c2a71ae83667dc8e4dfdb06b621f9b9bdf79d9bc5a4cc9dbb6cda6a`。独立 Reviewer 对该精确 SHA PASS；Reviewer 提醒验证 Progress 到 SQLite 提交之间存在并发证据变化窗口。GitHub PR/CI 尚未开始。
+- 最终本地代码候选 `8bbdf3395be6772192818279a84b97949e633386` 的全量 pytest 为 507 passed、89 subtests passed；base CI 等价回归包括 test_maef、scope audit 26 passed、history verifier 6 passed、deployment 41 passed。`verify_skill_sync.py`、Skill wheel 内容校验、0.5.8→0.5.9 版本转换、history/environment verify、`py_compile`、`git diff --check` 均通过。wheel SHA256 `6c4b6ea22c2a71ae83667dc8e4dfdb06b621f9b9bdf79d9bc5a4cc9dbb6cda6a`。代码 Reviewer 在代码 SHA PASS；其对 PR 文档 checkpoint 的独立复核发现并要求修正 head 引用与旧状态句。PR #150 head 为 `d8448a0087a34e1bcb66c9f03dd25bf897ea323b`，MAEF Python CI 与 Docs 正在该 head 上排队/运行；不得视作通过。
 - `.maef/progress.json` 为 v1 revision 11，`progress check` INVALID：若干旧 commit objects unavailable。不要迁移或覆盖它；为本批提供新 Progress 记录前需先解决可验证历史链问题。当前阶段事实已加到 `PROJECT_STATUS.md`。
 - Skill 宿主激活是 UNKNOWN；Skill 和适用 References 已读取，按 #140 正式采纳的 Rule Gate 执行，不宣称宿主已激活。
-- 下一步：等待 PR #150 所有必需 CI 终态，要求独立 Reviewer 对文档 checkpoint head 确认；如有失败，取日志并修复。门禁通过后按仓库 Merge Commit 规则集成，再重读 main/Issue/PR 自动进入 #144。
+- 下一步：修正 checkpoint 文档与精确 PR head 的一致性后，等待 #150 所有必需 CI 终态并要求独立 Reviewer 复核新 head；如有失败，取日志并修复。门禁通过后按仓库 Merge Commit 规则集成，再重读 main/Issue/PR 自动进入 #144。
 
 ## 历史恢复快照
 
