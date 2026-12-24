@@ -1,10 +1,16 @@
-## 当前状态（2026-12-08：PR #100 已集成；Issue #48 保持待验证）
+## 当前持续研发批次（2026-12-25）
 <!-- maef:current -->
 
-- 维护者已采纳 MAEF #140 v1.0，并在当前会话授权持续实施 #143、#144、#147、#148；不得扩大到其他 Issue、消费项目、发布、数据库迁移或仓库保护变更。Skill 宿主激活状态 UNKNOWN 时按 #140 的规则读取与操作门禁继续，不声称已激活。
-- #143 已由 PR #150 Merge Commit `5f731020d14cf7536dffa06be968e7346d6999fb` 集成；原 PR head `30c180f2d96260dfe00d66be37cac06c730c025b` 是 main 祖先。合并后 Python CI run 525 仍在运行，Docs 已成功；合并后 CI 未终态前不记整体集成门禁全绿。
-- #147 当前隔离 worktree `/workspace/maef-issue147`、分支 `feature/issue-147-skill-rule-gate`，从基线 `85ab288c1509ae0eb78c38b2039b054ad28a8846` 开发。工作树仍未提交/推送/开 PR；改动在仓库 AGENTS、部署模板、Skill 入口和任务契约回归，未修改消费项目。
-- #147 的独立 Python 3.12 venv 完整 pytest：508 passed、108 subtests passed；新增 5 项契约测试与 Issue #137/Skill Sync 回归通过。Skill sync、environment、history verifier、`git diff --check` 通过。初次完整运行因复用指向 #143 worktree 的 editable venv 有 3 项失败；独立安装 #147 源码后重跑全套通过。当前版本候选 0.5.9 仍以旧基线为准，合入最新 main 后须按真实目标基线调整并重跑。
+- 维护者正式采纳 #140 统一架构总设计 v1.0，并授权持续实施 #143、#144、#147、#148；范围不含其他 Issue、消费项目、发布、数据库迁移或仓库保护变更。Skill activation UNKNOWN；权威规则已读取并遵守，不声称宿主激活。
+- #143 由 PR [#150](https://github.com/zwdjoin/maef/pull/150) 合入 main `5f731020d14cf7536dffa06be968e7346d6999fb`；最终 PR head `30c180f2d96260dfe00d66be37cac06c730c025b` 是 merge commit 第二父提交且为 main 祖先。PR 与合并后 main CI 成功，独立技术 Review PASS。保留的限制是 Progress 证据与 SQLite 提交间存在跨存储 TOCTOU。
+- #144 由 PR [#151](https://github.com/zwdjoin/maef/pull/151) 以 Merge Commit `4378efa6184eb451225a81ccdc1b4afc7fd7cca6` 合入；PR head `18516d129793611d8e1ba3dabb3e7d5b262b608f` 为第二父提交并已验证是 main 祖先。PR 的 7 个检查和 main run 528 的 Python CI/Docs 均 SUCCESS；独立 Review PASS。Python 3.12 本地完整测试 512 passed、168 subtests。拒绝的调用不会写 Runtime event/outbox；调用方/宿主日志负责保留拒绝事实。Issue #144 已按完成条件关闭。
+- #147 在 `/workspace/maef-issue147` 的 `feature/issue-147-skill-rule-gate` 持续实施，工作提交 `ad22df6c0f20e7c9b470d0671d1b5c255164e7db`。与 main `4378efa6184eb451225a81ccdc1b4afc7fd7cca6` 的 merge conflict 已按 main 作为最新状态权威、保留 #147 功能改动的方式解析，merge commit 解决记录待提交。候选版本从 main 0.5.10 升到 0.5.11。最小范围为 root/default-template AGENTS、Native Skill 启动入口与新增 Skill activation reference/测试。旧基线 full pytest 508 passed、108 subtests；新基线完整验证待重跑。
+- #148 在 `/workspace/maef-issue148` 独立进行；PR #142 未触碰。MAEF `.maef/progress.json` revision 11 的检查仍 INVALID（历史 Git objects 缺失），本批不迁移/改写；检查点由本文件及 HANDOVER 保留。
+
+## 历史状态（2026-12-08 及以前）
+
+## 当前状态（2026-12-08：PR #100 已集成；Issue #48 保持待验证）
+<!-- maef:historical -->
 
 - PR [#100](https://github.com/zwdjoin/maef/pull/100) 以 Merge Commit `0a55933d22194e496468733562597d73db305f84` 合入；PR 最终 Head `9927771f28fde8cb01828c2ae35a5af09350c223` 是 `main` 祖先，合并提交有两个父提交。当前 main 为 `0a55933d22194e496468733562597d73db305f84`，版本 0.3.17。PR 的 7 项必需 CI 和合并后 Python CI、Docs CI 均成功。
 - PR #100 最终 Head 的独立只读技术评审为 PASS，无阻断；评审记录明确不是 GitHub 账户审批。GitHub Review submissions 为空；普通 Merge Commit 执行成功，未传入绕过参数。分支保护查询 API 对当前集成身份返回 403，因此不推断具体保护配置。
