@@ -50,7 +50,10 @@ def _commit_tree(root: Path, commit: str) -> tuple[str, dict[str, bytes]]:
 def _validate_checkout(root: Path, commit: str) -> None:
     changed = _git(root, "diff", "--quiet", commit, "--", *INPUT_PATHS, check=False)
     if changed.returncode:
-        raise ValueError(\n            "Tracked Skill or version inputs differ from the selected commit; "\n            "commit or discard those changes before packaging"\n        )
+        raise ValueError(
+            "Tracked Skill or version inputs differ from the selected commit; "
+            "commit or discard those changes before packaging"
+        )
 
 
 def _verify_committed_snapshot(files: dict[str, bytes]) -> dict:
