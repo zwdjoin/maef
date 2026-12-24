@@ -2,11 +2,11 @@
   "schema_version": 1,
   "framework_version": "0.5.9",
   "skill_files": {
-    "SKILL.md": "0e0be8e26edb7bbba4edb5b3b178ba97f198fa42c81a677bb1ae18e15b77603f",
-    "agents/openai.yaml": "410d68b883bc4fc48e9a4ca0f8523c1c3f5d24047a1e0067e1b50dfbcf453d1c",
-    "references/environment-architecture.md": "ff1f90579c4f4b519a0cce706238921aeac7720d32dea78248a3417ba735fe60",
-    "references/setup-and-persistence.md": "f144fb7c07b169c7392b08467d9b3d19dfbbeb2f4b9d848af541b279372c4151",
-    "references/troubleshooting.md": "dc63ba370195d07e846cc7a5e4847638a79a46cc00a89b3158c994d020bd4fe8"
+    "SKILL.md": "43af05d4d12066b33bcc11d093196b19aa7634933f70c2aa29499cfe631e5ae3",
+    "agents/openai.yaml": "f2df67227f2279e66fb2971d1798ecddd67d22eadf1981da3c5eb435ff18dda2",
+    "references/environment-architecture.md": "25c1631a128e3e37322ad311fa9afeac95c038f753bacb59fffaaca3f06b8ce1",
+    "references/setup-and-persistence.md": "06c4239b19b53e46cc183b27bf2cc93c74861609664719c9835a9c23925e3c91",
+    "references/troubleshooting.md": "bb19d1bf8027ca4403d01ab2674fb0dc6279f4d6479b487fdfaa2bd6caa89040"
   },
   "review_note": "MAEF 0.5.9: add Codex Cloud environment development Skill; verify source/wheel synchronization and preserve distinct environment/task lifecycle states."
 }
