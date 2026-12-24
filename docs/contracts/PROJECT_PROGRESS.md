@@ -58,6 +58,8 @@ changes/tasks/tests不可删除旧ID；v1修改状态时保留旧完整快照，
 
 recover按`task.required_tests`判断当前要求的测试：原始FAIL始终列为`failed_tests`，不伪装成过期；未解决且仍影响当前恢复的测试列为`unresolved_tests`。结果为PASS但提交不匹配则适用性为`STALE`或`UNKNOWN_NEEDS_REVIEW`。所需测试缺少当前适用证据时继续阻断恢复。未被当前任务要求的旧测试，如果所有关联任务都有新的、匹配当前实现且当前适用的PASS测试，则标为`SUPERSEDED`，在test_evidence中继续展示旧结果/证据及`superseded_by`，但不作为当前阻塞；旧失败在有当前有效替代测试后也仅作为可追溯历史，仍保留在`failed_tests`中。旧证据没有有效替代且仍失败/过期时继续阻断。多任务共享测试必须对每个关联任务均有当前有效替代证据，才可标为已替代。摘要和完整恢复结果使用相同判定。
 
+SQLite Task API 的 `verify` 和 `finish` 复用该恢复结果作为服务端完成门禁：两者必须收到 Progress Test ID；该记录必须关联同 ID 的 Progress task、被该任务列为 required test、原始结果为 PASS 且状态为 `REQUIRED_CURRENT`。`finish` 还要求其 artifact 路径与传入证据路径一致。每次操作都重新核验，因此 `verify` 后实现或证据变化会使 `finish` 拒绝；缺少、无法读取、过期或未知的记录均 fail closed。该核验不把 `execution_candidate` 当作授权，也不要求或写入新的 SQLite 表；Task Engine 仍是租约/执行状态权威，Progress 仍是测试记录权威。Progress task 与 Task Engine task 必须使用相同 ID 才能建立此关联。
+
 ## 输入声明修订与测试快照 v1
 
 本节对前文措辞作统一限定并优先适用：仅已执行的 PASS/FAIL Test Record 生成执行快照，`NOT_RUN`不生成；快照记录账本显式依赖 DAG 的完整传递上游闭包，每项含直接依赖 ID。前文“直接依赖”若用于快照生成或适用性比较，均应理解为该完整闭包；这里只覆盖显式任务依赖，不代表代码级依赖图。

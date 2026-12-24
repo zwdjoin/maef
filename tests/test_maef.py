@@ -1,5 +1,6 @@
 from __future__ import annotations
 import json
+import hashlib
 import os
 from pathlib import Path
 import shutil
@@ -14,7 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from maef.common import MAEFError, under
 from maef.storage import Store
-from maef import projects, knowledge, tasks, feedback, context, requirements
+from maef import projects, knowledge, tasks, feedback, context, requirements, progress
 from maef.cli import make_parser
 
 
@@ -496,21 +497,141 @@ class KnowledgeTests(Base):
 
 
 class TaskTests(Base):
+    def _json_input(self, name, value):
+        path = Path(self.tmp.name) / f'{name}.json'
+        path.write_text(json.dumps(value), encoding='utf-8')
+        return path
+
+    def _record_current_test(self, task_id, test_id, task_revision):
+        artifact = self.root / 'quality/reports/current-test.txt'
+        artifact.parent.mkdir(parents=True, exist_ok=True)
+        artifact.write_text(f'{test_id}: PASS\n', encoding='utf-8')
+        commit = subprocess.run(['git', '-C', str(self.root), 'rev-parse', 'HEAD'], check=True,
+                                capture_output=True, text=True).stdout.strip()
+        task = dict(title='Task API evidence fixture', change_ids=['CHG-1'], dependencies=[],
+                    allowed_paths=['README.md'], owner='developer', run_id='task-api-evidence',
+                    stage='VERIFYING', implementation_commit=commit, verification_inputs=['README.md'],
+                    required_tests=[])
+        if task_revision is None:
+            progress.initialize(str(self.root), 'task-api-evidence', schema_version=3)
+            project = self._json_input('task-api-project', dict(
+                changes={'CHG-1': dict(title='Evidence-gated task', source_ref='authorized-test',
+                                       status='AUTHORIZED')}, checkpoint=None))
+            progress.project_record(str(self.root), str(project), 0, 'authorize isolated evidence fixture')
+            progress.task_record(str(self.root), task_id,
+                                 str(self._json_input('task-api-task-initial', task)), 0)
+            task_revision = 1
+        else:
+            progress.task_record(str(self.root), task_id,
+                                 str(self._json_input(f'task-api-task-detach-{test_id}', task)), task_revision)
+            task_revision += 1
+
+        test = dict(task_ids=[task_id], commit=commit, command=['python', '-m', 'unittest'],
+                    result='PASS', exit_code=0,
+                    artifact=dict(path='quality/reports/current-test.txt',
+                                  sha256=hashlib.sha256(artifact.read_bytes()).hexdigest()))
+        progress.test_record(str(self.root), test_id,
+                             str(self._json_input(f'task-api-{test_id}', test)))
+        task['required_tests'] = [test_id]
+        progress.task_record(str(self.root), task_id,
+                             str(self._json_input(f'task-api-task-{test_id}', task)), task_revision)
+        return 'quality/reports/current-test.txt', task_revision + 1
+
     def test_task_lifecycle_and_evidence(self):
         tasks.create(self.store,'T-01','测试任务','docs/requirements/REQ-01.md')
         with self.assertRaises(MAEFError): tasks.lease(self.store,'T-01','agent',60)
         t=tasks.transition(self.store,'T-01','READY',0,'任务定义已审核')
         self.assertEqual(t['revision'],1)
+        evidence_path, _ = self._record_current_test('T-01', 'TEST-01', None)
         token=tasks.lease(self.store,'T-01','agent',60)['fencing_token']
         tasks.start(self.store,'T-01',token)
-        tasks.verify(self.store,'T-01',token)
+        tasks.verify(self.store,'T-01',token,'TEST-01')
         with self.assertRaises(MAEFError): tasks.finish(self.store,self.root,'T-01',token,'quality/not-real.md')
-        evidence=self.root/'quality/reports/T-01.md'
-        evidence.parent.mkdir(parents=True,exist_ok=True)
-        evidence.write_text('test evidence: actual command output',encoding='utf-8')
-        self.assertEqual(tasks.finish(self.store,self.root,'T-01',token,'quality/reports/T-01.md')['status'],'DONE')
+        self.assertEqual(tasks.finish(self.store,self.root,'T-01',token,evidence_path,'TEST-01')['status'],'DONE')
         event_count=self.store.con.execute('SELECT COUNT(*) FROM outbox').fetchone()[0]
         self.assertGreaterEqual(event_count,6)
+
+    def test_stale_test_record_is_rejected_by_verify_and_finish_without_state_change(self):
+        tasks.create(self.store, 'T-EVIDENCE', 'evidence-bound task')
+        tasks.transition(self.store, 'T-EVIDENCE', 'READY', 0, 'ready')
+        evidence_path, task_revision = self._record_current_test('T-EVIDENCE', 'TEST-OLD', None)
+        token = tasks.lease(self.store, 'T-EVIDENCE', 'agent', 60)['fencing_token']
+        tasks.start(self.store, 'T-EVIDENCE', token)
+
+        (self.root / 'README.md').write_text('# Changed implementation\n', encoding='utf-8')
+        subprocess.run(['git', '-C', str(self.root), 'add', 'README.md'], check=True)
+        subprocess.run(['git', '-C', str(self.root), 'commit', '-qm', 'change implementation after test'], check=True)
+        before = tasks.get(self.store, 'T-EVIDENCE')
+        events_before = self.store.con.execute("SELECT COUNT(*) FROM events WHERE entity_id=?",
+                                               ('T-EVIDENCE',)).fetchone()[0]
+        with self.assertRaisesRegex(MAEFError, 'Test Record 未通过'):
+            tasks.verify(self.store, 'T-EVIDENCE', token, 'TEST-OLD')
+        self.assertEqual(tasks.get(self.store, 'T-EVIDENCE'), before)
+        self.assertEqual(self.store.con.execute("SELECT COUNT(*) FROM events WHERE entity_id=?",
+                                                ('T-EVIDENCE',)).fetchone()[0], events_before)
+
+        evidence_path, task_revision = self._record_current_test('T-EVIDENCE', 'TEST-CURRENT', task_revision)
+        self.assertEqual(tasks.verify(self.store, 'T-EVIDENCE', token, 'TEST-CURRENT')['status'], 'VERIFYING')
+        verified = tasks.get(self.store, 'T-EVIDENCE')
+        (self.root / 'README.md').write_text('# Changed again after verify\n', encoding='utf-8')
+        subprocess.run(['git', '-C', str(self.root), 'add', 'README.md'], check=True)
+        subprocess.run(['git', '-C', str(self.root), 'commit', '-qm', 'change implementation after verify'], check=True)
+        events_before_finish = self.store.con.execute("SELECT COUNT(*) FROM events WHERE entity_id=?",
+                                                      ('T-EVIDENCE',)).fetchone()[0]
+        outbox_before_finish = self.store.con.execute(
+            "SELECT COUNT(*) FROM outbox WHERE event_id IN (SELECT id FROM events WHERE entity_id=?)",
+            ('T-EVIDENCE',)).fetchone()[0]
+        with self.assertRaisesRegex(MAEFError, 'Test Record 未通过'):
+            tasks.finish(self.store, self.root, 'T-EVIDENCE', token, evidence_path, 'TEST-CURRENT')
+        self.assertEqual(tasks.get(self.store, 'T-EVIDENCE'), verified)
+        self.assertEqual(self.store.con.execute("SELECT COUNT(*) FROM events WHERE entity_id=?",
+                                                ('T-EVIDENCE',)).fetchone()[0], events_before_finish)
+        self.assertEqual(self.store.con.execute(
+            "SELECT COUNT(*) FROM outbox WHERE event_id IN (SELECT id FROM events WHERE entity_id=?)",
+            ('T-EVIDENCE',)).fetchone()[0], outbox_before_finish)
+
+        evidence_path, task_revision = self._record_current_test('T-EVIDENCE', 'TEST-FINAL', task_revision)
+        self.assertEqual(tasks.finish(self.store, self.root, 'T-EVIDENCE', token,
+                                      evidence_path, 'TEST-FINAL')['status'], 'DONE')
+
+    def test_completion_requires_progress_test_record_and_does_not_use_candidate_as_authority(self):
+        tasks.create(self.store, 'T-NO-RECORD', 'missing progress evidence')
+        tasks.transition(self.store, 'T-NO-RECORD', 'READY', 0, 'ready')
+        token = tasks.lease(self.store, 'T-NO-RECORD', 'agent', 60)['fencing_token']
+        tasks.start(self.store, 'T-NO-RECORD', token)
+        before = tasks.get(self.store, 'T-NO-RECORD')
+        with self.assertRaisesRegex(MAEFError, 'Progress Test Record ID'):
+            tasks.verify(self.store, 'T-NO-RECORD', token)
+        self.assertEqual(tasks.get(self.store, 'T-NO-RECORD'), before)
+
+    def test_modified_test_artifact_is_rejected_by_completion_gate(self):
+        tasks.create(self.store, 'T-ARTIFACT', 'artifact-integrity task')
+        tasks.transition(self.store, 'T-ARTIFACT', 'READY', 0, 'ready')
+        evidence_path, _ = self._record_current_test('T-ARTIFACT', 'TEST-ARTIFACT', None)
+        token = tasks.lease(self.store, 'T-ARTIFACT', 'agent', 60)['fencing_token']
+        tasks.start(self.store, 'T-ARTIFACT', token)
+        before = tasks.get(self.store, 'T-ARTIFACT')
+        (self.root / evidence_path).write_text('tampered after PASS\n', encoding='utf-8')
+        with self.assertRaises(MAEFError):
+            tasks.verify(self.store, 'T-ARTIFACT', token, 'TEST-ARTIFACT')
+        self.assertEqual(tasks.get(self.store, 'T-ARTIFACT'), before)
+
+    def test_current_test_record_can_be_reused_after_explicitly_unrelated_change(self):
+        tasks.create(self.store, 'T-UNRELATED', 'unrelated-change evidence fixture')
+        tasks.transition(self.store, 'T-UNRELATED', 'READY', 0, 'ready')
+        evidence_path, _ = self._record_current_test('T-UNRELATED', 'TEST-UNRELATED', None)
+        token = tasks.lease(self.store, 'T-UNRELATED', 'agent', 60)['fencing_token']
+        tasks.start(self.store, 'T-UNRELATED', token)
+
+        unrelated = self.root / 'docs/unrelated.md'
+        unrelated.parent.mkdir(parents=True)
+        unrelated.write_text('This path is outside verification_inputs.\n', encoding='utf-8')
+        subprocess.run(['git', '-C', str(self.root), 'add', 'docs/unrelated.md'], check=True)
+        subprocess.run(['git', '-C', str(self.root), 'commit', '-qm', 'unrelated documentation change'], check=True)
+
+        self.assertEqual(tasks.verify(self.store, 'T-UNRELATED', token, 'TEST-UNRELATED')['status'], 'VERIFYING')
+        self.assertEqual(tasks.finish(self.store, self.root, 'T-UNRELATED', token,
+                                      evidence_path, 'TEST-UNRELATED')['status'], 'DONE')
 
     def test_revision_conflict(self):
         tasks.create(self.store,'T-02','test')
@@ -533,9 +654,10 @@ class TaskTests(Base):
     def test_expired_verifying_task_cross_process_recovery_and_revalidation(self):
         tasks.create(self.store, 'T-VERIFY-RECOVER', 'expired verification')
         tasks.transition(self.store, 'T-VERIFY-RECOVER', 'READY', 0, 'ready')
+        evidence_path, _ = self._record_current_test('T-VERIFY-RECOVER', 'TEST-RECOVER', None)
         first = tasks.lease(self.store, 'T-VERIFY-RECOVER', 'old-agent', 60)['fencing_token']
         tasks.start(self.store, 'T-VERIFY-RECOVER', first)
-        tasks.verify(self.store, 'T-VERIFY-RECOVER', first)
+        tasks.verify(self.store, 'T-VERIFY-RECOVER', first, 'TEST-RECOVER')
         self.store.con.execute('UPDATE leases SET expires_at=? WHERE task_id=?',
                                (time.time() - 1, 'T-VERIFY-RECOVER'))
 
@@ -557,35 +679,36 @@ class TaskTests(Base):
             expected=2)
         self.assertEqual(tasks.get(self.store, 'T-VERIFY-RECOVER')['status'], 'BLOCKED')
 
-        evidence = self.root / 'quality/reports/T-VERIFY-RECOVER.md'
-        evidence.parent.mkdir(parents=True, exist_ok=True)
-        evidence.write_text('isolated task recovery evidence\n', encoding='utf-8')
         cli('task', 'finish', '--project', str(self.root), '--id', 'T-VERIFY-RECOVER', '--token', str(first),
-            '--evidence', 'quality/reports/T-VERIFY-RECOVER.md', expected=2)
+            '--evidence', evidence_path, '--test-id', 'TEST-RECOVER', expected=2)
         cli('task', 'transition', '--project', str(self.root), '--id', 'T-VERIFY-RECOVER', '--to', 'READY',
             '--expected-revision', '5', '--reason', 'revalidation assigned')
         second = json.loads(cli('task', 'lease', '--project', str(self.root), '--id', 'T-VERIFY-RECOVER',
                                 '--owner', 'new-agent', '--ttl', '60').stdout)['fencing_token']
         self.assertGreater(second, first)
         for command in ('start', 'verify'):
-            cli('task', command, '--project', str(self.root), '--id', 'T-VERIFY-RECOVER', '--token', str(first),
-                expected=2)
+            args = ['task', command, '--project', str(self.root), '--id', 'T-VERIFY-RECOVER', '--token', str(first)]
+            if command == 'verify': args.extend(['--test-id', 'TEST-RECOVER'])
+            cli(*args, expected=2)
         cli('task', 'finish', '--project', str(self.root), '--id', 'T-VERIFY-RECOVER', '--token', str(first),
-            '--evidence', 'quality/reports/T-VERIFY-RECOVER.md', expected=2)
+            '--evidence', evidence_path, '--test-id', 'TEST-RECOVER', expected=2)
 
         cli('task', 'start', '--project', str(self.root), '--id', 'T-VERIFY-RECOVER', '--token', str(second))
-        cli('task', 'verify', '--project', str(self.root), '--id', 'T-VERIFY-RECOVER', '--token', str(second))
+        cli('task', 'verify', '--project', str(self.root), '--id', 'T-VERIFY-RECOVER', '--token', str(second),
+            '--test-id', 'TEST-RECOVER')
         finished = json.loads(cli('task', 'finish', '--project', str(self.root), '--id', 'T-VERIFY-RECOVER',
-                                  '--token', str(second), '--evidence', 'quality/reports/T-VERIFY-RECOVER.md').stdout)
+                                  '--token', str(second), '--evidence', evidence_path,
+                                  '--test-id', 'TEST-RECOVER').stdout)
         self.assertEqual(finished['status'], 'DONE')
 
     def test_concurrent_expired_verification_recovery_has_one_winner(self):
         ident = 'T-VERIFY-RACE'
         tasks.create(self.store, ident, 'concurrent verifier recovery')
         tasks.transition(self.store, ident, 'READY', 0, 'ready')
+        self._record_current_test(ident, 'TEST-RACE', None)
         token = tasks.lease(self.store, ident, 'old-agent', 60)['fencing_token']
         tasks.start(self.store, ident, token)
-        tasks.verify(self.store, ident, token)
+        tasks.verify(self.store, ident, token, 'TEST-RACE')
         self.store.con.execute('UPDATE leases SET expires_at=? WHERE task_id=?',
                                (time.time() - 1, ident))
         barrier = threading.Barrier(2)
