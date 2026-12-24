@@ -172,12 +172,10 @@ def refresh(root, note):
     current = snapshot(root)
     current['review_note'] = note.strip()
     target = root / MANIFEST
-    if target.is_symlink():
-        raise ValueError('Manifest must not be a symlink')
-    target.write_text(json.dumps(current, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     cloud_target = root / CLOUD_MANIFEST
-    if cloud_target.is_symlink():
-        raise ValueError('Cloud Skill manifest must not be a symlink')
+    if target.is_symlink() or cloud_target.is_symlink():
+        raise ValueError('Skill manifests must not be symlinks')
+    target.write_text(json.dumps(current, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     cloud_manifest = dict(schema_version=1, framework_version=current['framework_version'],
                           skill_files={name.removeprefix(CLOUD_SKILL.as_posix() + '/'): digest
                                        for name, digest in current['cloud_skill_files'].items()},
@@ -283,8 +281,12 @@ def _package_provenance(root, path, identity):
             return
         identity['provenance_status'] = 'MANIFEST_MATCH'
         skill_root = Path(path.parent)
-        source_skill = Path('skills') / skill_root.name / 'SKILL.md'
-        source_manifest = Path('skills') / skill_root.name / 'sync.json'
+        source_path = version.get('skill_path', SKILL.as_posix())
+        source_root = Path(source_path)
+        if source_root.is_absolute() or '..' in source_root.parts:
+            return
+        source_skill = source_root / 'SKILL.md'
+        source_manifest = source_root / 'sync.json'
         if (_matches_blob(root, commit, source_skill, identity['sha256']) and
                 _matches_blob(root, commit, source_manifest, sync_digest)):
             identity.update(provenance_status='SOURCE_COMMIT_VERIFIED', source_commit=commit)
