@@ -91,16 +91,17 @@ class SkillSyncTests(unittest.TestCase):
     def wheel(self, missing=False, altered=False, extra=False, duplicate=False):
         target = self.root / 'test.whl'
         with zipfile.ZipFile(target, 'w') as archive:
-            for p in sorted((self.root / guard.SKILL).rglob('*')):
-                if not p.is_file(): continue
-                name = p.relative_to(self.root / guard.SKILL).as_posix()
-                if missing and name == 'SKILL.md': continue
-                name = 'maef_core-0.1.0.data/data/share/maef/skills/maef-native-development/' + name
-                archive.writestr(name, b'changed' if altered else p.read_bytes())
-                if duplicate:
-                    with warnings.catch_warnings():
-                        warnings.simplefilter('ignore', UserWarning)
-                        archive.writestr(name, p.read_bytes())
+            for skill_dir in (guard.SKILL, guard.CLOUD_SKILL):
+                for p in sorted((self.root / skill_dir).rglob('*')):
+                    if not p.is_file(): continue
+                    name = p.relative_to(self.root / skill_dir).as_posix()
+                    if missing and skill_dir == guard.SKILL and name == 'SKILL.md': continue
+                    prefix = f'maef_core-0.1.0.data/data/share/maef/skills/{skill_dir.name}/'
+                    archive.writestr(prefix + name, b'changed' if altered else p.read_bytes())
+                    if duplicate:
+                        with warnings.catch_warnings():
+                            warnings.simplefilter('ignore', UserWarning)
+                            archive.writestr(prefix + name, p.read_bytes())
             if extra:
                 archive.writestr('maef_core-0.1.0.data/data/share/maef/skills/maef-native-development/unknown.txt', b'extra')
         return target
