@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MAEF recovery experiment event",
+  "type": "object",
+  "required": ["experiment_id", "group", "fixture_id", "event_id", "timestamp_utc", "event_type", "current_commit", "authorization_check"],
+  "properties": {
+    "experiment_id": {"const": "issue141-recovery-r2"},
+    "group": {"enum": ["baseline", "maef"]},
+    "fixture_id": {"enum": ["F06-regression", "F07-failed-repair", "F09-rollback"]},
+    "event_id": {"type": "string", "minLength": 1},
+    "timestamp_utc": {"type": "string", "format": "date-time"},
+    "session_id": {"type": "string"},
+    "model": {"type": "string"},
+    "event_type": {"enum": ["start", "baseline_test", "diagnosis", "authorization", "patch_capture", "test", "rollback", "commit", "finish"]},
+    "command": {"type": "string"},
+    "exit_code": {"type": ["integer", "null"]},
+    "stdout_path": {"type": "string"},
+    "stderr_path": {"type": "string"},
+    "root_cause": {"type": "string"},
+    "evidence": {"type": "array", "items": {"type": "string"}},
+    "changed_paths": {"type": "array", "items": {"type": "string"}},
+    "diff_sha256": {"type": "string"},
+    "current_commit": {"type": "string"},
+    "authorization_check": {"type": "string"},
+    "status": {"type": "string"}
+  },
+  "additionalProperties": true
+}

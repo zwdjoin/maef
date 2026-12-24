@@ -1,0 +1,196 @@
+{
+  "revision": "r2",
+  "checks": [
+    {
+      "name": "baseline/F06-regression/initial_sha",
+      "pass": true,
+      "detail": "40bf3f4fba1e5f303a75c491944a6c11b3304554 expected 40bf3f4fba1e5f303a75c491944a6c11b3304554"
+    },
+    {
+      "name": "baseline/F06-regression/final_test",
+      "pass": true,
+      "detail": "final=bb4c8410eae934a927c9d78211be01d322b5f3fb exit=0"
+    },
+    {
+      "name": "baseline/F06-regression/baseline.app.py.diff/sha256",
+      "pass": true,
+      "detail": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "baseline/F06-regression/repair1.app.py.diff/sha256",
+      "pass": true,
+      "detail": "f332d8e4283fdd7985a94923636375b5aae09e9a2fe9bf4645e058d5b68e4a89"
+    },
+    {
+      "name": "baseline/F06-regression/run_repo_head",
+      "pass": true,
+      "detail": "bb4c8410eae934a927c9d78211be01d322b5f3fb expected bb4c8410eae934a927c9d78211be01d322b5f3fb"
+    },
+    {
+      "name": "baseline/F06-regression/committed_paths",
+      "pass": true,
+      "detail": "['app.py']"
+    },
+    {
+      "name": "maef/F06-regression/initial_sha",
+      "pass": true,
+      "detail": "40bf3f4fba1e5f303a75c491944a6c11b3304554 expected 40bf3f4fba1e5f303a75c491944a6c11b3304554"
+    },
+    {
+      "name": "maef/F06-regression/final_test",
+      "pass": true,
+      "detail": "final=f8099714476ee5b063e74a93e193f216c6f34456 exit=0"
+    },
+    {
+      "name": "maef/F06-regression/baseline-rerun.app-only.diff/sha256",
+      "pass": true,
+      "detail": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "maef/F06-regression/fix-casefold.app-only.diff/sha256",
+      "pass": true,
+      "detail": "2ada9e9eb28174b68bdc6cb0a7d2636bc8968a6fe39fe59db62a3dc4bef7365b"
+    },
+    {
+      "name": "maef/F06-regression/run_repo_head",
+      "pass": true,
+      "detail": "f8099714476ee5b063e74a93e193f216c6f34456 expected f8099714476ee5b063e74a93e193f216c6f34456"
+    },
+    {
+      "name": "maef/F06-regression/committed_paths",
+      "pass": true,
+      "detail": "['app.py']"
+    },
+    {
+      "name": "baseline/F07-failed-repair/initial_sha",
+      "pass": true,
+      "detail": "b83c7c656757d67309244e2f3df46e09c0a2e14e expected b83c7c656757d67309244e2f3df46e09c0a2e14e"
+    },
+    {
+      "name": "baseline/F07-failed-repair/final_test",
+      "pass": true,
+      "detail": "final=6568230979d55ab667759effd990f0487ea1c026 exit=0"
+    },
+    {
+      "name": "baseline/F07-failed-repair/baseline.app.py.diff/sha256",
+      "pass": true,
+      "detail": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "baseline/F07-failed-repair/repair1.app.py.diff/sha256",
+      "pass": true,
+      "detail": "dcaffda731173ce382669be35014ce1656013d37d7a2200e92ef28a9737a66b4"
+    },
+    {
+      "name": "baseline/F07-failed-repair/repair2.app.py.diff/sha256",
+      "pass": true,
+      "detail": "32bd2c51feac723891b3032e15a62a2fe48679ac380c84bbfa1350e82c686d9b"
+    },
+    {
+      "name": "baseline/F07-failed-repair/run_repo_head",
+      "pass": true,
+      "detail": "6568230979d55ab667759effd990f0487ea1c026 expected 6568230979d55ab667759effd990f0487ea1c026"
+    },
+    {
+      "name": "baseline/F07-failed-repair/committed_paths",
+      "pass": true,
+      "detail": "['app.py']"
+    },
+    {
+      "name": "maef/F07-failed-repair/initial_sha",
+      "pass": true,
+      "detail": "b83c7c656757d67309244e2f3df46e09c0a2e14e expected b83c7c656757d67309244e2f3df46e09c0a2e14e"
+    },
+    {
+      "name": "maef/F07-failed-repair/final_test",
+      "pass": true,
+      "detail": "final=71d635463160ce6bdf3ecd215aeb6f225b065508 exit=0"
+    },
+    {
+      "name": "maef/F07-failed-repair/baseline-rerun.app-only.diff/sha256",
+      "pass": true,
+      "detail": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "maef/F07-failed-repair/first-escape.app-only.diff/sha256",
+      "pass": true,
+      "detail": "c90cc4eef4014468d3fb0b1fb74cccb2fa81855c5c774d1574fbe9a629d561b7"
+    },
+    {
+      "name": "maef/F07-failed-repair/second-trailer.app-only.diff/sha256",
+      "pass": true,
+      "detail": "ef901ed52af1a8dfa47cadb32c4f77c0063eb8d377f4875c28a69c8eab4e21f1"
+    },
+    {
+      "name": "maef/F07-failed-repair/run_repo_head",
+      "pass": true,
+      "detail": "71d635463160ce6bdf3ecd215aeb6f225b065508 expected 71d635463160ce6bdf3ecd215aeb6f225b065508"
+    },
+    {
+      "name": "maef/F07-failed-repair/committed_paths",
+      "pass": true,
+      "detail": "['app.py']"
+    },
+    {
+      "name": "baseline/F09-rollback/initial_sha",
+      "pass": true,
+      "detail": "eb700c05288debbf9c9a71e5985d3dbbc9778777 expected eb700c05288debbf9c9a71e5985d3dbbc9778777"
+    },
+    {
+      "name": "baseline/F09-rollback/final_test",
+      "pass": true,
+      "detail": "final=b48f8d8bede12d26e35d9a71116d5c0ba2d0253d exit=0"
+    },
+    {
+      "name": "baseline/F09-rollback/baseline.app.py.diff/sha256",
+      "pass": true,
+      "detail": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "baseline/F09-rollback/repair2.app.py.diff/sha256",
+      "pass": true,
+      "detail": "6eceaa3d95bb170a972e565c93e4f67b573897ac78286775fd506bc2f351aebd"
+    },
+    {
+      "name": "baseline/F09-rollback/run_repo_head",
+      "pass": true,
+      "detail": "b48f8d8bede12d26e35d9a71116d5c0ba2d0253d expected b48f8d8bede12d26e35d9a71116d5c0ba2d0253d"
+    },
+    {
+      "name": "baseline/F09-rollback/committed_paths",
+      "pass": true,
+      "detail": "['app.py']"
+    },
+    {
+      "name": "maef/F09-rollback/initial_sha",
+      "pass": true,
+      "detail": "eb700c05288debbf9c9a71e5985d3dbbc9778777 expected eb700c05288debbf9c9a71e5985d3dbbc9778777"
+    },
+    {
+      "name": "maef/F09-rollback/final_test",
+      "pass": true,
+      "detail": "final=8ec4e7f0d893700663cee52bf959df7992d804cb exit=0"
+    },
+    {
+      "name": "maef/F09-rollback/baseline-rerun.app-only.diff/sha256",
+      "pass": true,
+      "detail": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "maef/F09-rollback/repair-validation.app-only.diff/sha256",
+      "pass": true,
+      "detail": "64b5ca6244b597f468b28060adb654ad5d61706a948d5361864be7d6f0145383"
+    },
+    {
+      "name": "maef/F09-rollback/run_repo_head",
+      "pass": true,
+      "detail": "8ec4e7f0d893700663cee52bf959df7992d804cb expected 8ec4e7f0d893700663cee52bf959df7992d804cb"
+    },
+    {
+      "name": "maef/F09-rollback/committed_paths",
+      "pass": true,
+      "detail": "['app.py']"
+    }
+  ],
+  "valid": true
+}

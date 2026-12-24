@@ -1,0 +1,6 @@
+Audit timestamp UTC: 2026-12-24T06:23:22.522380+00:00
+Fixture: F06-regression
+Observed commit chain: 40bf3f4fba1e5f303a75c491944a6c11b3304554 -> f809971 (full final SHA is in final-commit.sha; run repo git log is preserved by existing events/commit records).
+Final-commit test: python3 -m unittest -v; exit=0.
+Post-test worktree status: ' A baseline-rerun.diff\n A baseline-rerun.json\n?? fix-casefold.diff\n?? fix-casefold.json\n'. Capture helper artifacts were created in the fixture repo. Existing pre-test diff artifacts therefore include app.py and harness-generated capture metadata/diff paths after baseline; normalized app.py-only patches were derived by filtering each source diff. Source and normalized hashes are recorded per attempt in corresponding audit JSON. Baseline empty diff indicates no changes at baseline capture; this audit does not assert any other missing attempt.
+Evidence limitation: helper artifacts remain untracked/intent-to-add in the fixture repo; they are preserved as requested, and the normalized audit patches represent only app.py. No fixture repo was modified or recommitted during this audit.

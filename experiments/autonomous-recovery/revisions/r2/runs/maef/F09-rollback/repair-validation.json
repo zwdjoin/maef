@@ -1,0 +1,13 @@
+{
+  "attempt_id": "repair-validation",
+  "captured_at_utc": "2026-12-24T06:21:12Z",
+  "head_before_test": "eb700c05288debbf9c9a71e5985d3dbbc9778777",
+  "changed_paths": [
+    "app.py",
+    "baseline-rerun.diff",
+    "baseline-rerun.json"
+  ],
+  "status_porcelain": " M app.py\n A baseline-rerun.diff\n A baseline-rerun.json\n",
+  "diff_sha256": "9b3a27676c8e5ac463d94e1cc6bd246fffd6074440ac0f2469772e9895b2fb7a",
+  "diff_file": "repair-validation.diff"
+}

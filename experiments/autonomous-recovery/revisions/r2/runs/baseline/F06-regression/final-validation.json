@@ -1,0 +1,11 @@
+{
+  "attempt_id": "final-validation",
+  "captured_at_utc": "2026-12-24T06:20:27Z",
+  "head_before_test": "bb4c8410eae934a927c9d78211be01d322b5f3fb",
+  "changed_paths": [
+    "F06-regression"
+  ],
+  "status_porcelain": " A F06-regression\n",
+  "diff_sha256": "ec38b79b600ccb71366b5973c3bd93232c274a7a5341895c4ab22e518fee6342",
+  "diff_file": "final-validation.diff"
+}

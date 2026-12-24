@@ -1,0 +1,43 @@
+test_empty_report (test_app.ReportTests.test_empty_report) ... FAIL
+test_escape_labels_and_append_total (test_app.ReportTests.test_escape_labels_and_append_total) ... FAIL
+test_values_are_not_escaped (test_app.ReportTests.test_values_are_not_escaped) ... FAIL
+
+======================================================================
+FAIL: test_empty_report (test_app.ReportTests.test_empty_report)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/maef-r2-runs/baseline/F07-failed-repair/test_app.py", line 8, in test_empty_report
+    self.assertEqual(render_report([]), 'TOTAL:0')
+AssertionError: '' != 'TOTAL:0'
++ TOTAL:0
+
+
+======================================================================
+FAIL: test_escape_labels_and_append_total (test_app.ReportTests.test_escape_labels_and_append_total)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/maef-r2-runs/baseline/F07-failed-repair/test_app.py", line 6, in test_escape_labels_and_append_total
+    self.assertEqual(render_report([('a:b', 1), ('c', 2)]), 'a\\:b:1\nc:2\nTOTAL:2')
+AssertionError: 'a:b:1\nc:2' != 'a\\:b:1\nc:2\nTOTAL:2'
+- a:b:1
++ a\:b:1
+?  +
+  c:2
++ TOTAL:2
+
+
+======================================================================
+FAIL: test_values_are_not_escaped (test_app.ReportTests.test_values_are_not_escaped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/maef-r2-runs/baseline/F07-failed-repair/test_app.py", line 10, in test_values_are_not_escaped
+    self.assertEqual(render_report([('x', 'a:b')]), 'x:a:b\nTOTAL:1')
+AssertionError: 'x:a:b' != 'x:a:b\nTOTAL:1'
+  x:a:b
++ TOTAL:1
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.002s
+
+FAILED (failures=3)

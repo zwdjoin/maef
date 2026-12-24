@@ -1,0 +1,17 @@
+test_cap_for_large_attempt (test_app.RetryTests.test_cap_for_large_attempt) ... ok
+test_negative_rejected (test_app.RetryTests.test_negative_rejected) ... FAIL
+test_valid_delays (test_app.RetryTests.test_valid_delays) ... ok
+
+======================================================================
+FAIL: test_negative_rejected (test_app.RetryTests.test_negative_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/maef-r2-runs/baseline/F09-rollback/test_app.py", line 12, in test_negative_rejected
+    with self.assertRaises(ValueError): retry_delay(-1)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+FAILED (failures=1)

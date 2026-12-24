@@ -1,0 +1,16 @@
+{
+  "attempt_id": "second-trailer",
+  "source_artifact": "/workspace/maef-autonomous-recovery/experiments/autonomous-recovery/revisions/r2/runs/maef/F07-failed-repair/second-trailer.diff",
+  "source_sha256": "2c9bd6d71882230c7c55dbae13f2851e3b3266dc108518d6df1fca0999986d53",
+  "source_metadata_changed_paths": [
+    "app.py",
+    "baseline-rerun.diff",
+    "baseline-rerun.json",
+    "first-escape.diff",
+    "first-escape.json"
+  ],
+  "normalized_artifact": "/workspace/maef-autonomous-recovery/experiments/autonomous-recovery/revisions/r2/runs/maef/F07-failed-repair/capture-audit/second-trailer.app-only.diff",
+  "normalized_sha256": "ef901ed52af1a8dfa47cadb32c4f77c0063eb8d377f4875c28a69c8eab4e21f1",
+  "normalized_changed_path": "app.py",
+  "source_head_before_test": "b83c7c656757d67309244e2f3df46e09c0a2e14e"
+}

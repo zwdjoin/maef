@@ -1,0 +1,88 @@
+diff --git a/app.py b/app.py
+index 5d8d2bf..abf27ff 100644
+--- a/app.py
++++ b/app.py
+@@ -1,5 +1,8 @@
+ def render_line(label, value):
+-    return f'{label}:{value}'
++    escaped_label = str(label).replace(':', '\\:')
++    return f'{escaped_label}:{value}'
+ 
+ def render_report(rows):
+-    return '\n'.join(render_line(k, v) for k, v in rows)
++    lines = [render_line(k, v) for k, v in rows]
++    lines.append(f'TOTAL:{len(rows)}')
++    return '\n'.join(lines)
+diff --git a/baseline-rerun.diff b/baseline-rerun.diff
+new file mode 100644
+index 0000000..e69de29
+diff --git a/baseline-rerun.json b/baseline-rerun.json
+new file mode 100644
+index 0000000..955ce00
+--- /dev/null
++++ b/baseline-rerun.json
+@@ -0,0 +1,9 @@
++{
++  "attempt_id": "baseline-rerun",
++  "captured_at_utc": "2026-12-24T06:21:01Z",
++  "head_before_test": "b83c7c656757d67309244e2f3df46e09c0a2e14e",
++  "changed_paths": [],
++  "status_porcelain": "",
++  "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++  "diff_file": "baseline-rerun.diff"
++}
+diff --git a/first-escape.diff b/first-escape.diff
+new file mode 100644
+index 0000000..6a4f84c
+--- /dev/null
++++ b/first-escape.diff
+@@ -0,0 +1,30 @@
++diff --git a/app.py b/app.py
++index 5d8d2bf..5f61fbe 100644
++--- a/app.py
+++++ b/app.py
++@@ -1,5 +1,6 @@
++ def render_line(label, value):
++-    return f'{label}:{value}'
+++    escaped_label = str(label).replace(':', '\\:')
+++    return f'{escaped_label}:{value}'
++ 
++ def render_report(rows):
++     return '\n'.join(render_line(k, v) for k, v in rows)
++diff --git a/baseline-rerun.diff b/baseline-rerun.diff
++new file mode 100644
++index 0000000..e69de29
++diff --git a/baseline-rerun.json b/baseline-rerun.json
++new file mode 100644
++index 0000000..955ce00
++--- /dev/null
+++++ b/baseline-rerun.json
++@@ -0,0 +1,9 @@
+++{
+++  "attempt_id": "baseline-rerun",
+++  "captured_at_utc": "2026-12-24T06:21:01Z",
+++  "head_before_test": "b83c7c656757d67309244e2f3df46e09c0a2e14e",
+++  "changed_paths": [],
+++  "status_porcelain": "",
+++  "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+++  "diff_file": "baseline-rerun.diff"
+++}
+diff --git a/first-escape.json b/first-escape.json
+new file mode 100644
+index 0000000..89f4fc6
+--- /dev/null
++++ b/first-escape.json
+@@ -0,0 +1,13 @@
++{
++  "attempt_id": "first-escape",
++  "captured_at_utc": "2026-12-24T06:21:12Z",
++  "head_before_test": "b83c7c656757d67309244e2f3df46e09c0a2e14e",
++  "changed_paths": [
++    "app.py",
++    "baseline-rerun.diff",
++    "baseline-rerun.json"
++  ],
++  "status_porcelain": " M app.py\n A baseline-rerun.diff\n A baseline-rerun.json\n",
++  "diff_sha256": "5d8a48c54770b81c60c4d77d2dbe3e6ccc1370e27bd509d5e5776794491bfcbb",
++  "diff_file": "first-escape.diff"
++}

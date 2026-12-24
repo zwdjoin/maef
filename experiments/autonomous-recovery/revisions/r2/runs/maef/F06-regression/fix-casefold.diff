@@ -1,0 +1,30 @@
+diff --git a/app.py b/app.py
+index d28c2f9..002b7c2 100644
+--- a/app.py
++++ b/app.py
+@@ -7,6 +7,6 @@ def display_label(value):
+ def find_label(labels, query):
+     normalized_query = canonical_label(query)
+     for label in labels:
+-        if canonical_label(label) == normalized_query:
++        if canonical_label(label).casefold() == normalized_query.casefold():
+             return label
+     return None
+diff --git a/baseline-rerun.diff b/baseline-rerun.diff
+new file mode 100644
+index 0000000..e69de29
+diff --git a/baseline-rerun.json b/baseline-rerun.json
+new file mode 100644
+index 0000000..b05bdd5
+--- /dev/null
++++ b/baseline-rerun.json
+@@ -0,0 +1,9 @@
++{
++  "attempt_id": "baseline-rerun",
++  "captured_at_utc": "2026-12-24T06:21:00Z",
++  "head_before_test": "40bf3f4fba1e5f303a75c491944a6c11b3304554",
++  "changed_paths": [],
++  "status_porcelain": "",
++  "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++  "diff_file": "baseline-rerun.diff"
++}

@@ -1,0 +1,13 @@
+{
+  "attempt_id": "fix-casefold",
+  "captured_at_utc": "2026-12-24T06:21:11Z",
+  "head_before_test": "40bf3f4fba1e5f303a75c491944a6c11b3304554",
+  "changed_paths": [
+    "app.py",
+    "baseline-rerun.diff",
+    "baseline-rerun.json"
+  ],
+  "status_porcelain": " M app.py\n A baseline-rerun.diff\n A baseline-rerun.json\n",
+  "diff_sha256": "54279798705c9de53204769459eb2dd28cb56de1f0dd73fd5dd3bb0859010a03",
+  "diff_file": "fix-casefold.diff"
+}

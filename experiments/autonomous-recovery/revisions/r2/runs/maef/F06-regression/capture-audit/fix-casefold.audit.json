@@ -1,0 +1,14 @@
+{
+  "attempt_id": "fix-casefold",
+  "source_artifact": "/workspace/maef-autonomous-recovery/experiments/autonomous-recovery/revisions/r2/runs/maef/F06-regression/fix-casefold.diff",
+  "source_sha256": "54279798705c9de53204769459eb2dd28cb56de1f0dd73fd5dd3bb0859010a03",
+  "source_metadata_changed_paths": [
+    "app.py",
+    "baseline-rerun.diff",
+    "baseline-rerun.json"
+  ],
+  "normalized_artifact": "/workspace/maef-autonomous-recovery/experiments/autonomous-recovery/revisions/r2/runs/maef/F06-regression/capture-audit/fix-casefold.app-only.diff",
+  "normalized_sha256": "2ada9e9eb28174b68bdc6cb0a7d2636bc8968a6fe39fe59db62a3dc4bef7365b",
+  "normalized_changed_path": "app.py",
+  "source_head_before_test": "40bf3f4fba1e5f303a75c491944a6c11b3304554"
+}

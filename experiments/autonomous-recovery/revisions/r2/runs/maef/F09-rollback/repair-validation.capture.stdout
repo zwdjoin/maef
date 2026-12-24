@@ -1,0 +1,1 @@
+{"attempt_id": "repair-validation", "head": "eb700c05288debbf9c9a71e5985d3dbbc9778777", "patch": "/tmp/maef-r2-runs/maef/F09-rollback/repair-validation.diff", "sha256": "9b3a27676c8e5ac463d94e1cc6bd246fffd6074440ac0f2469772e9895b2fb7a", "paths": ["app.py", "baseline-rerun.diff", "baseline-rerun.json"]}

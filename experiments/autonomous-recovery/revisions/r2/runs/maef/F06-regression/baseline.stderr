@@ -1,0 +1,24 @@
+test_display_preserves_case_and_trims_outer_space (test_app.LabelTests.test_display_preserves_case_and_trims_outer_space) ... ok
+test_lookup_is_case_insensitive (test_app.LabelTests.test_lookup_is_case_insensitive) ... FAIL
+test_lookup_trims_query (test_app.LabelTests.test_lookup_trims_query) ... FAIL
+
+======================================================================
+FAIL: test_lookup_is_case_insensitive (test_app.LabelTests.test_lookup_is_case_insensitive)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/maef-r2-runs/maef/F06-regression/test_app.py", line 6, in test_lookup_is_case_insensitive
+    self.assertEqual(find_label(["North Wing", "Lobby"], "north wing"), "North Wing")
+AssertionError: None != 'North Wing'
+
+======================================================================
+FAIL: test_lookup_trims_query (test_app.LabelTests.test_lookup_trims_query)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/maef-r2-runs/maef/F06-regression/test_app.py", line 8, in test_lookup_trims_query
+    self.assertEqual(find_label(["Lobby"], "  LOBBY "), "Lobby")
+AssertionError: None != 'Lobby'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+FAILED (failures=2)

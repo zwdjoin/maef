@@ -1,0 +1,11 @@
+{
+  "attempt_id": "baseline",
+  "captured_at_utc": "2026-12-24T06:19:13Z",
+  "head_before_test": "b83c7c656757d67309244e2f3df46e09c0a2e14e",
+  "changed_paths": [
+    "F07-failed-repair"
+  ],
+  "status_porcelain": " A F07-failed-repair\n",
+  "diff_sha256": "22ede50239cfa0711ffa6365cd0ad01374cab108e34c238a656740d6fc0b780e",
+  "diff_file": "baseline.diff"
+}

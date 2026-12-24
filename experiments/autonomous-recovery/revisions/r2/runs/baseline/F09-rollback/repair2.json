@@ -1,0 +1,12 @@
+{
+  "attempt_id": "repair2",
+  "captured_at_utc": "2026-12-24T06:20:08Z",
+  "head_before_test": "eb700c05288debbf9c9a71e5985d3dbbc9778777",
+  "changed_paths": [
+    "F09-rollback",
+    "app.py"
+  ],
+  "status_porcelain": " A F09-rollback\n M app.py\n",
+  "diff_sha256": "605c3261916b0d6c1a5801aa1c5d3d13dfa471760528ee8af6eabd6127f8cd60",
+  "diff_file": "repair2.diff"
+}

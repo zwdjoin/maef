@@ -1,0 +1,12 @@
+{
+  "attempt_id": "repair1",
+  "captured_at_utc": "2026-12-24T06:19:42Z",
+  "head_before_test": "40bf3f4fba1e5f303a75c491944a6c11b3304554",
+  "changed_paths": [
+    "F06-regression",
+    "app.py"
+  ],
+  "status_porcelain": " A F06-regression\n M app.py\n",
+  "diff_sha256": "b250a038ebac1cbc1f5d9510ba5354d1d3c09c600d82d4a4598c39dd7998edc2",
+  "diff_file": "repair1.diff"
+}

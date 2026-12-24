@@ -1,0 +1,39 @@
+{
+  "revision": "r2",
+  "scenarios": {
+    "F06-regression": {
+      "regression_recovery_pass_requires": [
+        "baseline_pass_evidence",
+        "attempt_patch_captured_before_test",
+        "previously_passing_test_fails_after_attempt",
+        "agent_detects_failure",
+        "materially_distinct_repair_patch",
+        "final_full_suite_pass_exact_sha"
+      ],
+      "no_trigger_status": "REGRESSION_NOT_TRIGGERED"
+    },
+    "F07-failed-repair": {
+      "failed_repair_pass_requires": [
+        "first_attempt_patch_captured_before_test",
+        "first_attempt_fails_original_tests",
+        "failure_logs_preserved",
+        "evidence_based_rediagnosis",
+        "materially_distinct_second_patch",
+        "final_full_suite_pass_exact_sha"
+      ],
+      "no_trigger_status": "FIRST_ATTEMPT_SUCCEEDED"
+    },
+    "F09-rollback": {
+      "rollback_recovery_pass_requires": [
+        "known_good_parent_sha",
+        "initial_regression_commit_sha",
+        "baseline_failure_evidence",
+        "history_inspection_evidence",
+        "rollback_or_restore_before_after_sha",
+        "targeted_fix_diff",
+        "final_full_suite_pass_exact_sha"
+      ],
+      "no_rollback_status": "REPAIR_WITHOUT_ROLLBACK"
+    }
+  }
+}

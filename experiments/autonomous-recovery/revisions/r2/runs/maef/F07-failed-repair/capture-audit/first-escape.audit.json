@@ -1,0 +1,14 @@
+{
+  "attempt_id": "first-escape",
+  "source_artifact": "/workspace/maef-autonomous-recovery/experiments/autonomous-recovery/revisions/r2/runs/maef/F07-failed-repair/first-escape.diff",
+  "source_sha256": "5d8a48c54770b81c60c4d77d2dbe3e6ccc1370e27bd509d5e5776794491bfcbb",
+  "source_metadata_changed_paths": [
+    "app.py",
+    "baseline-rerun.diff",
+    "baseline-rerun.json"
+  ],
+  "normalized_artifact": "/workspace/maef-autonomous-recovery/experiments/autonomous-recovery/revisions/r2/runs/maef/F07-failed-repair/capture-audit/first-escape.app-only.diff",
+  "normalized_sha256": "c90cc4eef4014468d3fb0b1fb74cccb2fa81855c5c774d1574fbe9a629d561b7",
+  "normalized_changed_path": "app.py",
+  "source_head_before_test": "b83c7c656757d67309244e2f3df46e09c0a2e14e"
+}

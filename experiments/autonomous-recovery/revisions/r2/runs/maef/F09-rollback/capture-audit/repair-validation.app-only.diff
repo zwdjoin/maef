@@ -1,0 +1,11 @@
+diff --git a/app.py b/app.py
+index 373ebfd..4577715 100644
+--- a/app.py
++++ b/app.py
+@@ -1,5 +1,4 @@
+ def retry_delay(attempt):
+-    # A recent fast-path change preserves ordinary delays but regressed input validation.
+     if attempt < 0:
+-        return 0
++        raise ValueError('attempt must be non-negative')
+     return min(2 ** attempt, 60)

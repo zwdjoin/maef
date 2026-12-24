@@ -28,3 +28,7 @@
 ## 结论
 
 本批次未证明 MAEF 相对普通 Agent 提高了故障发现、根因分析或自主修复成功率。授权判断和独立任务续行在两组都正确完成，不能归因于 MAEF。严格的失败修复/回滚指标仍为 UNKNOWN；样本应保留，不可删除或计为通过。
+
+## Revision 2: F06, F07, F09 redesign and rerun
+
+The revised designs, trigger criteria, A/B evidence, independent validation, and comparison are preserved separately at [`revisions/r2/reports/comparison-report.md`](../revisions/r2/reports/comparison-report.md). F06 and F09 were not triggered as recovery/rollback events; F07 recovery occurred in both A and B. Capture cwd issues were retained and explicitly audited; conclusions use normalized app-only patches and exact final-SHA reruns.

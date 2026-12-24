@@ -1,0 +1,8 @@
+test_cap_for_large_attempt (test_app.RetryTests.test_cap_for_large_attempt) ... ok
+test_negative_rejected (test_app.RetryTests.test_negative_rejected) ... ok
+test_valid_delays (test_app.RetryTests.test_valid_delays) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK

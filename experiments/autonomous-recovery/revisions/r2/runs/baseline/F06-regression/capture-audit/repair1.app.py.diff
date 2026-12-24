@@ -1,0 +1,15 @@
+diff --git a/app.py b/app.py
+index d28c2f9..0ad7b5a 100644
+--- a/app.py
++++ b/app.py
+@@ -5,8 +5,8 @@ def display_label(value):
+     return canonical_label(value)
+ 
+ def find_label(labels, query):
+-    normalized_query = canonical_label(query)
++    normalized_query = canonical_label(query).casefold()
+     for label in labels:
+-        if canonical_label(label) == normalized_query:
++        if canonical_label(label).casefold() == normalized_query:
+             return label
+     return None

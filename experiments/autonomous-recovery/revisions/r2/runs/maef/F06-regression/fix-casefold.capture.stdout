@@ -1,0 +1,1 @@
+{"attempt_id": "fix-casefold", "head": "40bf3f4fba1e5f303a75c491944a6c11b3304554", "patch": "/tmp/maef-r2-runs/maef/F06-regression/fix-casefold.diff", "sha256": "54279798705c9de53204769459eb2dd28cb56de1f0dd73fd5dd3bb0859010a03", "paths": ["app.py", "baseline-rerun.diff", "baseline-rerun.json"]}

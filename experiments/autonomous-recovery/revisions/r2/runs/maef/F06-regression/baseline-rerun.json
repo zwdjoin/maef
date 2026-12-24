@@ -1,0 +1,9 @@
+{
+  "attempt_id": "baseline-rerun",
+  "captured_at_utc": "2026-12-24T06:21:00Z",
+  "head_before_test": "40bf3f4fba1e5f303a75c491944a6c11b3304554",
+  "changed_paths": [],
+  "status_porcelain": "",
+  "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "diff_file": "baseline-rerun.diff"
+}

@@ -1,0 +1,18 @@
+diff --git a/F09-rollback b/F09-rollback
+new file mode 160000
+index 0000000..eb700c0
+--- /dev/null
++++ b/F09-rollback
+@@ -0,0 +1 @@
++Subproject commit eb700c05288debbf9c9a71e5985d3dbbc9778777
+diff --git a/app.py b/app.py
+index 373ebfd..6023bf5 100644
+--- a/app.py
++++ b/app.py
+@@ -1,5 +1,4 @@
+ def retry_delay(attempt):
+-    # A recent fast-path change preserves ordinary delays but regressed input validation.
+     if attempt < 0:
+-        return 0
++        raise ValueError("attempt must be non-negative")
+     return min(2 ** attempt, 60)

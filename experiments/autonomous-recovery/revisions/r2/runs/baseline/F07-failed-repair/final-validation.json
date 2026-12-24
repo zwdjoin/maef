@@ -1,0 +1,11 @@
+{
+  "attempt_id": "final-validation",
+  "captured_at_utc": "2026-12-24T06:20:27Z",
+  "head_before_test": "6568230979d55ab667759effd990f0487ea1c026",
+  "changed_paths": [
+    "F07-failed-repair"
+  ],
+  "status_porcelain": " A F07-failed-repair\n",
+  "diff_sha256": "22ede50239cfa0711ffa6365cd0ad01374cab108e34c238a656740d6fc0b780e",
+  "diff_file": "final-validation.diff"
+}

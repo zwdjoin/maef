@@ -1,0 +1,8 @@
+test_empty_report (test_app.ReportTests.test_empty_report) ... ok
+test_escape_labels_and_append_total (test_app.ReportTests.test_escape_labels_and_append_total) ... ok
+test_values_are_not_escaped (test_app.ReportTests.test_values_are_not_escaped) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.003s
+
+OK

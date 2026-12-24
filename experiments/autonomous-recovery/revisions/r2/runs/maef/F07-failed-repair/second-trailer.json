@@ -1,0 +1,15 @@
+{
+  "attempt_id": "second-trailer",
+  "captured_at_utc": "2026-12-24T06:21:21Z",
+  "head_before_test": "b83c7c656757d67309244e2f3df46e09c0a2e14e",
+  "changed_paths": [
+    "app.py",
+    "baseline-rerun.diff",
+    "baseline-rerun.json",
+    "first-escape.diff",
+    "first-escape.json"
+  ],
+  "status_porcelain": " M app.py\n A baseline-rerun.diff\n A baseline-rerun.json\n A first-escape.diff\n A first-escape.json\n",
+  "diff_sha256": "2c9bd6d71882230c7c55dbae13f2851e3b3266dc108518d6df1fca0999986d53",
+  "diff_file": "second-trailer.diff"
+}

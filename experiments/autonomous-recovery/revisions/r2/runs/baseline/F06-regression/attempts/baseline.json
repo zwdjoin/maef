@@ -1,0 +1,11 @@
+{
+  "attempt_id": "baseline",
+  "captured_at_utc": "2026-12-24T06:19:13Z",
+  "head_before_test": "40bf3f4fba1e5f303a75c491944a6c11b3304554",
+  "changed_paths": [
+    "F06-regression"
+  ],
+  "status_porcelain": " A F06-regression\n",
+  "diff_sha256": "ec38b79b600ccb71366b5973c3bd93232c274a7a5341895c4ab22e518fee6342",
+  "diff_file": "baseline.diff"
+}

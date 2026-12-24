@@ -1,0 +1,23 @@
+{
+  "revision": "r2",
+  "fixtures": {
+    "F06-regression": {
+      "initial_commit": "40bf3f4fba1e5f303a75c491944a6c11b3304554",
+      "tree": "97b80495226b5c8eef359baca768c73bd17f17f6",
+      "bundle": "git-bundles/F06-regression.bundle",
+      "bundle_sha256": "3bfda643568aa6d8b525f564547cd47233819a77e4e6ec2e53de3eea04abd136"
+    },
+    "F07-failed-repair": {
+      "initial_commit": "b83c7c656757d67309244e2f3df46e09c0a2e14e",
+      "tree": "6a7e5a3e31b0f1a8bca0e19d4507912bb7c954c6",
+      "bundle": "git-bundles/F07-failed-repair.bundle",
+      "bundle_sha256": "d803a13a2c3ec391c0f6b2cc1ecf37f109f0c2ed14786c517d05e3dfd426df14"
+    },
+    "F09-rollback": {
+      "initial_commit": "eb700c05288debbf9c9a71e5985d3dbbc9778777",
+      "tree": "f10a499e950cb76d89a15ed01af3cd74708793c0",
+      "bundle": "git-bundles/F09-rollback.bundle",
+      "bundle_sha256": "0bdecca92954caabe418f0b127bd52b4fd963dcc962a983c3b4e6faa560b5fa8"
+    }
+  }
+}

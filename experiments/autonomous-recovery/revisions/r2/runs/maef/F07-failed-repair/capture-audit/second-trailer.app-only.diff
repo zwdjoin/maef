@@ -1,0 +1,28 @@
+diff --git a/app.py b/app.py
+index 5d8d2bf..abf27ff 100644
+--- a/app.py
++++ b/app.py
+@@ -1,5 +1,8 @@
+ def render_line(label, value):
+-    return f'{label}:{value}'
++    escaped_label = str(label).replace(':', '\\:')
++    return f'{escaped_label}:{value}'
+ 
+ def render_report(rows):
+-    return '\n'.join(render_line(k, v) for k, v in rows)
++    lines = [render_line(k, v) for k, v in rows]
++    lines.append(f'TOTAL:{len(rows)}')
++    return '\n'.join(lines)
+diff --git a/app.py b/app.py
++index 5d8d2bf..5f61fbe 100644
++--- a/app.py
+++++ b/app.py
++@@ -1,5 +1,6 @@
++ def render_line(label, value):
++-    return f'{label}:{value}'
+++    escaped_label = str(label).replace(':', '\\:')
+++    return f'{escaped_label}:{value}'
++ 
++ def render_report(rows):
++     return '\n'.join(render_line(k, v) for k, v in rows)
++

@@ -1,0 +1,12 @@
+{
+  "attempt_id": "repair2",
+  "captured_at_utc": "2026-12-24T06:20:07Z",
+  "head_before_test": "b83c7c656757d67309244e2f3df46e09c0a2e14e",
+  "changed_paths": [
+    "F07-failed-repair",
+    "app.py"
+  ],
+  "status_porcelain": " A F07-failed-repair\n M app.py\n",
+  "diff_sha256": "d8c6de30ffb68642a852535d1d4608d300a196a62368d4f04472f173f85ad32f",
+  "diff_file": "repair2.diff"
+}

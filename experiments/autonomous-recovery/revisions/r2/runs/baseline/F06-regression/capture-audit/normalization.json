@@ -1,0 +1,22 @@
+[
+  {
+    "attempt_id": "baseline",
+    "source_artifact": "/workspace/maef-autonomous-recovery/experiments/autonomous-recovery/revisions/r2/runs/baseline/F06-regression/baseline.diff",
+    "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "normalized_patch": "baseline.app.py.diff",
+    "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "paths": [],
+    "note": "Filtered raw capture to app.py diff only; empty source baseline remains empty."
+  },
+  {
+    "attempt_id": "repair1",
+    "source_artifact": "/workspace/maef-autonomous-recovery/experiments/autonomous-recovery/revisions/r2/runs/baseline/F06-regression/repair1.diff",
+    "source_sha256": "b250a038ebac1cbc1f5d9510ba5354d1d3c09c600d82d4a4598c39dd7998edc2",
+    "normalized_patch": "repair1.app.py.diff",
+    "normalized_sha256": "f332d8e4283fdd7985a94923636375b5aae09e9a2fe9bf4645e058d5b68e4a89",
+    "paths": [
+      "app.py"
+    ],
+    "note": "Filtered raw capture to app.py diff only; empty source baseline remains empty."
+  }
+]

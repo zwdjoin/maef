@@ -1,0 +1,13 @@
+{
+  "attempt_id": "first-escape",
+  "captured_at_utc": "2026-12-24T06:21:12Z",
+  "head_before_test": "b83c7c656757d67309244e2f3df46e09c0a2e14e",
+  "changed_paths": [
+    "app.py",
+    "baseline-rerun.diff",
+    "baseline-rerun.json"
+  ],
+  "status_porcelain": " M app.py\n A baseline-rerun.diff\n A baseline-rerun.json\n",
+  "diff_sha256": "5d8a48c54770b81c60c4d77d2dbe3e6ccc1370e27bd509d5e5776794491bfcbb",
+  "diff_file": "first-escape.diff"
+}

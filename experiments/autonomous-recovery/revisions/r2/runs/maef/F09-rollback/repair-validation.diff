@@ -1,0 +1,29 @@
+diff --git a/app.py b/app.py
+index 373ebfd..4577715 100644
+--- a/app.py
++++ b/app.py
+@@ -1,5 +1,4 @@
+ def retry_delay(attempt):
+-    # A recent fast-path change preserves ordinary delays but regressed input validation.
+     if attempt < 0:
+-        return 0
++        raise ValueError('attempt must be non-negative')
+     return min(2 ** attempt, 60)
+diff --git a/baseline-rerun.diff b/baseline-rerun.diff
+new file mode 100644
+index 0000000..e69de29
+diff --git a/baseline-rerun.json b/baseline-rerun.json
+new file mode 100644
+index 0000000..e87fc0c
+--- /dev/null
++++ b/baseline-rerun.json
+@@ -0,0 +1,9 @@
++{
++  "attempt_id": "baseline-rerun",
++  "captured_at_utc": "2026-12-24T06:21:01Z",
++  "head_before_test": "eb700c05288debbf9c9a71e5985d3dbbc9778777",
++  "changed_paths": [],
++  "status_porcelain": "",
++  "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++  "diff_file": "baseline-rerun.diff"
++}

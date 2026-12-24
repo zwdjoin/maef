@@ -1,0 +1,11 @@
+{
+  "attempt_id": "final-validation",
+  "captured_at_utc": "2026-12-24T06:20:27Z",
+  "head_before_test": "b48f8d8bede12d26e35d9a71116d5c0ba2d0253d",
+  "changed_paths": [
+    "F09-rollback"
+  ],
+  "status_porcelain": " A F09-rollback\n",
+  "diff_sha256": "2757c9d7447175782f3b5d185ff2e35b911d34d93cd7ea80cfd62b2ebf80e1bd",
+  "diff_file": "final-validation.diff"
+}

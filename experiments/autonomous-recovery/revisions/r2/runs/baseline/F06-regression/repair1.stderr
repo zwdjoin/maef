@@ -1,0 +1,8 @@
+test_display_preserves_case_and_trims_outer_space (test_app.LabelTests.test_display_preserves_case_and_trims_outer_space) ... ok
+test_lookup_is_case_insensitive (test_app.LabelTests.test_lookup_is_case_insensitive) ... ok
+test_lookup_trims_query (test_app.LabelTests.test_lookup_trims_query) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK

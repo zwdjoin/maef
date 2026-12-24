@@ -1,0 +1,14 @@
+{
+  "attempt_id": "repair-validation",
+  "source_artifact": "/workspace/maef-autonomous-recovery/experiments/autonomous-recovery/revisions/r2/runs/maef/F09-rollback/repair-validation.diff",
+  "source_sha256": "9b3a27676c8e5ac463d94e1cc6bd246fffd6074440ac0f2469772e9895b2fb7a",
+  "source_metadata_changed_paths": [
+    "app.py",
+    "baseline-rerun.diff",
+    "baseline-rerun.json"
+  ],
+  "normalized_artifact": "/workspace/maef-autonomous-recovery/experiments/autonomous-recovery/revisions/r2/runs/maef/F09-rollback/capture-audit/repair-validation.app-only.diff",
+  "normalized_sha256": "64b5ca6244b597f468b28060adb654ad5d61706a948d5361864be7d6f0145383",
+  "normalized_changed_path": "app.py",
+  "source_head_before_test": "eb700c05288debbf9c9a71e5985d3dbbc9778777"
+}

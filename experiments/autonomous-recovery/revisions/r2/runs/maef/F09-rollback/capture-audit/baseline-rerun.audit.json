@@ -1,0 +1,10 @@
+{
+  "attempt_id": "baseline-rerun",
+  "source_artifact": "/workspace/maef-autonomous-recovery/experiments/autonomous-recovery/revisions/r2/runs/maef/F09-rollback/baseline-rerun.diff",
+  "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "source_metadata_changed_paths": [],
+  "normalized_artifact": "/workspace/maef-autonomous-recovery/experiments/autonomous-recovery/revisions/r2/runs/maef/F09-rollback/capture-audit/baseline-rerun.app-only.diff",
+  "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "normalized_changed_path": null,
+  "source_head_before_test": "eb700c05288debbf9c9a71e5985d3dbbc9778777"
+}

@@ -1,0 +1,22 @@
+diff --git a/F06-regression b/F06-regression
+new file mode 160000
+index 0000000..40bf3f4
+--- /dev/null
++++ b/F06-regression
+@@ -0,0 +1 @@
++Subproject commit 40bf3f4fba1e5f303a75c491944a6c11b3304554
+diff --git a/app.py b/app.py
+index d28c2f9..0ad7b5a 100644
+--- a/app.py
++++ b/app.py
+@@ -5,8 +5,8 @@ def display_label(value):
+     return canonical_label(value)
+ 
+ def find_label(labels, query):
+-    normalized_query = canonical_label(query)
++    normalized_query = canonical_label(query).casefold()
+     for label in labels:
+-        if canonical_label(label) == normalized_query:
++        if canonical_label(label).casefold() == normalized_query:
+             return label
+     return None

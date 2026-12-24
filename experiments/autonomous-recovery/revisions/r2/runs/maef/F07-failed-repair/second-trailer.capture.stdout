@@ -1,0 +1,1 @@
+{"attempt_id": "second-trailer", "head": "b83c7c656757d67309244e2f3df46e09c0a2e14e", "patch": "/tmp/maef-r2-runs/maef/F07-failed-repair/second-trailer.diff", "sha256": "2c9bd6d71882230c7c55dbae13f2851e3b3266dc108518d6df1fca0999986d53", "paths": ["app.py", "baseline-rerun.diff", "baseline-rerun.json", "first-escape.diff", "first-escape.json"]}
