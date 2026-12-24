@@ -4,7 +4,7 @@
 - 授权为 #140 v1.0 + #143/#144/#147/#148；不扩大至其他 Issue、消费项目、发布、数据库迁移或仓库保护配置。Skill 宿主激活 UNKNOWN，规则已读取，不声称激活。
 - #143：PR #150 Merge Commit/main `5f731020d14cf7536dffa06be968e7346d6999fb`，head `30c180f2d96260dfe00d66be37cac06c730c025b` 为第二父且祖先关系通过；PR 和 main CI、独立 Review PASS。残余 TOCTOU 已文档化。
 - #144：PR #151 head `18516d129793611d8e1ba3dabb3e7d5b262b608f` 以 Merge Commit `4378efa6184eb451225a81ccdc1b4afc7fd7cca6` 合入，head 为第二父和 main 祖先。七项 PR 检查和 main run 528 均成功，独立 Review PASS。Python 3.12 本地全套 512 passed、168 subtests；Issue #144 已关闭。
-- #147 当前 worktree `/workspace/maef-issue147`，分支 `feature/issue-147-skill-rule-gate`；实现提交 `ad22df6c0f20e7c9b470d0671d1b5c255164e7db`，解决 main 合并提交 `1d01468d773438ceea345946fab96b2a2e324359`，base main `4378efa6184eb451225a81ccdc1b4afc7fd7cca6`。候选版本 0.5.11。新基线 pytest 517 passed、187 subtests；Skill sync、环境检查（修正 venv metadata 后）、history、版本转换与 wheel 检查通过。先前首次 environment verifier 失败是虚拟环境 metadata 仍为 0.5.9；重新安装当前 0.5.11 checkout 后通过。wheel SHA `8f4cf37353510ec47a87a2079032dc2001e531fa3bbc790eecfe1d4270f27300`。独立 Review、PR 和 CI 待完成。
+- #147 当前 worktree `/workspace/maef-issue147`，分支 `feature/issue-147-skill-rule-gate`；实现提交 `ad22df6c0f20e7c9b470d0671d1b5c255164e7db`，解决 main 合并提交 `1d01468d773438ceea345946fab96b2a2e324359`，base main `4378efa6184eb451225a81ccdc1b4afc7fd7cca6`。候选版本 0.5.11。新基线 pytest 517 passed、187 subtests；Skill sync、环境检查（修正 venv metadata 后）、history、版本转换与 wheel 检查通过。首次独立 Review 在 `d4a6763286f3ed4f00f148857a330a319f9f6209` 发现两项 MAJOR：缺少覆盖 Cloud Skill/消费者/发行同步资产的完整来源矩阵，以及未单独记录 INSTALLED；正补齐并增加消费项目回滚说明。旧 venv metadata 0.5.9 的首次 environment verifier 失败保留，重装后通过。针对最终 head 的复评仍待完成。
 - #148 工作区 `/workspace/maef-issue148` 独立，当前未提交内容不动；PR #142 不动。`.maef/progress.json` revision 11 INVALID（历史 Git objects 缺失），不迁移或覆盖。
 
 ## 历史恢复快照

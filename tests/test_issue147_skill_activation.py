@@ -32,11 +32,27 @@ class SkillActivationContractTests(unittest.TestCase):
 
     def test_contract_keeps_evidence_dimensions_separate(self):
         for state in ("SUPPORTED", "UNSUPPORTED", "UNKNOWN", "AVAILABLE", "MISSING", "MISMATCH",
+                      "INSTALLED", "NOT_INSTALLED",
                       "DISCOVERED", "ACTIVATED", "READ", "LOADED"):
             with self.subTest(state=state):
                 self.assertIn(f"`{state}`", CONTRACT)
         self.assertIn("`READ` 不表示 `ACTIVATED`", CONTRACT)
         self.assertIn("Skill 激活、读取或加载均不构成实施授权", CONTRACT)
+        self.assertIn("文件存在、仓库 checkout 或已被打包只证明可用性，不证明已安装", CONTRACT)
+
+    def test_rule_source_matrix_covers_native_cloud_consumers_and_distribution(self):
+        matrix = CONTRACT.split("## 规则来源矩阵", 1)[1].split("### 兼容与回滚", 1)[0]
+        for source in ("MAEF 根 `AGENTS.md`", "deployment_templates/AGENTS.md", "Native Skill",
+                       "references/rule-sources.md", "Cloud environment Skill", "PR #142",
+                       "消费项目根 `AGENTS.md`", "sync.json", "verify_skill_sync.py",
+                       "Wheel", "Native Skill/Plugin ZIP", "MAEF CLI/Runtime"):
+            with self.subTest(source=source):
+                self.assertIn(source, matrix)
+        self.assertIn("Cloud setup/toolchain 的安装、激活和验证脚本", matrix)
+        self.assertIn("不证明语义、安装、宿主发现或激活", matrix)
+        self.assertIn("仍有效", matrix)
+        self.assertIn("不得由 MAEF 批量改写", CONTRACT)
+        self.assertIn("回滚本契约", CONTRACT)
 
     def test_repeatable_scenarios_cover_fallback_blocking_and_authorization(self):
         for scenario in "ABCDEFG":

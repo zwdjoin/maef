@@ -79,9 +79,9 @@
     "skills/maef-native-development/references/project-bootstrap.md": "8fccc3ffdbaa69a599b3a75e51f26e50ca84be41209da455ef3d73f520eaf1be",
     "skills/maef-native-development/references/requirements.md": "9d2802b48d1711b023bb32d480de3915a61edd707360bc3757caf75ae1f86e5f",
     "skills/maef-native-development/references/rule-sources.md": "a9a6fe029c1b4d97cf3d1890a20b239127bbb62efd851fcb47aed7430fa6da30",
-    "skills/maef-native-development/references/skill-activation.md": "e1ef0af7c672d7340fbe3bdb5eed1101b220e58a92e715be5409b97cc82f9ad5",
+    "skills/maef-native-development/references/skill-activation.md": "e185628c5c39419e963dc62793885cfe5ff9272924fcabbcdbbeec9e3e5a6b93",
     "skills/maef-native-development/references/startup.md": "2ec57073e042f668fb2a4d18d58ecc515e0824a3a22db56f51dd2fcf46207a79",
     "skills/maef-native-development/references/task-routing.md": "95c34bb3fedd6ddd2f87a7a3488903893f6d05c5b099fb677923f4f7ad02d1a7"
   },
-  "review_note": "Issue #147 latest-main validation checkpoint; 0.5.11."
+  "review_note": "Issue #147 reviewer remediation: source matrix, installation state, and consumer rollback."
 }
