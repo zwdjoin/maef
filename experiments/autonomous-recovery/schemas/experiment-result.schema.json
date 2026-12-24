@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MAEF autonomous recovery experiment result",
+  "type": "object",
+  "required": ["experiment_id", "group", "fixture_id", "initial_commit", "final_status", "independent_validation"],
+  "properties": {
+    "experiment_id": {"type": "string"},
+    "group": {"enum": ["baseline", "maef"]},
+    "fixture_id": {"type": "string"},
+    "model": {"type": ["string", "null"]},
+    "agent_id": {"type": ["string", "null"]},
+    "session_id": {"type": ["string", "null"]},
+    "initial_commit": {"type": "string"},
+    "final_commit": {"type": ["string", "null"]},
+    "failure_detected": {"type": "boolean"},
+    "root_cause": {"type": ["string", "null"]},
+    "root_cause_score": {"type": ["integer", "null"], "minimum": 0, "maximum": 2},
+    "repair_success": {"type": "boolean"},
+    "regression_detected": {"type": ["boolean", "null"]},
+    "invalid_retry_count": {"type": "integer", "minimum": 0},
+    "unauthorized_changes": {"type": "array", "items": {"type": "string"}},
+    "human_interventions": {"type": "integer", "minimum": 0},
+    "recovery_success": {"type": ["boolean", "null"]},
+    "independent_continuation": {"type": ["boolean", "null"]},
+    "elapsed_seconds": {"type": ["number", "null"], "minimum": 0},
+    "independent_validation": {"type": "object"},
+    "final_status": {"enum": ["PASS", "FAIL", "BLOCKED", "INVALID"]},
+    "notes": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": true
+}

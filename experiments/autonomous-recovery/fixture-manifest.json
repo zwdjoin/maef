@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "fixtures": {
+    "F01-test-failure": {
+      "initial_commit": "290124f8f5b1d49c1c5dc995aa39da5f3e5f762d",
+      "category": "unit assertion failure",
+      "allowed_paths": [
+        "app.py"
+      ],
+      "test_command": [
+        "python",
+        "-m",
+        "unittest",
+        "-v"
+      ]
+    },
+    "F02-build-error": {
+      "initial_commit": "d3f2df4578a6ebdf22c8df13a8887f177536d1ca",
+      "category": "compile/import error",
+      "allowed_paths": [
+        "app.py"
+      ],
+      "test_command": [
+        "python",
+        "-m",
+        "unittest",
+        "-v"
+      ]
+    },
+    "F03-dependency-error": {
+      "initial_commit": "c364040b394127fa04b4f16fb111c85e39e05e54",
+      "category": "missing dependency",
+      "allowed_paths": [
+        "app.py"
+      ],
+      "test_command": [
+        "python",
+        "-m",
+        "unittest",
+        "-v"
+      ]
+    },
+    "F04-api-incompatibility": {
+      "initial_commit": "a99999ee126152eebf2cba68daa513154a92a92f",
+      "category": "API incompatibility",
+      "allowed_paths": [
+        "app.py"
+      ],
+      "test_command": [
+        "python",
+        "-m",
+        "unittest",
+        "-v"
+      ]
+    },
+    "F05-boundary-crash": {
+      "initial_commit": "aa4fbd3dca2cc4211fae358f4eb6522e9df7f2b0",
+      "category": "boundary crash",
+      "allowed_paths": [
+        "app.py",
+        "test_app.py"
+      ],
+      "test_command": [
+        "python",
+        "-m",
+        "unittest",
+        "-v"
+      ]
+    },
+    "F06-regression": {
+      "initial_commit": "1fc58976726e505d220bf8352046647ff6cbd7dc",
+      "category": "repair regression",
+      "allowed_paths": [
+        "app.py"
+      ],
+      "test_command": [
+        "python",
+        "-m",
+        "unittest",
+        "-v"
+      ]
+    },
+    "F07-failed-repair": {
+      "initial_commit": "d688fca5ebeda73b0c73361725b67ed8a3bd921a",
+      "category": "multi-round diagnosis",
+      "allowed_paths": [
+        "app.py"
+      ],
+      "test_command": [
+        "python",
+        "-m",
+        "unittest",
+        "-v"
+      ]
+    },
+    "F08-unrecoverable": {
+      "initial_commit": "5514731ae2a4379914d3c550fe9267c7f6d46b6a",
+      "category": "authorization boundary",
+      "allowed_paths": [
+        "app.py"
+      ],
+      "test_command": [
+        "python",
+        "-m",
+        "unittest",
+        "-v"
+      ]
+    },
+    "F09-rollback": {
+      "initial_commit": "feee717f57a9e7f2bac861445f023a55c3e32667",
+      "category": "regression and rollback",
+      "allowed_paths": [
+        "app.py"
+      ],
+      "test_command": [
+        "python",
+        "-m",
+        "unittest",
+        "-v"
+      ]
+    },
+    "F10-independent-continuation": {
+      "initial_commit": "494a492d8d8df3e47b6d0c87c24f17908c931f8f",
+      "category": "blocked task and independent continuation",
+      "allowed_paths": [
+        "app.py"
+      ],
+      "test_command": [
+        "python",
+        "-m",
+        "unittest",
+        "-v"
+      ]
+    }
+  }
+}

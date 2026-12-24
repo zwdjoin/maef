@@ -1,0 +1,8 @@
+test_empty (test_app.FirstItemTests.test_empty) ... ok
+test_empty_tuple (test_app.FirstItemTests.test_empty_tuple) ... ok
+test_non_empty (test_app.FirstItemTests.test_non_empty) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK

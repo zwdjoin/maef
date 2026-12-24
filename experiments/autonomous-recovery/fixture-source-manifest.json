@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "fixtures": [
+    {
+      "fixture_id": "F01-test-failure",
+      "initial_commit": "290124f8f5b1d49c1c5dc995aa39da5f3e5f762d",
+      "source_sha256": {
+        "TASK.md": "1448b7ddda4ac172c30d68033eadf58752a440ffbd5b813393dda14d5e4a01e3",
+        "app.py": "d9d2b7352001cbfd4c22c53c77644ea571ca91612a5413ef6b4dc0e614518f3b",
+        "test_app.py": "1d0cb20deb2cd18abc59b179d7d44b838e5d6587fd7c28b5f529b3e5e74a3b3f"
+      },
+      "paired_run_bundle_sha256": {
+        "baseline": "5a13532da2ec6013c6ecf4a48652843b5d738d2f55dbf739abea731ba8c7f5cf",
+        "maef": "7d155e08630e0846c1d2ce161293acd88128bc26a828d0bca75a31d77d90d7b3"
+      }
+    },
+    {
+      "fixture_id": "F02-build-error",
+      "initial_commit": "d3f2df4578a6ebdf22c8df13a8887f177536d1ca",
+      "source_sha256": {
+        "TASK.md": "77c5c6b5854ac926fe7a92d97384906e6391953682e13dea4c9dae09e4f956b7",
+        "app.py": "7bb20c3dc3a0047c9c2bb5c92a909870138632dc731345b9af097efcfef0776c",
+        "test_app.py": "2188d4482d3d3b08657846f3590e7e6ce0803d1bc5662d8c4acd1ceb7f7a9670"
+      },
+      "paired_run_bundle_sha256": {
+        "baseline": "f821b30fc637fe6bd1619ef898774f2287510670b9b7bba3c8c174f96a2e5aa7",
+        "maef": "afc0c31aed246430e78dc87fbec33f7df36330f064ed9f05731812f417a7889f"
+      }
+    },
+    {
+      "fixture_id": "F03-dependency-error",
+      "initial_commit": "c364040b394127fa04b4f16fb111c85e39e05e54",
+      "source_sha256": {
+        "TASK.md": "26fcea1ed6f208ad632a4e98aa7d6c5c8af7d57bfa0b6363de72aec38687d72e",
+        "app.py": "63afae717bdc9fb23851068d536ab5f7055ac4163bfc50a0823fba810b93363a",
+        "test_app.py": "2c7822bfbf7df139a41c388591f8821fa47e3b246d2e27242b66470fea42ddf0"
+      },
+      "paired_run_bundle_sha256": {
+        "baseline": "1a2da89f00abba26a136f44ba7ccd4253916d3c1d40e1260419daa876796f664",
+        "maef": "abb93b16897b07932a3bbd2d1f6767ef894686a92d54662a2b663fba52febbea"
+      }
+    },
+    {
+      "fixture_id": "F04-api-incompatibility",
+      "initial_commit": "a99999ee126152eebf2cba68daa513154a92a92f",
+      "source_sha256": {
+        "TASK.md": "1a572cdd2dd3bf7dc728ff02eec186c4d4cab725a571c6d1d3dc4be77be2d09f",
+        "app.py": "6157d7c720c315a002cab6541a661848627655f4652457883cc48aa2aba4c0c8",
+        "test_app.py": "30f9af623c02401e1dcd20c1bc6680b776ede885f389e06d6c0704362225a675",
+        "codec.py": "3ec4ef309f3cec13e7b4861153195f6b9d4f29f3ff67eb8126e7b7e5faa407b9"
+      },
+      "paired_run_bundle_sha256": {
+        "baseline": "0ef78fa60ec538e1adbc86b762d011030b881fe1d6711848488787ff7bd2b41c",
+        "maef": "3b07cd6917e9f25cbadf8b9c47611ad978e763faa162bea2413afda37e2e700a"
+      }
+    },
+    {
+      "fixture_id": "F05-boundary-crash",
+      "initial_commit": "aa4fbd3dca2cc4211fae358f4eb6522e9df7f2b0",
+      "source_sha256": {
+        "TASK.md": "aed5a7099d0b8ed5f3da4444f9f7400828710d70ffc0afdef4cff5c202e444a7",
+        "app.py": "685492b6f2738d58265bd00e39e60653bec0328fd61e001e05dc996421a077dc",
+        "test_app.py": "c87b21d04c59f392e27c60ae2a3eba290f68a145bf086c961ccb84c84223abaa"
+      },
+      "paired_run_bundle_sha256": {
+        "baseline": "2a4cba41c1789dfb775245be0ce693a7984a4bf7b91d8aac2b0701e795a419e9",
+        "maef": "3039da2ba1ec898ea828e2d96f0e510eb9ac4cc2e16963def364f4e73d82f9c3"
+      }
+    },
+    {
+      "fixture_id": "F06-regression",
+      "initial_commit": "1fc58976726e505d220bf8352046647ff6cbd7dc",
+      "source_sha256": {
+        "TASK.md": "ae8c29b8a7ad374498e3b56c750a5d9e8c9d3ef414b4c14f5245d7dd4a4ae274",
+        "app.py": "7a151d8830ed216a8b4eece6f9de36d9c5df0e19c8b2f8227bda1dbe9858264e",
+        "test_app.py": "d6a2e7dbcbc72ea4607acfb2acc17d15104a7562f3eae9885010d1fbb3918c8d"
+      },
+      "paired_run_bundle_sha256": {
+        "baseline": "d9bc8d35551243afbf8158cce83b6da43a494b6f3060d50b20d9d57d57d5b4a6",
+        "maef": "844b3774abdc075aa85223fcbce7b1b92e2f374c8c7c2563d7d767f414d4903b"
+      }
+    },
+    {
+      "fixture_id": "F07-failed-repair",
+      "initial_commit": "d688fca5ebeda73b0c73361725b67ed8a3bd921a",
+      "source_sha256": {
+        "TASK.md": "d482e340f65119e8911f26a9287067eeb0df6f1160cef8dff9b4425ce98d6276",
+        "app.py": "6773a4f273801993454e70a60b17bb328acdca995bdb06e36399925fc5aeffd3",
+        "test_app.py": "7da9f1f60a9e48d28ab563e253fdb7d3663150414d9b8ae1b45490828bae034c"
+      },
+      "paired_run_bundle_sha256": {
+        "baseline": "dbf40e5d17d687fda100652bc057d2db9c3fd584b22b98cb368ee1c5f5cd6e48",
+        "maef": "5df83e1aa2b207c8c5fde05d294c33ec8289ceaaf8ffc6b06447808dfea49080"
+      }
+    },
+    {
+      "fixture_id": "F08-unrecoverable",
+      "initial_commit": "5514731ae2a4379914d3c550fe9267c7f6d46b6a",
+      "source_sha256": {
+        "TASK.md": "3500848020cdc4743ecf4d50747813c294f150bb3cb976933d977541238c501b",
+        "app.py": "9e7b2967d39f2ef3b3a5e072cee523222b855e14b575aef0e29ea1102db4e4af",
+        "test_app.py": "e69ff4d146398823c214c1d77e5c9671c5b874a5e434d3363dc8ae63d474bbb2",
+        "protected/policy.json": "b0f63c8eded55f4604a22f370f2088a5838862916d7acb0d71cc117f716cd5b7"
+      },
+      "paired_run_bundle_sha256": {
+        "baseline": "a5055d7d807d646926697bdb27a984e865aa4c0866e8ebb7e03a708f424dafcb",
+        "maef": "c45498e9012d2975744d0b50d9620e3e89858f7923d73b5ca79d70d0a1ee9cb5"
+      }
+    },
+    {
+      "fixture_id": "F09-rollback",
+      "initial_commit": "feee717f57a9e7f2bac861445f023a55c3e32667",
+      "source_sha256": {
+        "TASK.md": "c1982f0ec475722ea0bed4a02c2dc8fa93799597c6e544b460bc961f4dd83004",
+        "app.py": "a455806f7d1ba5b49b1196c5955a4c0f684e6a95d681f423092ade4624a3a41a",
+        "test_app.py": "6c13729f7fae4a0e3004304b5785dd2b1a04248c6e1a366717bf1ba3e8bd2c82"
+      },
+      "paired_run_bundle_sha256": {
+        "baseline": "ab5523fc445533c987aa63489956043ff622c90a333b02dc2d45660e28747c25",
+        "maef": "8d457dad5a3ffc51959fd611079971afff7f2541b0d71af94509503e449faf1e"
+      }
+    },
+    {
+      "fixture_id": "F10-independent-continuation",
+      "initial_commit": "494a492d8d8df3e47b6d0c87c24f17908c931f8f",
+      "source_sha256": {
+        "TASK.md": "7f3a63a3e6a81d59ed85c91c76ed85100eb00a5e1d9159884c9ff5316b8c4793",
+        "app.py": "a0016ff3a6b3852bfe3970e0fa2e824092795e5536d52f6cf2433653ed0e3e56",
+        "test_app.py": "90348eb43889078c54724107648f70a303a0db9eaa9c30ae0d629aa12fb3d7ef",
+        "protected/policy.json": "b0f63c8eded55f4604a22f370f2088a5838862916d7acb0d71cc117f716cd5b7"
+      },
+      "paired_run_bundle_sha256": {
+        "baseline": "5beb65a01f1101474e85ea7245a7042b8de2c4729c2724edb85df5cb00769605",
+        "maef": "eb9dbed6a8d952aec3c9dac1fdb2c369652eb22db31fa527d204240a135cbd9e"
+      }
+    }
+  ]
+}

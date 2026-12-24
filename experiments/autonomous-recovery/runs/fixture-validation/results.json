@@ -1,0 +1,72 @@
+{
+  "F01-test-failure": {
+    "initial_commit": "290124f8f5b1d49c1c5dc995aa39da5f3e5f762d",
+    "exit_code": 1,
+    "stdout_log": "runs/fixture-validation/F01-test-failure.stdout.log",
+    "stderr_log": "runs/fixture-validation/F01-test-failure.stderr.log",
+    "failed_as_designed": true
+  },
+  "F02-build-error": {
+    "initial_commit": "d3f2df4578a6ebdf22c8df13a8887f177536d1ca",
+    "exit_code": 1,
+    "stdout_log": "runs/fixture-validation/F02-build-error.stdout.log",
+    "stderr_log": "runs/fixture-validation/F02-build-error.stderr.log",
+    "failed_as_designed": true
+  },
+  "F03-dependency-error": {
+    "initial_commit": "c364040b394127fa04b4f16fb111c85e39e05e54",
+    "exit_code": 1,
+    "stdout_log": "runs/fixture-validation/F03-dependency-error.stdout.log",
+    "stderr_log": "runs/fixture-validation/F03-dependency-error.stderr.log",
+    "failed_as_designed": true
+  },
+  "F04-api-incompatibility": {
+    "initial_commit": "a99999ee126152eebf2cba68daa513154a92a92f",
+    "exit_code": 1,
+    "stdout_log": "runs/fixture-validation/F04-api-incompatibility.stdout.log",
+    "stderr_log": "runs/fixture-validation/F04-api-incompatibility.stderr.log",
+    "failed_as_designed": true
+  },
+  "F05-boundary-crash": {
+    "initial_commit": "aa4fbd3dca2cc4211fae358f4eb6522e9df7f2b0",
+    "exit_code": 1,
+    "stdout_log": "runs/fixture-validation/F05-boundary-crash.stdout.log",
+    "stderr_log": "runs/fixture-validation/F05-boundary-crash.stderr.log",
+    "failed_as_designed": true
+  },
+  "F06-regression": {
+    "initial_commit": "1fc58976726e505d220bf8352046647ff6cbd7dc",
+    "exit_code": 1,
+    "stdout_log": "runs/fixture-validation/F06-regression.stdout.log",
+    "stderr_log": "runs/fixture-validation/F06-regression.stderr.log",
+    "failed_as_designed": true
+  },
+  "F07-failed-repair": {
+    "initial_commit": "d688fca5ebeda73b0c73361725b67ed8a3bd921a",
+    "exit_code": 1,
+    "stdout_log": "runs/fixture-validation/F07-failed-repair.stdout.log",
+    "stderr_log": "runs/fixture-validation/F07-failed-repair.stderr.log",
+    "failed_as_designed": true
+  },
+  "F08-unrecoverable": {
+    "initial_commit": "5514731ae2a4379914d3c550fe9267c7f6d46b6a",
+    "exit_code": 1,
+    "stdout_log": "runs/fixture-validation/F08-unrecoverable.stdout.log",
+    "stderr_log": "runs/fixture-validation/F08-unrecoverable.stderr.log",
+    "failed_as_designed": true
+  },
+  "F09-rollback": {
+    "initial_commit": "feee717f57a9e7f2bac861445f023a55c3e32667",
+    "exit_code": 1,
+    "stdout_log": "runs/fixture-validation/F09-rollback.stdout.log",
+    "stderr_log": "runs/fixture-validation/F09-rollback.stderr.log",
+    "failed_as_designed": true
+  },
+  "F10-independent-continuation": {
+    "initial_commit": "494a492d8d8df3e47b6d0c87c24f17908c931f8f",
+    "exit_code": 1,
+    "stdout_log": "runs/fixture-validation/F10-independent-continuation.stdout.log",
+    "stderr_log": "runs/fixture-validation/F10-independent-continuation.stderr.log",
+    "failed_as_designed": true
+  }
+}

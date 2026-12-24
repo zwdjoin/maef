@@ -1,0 +1,14 @@
+test_ten_percent_discount (test_app.PricingTests.test_ten_percent_discount) ... FAIL
+
+======================================================================
+FAIL: test_ten_percent_discount (test_app.PricingTests.test_ten_percent_discount)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/maef-autonomous-recovery/experiments/autonomous-recovery/runs/baseline/F01-test-failure/test_app.py", line 6, in test_ten_percent_discount
+    self.assertAlmostEqual(discounted_price(100), 90)
+AssertionError: 10.0 != 90 within 7 places (80.0 difference)
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)

@@ -1,0 +1,18 @@
+test_current_codec_contract (test_app.SummaryTests.test_current_codec_contract) ... ERROR
+
+======================================================================
+ERROR: test_current_codec_contract (test_app.SummaryTests.test_current_codec_contract)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/maef-autonomous-recovery/experiments/autonomous-recovery/fixtures/F04-api-incompatibility/test_app.py", line 5, in test_current_codec_contract
+    def test_current_codec_contract(self): self.assertEqual(summary(b'hello'), 'HELLO')
+                                                            ^^^^^^^^^^^^^^^^^
+  File "/workspace/maef-autonomous-recovery/experiments/autonomous-recovery/fixtures/F04-api-incompatibility/app.py", line 4, in summary
+    return decode(payload, 'utf-8').upper()
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: decode() takes 1 positional argument but 2 were given
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

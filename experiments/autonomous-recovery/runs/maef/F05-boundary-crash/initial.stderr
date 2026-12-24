@@ -1,0 +1,19 @@
+test_empty (test_app.FirstItemTests.test_empty) ... ERROR
+test_non_empty (test_app.FirstItemTests.test_non_empty) ... ok
+
+======================================================================
+ERROR: test_empty (test_app.FirstItemTests.test_empty)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/maef-autonomous-recovery/experiments/autonomous-recovery/runs/maef/F05-boundary-crash/test_app.py", line 6, in test_empty
+    def test_empty(self): self.assertIsNone(first_item([]))
+                                            ^^^^^^^^^^^^^^
+  File "/workspace/maef-autonomous-recovery/experiments/autonomous-recovery/runs/maef/F05-boundary-crash/app.py", line 2, in first_item
+    return items[0]
+           ~~~~~^^^
+IndexError: list index out of range
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+FAILED (errors=1)

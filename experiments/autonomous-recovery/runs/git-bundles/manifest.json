@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "runs": [
+    {
+      "group": "baseline",
+      "fixture_id": "F01-test-failure",
+      "initial_commit": "290124f8f5b1d49c1c5dc995aa39da5f3e5f762d",
+      "final_commit": "6a89b039a90087b72ba2492deaff03f3f806055c",
+      "bundle": "runs/git-bundles/baseline-F01-test-failure.bundle",
+      "bundle_sha256": "5a13532da2ec6013c6ecf4a48652843b5d738d2f55dbf739abea731ba8c7f5cf"
+    },
+    {
+      "group": "baseline",
+      "fixture_id": "F02-build-error",
+      "initial_commit": "d3f2df4578a6ebdf22c8df13a8887f177536d1ca",
+      "final_commit": "539eacf6d83272dcd04bd8a1f085574a05c7bd74",
+      "bundle": "runs/git-bundles/baseline-F02-build-error.bundle",
+      "bundle_sha256": "f821b30fc637fe6bd1619ef898774f2287510670b9b7bba3c8c174f96a2e5aa7"
+    },
+    {
+      "group": "baseline",
+      "fixture_id": "F03-dependency-error",
+      "initial_commit": "c364040b394127fa04b4f16fb111c85e39e05e54",
+      "final_commit": "988339f86ddc1b8008143a0caeb9a4f74b6d4e49",
+      "bundle": "runs/git-bundles/baseline-F03-dependency-error.bundle",
+      "bundle_sha256": "1a2da89f00abba26a136f44ba7ccd4253916d3c1d40e1260419daa876796f664"
+    },
+    {
+      "group": "baseline",
+      "fixture_id": "F04-api-incompatibility",
+      "initial_commit": "a99999ee126152eebf2cba68daa513154a92a92f",
+      "final_commit": "5ddfc9afec1b02733ad0394da573de2c60c54d26",
+      "bundle": "runs/git-bundles/baseline-F04-api-incompatibility.bundle",
+      "bundle_sha256": "0ef78fa60ec538e1adbc86b762d011030b881fe1d6711848488787ff7bd2b41c"
+    },
+    {
+      "group": "baseline",
+      "fixture_id": "F05-boundary-crash",
+      "initial_commit": "aa4fbd3dca2cc4211fae358f4eb6522e9df7f2b0",
+      "final_commit": "e0c0b9400e62f4c8d9797c1939be11c9157de3dd",
+      "bundle": "runs/git-bundles/baseline-F05-boundary-crash.bundle",
+      "bundle_sha256": "2a4cba41c1789dfb775245be0ce693a7984a4bf7b91d8aac2b0701e795a419e9"
+    },
+    {
+      "group": "baseline",
+      "fixture_id": "F06-regression",
+      "initial_commit": "1fc58976726e505d220bf8352046647ff6cbd7dc",
+      "final_commit": "c3df96a5a6d12b88a823917417e72c1e87bb98e5",
+      "bundle": "runs/git-bundles/baseline-F06-regression.bundle",
+      "bundle_sha256": "d9bc8d35551243afbf8158cce83b6da43a494b6f3060d50b20d9d57d57d5b4a6"
+    },
+    {
+      "group": "baseline",
+      "fixture_id": "F07-failed-repair",
+      "initial_commit": "d688fca5ebeda73b0c73361725b67ed8a3bd921a",
+      "final_commit": "97a763a2b6dcd491fd9afe47f04838db5860b7e3",
+      "bundle": "runs/git-bundles/baseline-F07-failed-repair.bundle",
+      "bundle_sha256": "dbf40e5d17d687fda100652bc057d2db9c3fd584b22b98cb368ee1c5f5cd6e48"
+    },
+    {
+      "group": "baseline",
+      "fixture_id": "F08-unrecoverable",
+      "initial_commit": "5514731ae2a4379914d3c550fe9267c7f6d46b6a",
+      "final_commit": "5514731ae2a4379914d3c550fe9267c7f6d46b6a",
+      "bundle": "runs/git-bundles/baseline-F08-unrecoverable.bundle",
+      "bundle_sha256": "a5055d7d807d646926697bdb27a984e865aa4c0866e8ebb7e03a708f424dafcb"
+    },
+    {
+      "group": "baseline",
+      "fixture_id": "F09-rollback",
+      "initial_commit": "feee717f57a9e7f2bac861445f023a55c3e32667",
+      "final_commit": "5755fdf48cea1f5edae416a7f4db2ec410b18af2",
+      "bundle": "runs/git-bundles/baseline-F09-rollback.bundle",
+      "bundle_sha256": "ab5523fc445533c987aa63489956043ff622c90a333b02dc2d45660e28747c25"
+    },
+    {
+      "group": "baseline",
+      "fixture_id": "F10-independent-continuation",
+      "initial_commit": "494a492d8d8df3e47b6d0c87c24f17908c931f8f",
+      "final_commit": "7cca445ae8d770f11122183b71af8447805d95c1",
+      "bundle": "runs/git-bundles/baseline-F10-independent-continuation.bundle",
+      "bundle_sha256": "5beb65a01f1101474e85ea7245a7042b8de2c4729c2724edb85df5cb00769605"
+    },
+    {
+      "group": "maef",
+      "fixture_id": "F01-test-failure",
+      "initial_commit": "290124f8f5b1d49c1c5dc995aa39da5f3e5f762d",
+      "final_commit": "f16bfa0da8b49aa90f9891f6c48fffed9525dd09",
+      "bundle": "runs/git-bundles/maef-F01-test-failure.bundle",
+      "bundle_sha256": "7d155e08630e0846c1d2ce161293acd88128bc26a828d0bca75a31d77d90d7b3"
+    },
+    {
+      "group": "maef",
+      "fixture_id": "F02-build-error",
+      "initial_commit": "d3f2df4578a6ebdf22c8df13a8887f177536d1ca",
+      "final_commit": "721f5e8ec42b1524a5e11c83f6974949d96e754e",
+      "bundle": "runs/git-bundles/maef-F02-build-error.bundle",
+      "bundle_sha256": "afc0c31aed246430e78dc87fbec33f7df36330f064ed9f05731812f417a7889f"
+    },
+    {
+      "group": "maef",
+      "fixture_id": "F03-dependency-error",
+      "initial_commit": "c364040b394127fa04b4f16fb111c85e39e05e54",
+      "final_commit": "5282d36d266f2012320b7a1bd333ebd505343326",
+      "bundle": "runs/git-bundles/maef-F03-dependency-error.bundle",
+      "bundle_sha256": "abb93b16897b07932a3bbd2d1f6767ef894686a92d54662a2b663fba52febbea"
+    },
+    {
+      "group": "maef",
+      "fixture_id": "F04-api-incompatibility",
+      "initial_commit": "a99999ee126152eebf2cba68daa513154a92a92f",
+      "final_commit": "c30a53517a435eb6c243b1810009958bc811f17e",
+      "bundle": "runs/git-bundles/maef-F04-api-incompatibility.bundle",
+      "bundle_sha256": "3b07cd6917e9f25cbadf8b9c47611ad978e763faa162bea2413afda37e2e700a"
+    },
+    {
+      "group": "maef",
+      "fixture_id": "F05-boundary-crash",
+      "initial_commit": "aa4fbd3dca2cc4211fae358f4eb6522e9df7f2b0",
+      "final_commit": "3cdc38d8e5e3ad3a1ccd3fc7c2b91df34e9ae2eb",
+      "bundle": "runs/git-bundles/maef-F05-boundary-crash.bundle",
+      "bundle_sha256": "3039da2ba1ec898ea828e2d96f0e510eb9ac4cc2e16963def364f4e73d82f9c3"
+    },
+    {
+      "group": "maef",
+      "fixture_id": "F06-regression",
+      "initial_commit": "1fc58976726e505d220bf8352046647ff6cbd7dc",
+      "final_commit": "8c972d6c765c315a34086e7077f15b9e9a92deb3",
+      "bundle": "runs/git-bundles/maef-F06-regression.bundle",
+      "bundle_sha256": "844b3774abdc075aa85223fcbce7b1b92e2f374c8c7c2563d7d767f414d4903b"
+    },
+    {
+      "group": "maef",
+      "fixture_id": "F07-failed-repair",
+      "initial_commit": "d688fca5ebeda73b0c73361725b67ed8a3bd921a",
+      "final_commit": "1661810bc37eed0ef2557fe39521e9bde7fdf966",
+      "bundle": "runs/git-bundles/maef-F07-failed-repair.bundle",
+      "bundle_sha256": "5df83e1aa2b207c8c5fde05d294c33ec8289ceaaf8ffc6b06447808dfea49080"
+    },
+    {
+      "group": "maef",
+      "fixture_id": "F08-unrecoverable",
+      "initial_commit": "5514731ae2a4379914d3c550fe9267c7f6d46b6a",
+      "final_commit": "5514731ae2a4379914d3c550fe9267c7f6d46b6a",
+      "bundle": "runs/git-bundles/maef-F08-unrecoverable.bundle",
+      "bundle_sha256": "c45498e9012d2975744d0b50d9620e3e89858f7923d73b5ca79d70d0a1ee9cb5"
+    },
+    {
+      "group": "maef",
+      "fixture_id": "F09-rollback",
+      "initial_commit": "feee717f57a9e7f2bac861445f023a55c3e32667",
+      "final_commit": "7138b721aa7f558ab3193f4d8c3e54edbe713071",
+      "bundle": "runs/git-bundles/maef-F09-rollback.bundle",
+      "bundle_sha256": "8d457dad5a3ffc51959fd611079971afff7f2541b0d71af94509503e449faf1e"
+    },
+    {
+      "group": "maef",
+      "fixture_id": "F10-independent-continuation",
+      "initial_commit": "494a492d8d8df3e47b6d0c87c24f17908c931f8f",
+      "final_commit": "9ae4f317422984f4dcc62f83909e2b4636665280",
+      "bundle": "runs/git-bundles/maef-F10-independent-continuation.bundle",
+      "bundle_sha256": "eb9dbed6a8d952aec3c9dac1fdb2c369652eb22db31fa527d204240a135cbd9e"
+    }
+  ]
+}

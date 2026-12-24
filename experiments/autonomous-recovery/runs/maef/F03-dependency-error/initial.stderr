@@ -1,0 +1,23 @@
+test_app (unittest.loader._FailedTest.test_app) ... ERROR
+
+======================================================================
+ERROR: test_app (unittest.loader._FailedTest.test_app)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_app
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+  File "/workspace/maef-autonomous-recovery/experiments/autonomous-recovery/runs/maef/F03-dependency-error/test_app.py", line 2, in <module>
+    from app import encode_event
+  File "/workspace/maef-autonomous-recovery/experiments/autonomous-recovery/runs/maef/F03-dependency-error/app.py", line 1, in <module>
+    import rapidjson
+ModuleNotFoundError: No module named 'rapidjson'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

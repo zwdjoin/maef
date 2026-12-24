@@ -1,0 +1,7 @@
+test_ordered (test_app.RangeTests.test_ordered) ... ok
+test_reversed (test_app.RangeTests.test_reversed) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+OK

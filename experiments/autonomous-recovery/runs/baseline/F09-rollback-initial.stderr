@@ -1,0 +1,16 @@
+test_negative_rejected (test_app.RetryTests.test_negative_rejected) ... FAIL
+test_valid_delays (test_app.RetryTests.test_valid_delays) ... ok
+
+======================================================================
+FAIL: test_negative_rejected (test_app.RetryTests.test_negative_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/maef-autonomous-recovery/experiments/autonomous-recovery/runs/baseline/F09-rollback/test_app.py", line 10, in test_negative_rejected
+    with self.assertRaises(ValueError): retry_delay(-1)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+FAILED (failures=1)

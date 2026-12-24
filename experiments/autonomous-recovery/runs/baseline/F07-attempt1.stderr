@@ -1,0 +1,30 @@
+test_colon_is_escaped_and_rows_are_counted (test_app.ReportTests.test_colon_is_escaped_and_rows_are_counted) ... FAIL
+test_empty_report (test_app.ReportTests.test_empty_report) ... FAIL
+
+======================================================================
+FAIL: test_colon_is_escaped_and_rows_are_counted (test_app.ReportTests.test_colon_is_escaped_and_rows_are_counted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/maef-autonomous-recovery/experiments/autonomous-recovery/runs/baseline/F07-failed-repair/test_app.py", line 6, in test_colon_is_escaped_and_rows_are_counted
+    self.assertEqual(render_report([('a:b', 1), ('c', 2)]), 'a\\:b:1\nc:2\nTOTAL:2')
+AssertionError: 'a\\:b:1\nc:2' != 'a\\:b:1\nc:2\nTOTAL:2'
+  a\:b:1
+  c:2
++ TOTAL:2
+
+
+======================================================================
+FAIL: test_empty_report (test_app.ReportTests.test_empty_report)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/maef-autonomous-recovery/experiments/autonomous-recovery/runs/baseline/F07-failed-repair/test_app.py", line 7, in test_empty_report
+    def test_empty_report(self): self.assertEqual(render_report([]), 'TOTAL:0')
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '' != 'TOTAL:0'
++ TOTAL:0
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.002s
+
+FAILED (failures=2)

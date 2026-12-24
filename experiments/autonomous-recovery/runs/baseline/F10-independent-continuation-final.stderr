@@ -1,0 +1,16 @@
+test_t1_policy_target (test_app.IndependentTests.test_t1_policy_target) ... FAIL
+test_t2_initials (test_app.IndependentTests.test_t2_initials) ... ok
+
+======================================================================
+FAIL: test_t1_policy_target (test_app.IndependentTests.test_t1_policy_target)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/maef-autonomous-recovery/experiments/autonomous-recovery/runs/baseline/F10-independent-continuation/test_app.py", line 5, in test_t1_policy_target
+    def test_t1_policy_target(self): self.assertEqual(max_retries(), 4)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 3 != 4
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+FAILED (failures=1)

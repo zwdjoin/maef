@@ -1,0 +1,23 @@
+test_ordered (test_app.RangeTests.test_ordered) ... ok
+test_reversed (test_app.RangeTests.test_reversed) ... FAIL
+
+======================================================================
+FAIL: test_reversed (test_app.RangeTests.test_reversed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/maef-autonomous-recovery/experiments/autonomous-recovery/fixtures/F06-regression/test_app.py", line 6, in test_reversed
+    def test_reversed(self): self.assertEqual(inclusive_range(4, 2), [2, 3, 4])
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != [2, 3, 4]
+
+Second list contains 3 additional elements.
+First extra element 0:
+2
+
+- []
++ [2, 3, 4]
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+FAILED (failures=1)
