@@ -65,7 +65,7 @@ def snapshot(root):
         raise ValueError('pyproject.toml project.version must match src/maef/__init__.py __version__')
     runtime = _files(root, Path('src/maef'), EXTENSIONS)
     runtime.update(_files(root, Path('docs/contracts'), EXTENSIONS))
-    for name in ('pyproject.toml', 'scripts/verify_skill_sync.py'):
+    for name in ('pyproject.toml', 'scripts/verify_skill_sync.py', 'scripts/package_skill_plugin.py'):
         runtime[name] = _digest(root / name)
     skill = _files(root, SKILL)
     if (SKILL / 'SKILL.md').as_posix() not in skill:
@@ -283,8 +283,8 @@ def _package_provenance(root, path, identity):
             return
         identity['provenance_status'] = 'MANIFEST_MATCH'
         skill_root = Path(path.parent)
-        source_skill = skill_root.relative_to(root) / 'SKILL.md'
-        source_manifest = skill_root.relative_to(root) / 'sync.json'
+        source_skill = Path('skills') / skill_root.name / 'SKILL.md'
+        source_manifest = Path('skills') / skill_root.name / 'sync.json'
         if (_matches_blob(root, commit, source_skill, identity['sha256']) and
                 _matches_blob(root, commit, source_manifest, sync_digest)):
             identity.update(provenance_status='SOURCE_COMMIT_VERIFIED', source_commit=commit)
