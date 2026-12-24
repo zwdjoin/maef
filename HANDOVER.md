@@ -2,12 +2,12 @@
 <!-- maef:current -->
 
 - 维护者已正式采纳 #140 统一架构总设计 v1.0，并授权持续实施 #143、#144、#147、#148。不得扩展到其他 Issue、消费项目、发布、数据库迁移或仓库保护配置。优先 #143 → #144，#147/#148 保持可独立推进。
-- 当前 worktree `/workspace/maef-issue143`、分支 `feature/issue-143-evidence-sha`，起点 `85ab288c1509ae0eb78c38b2039b054ad28a8846`。PR #150 已开且 OPEN，目标 main；实现代码和测试绑定 `8bbdf3395be6772192818279a84b97949e633386`，其后是仅状态文档的 checkpoint commits。恢复时必须从 GitHub 读取当前 PR head 与 CI 状态。
+- 当前 worktree `/workspace/maef-issue143`、分支 `feature/issue-143-evidence-sha`，起点 `85ab288c1509ae0eb78c38b2039b054ad28a8846`。PR #150 已开且 OPEN，目标 main；实现代码和测试绑定 `8bbdf3395be6772192818279a84b97949e633386`，其后是仅状态文档的 checkpoint commits。GitHub run 523 在 head `23073b9637471ecb7b9ebd94afae0179fc616877` 上 MAEF Python CI 六个 job 与 MAEF Docs 全部 SUCCESS；本次记录提交后必须重新读取最新 head 并核验其 CI。
 - #143 设计：Task Engine 状态仍由 SQLite 管理，Progress Test Record 是测试证据权威。`verify` 和 `finish` 每次都校验关联同 ID task 的 required Test ID 为 PASS/REQUIRED_CURRENT、实现与依赖快照仍适用、任务/记录对象无结构或 artifact 错误；`finish` 还核对 artifact 路径。未读取或 stale 时拒绝，不使用 `execution_candidate` 授权，不新增数据库表。
 - 最终本地代码候选 `8bbdf3395be6772192818279a84b97949e633386` 的全量 pytest 为 507 passed、89 subtests passed；base CI 等价回归包括 test_maef、scope audit 26 passed、history verifier 6 passed、deployment 41 passed。`verify_skill_sync.py`、Skill wheel 内容校验、0.5.8→0.5.9 版本转换、history/environment verify、`py_compile`、`git diff --check` 均通过。wheel SHA256 `6c4b6ea22c2a71ae83667dc8e4dfdb06b621f9b9bdf79d9bc5a4cc9dbb6cda6a`。代码 Reviewer 在代码 SHA PASS；其对 PR 文档 checkpoint 的独立复核发现并要求修正 head 引用与旧状态句。PR #150 head 为 `d8448a0087a34e1bcb66c9f03dd25bf897ea323b`，MAEF Python CI 与 Docs 正在该 head 上排队/运行；不得视作通过。
 - `.maef/progress.json` 为 v1 revision 11，`progress check` INVALID：若干旧 commit objects unavailable。不要迁移或覆盖它；为本批提供新 Progress 记录前需先解决可验证历史链问题。当前阶段事实已加到 `PROJECT_STATUS.md`。
 - Skill 宿主激活是 UNKNOWN；Skill 和适用 References 已读取，按 #140 正式采纳的 Rule Gate 执行，不宣称宿主已激活。
-- 最近一次独立复核指出 d844 checkpoint 的 head/状态文字错误；之后的文档提交已更正这一点。下一步：Reviewer 对修正后的 GitHub 当前 PR head 复核，等待该 head 所有必需 CI 终态；如有失败，取日志并修复。门禁通过后按仓库 Merge Commit 规则集成，再重读 main/Issue/PR 自动进入 #144。
+- 最近一次独立复核对 head `23073b9637471ecb7b9ebd94afae0179fc616877` 给出 PASS；d844 checkpoint 的 head/状态文字错误已更正。下一步：等待这次 CI 状态记录提交后最新 head 的全部必需 CI 终态，并由 Reviewer 对最新 head 复核；如有失败，取日志并修复。门禁通过后按仓库 Merge Commit 规则集成，再重读 main/Issue/PR 自动进入 #144。
 
 ## 历史恢复快照
 
