@@ -604,7 +604,7 @@ def distribution_audit(root, scan_dirs=(), *, packages=(), loaded_path=None, loa
                 for name in files:
                     if name != 'SKILL.md': continue
                     candidate = current_path / name
-                    if candidate.parent.name != 'maef-native-development': continue
+                    if candidate.parent.name not in {SKILL.name, CLOUD_SKILL.name}: continue
                     if candidate.is_symlink() or not candidate.resolve().is_relative_to(scope):
                         issues.append(dict(path=display(candidate), reason='symlink or path escape rejected')); continue
                     if candidate.is_file():
