@@ -496,6 +496,7 @@ def distribution_audit(root, scan_dirs=(), *, packages=(), loaded_path=None, loa
     """Read-only inventory. Filesystem observations never imply host lifecycle state."""
     root = Path(root).resolve()
     target = _skill_identity(root / SKILL / 'SKILL.md')
+    cloud_target = _skill_identity(root / CLOUD_SKILL / 'SKILL.md')
     target_commit = _git_text(root, 'rev-parse', 'HEAD')
     scans, copies, issues = [], [], []
     seen_paths = set()
@@ -659,7 +660,9 @@ def distribution_audit(root, scan_dirs=(), *, packages=(), loaded_path=None, loa
             registry_observation = dict(status='UNKNOWN', source=display(registry_path), reason=f'{type(exc).__name__}: {exc}')
     for copy in copies: copy.pop('_path', None)
     target_report=dict(maef_version=target.get('framework_version'), source_commit=target_commit,
-                       sync_manifest_sha256=target.get('manifest_sha256'), skill_files=target.get('skill_file_sha256',{}))
+                       sync_manifest_sha256=target.get('manifest_sha256'), skill_files=target.get('skill_file_sha256',{}),
+                       cloud_sync_manifest_sha256=cloud_target.get('manifest_sha256'),
+                       cloud_skill_files=cloud_target.get('skill_file_sha256',{}))
     target_report['packages'] = [_package_audit(root, target_report, p, display) for p in packages]
     target_report['built'] = 'BUILT' if any(p['built'] == 'BUILT' for p in target_report['packages']) else ('STALE' if packages else 'UNKNOWN')
     return dict(schema_version=1, scanned_at=datetime.now(timezone.utc).isoformat(),
