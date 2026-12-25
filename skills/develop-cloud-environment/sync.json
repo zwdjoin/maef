@@ -8,5 +8,5 @@
     "references/setup-and-persistence.md": "06c4239b19b53e46cc183b27bf2cc93c74861609664719c9835a9c23925e3c91",
     "references/troubleshooting.md": "bb19d1bf8027ca4403d01ab2674fb0dc6279f4d6479b487fdfaa2bd6caa89040"
   },
-  "review_note": "PR #142 base migration to main 0e26f5c; version 0.5.14; generated manifests bind Native and Cloud Skills to current source. Digest refresh does not replace code/package/test review."
+  "review_note": "PR #142 post-main migration audit found and restored Cloud Skill wheel data-files entries; both manifests regenerated and wheel payload audit pending."
 }

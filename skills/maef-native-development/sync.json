@@ -12,7 +12,7 @@
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "65bf5cad6f0dee98e5ec5031b3bfb7c44618ef4ce759d5f9d6d31cb3bad6a3ac",
     "docs/contracts/USAGE_ACCOUNTING.md": "9ee401c2c9a3dfb10a1b926dc11aafeb38224d4d3d49cb0b47cde54800e6f305",
-    "pyproject.toml": "90706ca03b7a0e8eda6764f3ece72cf8967652d4652bfb8f44fa2c968156f7fd",
+    "pyproject.toml": "6679bea9d65b40ee5cde329e6d4b3832ecf84cb0574ababc33e9963d679cbead",
     "scripts/package_skill_plugin.py": "4ff73aad6d25c3bd38a860f24b3e146de7809ddd32db5629d76c95e1ac149dfd",
     "scripts/verify_skill_sync.py": "33e2ec45f122d3cb5c4483397bb0a4125e8afc582d5de639060f06299e3b0692",
     "src/maef/__init__.py": "be704586c11c1115dd3dea3b1b435c3dfa66cd50d40e955964087afe53e725f8",
@@ -91,5 +91,5 @@
     "skills/develop-cloud-environment/references/setup-and-persistence.md": "06c4239b19b53e46cc183b27bf2cc93c74861609664719c9835a9c23925e3c91",
     "skills/develop-cloud-environment/references/troubleshooting.md": "bb19d1bf8027ca4403d01ab2674fb0dc6279f4d6479b487fdfaa2bd6caa89040"
   },
-  "review_note": "PR #142 base migration to main 0e26f5c; version 0.5.14; generated manifests bind Native and Cloud Skills to current source. Digest refresh does not replace code/package/test review."
+  "review_note": "PR #142 post-main migration audit found and restored Cloud Skill wheel data-files entries; both manifests regenerated and wheel payload audit pending."
 }
