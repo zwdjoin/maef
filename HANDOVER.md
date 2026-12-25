@@ -1,5 +1,16 @@
-## 当前恢复入口（2026-12-08：PR #100 已合入；Issue #48 部分验收）
+## 当前恢复入口（2026-12-25：MAEF #143/#144/#147/#148 批次）
 <!-- maef:current -->
+
+- 授权为 #140 v1.0 + #143/#144/#147/#148；不扩大至其他 Issue、消费项目、发布、数据库迁移或仓库保护配置。Skill 宿主激活 UNKNOWN，规则已读取，不声称激活。
+- #143：PR #150 Merge Commit/main `5f731020d14cf7536dffa06be968e7346d6999fb`，head `30c180f2d96260dfe00d66be37cac06c730c025b` 为第二父且祖先关系通过；PR 和 main CI、独立 Review PASS。残余 TOCTOU 已文档化。
+- #144：PR #151 head `18516d129793611d8e1ba3dabb3e7d5b262b608f` 以 Merge Commit `4378efa6184eb451225a81ccdc1b4afc7fd7cca6` 合入，head 为第二父和 main 祖先。七项 PR 检查和 main run 528 均成功，独立 Review PASS。Python 3.12 本地全套 512 passed、168 subtests；Issue #144 已关闭。
+- #147 PR [#152](https://github.com/zwdjoin/maef/pull/152) 已于 2026-12-24 以 Merge Commit 合入。PR head `640e58414bc8d0508f6b8c0f67fc8322368a5baf` 是 merge `dd231d518376c660083571bca0f4bc0c74d33ab6` 第二父且为 main 祖先；main push Python CI 和 Docs CI 均 SUCCESS。实现/验证 head `0af24c2d35f6c23750e7095351fd294f4f205730` 的本地 pytest 518 passed、201 subtests；Skill sync/environment/history/version/wheel/diff 检查通过。独立技术 Review 最终无剩余发现；正式 GitHub Review submissions 为空。Issue #147 已关闭并移除 in-progress 标签。版本 0.5.11。
+- #148 PR [#153](https://github.com/zwdjoin/maef/pull/153) 已于 2026-12-24 以 Merge Commit 合入。PR head `040984b2a797c45368aaa69ebcaf2bb3c8b37ec7` 是 merge `f8d98bff26207949f1689faf3371567761d74330` 第二父且为 main 祖先。PR 七项 CI、合并后 main run `51638658884` Python 与 `51638658906` Docs 全 SUCCESS；精确 Head 独立技术 Review PASS。实现 Head `d6acb56d555d543d44ecac6aaa8fd27f2dede577` 的 pytest 525 passed、222 subtests；targeted 7 passed、21 subtests；sync/version/environment/wheel/diff 检查通过。Issue #148 已关闭。PR #142 的技术 PASS 与正式审批 PENDING 分开记录；PR #142 未改。
+
+## 历史恢复快照
+
+## 当前恢复入口（2026-12-08：PR #100 已合入；Issue #48 部分验收）
+<!-- maef:historical -->
 
 - MAEF main `0a55933d22194e496468733562597d73db305f84`，版本 0.3.17；PR #100 Head `9927771f28fde8cb01828c2ae35a5af09350c223` 经 Merge Commit `0a55933d22194e496468733562597d73db305f84` 集成，双父与 head 祖先验证通过。合并后 Python CI run `47975104581`、Docs CI run `47975104609` 均成功。
 - PR #100 技术独立评审绑定最终 Head 并 PASS；GitHub 正式 Review submissions 为空，不能混称账户审批。正常 Merge Commit 被 GitHub 接受，无绕过参数；保护设置 API 对当前身份不可读（403）。

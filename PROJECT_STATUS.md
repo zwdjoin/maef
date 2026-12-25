@@ -1,5 +1,18 @@
-## 当前状态（2026-12-08：PR #100 已集成；Issue #48 保持待验证）
+## 当前持续研发批次（2026-12-25）
 <!-- maef:current -->
+
+- 维护者正式采纳 #140 统一架构总设计 v1.0，并授权持续实施 #143、#144、#147、#148；范围不含其他 Issue、消费项目、发布、数据库迁移或仓库保护变更。Skill activation UNKNOWN；权威规则已读取并遵守，不声称宿主激活。
+- #143 由 PR [#150](https://github.com/zwdjoin/maef/pull/150) 合入 main `5f731020d14cf7536dffa06be968e7346d6999fb`；最终 PR head `30c180f2d96260dfe00d66be37cac06c730c025b` 是 merge commit 第二父提交且为 main 祖先。PR 与合并后 main CI 成功，独立技术 Review PASS。保留的限制是 Progress 证据与 SQLite 提交间存在跨存储 TOCTOU。
+- #144 由 PR [#151](https://github.com/zwdjoin/maef/pull/151) 以 Merge Commit `4378efa6184eb451225a81ccdc1b4afc7fd7cca6` 合入；PR head `18516d129793611d8e1ba3dabb3e7d5b262b608f` 为第二父提交并已验证是 main 祖先。PR 的 7 个检查和 main run 528 的 Python CI/Docs 均 SUCCESS；独立 Review PASS。Python 3.12 本地完整测试 512 passed、168 subtests。拒绝的调用不会写 Runtime event/outbox；调用方/宿主日志负责保留拒绝事实。Issue #144 已按完成条件关闭。
+- #147 PR [#152](https://github.com/zwdjoin/maef/pull/152) 已以 Merge Commit 合入 main `dd231d518376c660083571bca0f4bc0c74d33ab6`；PR head `640e58414bc8d0508f6b8c0f67fc8322368a5baf` 为第二父且是 main 祖先。PR 七项 CI、合并后 main Python CI 和 Docs CI 全 SUCCESS。实现证据 head `0af24c2d35f6c23750e7095351fd294f4f205730` 本地 full pytest 518 passed、201 subtests，Skill sync/environment/history/version/wheel/diff 检查 PASS。独立技术评审对最终 head 无剩余发现；正式 GitHub Review submissions 为空。Issue #147 已关闭，版本 0.5.11。
+- #148 由 PR [#153](https://github.com/zwdjoin/maef/pull/153) 以 Merge Commit `f8d98bff26207949f1689faf3371567761d74330` 合入 main；PR head `040984b2a797c45368aaa69ebcaf2bb3c8b37ec7` 是第二父且为 main 祖先。PR 的 7 项检查及合并后 main Python CI run `51638658884` / Docs CI run `51638658906` 全 SUCCESS。独立技术 Review 绑定精确 head 并 PASS。实现 head `d6acb56d555d543d44ecac6aaa8fd27f2dede577` full pytest 525 passed、222 subtests；Issue 定向测试 7 passed、21 subtests。Skill sync、version transition 0.5.11→0.5.12、environment verifier、wheel payload audit、diff check PASS；wheel SHA-256 `8ae23591a012237d49baab8f25e0eb9cc046f0b4c0a47ffc4ecf65442375149a`。Issue #148 已关闭。
+- #148 的验收 #10 在 PR [#142](https://github.com/zwdjoin/maef/pull/142) 上完成只读端到端审查：独立 Reviewer task `/root/review_issue143` 对 head `d661ae28da2ed0807a1e990d693e2d5d10802dcd`、base `85ab288c1509ae0eb78c38b2039b054ad28a8846` 给出技术 PASS，6 个 Python CI job + Docs 成功；task 与 Developer task `/root` 不同，session ID UNKNOWN。`zwdjoin` 同时是 PR 作者与当前 GitHub login，review ID `6495347566` 是作者 COMMENTED；非作者 formal approval PENDING。branch protection review API 403，规则 UNKNOWN；PR #142 保持 Draft/OPEN 且基于旧 main，未修改、未尝试 APPROVE。该等待不代表 #148 产品交付缺失。`.maef/progress.json` revision 11 INVALID（历史 Git objects 缺失），未迁移/覆盖。
+- #148 验收 #10 使用 PR [#142](https://github.com/zwdjoin/maef/pull/142) 进行只读端到端审查。独立 Reviewer task `/root/review_issue143` 对 head `d661ae28da2ed0807a1e990d693e2d5d10802dcd`、base `85ab288c1509ae0eb78c38b2039b054ad28a8846` 给出技术 PASS，并检查 CI（六个 Python job + Docs 均成功）与 Skill/Plugin/wheel/ZIP/provenance；Reviewer task 与 Developer task `/root` 不同，host session ID UNKNOWN。GitHub author 与当前登录均为 `zwdjoin`，Review ID `6495347566` 是 COMMENTED；无非作者身份，正式审批 PENDING。分支保护 review API 返回 403、策略 UNKNOWN；PR #142 仍 Draft/OPEN 且基于旧 main，未修改、未尝试 APPROVE。`.maef/progress.json` revision 11 INVALID（历史 Git objects 缺失），保留不迁移/覆盖；有效检查点由 HANDOVER 与 PROJECT_STATUS 保存。
+
+## 历史状态（2026-12-08 及以前）
+
+## 当前状态（2026-12-08：PR #100 已集成；Issue #48 保持待验证）
+<!-- maef:historical -->
 
 - PR [#100](https://github.com/zwdjoin/maef/pull/100) 以 Merge Commit `0a55933d22194e496468733562597d73db305f84` 合入；PR 最终 Head `9927771f28fde8cb01828c2ae35a5af09350c223` 是 `main` 祖先，合并提交有两个父提交。当前 main 为 `0a55933d22194e496468733562597d73db305f84`，版本 0.3.17。PR 的 7 项必需 CI 和合并后 Python CI、Docs CI 均成功。
 - PR #100 最终 Head 的独立只读技术评审为 PASS，无阻断；评审记录明确不是 GitHub 账户审批。GitHub Review submissions 为空；普通 Merge Commit 执行成功，未传入绕过参数。分支保护查询 API 对当前集成身份返回 403，因此不推断具体保护配置。

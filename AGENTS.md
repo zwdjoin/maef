@@ -17,9 +17,9 @@
 - MAEF 自身所有 PR 使用 GitHub `Merge Commit`，不使用 Squash 或 Rebase；消费项目不继承此约定。
 - 合并前核对 PR 当前 head、目标 `main`、必需 CI、独立评审及仓库保护。合并后核对合并提交有两个父提交，并验证 PR 原始 head 是 `main` 的祖先；失败时不得以内容相同或 PR 显示已合并代替历史保留证据。
 
-## MAEF Skill 启动（强制）
+## MAEF 规则与 Skill 使用（强制）
 
-- 开始任何研发、调试、测试、Git 写操作或项目恢复前，必须显式激活已安装的 `$maef-native-development` Skill；仅提及 Skill 路径、读取本文件或发现 Skill 文件均不代表已激活。
-- 激活后，按 Skill 的任务路由读取当前操作必需的 References；执行 Git、授权、恢复、测试、评审等操作前，先读取对应权威规则，不要求无差别加载全部 References。
-- 必须区分 Skill 已安装、宿主已发现、当前会话已激活和规则文件已读取。没有宿主证据时不得声称已加载。
-- 如果 Skill 不可用或激活失败，明确报告 MAEF 流程未激活；只继续用户明确允许的只读检查，不得声称符合 MAEF 规则，也不得自行绕过项目强制约束。
+- 开始操作前必须读取并遵守本文件及当前任务适用的 MAEF 权威规则。显式激活 `$maef-native-development` 取决于宿主能力：宿主支持时按其方式激活；不支持或状态不可观测时，读取仓库中的权威 Skill 和任务所需 References，并如实记录状态。
+- 宿主激活为 `UNKNOWN` 或 `UNSUPPORTED`，本身不阻断操作；只有任务必需的强制规则无法从权威来源取得时，才阻断依赖该规则的操作。无依赖且已授权的工作可继续。
+- 必须区分已安装、宿主已发现、已激活、规则已读取和会话已加载；没有对应证据不得声称某状态成立。规则读取不等于 Skill 已激活，也不授予实施权限。
+- 详细状态、降级路径和边界见 [Skill 激活与规则读取契约](skills/maef-native-development/references/skill-activation.md)。按任务路由读取适用 References，不要求无差别加载全部文件。

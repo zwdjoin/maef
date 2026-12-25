@@ -59,11 +59,38 @@
 
 - 普通代码变更默认需要非作者 Agent 的独立技术评审；纯文档、注释和非行为模板继续遵循上面的低风险短路径，除非触及规则、授权、契约或安全语义，或项目另有强制要求。
 - 主 Agent 对开放 PR 及恢复接手的待评审 PR 负有主动触发责任：在授权和宿主能力允许时，主动委派宿主原生 Reviewer，不等待用户提醒，也不把“规则已写入 Skill”当作评审已经发生。
-- Reviewer 必须实际独立检查本次变更、验收条件和必要证据；作者自审、CI 通过、静态检查或没有评论都不能代替独立评审。Reviewer 不得审查自己编写的同一变更并将其称为独立评审。
-- 评审记录必须可追溯，至少包含 Reviewer 身份、审查范围、结论和精确 PR Head SHA。评审结论只对该 Head 及未变化的审查范围有效；PR 有新提交、基线或范围变化时，主 Agent 应按增量影响决定复评范围，并在必要时重新委派。
+- Reviewer 必须从仓库/GitHub 重新读取当前 PR diff、base/head、原始 Issue/验收条件、相关代码和测试，并直接核验当前 CI；开发者摘要不能作为唯一依据。Reviewer 身份必须与 Developer 执行实例区分；同一模型或 GitHub 用户可参与不同技术角色，但同一执行实例不得自评同一变更。
+- 独立性必须有可核验的执行边界证据。Developer 与 Reviewer 的执行实例相同，或证据表明 Reviewer 自评时，记录 `FAIL`，不得计作独立评审。若任一执行实例身份或两者分离关系为 `UNKNOWN` / 无法核验，记录 `INCOMPLETE`，不得给出技术 `PASS` 或 `PASS_WITH_CHANGES`，也不得满足依赖独立评审的合并门禁。可用证据包括宿主提供的不同 Agent task/run/session ID 或清楚记录的独立执行边界；不同 GitHub login 不是独立技术评审的必要条件，也不能单独证明执行独立。
+- 评审记录必须可追溯，至少包含 repository、PR number、base SHA、精确 head SHA、审查范围/策略版本、Developer 与 Reviewer 执行实例 ID（宿主 ID 不可得时写 `UNKNOWN`）、分离证据及独立性结论、Reviewer GitHub login（如有）、评审时间、证据来源及技术结论。技术结论使用 `PASS`、`PASS_WITH_CHANGES`、`FAIL`、`INCOMPLETE` 或 `STALE`。
+- 技术评审状态与 GitHub Review 状态分开记录。GitHub Review 记录真实提交账号及 `COMMENT`、`APPROVE`、`REQUEST_CHANGES` 或 `NOT_SUBMITTED`；无法读取时为 `UNKNOWN`。技术 `PASS` 或 `COMMENT` 都不等于正式 `APPROVE`。同一 GitHub 用户更换会话/Agent 不会变成非作者审批身份；不得伪造或代理账号。
+- 建议在原 PR Conversation 留存以下最小记录（字段不可得时写 `UNKNOWN`，不省略身份边界）：
+
+  ```yaml
+  repository: owner/repo
+  pull_request: 123
+  base_sha: <40-hex-sha>
+  head_sha: <40-hex-sha>
+  review_contract: skills/maef-native-development/references/agent-contract.md@<sha>
+  scope: [<paths-or-behaviors>]
+  developer_instance: <run-id-or-UNKNOWN>
+  reviewer_instance: <distinct-run-id-or-UNKNOWN>
+  instance_separation_evidence: <host task/session boundary or UNKNOWN>
+  independence_status: VERIFIED | FAILED | UNKNOWN
+  reviewer_github_login: <login-or-UNKNOWN>
+  reviewed_at_utc: <timestamp>
+  evidence: [<diff/test/CI links or exact SHAs>]
+  technical_result: PASS | PASS_WITH_CHANGES | FAIL | INCOMPLETE | STALE
+  github_review: NOT_SUBMITTED | COMMENT | APPROVE | REQUEST_CHANGES | UNKNOWN
+  github_review_login: <actual-login-or-UNKNOWN>
+  formal_approval_gate: NOT_REQUIRED | PENDING | SATISFIED | UNKNOWN
+  ```
+
+  只有 `independence_status: VERIFIED` 才能给出 `PASS` / `PASS_WITH_CHANGES`。`FAILED` 必须记 `FAIL`；`UNKNOWN` 必须记 `INCOMPLETE` 并阻断任何要求独立评审的合并，直到独立性可核验。不能仅凭两份署名、不同 GitHub 用户或模型自述推断 `VERIFIED`。
+
+- PR Head、base、审查范围或适用契约变化后，旧结论默认 `STALE`。Reviewer 应复核差异及旧意见是否受影响；未能证明可安全复用时，针对新 Head 重评。保留历史评审，不覆写旧 SHA 记录。
 - 阻断意见应在原变更分支内由开发者处理，再由非作者 Reviewer 对修复和最新 Head 复评；保留首轮发现及处理记录，不覆盖历史结论。
 - 无法实际委派 Reviewer、无法取得可核验结论或宿主不支持该能力时，必须如实记录阻塞；不得伪造委派、身份或评审结果。若独立评审是项目门禁，则在门禁满足前不得合并。
-- 独立技术评审记录不等同于 GitHub 正式账户审批；若仓库保护要求账户 Review Approval，仍须由满足规则的真实账户完成。CI、技术评审和正式审批是不同门禁，不能相互替代。
+- 正式审批需求按仓库实际规则核验。若要求账户 Review Approval，必须由满足规则的真实非作者账号完成；没有可用身份时标记 `PENDING` 并阻止依赖该审批的合并，不改变保护规则。CI、技术评审、正式审批和可合并状态是不同门禁，不能相互替代。
 
 评审与验证可复用规则：已有独立评审仅在其记录绑定当前精确 head、基线与审查范围未变化、阻断意见已处理时复用。新提交先比较上次评审 head 到当前 head 的增量差异，复核受影响代码、测试和此前意见；若增量改变接口、依赖、安全边界或使旧证据失效，则扩大评审与测试范围。相同提交、相同输入和相同环境下仍有效的测试证据无需重复运行；分支 head 的必需 CI 仍需由 GitHub 验证。
 
