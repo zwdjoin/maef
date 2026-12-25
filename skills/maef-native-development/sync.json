@@ -87,9 +87,9 @@
   "cloud_skill_files": {
     "skills/develop-cloud-environment/SKILL.md": "43af05d4d12066b33bcc11d093196b19aa7634933f70c2aa29499cfe631e5ae3",
     "skills/develop-cloud-environment/agents/openai.yaml": "f2df67227f2279e66fb2971d1798ecddd67d22eadf1981da3c5eb435ff18dda2",
-    "skills/develop-cloud-environment/references/environment-architecture.md": "25c1631a128e3e37322ad311fa9afeac95c038f753bacb59fffaaca3f06b8ce1",
+    "skills/develop-cloud-environment/references/environment-architecture.md": "ff7fc33e7acb21603a5250a2f07a2cee5710b5c80ec1b4cd152d8cd777ece702",
     "skills/develop-cloud-environment/references/setup-and-persistence.md": "06c4239b19b53e46cc183b27bf2cc93c74861609664719c9835a9c23925e3c91",
     "skills/develop-cloud-environment/references/troubleshooting.md": "bb19d1bf8027ca4403d01ab2674fb0dc6279f4d6479b487fdfaa2bd6caa89040"
   },
-  "review_note": "PR #142 post-main migration audit found and restored Cloud Skill wheel data-files entries; both manifests regenerated and wheel payload audit pending."
+  "review_note": "PR #142 post-main wheel fix restores the Cloud Skill payload; the Cloud Skill labels DEVELOP-005 path as historical, single-Task evidence and not a current persistence guarantee. Verify exact content and packages before accepting refresh."
 }

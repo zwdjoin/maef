@@ -45,7 +45,7 @@ registry/
 - Playwright 1.66.0（AECC 对应项目锁定版本）
 - PySide6 6.12.1（IMU Analyzer 当时验证版本）
 
-用户级工具链示例目录：`/workspace/.cloud-build-tools`。该目录在 DEVELOP-005 当前 Task 中可用；跨 Task 快照持久性必须单独验证。
+用户级工具链示例目录：`/workspace/.cloud-build-tools`。这是 DEVELOP-005 单次 Task 的历史可用观察，不代表当前平台能力或跨 Task 持久性；新 Task 恢复必须单独验证。
 
 ## Worktree 与并行
 
