@@ -1,8 +1,4 @@
-"""Build a minimal Codex/ChatGPT plugin from the canonical Skill at a Git commit.
-
-The archive is the source of package bytes. The maintained Skill remains in
-skills/maef-native-development and sync.json defines the distributable files.
-"""
+"""Build the MAEF Plugin and independently versioned Skill archives from a Git commit."""
 from __future__ import annotations
 
 import argparse
@@ -17,22 +13,22 @@ import zipfile
 
 
 SKILL_PATH = "skills/maef-native-development"
-SYNC_PATH = f"{SKILL_PATH}/sync.json"
+CLOUD_SKILL_PATH = "skills/develop-cloud-environment"
+SKILL_PATHS = (SKILL_PATH, CLOUD_SKILL_PATH)
 RUNTIME_PATHS = (
     "pyproject.toml",
     "scripts/verify_skill_sync.py",
+    "scripts/package_skill_plugin.py",
     "src/maef",
     "docs/contracts",
-    SKILL_PATH,
+    *SKILL_PATHS,
 )
-INPUT_PATHS = ("pyproject.toml", "scripts/verify_skill_sync.py", SKILL_PATH)
+INPUT_PATHS = ("pyproject.toml", "scripts/verify_skill_sync.py",
+               "scripts/package_skill_plugin.py", *SKILL_PATHS)
 
 
 def _git(root: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
-    return subprocess.run(
-        ["git", "-C", str(root), *args], check=check,
-        capture_output=True,
-    )
+    return subprocess.run(["git", "-C", str(root), *args], check=check, capture_output=True)
 
 
 def _commit_tree(root: Path, commit: str) -> tuple[str, dict[str, bytes]]:
@@ -76,78 +72,84 @@ def _verify_committed_snapshot(files: dict[str, bytes]) -> dict:
         return json.loads(check.stdout)
 
 
-def _skill_payload(files: dict[str, bytes]) -> dict[str, bytes]:
+def _skill_payload(files: dict[str, bytes], skill_path: str) -> dict[str, bytes]:
+    sync_path = f"{skill_path}/sync.json"
     try:
-        manifest = json.loads(files[SYNC_PATH])
+        manifest = json.loads(files[sync_path])
     except (KeyError, json.JSONDecodeError) as exc:
-        raise ValueError("Committed Skill sync.json is missing or invalid") from exc
+        raise ValueError(f"Committed Skill sync.json is missing or invalid: {skill_path}") from exc
     listed = manifest.get("skill_files")
     if not isinstance(listed, dict):
-        raise ValueError("Committed sync.json does not contain skill_files")
+        raise ValueError(f"Committed sync.json does not contain skill_files: {skill_path}")
     payload_paths = set()
     for name in listed:
         path = PurePosixPath(name)
-        if path.is_absolute() or ".." in path.parts or not name.startswith(SKILL_PATH + "/"):
+        if path.is_absolute() or ".." in path.parts or not name:
             raise ValueError(f"Invalid path in Skill sync manifest: {name}")
-        payload_paths.add(name)
-    payload_paths.add(SYNC_PATH)
-
-    tracked_skill_paths = {
-        name for name in files
-        if name.startswith(SKILL_PATH + "/")
-        and "__pycache__" not in PurePosixPath(name).parts
-    }
-    if tracked_skill_paths != payload_paths:
-        missing = sorted(tracked_skill_paths - payload_paths)
-        absent = sorted(payload_paths - tracked_skill_paths)
-        raise ValueError(f"Committed Skill file list differs from sync.json; unlisted={missing}, missing={absent}")
+        payload_paths.add(name if name.startswith(skill_path + "/") else f"{skill_path}/{name}")
+    payload_paths.add(sync_path)
+    tracked = {name for name in files if name.startswith(skill_path + "/")
+               and "__pycache__" not in PurePosixPath(name).parts}
+    if tracked != payload_paths:
+        raise ValueError(
+            f"Committed Skill file list differs from sync.json for {skill_path}; "
+            f"unlisted={sorted(tracked - payload_paths)}, missing={sorted(payload_paths - tracked)}"
+        )
     return {name: files[name] for name in sorted(payload_paths)}
 
 
 def build(root: Path, output: Path, commit: str = "HEAD") -> dict:
-    root = root.resolve()
-    output = output.resolve()
+    root, output = root.resolve(), output.resolve()
     if output.exists():
         raise ValueError(f"Output already exists; choose a new path: {output}")
-
     resolved, files = _commit_tree(root, commit)
     _validate_checkout(root, resolved)
-    if SYNC_PATH not in files:
-        raise ValueError("Canonical MAEF Skill or sync.json is missing from the selected commit")
     _verify_committed_snapshot(files)
-    payload = _skill_payload(files)
-
-    project = tomllib.loads(files["pyproject.toml"].decode("utf-8"))
-    project_version = project["project"]["version"]
-    sync_sha = hashlib.sha256(payload[SYNC_PATH]).hexdigest()
-    package_version = f"{project_version}+g{resolved}.s{sync_sha}"
+    payloads = {skill_path: _skill_payload(files, skill_path) for skill_path in SKILL_PATHS}
+    project_version = tomllib.loads(files["pyproject.toml"].decode("utf-8"))["project"]["version"]
     package_root = output / "maef"
-    skill_target = package_root / "skills" / "maef-native-development"
-    for name, content in payload.items():
-        relative = PurePosixPath(name).relative_to(SKILL_PATH)
-        target = skill_target / relative
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(content)
+    skill_targets, package_versions, skill_archives = {}, {}, {}
 
-    manifest = {
+    for skill_path, payload in payloads.items():
+        skill_name = PurePosixPath(skill_path).name
+        sync_path = f"{skill_path}/sync.json"
+        sync_sha = hashlib.sha256(payload[sync_path]).hexdigest()
+        package_version = f"{project_version}+g{resolved}.s{sync_sha}"
+        package_versions[skill_path] = package_version
+        target_root = package_root / "skills" / skill_name
+        skill_targets[skill_path] = target_root
+        for name, data in payload.items():
+            target = target_root / PurePosixPath(name).relative_to(skill_path)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+        provenance = {
+            "maef_version": project_version,
+            "git_commit": resolved,
+            "sync_json_sha256": sync_sha,
+            "plugin_version": package_version,
+            "skill_path": skill_path,
+        }
+        (target_root / "MAEF_VERSION.json").write_text(
+            json.dumps(provenance, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+
+    plugin_manifest = {
         "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
         "name": "maef",
-        "version": package_version,
+        "version": package_versions[SKILL_PATH],
         "description": "通用 AI 软件研发协作 Skill；按项目规则推进、验证和恢复产品开发。",
         "author": {"name": "MAEF Project"},
         "homepage": "https://github.com/zwdjoin/maef",
         "repository": "https://github.com/zwdjoin/maef",
         "license": "MIT",
         "keywords": ["codex", "software-development", "multi-agent", "skill"],
-        "extensions": {
-            "com.openai": {
-                "onboardingSkill": "./skills/maef-native-development/SKILL.md"
-            }
-        },
+        "extensions": {"com.openai": {
+            "onboardingSkill": "./skills/maef-native-development/SKILL.md"
+        }},
     }
     package_root.mkdir(parents=True, exist_ok=True)
     (package_root / "plugin.json").write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        json.dumps(plugin_manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
 
     marketplace = {
@@ -165,30 +167,42 @@ def build(root: Path, output: Path, commit: str = "HEAD") -> dict:
     marketplace_file.write_text(
         json.dumps(marketplace, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-
-    provenance = {
+    native_provenance = {
         "maef_version": project_version,
         "git_commit": resolved,
-        "sync_json_sha256": sync_sha,
-        "plugin_version": package_version,
+        "sync_json_sha256": hashlib.sha256(payloads[SKILL_PATH][f"{SKILL_PATH}/sync.json"]).hexdigest(),
+        "plugin_version": package_versions[SKILL_PATH],
     }
-    version_file = json.dumps(provenance, ensure_ascii=False, indent=2) + "\n"
-    (skill_target / "MAEF_VERSION.json").write_text(version_file, encoding="utf-8")
-    (output / "provenance.json").write_text(version_file, encoding="utf-8")
+    (output / "provenance.json").write_text(
+        json.dumps(native_provenance, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
 
-    archive = output / "maef-plugin.zip"
-    with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as bundle:
+    plugin_archive = output / "maef-plugin.zip"
+    with zipfile.ZipFile(plugin_archive, "w", compression=zipfile.ZIP_DEFLATED) as bundle:
+        native_root = skill_targets[SKILL_PATH]
         for item in sorted(package_root.rglob("*")):
-            if item.is_file():
+            if item.is_file() and (item == package_root / "plugin.json" or item.is_relative_to(native_root)):
                 bundle.write(item, item.relative_to(package_root).as_posix())
 
-    skill_archive = output / "maef-skill.zip"
-    with zipfile.ZipFile(skill_archive, "w", compression=zipfile.ZIP_DEFLATED) as bundle:
-        for item in sorted(skill_target.rglob("*")):
-            if item.is_file():
-                bundle.write(item, item.relative_to(package_root / "skills").as_posix())
-    return {"package_root": str(package_root), "marketplace_root": str(output),
-            "plugin_archive": str(archive), "skill_archive": str(skill_archive), **provenance}
+    for skill_path, target_root in skill_targets.items():
+        skill_name = PurePosixPath(skill_path).name
+        archive_name = "maef-skill.zip" if skill_path == SKILL_PATH else f"{skill_name}-skill.zip"
+        archive_path = output / archive_name
+        with zipfile.ZipFile(archive_path, "w", compression=zipfile.ZIP_DEFLATED) as bundle:
+            for item in sorted(target_root.rglob("*")):
+                if item.is_file():
+                    bundle.write(item, item.relative_to(package_root / "skills").as_posix())
+        skill_archives[skill_name] = str(archive_path)
+
+    return {
+        "package_root": str(package_root),
+        "marketplace_root": str(output),
+        "plugin_archive": str(plugin_archive),
+        "skill_archive": skill_archives[PurePosixPath(SKILL_PATH).name],
+        "skill_archives": skill_archives,
+        "maef_version": project_version,
+        "git_commit": resolved,
+    }
 
 
 def main(argv=None) -> int:
