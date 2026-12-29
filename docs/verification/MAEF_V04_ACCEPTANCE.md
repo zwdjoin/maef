@@ -2,7 +2,7 @@
 
 ## Main 集成后最终状态增量（2026-12-18）
 
-历史起点为 main merge commit `ab6d37d0c65e9a2d59e33f67d52361f43f073de5`。其后 PR #121 以 Merge Commit `57f1f8ec06a44bd956fa441a9dcbeb434876ed69` 合入 G7 RSS 单位修复和版本 `0.3.30`。当前 release/0.4.0 候选由该 main 创建；以下 G1–G7 状态沿用当前主线证据，不因版本候选自动升级。PR #120 与 #121 的 Python base/contracts 3.11/3.12/3.13 和 Docs CI 均成功。PR #122 于 2026-12-19 合入，merge/tag SHA 为 064e652f9351d9fd5165c38b4c9e9bd161bbb9fd；PR #122 与 main 合并提交的 Python 3.11/3.12/3.13 base/contracts 及 Docs CI 均成功。正式发行资产、哈希及隔离安装证据见 [MAEF_RELEASE_040.md](../../MAEF_RELEASE_040.md)。
+历史起点为 main merge commit `ab6d37d0c65e9a2d59e33f67d52361f43f073de5`。其后 PR #121 以 Merge Commit `57f1f8ec06a44bd956fa441a9dcbeb434876ed69` 合入 G7 RSS 单位修复和版本 `0.3.30`。当前 release/0.4.0 候选由该 main 创建；以下 G1–G7 状态沿用当前主线证据，不因版本候选自动升级。PR #120 与 #121 的 Python base/contracts 3.11/3.12/3.13 和 Docs CI 均成功。PR #122 于 2026-12-19 合入，merge/tag SHA 为 064e652f9351d9fd5165c38b4c9e9bd161bbb9fd；PR #122 与 main 合并提交的 Python 3.11/3.12/3.13 base/contracts 及 Docs CI 均成功。正式发行资产、哈希及隔离安装证据见 [MAEF_RELEASE_040.md](../../historical/releases/0.4.0/MAEF_RELEASE_040.md)。
 
 |目标|状态|已证范围|剩余缺口 / 影响|
 |---|---|---|---|
@@ -136,4 +136,4 @@ The source snapshot contains existing entries dated 2026-12-23 stating that rele
 
 ## MAEF 0.5.0 follow-up release record (2026-12-19)
 
-MAEF 0.5.0 was released from merge commit `aebb5b8cc24efdb6d9a6c8182f53a89192e641ca`; PR #126 final head `2ba8a86b56bc8089767224748d5a78740dd8b205` passed independent review and required CI. The annotated `v0.5.0` tag targets that merge commit, and the GitHub Release assets were rebuilt from it and hash-verified after download. This release evidence does not promote the capability statuses above: G1/G2/G3/G4/G6/G7 remain PARTIAL, and G5 PASS remains limited to integration/release gates. Exact assets and validation are in [MAEF_RELEASE_050.md](../../MAEF_RELEASE_050.md).
+MAEF 0.5.0 was released from merge commit `aebb5b8cc24efdb6d9a6c8182f53a89192e641ca`; PR #126 final head `2ba8a86b56bc8089767224748d5a78740dd8b205` passed independent review and required CI. The annotated `v0.5.0` tag targets that merge commit, and the GitHub Release assets were rebuilt from it and hash-verified after download. This release evidence does not promote the capability statuses above: G1/G2/G3/G4/G6/G7 remain PARTIAL, and G5 PASS remains limited to integration/release gates. Exact assets and validation are in [MAEF_RELEASE_050.md](../../historical/releases/0.5.0/MAEF_RELEASE_050.md).

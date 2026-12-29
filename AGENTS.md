@@ -1,6 +1,6 @@
 # MAEF 仓库约束
 
-本文件只维护 MAEF 仓库专属边界、授权与集成约定。通用协作流程以 [MAEF Native Development Skill](skills/maef-native-development/SKILL.md) 为入口，详细规则按 [规则来源索引](skills/maef-native-development/references/rule-sources.md) 按需读取；不要在本文件复制通用工作流。
+本文件只维护 MAEF 仓库专属边界、授权与集成约定。通用协作流程以 [MAEF Native Development Skill](skills/maef-native-development/SKILL.md) 为入口，详细规则按 [规则来源索引](skills/maef-native-development/references/00-rule-sources.md) 按需读取；不要在本文件复制通用工作流。
 
 - MAEF 是独立通用框架；核心和默认模板不得包含消费项目的业务需求、路径、状态、审批或验收。消费项目自行维护这些项目数据，MAEF 只提炼经验证的通用解法。
 - 保护现有修改与其他 Agent 成果；本仓库 `main` 是集成主线，使用短期功能分支，不强推、不覆盖历史、不擅删未合并成果。
@@ -8,7 +8,7 @@
 
 ## 文件与协作
 
-- 先查[管理索引](management/README.md)与同用途文件，代码和测试沿用现有模块。按[文件治理](skills/maef-native-development/references/project-organization.md)局部更新，保留来源、决策与证据，不随意增设一级目录。
+- 先查[管理索引](management/README.md)与同用途文件，代码和测试沿用现有模块。按[文件治理](skills/maef-native-development/references/02-project-organization.md)局部更新，保留来源、决策与证据，不随意增设一级目录。
 - 产品行为归原需求，执行归原任务。并行写集互斥，共享索引和摘要由主 Agent 集成。恢复先读 [当前阶段](PROJECT_STATUS.md) 与 [当前交接](HANDOVER.md) 的首节。
 
 ## MAEF 项目持续合并授权（2026-12-04）
@@ -24,4 +24,4 @@
 
 ## MAEF 规则与 Skill 使用（强制）
 
-必须读取并遵守本文件及适用权威规则。显式激活取决于宿主能力，激活 UNKNOWN 本身不阻断工作。缺失强制规则时仅暂停依赖项，无依赖且已授权的工作可继续。按[激活契约](skills/maef-native-development/references/skill-activation.md)分别核实安装、发现、激活、读取与加载。读取不授予权限。
+必须读取并遵守本文件及适用权威规则。显式激活取决于宿主能力，激活 UNKNOWN 本身不阻断工作。缺失强制规则时仅暂停依赖项，无依赖且已授权的工作可继续。按[激活契约](skills/maef-native-development/references/01-skill-activation.md)分别核实安装、发现、激活、读取与加载。读取不授予权限。

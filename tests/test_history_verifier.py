@@ -1,4 +1,5 @@
 """Keep original integrity checks while allowing maintained-core development."""
+import hashlib
 import importlib.util
 from pathlib import Path
 import shutil
@@ -8,9 +9,23 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('history_verify', ROOT/'tools/history/verify.py')
+spec = importlib.util.spec_from_file_location('history_verify', ROOT/'scripts/history/verify.py')
 verifier = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(verifier)
+
+
+class ArchivedEvidenceTests(unittest.TestCase):
+    def test_original_g7_manifest_and_files(self):
+        base = ROOT / 'historical/g7'
+        evidence = base / 'G7_CODEX_RAW_EVIDENCE'
+        manifest = evidence / 'SHA256SUMS'
+        records = manifest.read_text().splitlines()
+        self.assertEqual(len(records), 23)
+        for record in records:
+            digest, path = record.split(maxsplit=1)
+            artifact = base / path
+            self.assertEqual(artifact.parent, evidence)
+            self.assertEqual(hashlib.sha256(artifact.read_bytes()).hexdigest(), digest, path)
 
 
 class HistoryVerifierTests(unittest.TestCase):

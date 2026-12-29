@@ -42,7 +42,7 @@ This is a PARTIAL compatibility check: it proves this synthetic ledger was not r
 
 ## G1–G7 release status
 
-The release did not promote unresolved capability evidence to PASS. See [G7 v0.5 Acceptance](docs/verification/G7_V05_ACCEPTANCE.md) and the [MAEF v0.4 acceptance matrix](docs/verification/MAEF_V04_ACCEPTANCE.md) for detailed evidence.
+The release did not promote unresolved capability evidence to PASS. See [G7 v0.5 Acceptance](../../../docs/verification/G7_V05_ACCEPTANCE.md) and the [MAEF v0.4 acceptance matrix](../../../docs/verification/MAEF_V04_ACCEPTANCE.md) for detailed evidence.
 
 - G1: PARTIAL
 - G2: PARTIAL

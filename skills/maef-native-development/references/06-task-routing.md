@@ -45,4 +45,4 @@
 
 ## 工作复杂度
 
-Simple/Standard/Strict 的定义及项目启动分析见 `startup.md`。任务简单不代表质量门禁降低；只影响加载内容和分析范围。
+Simple/Standard/Strict 的定义及项目启动分析见 `07-development-startup.md`。任务简单不代表质量门禁降低；只影响加载内容和分析范围。

@@ -7,8 +7,8 @@ ROOT = Path(__file__).resolve().parents[1]
 AGENTS = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
 TEMPLATE = (ROOT / "src/maef/deployment_templates/AGENTS.md").read_text(encoding="utf-8")
 SKILL = (ROOT / "skills/maef-native-development/SKILL.md").read_text(encoding="utf-8")
-RULE_SOURCES = (ROOT / "skills/maef-native-development/references/rule-sources.md").read_text(encoding="utf-8")
-CONTRACT = (ROOT / "skills/maef-native-development/references/skill-activation.md").read_text(encoding="utf-8")
+RULE_SOURCES = (ROOT / "skills/maef-native-development/references/00-rule-sources.md").read_text(encoding="utf-8")
+CONTRACT = (ROOT / "skills/maef-native-development/references/01-skill-activation.md").read_text(encoding="utf-8")
 
 
 class SkillActivationContractTests(unittest.TestCase):
@@ -27,7 +27,7 @@ class SkillActivationContractTests(unittest.TestCase):
         self.assertIn("读取项目 `AGENTS.md`", SKILL)
         self.assertIn("UNKNOWN", SKILL)
         self.assertIn("不得把读取规则说成已激活或已加载", SKILL)
-        self.assertIn("references/skill-activation.md", SKILL)
+        self.assertIn("references/01-skill-activation.md", SKILL)
         self.assertIn("Skill 激活与规则读取契约", RULE_SOURCES)
 
     def test_contract_keeps_evidence_dimensions_separate(self):
@@ -43,7 +43,7 @@ class SkillActivationContractTests(unittest.TestCase):
     def test_rule_source_matrix_covers_native_cloud_consumers_and_distribution(self):
         matrix = CONTRACT.split("## 规则来源矩阵", 1)[1].split("### 兼容与回滚", 1)[0]
         for source in ("MAEF 根 `AGENTS.md`", "deployment_templates/AGENTS.md", "Native Skill",
-                       "references/rule-sources.md", "Cloud environment Skill", "PR #142",
+                       "references/00-rule-sources.md", "Cloud environment Skill", "PR #142",
                        "消费项目根 `AGENTS.md`", "sync.json", "verify_skill_sync.py",
                        "Wheel", "Native Skill/Plugin ZIP", "MAEF CLI/Runtime"):
             with self.subTest(source=source):

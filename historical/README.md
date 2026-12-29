@@ -1,4 +1,17 @@
-# 第一批：历史实现原件恢复
+# 历史资料索引
+
+这里保留复现、回滚与审计所需的资料。当前规则从 [AGENTS](../AGENTS.md) 进入。旧记录中的命令、授权和状态仅对当时的版本有效。
+
+| 查找内容 | 入口与用途 |
+| --- | --- |
+| 旧根目录 G7 系列 | [能力实测](g7/G7_CODEX_CAPABILITY_REPORT.md)、[多环境矩阵](g7/G7_MULTI_ENV_ACCEPTANCE.md)、[P0 恢复点](g7/MAEF_V04_G7_P0_RECOVERY.md)。后续结论见[验收](../docs/verification/G7_V05_ACCEPTANCE.md) |
+| 原始实验 | [G7 只读证据](g7/G7_CODEX_RAW_EVIDENCE/)。从仓库根执行 `(cd historical/g7 && sha256sum -c G7_CODEX_RAW_EVIDENCE/SHA256SUMS)`，保持当时的相对路径和文件字节 |
+| 发布、升级和回滚 | [0.4.0](releases/0.4.0/MAEF_RELEASE_040.md) 与 [0.5.0](releases/0.5.0/MAEF_RELEASE_050.md) 各自与发行说明、升级指南同目录 |
+| 已结束的交接 | [接管来源](recovery/TAKEOVER-2026-11-28.md)、[旧状态](recovery/PROJECT_STATUS.md)、[旧交接](recovery/HANDOVER.md)。保留原文中的历史路径，按对应提交取证 |
+
+旧报告中的路径可在[整理前基线](https://github.com/zwdjoin/maef/tree/61fc67473a9cfef53623baae1479446d0e230574)复查。当前手工模板位于 [docs/templates](../docs/templates/)，历史验证工具位于 [scripts/history](../scripts/history/)。
+
+## 第一批：历史实现原件恢复
 
 本目录保存未经重构的历史源码/契约/配置/测试/文档，不加入默认PYTHONPATH，不安装Skill，不注册历史CLI，不升级任何数据库。当前运行核心仍为根src/maef 0.1.0。**原件已纳入 ≠ 运行能力已接入。**
 
@@ -21,8 +34,8 @@
 ## 验证与边界
 
 ```bash
-python tools/history/verify.py
-python tools/history/validate.py --output /tmp/maef-history-results
+python scripts/history/verify.py
+python scripts/history/validate.py --output /tmp/maef-history-results
 ```
 
 第二条显式创建各家族独立venv/临时源码，需Python3.11和安装依赖的网络；不会连UIM或启动真实模型。测试阶段禁Python网络调用，并将codex/gh替换为退出97的测试保护入口，不是OS沙盒认证。输出目录不应放入originals。

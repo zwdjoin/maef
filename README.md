@@ -4,12 +4,16 @@ MAEF 是独立、通用、可复用的 AI 软件研发协作框架，由 Codex �
 
 MAEF 的目标是帮助交付可运行、可测试、可验证的产品功能。先用自然语言开始开发，只在实际需要时调用框架工具；不要求先补齐全套需求文档或建立任务数据库。
 
-开发版本以 [pyproject.toml](pyproject.toml) 为准，最新正式版本为 `v0.5.0`。MAEF 0.5.0 的 Wheel、Native Skill ZIP、Plugin ZIP、SHA-256 和验收边界见 [MAEF 0.5.0 发布记录](MAEF_RELEASE_050.md)及 [GitHub Release](https://github.com/zwdjoin/maef/releases/tag/v0.5.0)。0.4.0 资产见 [MAEF 0.4.0 Release](https://github.com/zwdjoin/maef/releases/tag/v0.4.0)。隔离升级和回滚步骤见 [0.5.0 Upgrade Guide](UPGRADE_GUIDE_050.md)。
+开发版本以 [pyproject.toml](pyproject.toml) 为准，最新正式版本为 `v0.5.0`。MAEF 0.5.0 的 Wheel、Native Skill ZIP、Plugin ZIP、SHA-256 和验收边界见 [MAEF 0.5.0 发布记录](historical/releases/0.5.0/MAEF_RELEASE_050.md)及 [GitHub Release](https://github.com/zwdjoin/maef/releases/tag/v0.5.0)。0.4.0 资产见 [MAEF 0.4.0 Release](https://github.com/zwdjoin/maef/releases/tag/v0.4.0)。隔离升级和回滚步骤见 [0.5.0 Upgrade Guide](historical/releases/0.5.0/UPGRADE_GUIDE_050.md)。
+
+## 仓库导航
+
+使用框架从下方快速开始。参与维护先看[当前阶段](PROJECT_STATUS.md)、[交接](HANDOVER.md)和[工程索引](management/README.md)。产品代码与部署源在 `src/`，测试在 `tests/`，维护工具在 `scripts/`。旧发行、G7 专题与过去的交接按[历史索引](historical/README.md)查找。
 
 ## 快速开始
 
-- 按[任务提示词](skills/maef-native-development/references/task-prompts.md)选一句开始。已有项目可继续用 [Codex 接管模板](templates/CODEX_START_PROMPT.md)或 [ChatGPT 项目指令](templates/CHATGPT_PROJECT_INSTRUCTIONS.md)。
-- 新建或整理文件时查[项目组织](skills/maef-native-development/references/project-organization.md)。MAEF 自身路径、模板归属与历史资料见[管理索引](management/README.md)。
+- 按[任务提示词](skills/maef-native-development/references/16-task-prompts.md)选一句开始。已有项目可继续用 [Codex 接管模板](docs/templates/CODEX_START_PROMPT.md)或 [ChatGPT 项目指令](docs/templates/CHATGPT_PROJECT_INSTRUCTIONS.md)。
+- 新建或整理文件时查[项目组织](skills/maef-native-development/references/02-project-organization.md)。MAEF 自身路径、模板归属与历史资料见[管理索引](management/README.md)。
 
 ### 首次启用 MAEF
 
@@ -43,7 +47,7 @@ CLI 插件安装只影响当前 Codex 配置目录，在同一配置下可跨项
 
 > 我想做一个离线可用的个人食谱管理应用，能够按食材搜索并整理收藏。请先根据这个愿景形成最小可行范围、主要场景、关键假设、首个可验证切片和测试方式，只把真正影响产品方向、安全或成本的决定集中问我。然后在当前授权范围内实现一个可运行的首个版本，测试并修复问题，把必要的产品知识和下一步保存在项目现有入口中。
 
-Agent 会把确认内容、派生需求、技术建议和假设分开，按项目复杂度保存最少的产品知识，并根据真实代码和测试结果调整下一步。简单项目不需要一套设计文档；复杂项目再逐步补充领域、架构、需求追溯及验收细节。无需先执行 `project init`、`project integrate`，也无需创建任务数据库。方法细节见[项目启动与产品自主演化](skills/maef-native-development/references/project-bootstrap.md)。
+Agent 会把确认内容、派生需求、技术建议和假设分开，按项目复杂度保存最少的产品知识，并根据真实代码和测试结果调整下一步。简单项目不需要一套设计文档；复杂项目再逐步补充领域、架构、需求追溯及验收细节。无需先执行 `project init`、`project integrate`，也无需创建任务数据库。方法细节见[项目启动与产品自主演化](skills/maef-native-development/references/10-project-bootstrap.md)。
 
 ### 已有项目
 

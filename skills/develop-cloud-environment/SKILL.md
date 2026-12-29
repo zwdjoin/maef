@@ -18,6 +18,8 @@ description: 初始化、配置、验证和维护 Codex Cloud 开发环境，覆
 - 区分配置草稿保存、Environment 准备、发布/保存快照、新 Task 恢复和 Task 内安装。
 - 所有状态按证据报告；UNKNOWN 不得写成 PASS。
 
+规划环境边界时查[环境架构](references/00-environment-architecture.md)，验证跨任务恢复时查[准备与持久化](references/01-setup-and-persistence.md)。
+
 ## 工作流
 
 ### 1. 盘点与基线
@@ -96,7 +98,7 @@ description: 初始化、配置、验证和维护 Codex Cloud 开发环境，覆
 
 ## 故障处理
 
-按 [故障诊断](references/troubleshooting.md) 分类。环境选择验证失败时，先检查 Environment 登记/发布状态和最小环境对照，不要先删除原环境或重建工具链。保留已验证安装成果及证据。
+按 [故障诊断](references/02-environment-troubleshooting.md) 分类。环境选择验证失败时，先检查 Environment 登记/发布状态和最小环境对照，不要先删除原环境或重建工具链。保留已验证安装成果及证据。
 
 ## 输出要求
 

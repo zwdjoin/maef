@@ -40,7 +40,7 @@
 
 按风险评审：低风险改动自检，普通功能做必要测试及针对性代码审查，高风险改动执行既有专项评审和相关回归。需要独立审查时，作者与审查者分开；Agent自述、静态解析和无评论不等于测试/审查通过。不得降低项目现有强制质量门禁。
 
-风险必须按 [Git、评审与质量门禁](git-and-quality.md#r0r3-风险分级与回归范围) 的唯一详细来源确定，按最高适用等级执行；本文件不另行定义等级。授权、委派准入、首次写入、测试证据有效性和高后果交付门禁语义变化均按其实际影响评估，不因改动位于 Markdown、Prompt 或 Skill 而降级。
+风险必须按 [Git、评审与质量门禁](04-git-and-quality.md#r0r3-风险分级与回归范围) 的唯一详细来源确定，按最高适用等级执行；本文件不另行定义等级。授权、委派准入、首次写入、测试证据有效性和高后果交付门禁语义变化均按其实际影响评估，不因改动位于 Markdown、Prompt 或 Skill 而降级。
 
 ### 主 Agent Completion Gate
 
@@ -51,7 +51,7 @@
 3. **测试证据：**测试源码及版本、输入、环境（含相关环境变量/依赖版本/平台工具）、执行命令、原始输出/报告、退出码、失败和未完成事项，以及这些事实与实现 SHA 的可核验关联。
 4. **交付状态：**独立 Review、PR Head CI、集成状态和正式验收分别核对，不能彼此推导。测试代码单独提交不能证明所需实现已完成。
 
-任何关键证据为 FAIL、UNKNOWN、STALE、NOT_RUN 或精确 SHA 不匹配时，不得以对应测试作为最终 PASS。保留失败历史；修复和重测形成新事实，不覆盖旧失败。Progress 项目沿用现有不可变证据规则；无 Progress 项目按 [E01–E10 等价证据规则](git-and-quality.md#测试证据与精确-sha) 逐项核验，不强制迁移 Progress。
+任何关键证据为 FAIL、UNKNOWN、STALE、NOT_RUN 或精确 SHA 不匹配时，不得以对应测试作为最终 PASS。保留失败历史；修复和重测形成新事实，不覆盖旧失败。Progress 项目沿用现有不可变证据规则；无 Progress 项目按 [E01–E10 等价证据规则](04-git-and-quality.md#测试证据与精确-sha) 逐项核验，不强制迁移 Progress。
 
 具体执行时按变更内容选择验证深度，不按提交者自报风险或文件扩展名跳过仓库强制检查：纯文档、注释和非行为模板由作者检查内容、链接、格式及 `git diff --check`，并运行适用文档检查；不要求额外独立技术评审，除非改动影响规则、授权、契约或安全语义。普通代码变更运行直接相关测试和必要回归，并由非作者针对本次变更范围独立评审。Skill 改动须检查同步状态并验证受影响规则；依赖、打包、核心状态/权限/数据契约改动须执行对应完整安装、兼容矩阵和专项评审。GitHub 要求的状态检查始终全部满足。
 
@@ -70,7 +70,7 @@
   pull_request: 123
   base_sha: <40-hex-sha>
   head_sha: <40-hex-sha>
-  review_contract: skills/maef-native-development/references/agent-contract.md@<sha>
+  review_contract: skills/maef-native-development/references/08-agent-contract.md@<sha>
   scope: [<paths-or-behaviors>]
   developer_instance: <run-id-or-UNKNOWN>
   reviewer_instance: <distinct-run-id-or-UNKNOWN>

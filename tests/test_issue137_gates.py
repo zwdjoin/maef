@@ -5,8 +5,8 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CONTRACT = (ROOT / "skills/maef-native-development/references/agent-contract.md").read_text()
-QUALITY = (ROOT / "skills/maef-native-development/references/git-and-quality.md").read_text()
+CONTRACT = (ROOT / "skills/maef-native-development/references/08-agent-contract.md").read_text()
+QUALITY = (ROOT / "skills/maef-native-development/references/04-git-and-quality.md").read_text()
 
 
 class Issue137GateTests(unittest.TestCase):
