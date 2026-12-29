@@ -29,11 +29,11 @@
 ## 按任务读取
 
 - 新会话/产品方向：先读仓库根 README.md、PROJECT_STATUS.md、HANDOVER.md，再读本索引及相关权威文件。
-- 需求分析/变更：读目标需求和 skills/maef-native-development/references/03-product-requirements.md。
+- 需求分析/变更：读目标需求和 [需求规则](../skills/maef-native-development/references/03-product-requirements.md)。
 - 架构/接口变更：读相关 ADR、契约和 architecture/ARCHITECTURE.md。
 - 实施/问题调查：读对应报告，不要加载整个 reports 目录。
 - 验收/审计：读对应验收记录和它引用的原始证据。
-- 文档整理、合并、归档：先读 skills/maef-native-development/references/17-document-governance.md 和 02-project-organization.md。
+- 文档整理、合并、归档：先读 [文档治理](../skills/maef-native-development/references/17-document-governance.md) 和 [项目组织](../skills/maef-native-development/references/02-project-organization.md)。
 
 ## 文档状态判断
 
