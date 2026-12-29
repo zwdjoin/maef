@@ -92,9 +92,11 @@
 
 ## Token 与文件量的实际基线
 
-按 UTF-8 字节和仓库文件数量计算，不将 bytes 换算成 Token。main `efc66f6` Native Skill 入口 2,890 B；Native 17 refs 合计 130,835 B；Cloud Skill 入口 7,024 B，Cloud 3 refs 的字节数由当前文件统计，非启动必须加载集合。Native/Cloud/Codex 默认规则入口合计 20,467 B（Native+Cloud 主文件与根 AGENTS）；Skill 入口 + refs 共 140,749 B。MAEF 简单任务的 Skill 合同建议只取 Native Skill 入口，再取 06 和按需 04/05，不加载全量 refs；这只是文件字节量级，不代表 Agent 实际读入/宿主 prompt cache。
+以下按 Git blob 字节统计，不将 bytes 换算成 Token。main `efc66f6` Native 主入口 2,890 B，17 个 Native references 共 125,164 B；Cloud 主入口 7,024 B、3 个 Cloud references 合计 5,671 B；根 AGENTS 2,873 B。Native 与 Cloud 主入口和 References 合计 137,859 B。每个任务的实际模型输入和缓存不可由文件大小推导。
 
-当前索引标记每个主题唯一来源，`17-document-governance.md` 在 main 的 PR #163 未合并，因此本表描述的文档规则候选不属于 current main。Native 19 个待同步文件（入口、manifest 和 17 references）共 130,835 B；Cloud 5 个文件共 14,223 B。合计 145,058 B。主入口 Native 2,890 B、Cloud 7,024 B、根 AGENTS 2,873 B。常见 Bug 最小候选集合是 Native 主入口 + AGENTS + task-routing（3,178 B），PR/质量场景额外读 git-and-quality；不等于宿主实际 token 输入。没有 Token 遥测与同任务对照，不能宣称减少了某百分比。
+优化后 Native 主入口 3,507 B，references 18 个 130,688 B；Cloud 主入口 7,024 B，references 3 个 6,281 B。合计 147,500 B。规则总量增加，来源是新建独立文档治理参考和新增明确的优先级/恢复条款；目标是减少路由歧义，不宣称整体 token 下降。Bug 路由可选最小集合是项目入口、Native Skill 和 06，按 PR、恢复或授权问题加载额外规则。
+
+PR #163 的 `17-document-governance.md` 在审计基线不存在。此分支建立该规则的单一权威来源。没有 Token 遥测与同任务对照，不宣称节省百分比。
 
 ## 后续动作
 
