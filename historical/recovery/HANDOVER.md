@@ -1,7 +1,7 @@
 ## 当前恢复入口
 <!-- maef:historical -->
 
-从 [当前阶段](../../PROJECT_STATUS.md) 确认范围。核对 `docs/project-organization-routing` 的实际 worktree、未推送提交及相对 main 的差异。下一步核对最新 head 的独立评审和 CI，已合并时以 GitHub 结果为准。旧账本 revision 11 曾缺 Git 对象，勿据此重建或全局停工。
+从 [当前阶段](PROJECT_STATUS.md) 确认范围。核对 `docs/project-organization-routing` 的实际 worktree、未推送提交及相对 main 的差异。下一步核对最新 head 的独立评审和 CI，已合并时以 GitHub 结果为准。旧账本 revision 11 曾缺 Git 对象，勿据此重建或全局停工。
 
 ## 当前恢复入口（2026-12-25：MAEF #143/#144/#147/#148 批次）
 <!-- maef:historical -->
