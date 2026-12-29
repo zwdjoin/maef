@@ -38,4 +38,4 @@ This matrix records evidence from the merged v0.5.0 release commit and final rel
 - PR #126 final head: `2ba8a86b56bc8089767224748d5a78740dd8b205`; independent review PASS and required PR CI PASS.
 - Merge commit and `v0.5.0` tag target: `aebb5b8cc24efdb6d9a6c8182f53a89192e641ca`; post-merge main Python and Docs CI PASS.
 - GitHub Release: https://github.com/zwdjoin/maef/releases/tag/v0.5.0.
-- Release asset hashes, sizes, clean install checks, and upgrade/rollback evidence: [MAEF_RELEASE_050.md](../../MAEF_RELEASE_050.md).
+- Release asset hashes, sizes, clean install checks, and upgrade/rollback evidence: [MAEF_RELEASE_050.md](../../historical/releases/0.5.0/MAEF_RELEASE_050.md).

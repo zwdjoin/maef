@@ -68,7 +68,7 @@
 ```bash
 python -m unittest discover -s tests -p test_contract_validation.py -v
 python -m unittest discover -s tests -v
-python tools/history/verify.py
+python scripts/history/verify.py
 maef contract validate --path '/tmp/fixture project' --schema-version 1.1
 ```
 

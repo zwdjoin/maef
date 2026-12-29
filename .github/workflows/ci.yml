@@ -49,7 +49,7 @@ jobs:
           --base-ref "${{ github.event.pull_request.base.sha }}"
           --head-ref "${{ github.event.pull_request.head.sha }}"
       - run: /tmp/maef-base/bin/python scripts/verify_environment.py
-      - run: /tmp/maef-base/bin/python tools/history/verify.py
+      - run: /tmp/maef-base/bin/python scripts/history/verify.py
   contracts:
     name: contracts (${{ matrix.python-version }})
     runs-on: ubuntu-latest
@@ -68,7 +68,7 @@ jobs:
           python -m venv /tmp/maef-full
           /tmp/maef-full/bin/python -m pip install -e '.[contracts]' pytest
           /tmp/maef-full/bin/python -m pytest -q tests
-          /tmp/maef-full/bin/python tools/history/verify.py
+          /tmp/maef-full/bin/python scripts/history/verify.py
       - name: Unchanged historical reference 26 regression tests in temporary copy
         run: /tmp/maef-full/bin/python tests/fixtures/contract_validation/verify_reference.py --source historical/originals/core-p2.5/maef_core_p2_5/contracts --output /tmp/maef-reference-results
       - name: Wheel resources and functionality outside checkout

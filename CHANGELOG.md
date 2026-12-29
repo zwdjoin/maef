@@ -20,7 +20,7 @@ Changes that affect users are recorded here. Historical versions before 0.4.0 ar
 - Lazy-load project and storage modules in the CLI; share category and feedback-kind constants from a lightweight module.
 - Keep Cloud usage, TUI-specific behavior, actual billing, and complete Session lifecycle coverage explicitly unknown where the host data does not prove them.
 
-Released as [`v0.5.0`](https://github.com/zwdjoin/maef/releases/tag/v0.5.0). Merge SHA, asset hashes, validation results, and remaining limits are recorded in [MAEF_RELEASE_050.md](MAEF_RELEASE_050.md).
+Released as [`v0.5.0`](https://github.com/zwdjoin/maef/releases/tag/v0.5.0). Merge SHA, asset hashes, validation results, and remaining limits are recorded in [MAEF_RELEASE_050.md](historical/releases/0.5.0/MAEF_RELEASE_050.md).
 
 ## 0.4.0 — 2026-12-19
 

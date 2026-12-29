@@ -14,7 +14,7 @@
 
 ## 历史验证设施调整
 
-`python tools/history/verify.py` 保留原件摘要、完整树、来源别名、禁止制品/密钥、安装 src 边界、默认发现与补丁层检查。原 core-baseline.json 摘要**未更新**；其断言仅通过 `--batch1-core-baseline` 显式启用，用于第一批冻结快照，当前维护核心新增能力后预期失败。默认结果的 batch1_core_baseline_checked=false，不再误称 core_unchanged。未取消原件任何校验，也未将静态校验当历史测试通过。
+`python scripts/history/verify.py` 保留原件摘要、完整树、来源别名、禁止制品/密钥、安装 src 边界、默认发现与补丁层检查。原 core-baseline.json 摘要**未更新**；其断言仅通过 `--batch1-core-baseline` 显式启用，用于第一批冻结快照，当前维护核心新增能力后预期失败。默认结果的 batch1_core_baseline_checked=false，不再误称 core_unchanged。未取消原件任何校验，也未将静态校验当历史测试通过。
 
 针对性 tests/test_history_verifier.py：维护代码改动默认允许但冻结模式拒绝；恢复真实第一批原 core 文件后冻结模式通过；篡改原件、来源映射、安装边界或发现边界仍拒绝。历史包不重新安装或混入当前默认发现。
 

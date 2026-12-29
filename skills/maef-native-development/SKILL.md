@@ -11,22 +11,22 @@ MAEF 提供通用研发方法。项目维护业务、需求、任务、授权、
 
 ## 启动与规则来源
 
-读取项目 `AGENTS.md` 和当前任务，执行 `git status --short --branch`、`git rev-parse HEAD`。按下表只读相关规则和实现。宿主支持时显式激活，不支持或状态不可观测时读权威副本并记 `UNSUPPORTED` 或 `UNKNOWN`。不得把读取规则说成已激活或已加载。缺强制规则只阻断依赖项，见[激活契约](references/skill-activation.md)与[来源](references/rule-sources.md)。
+读取项目 `AGENTS.md` 和当前任务，执行 `git status --short --branch`、`git rev-parse HEAD`。按下表只读相关规则和实现。宿主支持时显式激活，不支持或状态不可观测时读权威副本并记 `UNSUPPORTED` 或 `UNKNOWN`。不得把读取规则说成已激活或已加载。缺强制规则只阻断依赖项，见[激活契约](references/01-skill-activation.md)与[来源](references/00-rule-sources.md)。
 
 ## 按任务加载
 
 | 任务 | 入口 |
 | --- | --- |
-| 普通 Bug 修复 | [短路径](references/task-routing.md#普通-bug-修复短路径)，涉及 PR 再读 Git 门禁 |
-| 新项目或接管 | [启动](references/project-bootstrap.md)，需要示例才查[任务提示词](references/task-prompts.md) |
-| 新建文件、知识归档或目录调整 | [项目组织](references/project-organization.md) |
-| 需求、授权或功能 | [需求](references/requirements.md)，开发加读[开发前约定](references/startup.md)和测试门禁。MAEF 自身审批另查 `.agents/policies/approval.md` |
-| 架构、复杂或高风险设计、公共接口与数据模型 | [技术设计](references/design-principles.md)及相关契约、ADR |
-| 测试、CI、PR 或集成 | [Git 与质量门禁](references/git-and-quality.md)，正式验收查需求，证据适用性查恢复 |
-| 跨会话恢复 | [进度与恢复](references/progress.md)，先看当前摘要 |
-| 委派或独立评审 | [Agent 合同](references/agent-contract.md)，委派加读[模型选择](references/model-selection.md)及适用角色 |
-| 复盘、维护或打包 | 分别查[经验](references/learning.md)、[维护](references/maintenance.md)、[工具](references/maef-tools.md) |
-| 用户汇报 | [沟通](references/communication.md) |
+| 普通 Bug 修复 | [短路径](references/06-task-routing.md#普通-bug-修复短路径)，涉及 PR 再读 Git 门禁 |
+| 新项目或接管 | [启动](references/10-project-bootstrap.md)，需要示例才查[任务提示词](references/16-task-prompts.md) |
+| 新建文件、知识归档或目录调整 | [项目组织](references/02-project-organization.md) |
+| 需求、授权或功能 | [需求](references/03-product-requirements.md)，开发加读[开发前约定](references/07-development-startup.md)和测试门禁。MAEF 自身审批另查 `.agents/policies/00-approval-boundaries.md` |
+| 架构、复杂或高风险设计、公共接口与数据模型 | [技术设计](references/09-design-principles.md)及相关契约、ADR |
+| 测试、CI、PR 或集成 | [Git 与质量门禁](references/04-git-and-quality.md)，正式验收查需求，证据适用性查恢复 |
+| 跨会话恢复 | [进度与恢复](references/05-progress-recovery.md)，先看当前摘要 |
+| 委派或独立评审 | [Agent 合同](references/08-agent-contract.md)，委派加读[模型选择](references/11-model-selection.md)及适用角色 |
+| 复盘、维护或打包 | 分别查[经验](references/14-project-learning.md)、[维护](references/15-framework-maintenance.md)、[工具](references/12-maef-tools.md) |
+| 用户汇报 | [沟通](references/13-user-communication.md) |
 
 ## 不可省略的底线
 

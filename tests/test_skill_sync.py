@@ -17,24 +17,59 @@ spec.loader.exec_module(guard)
 
 
 class NativeRoutingTests(unittest.TestCase):
+    def test_repository_root_and_recovery_boundaries(self):
+        root = SCRIPT.parents[1]
+        tracked = subprocess.check_output(
+            ['git', 'ls-files', '-z'], cwd=root, text=True
+        ).split('\0')
+        allowed = set(
+            '.agents .github .gitignore .maef AGENTS.md CHANGELOG.md CONTEXT.md '
+            'HANDOVER.md LICENSE PROJECT_STATUS.md README.md docs examples historical '
+            'management pyproject.toml pytest.ini quality scripts skills src tests'.split()
+        )
+        self.assertEqual({path.split('/')[0] for path in tracked if path} - allowed, set())
+        for name in ('HANDOVER.md', 'PROJECT_STATUS.md'):
+            current = (root / name).read_text(encoding='utf-8')
+            self.assertEqual(current.count('<!-- maef:current -->'), 1)
+            self.assertNotIn('<!-- maef:historical -->', current)
+            archive = root / 'historical/recovery' / name
+            self.assertIn(f'({archive.relative_to(root).as_posix()})', current)
+            self.assertNotIn('<!-- maef:current -->', archive.read_text(encoding='utf-8'))
+
+    def test_numbered_rules_and_skill_navigation(self):
+        root = SCRIPT.parents[1]
+        folders = [root / '.agents' / name for name in ('roles', 'policies', 'workflows')]
+        folders.extend((root / 'skills').glob('*/references'))
+        for folder in folders:
+            rules = sorted(folder.glob('*.md'))
+            self.assertTrue(rules, folder)
+            for index, rule in enumerate(rules):
+                self.assertRegex(rule.name, rf'^{index:02}-[a-z0-9]+(?:-[a-z0-9]+)+\.md$')
+                if folder.name == 'references':
+                    entry = (folder.parent / 'SKILL.md').read_text(encoding='utf-8')
+                    self.assertIn(f'(references/{rule.name}', entry)
+
     def test_reference_routes_and_prompt_targets(self):
         skill = SCRIPT.parents[1] / 'skills/maef-native-development'
         refs = skill / 'references'
-        entry = (skill / 'SKILL.md').read_text(encoding='utf-8')
-        for ref in refs.glob('*.md'):
-            self.assertIn(f'(references/{ref.name}', entry)
-        prompts = (refs / 'task-prompts.md').read_text(encoding='utf-8')
+        prompts = (refs / '16-task-prompts.md').read_text(encoding='utf-8')
         rows = [line.split('|') for line in prompts.splitlines() if line.startswith('| ')][2:]
         self.assertEqual(len(rows), 10)
         self.assertEqual(len({row[1].strip() for row in rows}), 10)
         for row in rows:
             self.assertLessEqual(len(row[2].strip()), 80)
             self.assertIn('](', row[3])
-        for doc in [skill / 'SKILL.md', *refs.glob('*.md')]:
+        for doc in skill.parent.glob('*/**/*.md'):
             for link in re.findall(r'\]\(([^)]+)\)', doc.read_text(encoding='utf-8')):
-                path = link.partition('#')[0]
-                if path and '://' not in path:
-                    self.assertTrue((doc.parent / path).is_file(), (doc, link))
+                path, _, anchor = link.partition('#')
+                if '://' in path:
+                    continue
+                target = doc.parent / path if path else doc
+                self.assertTrue(target.is_file(), (doc, link))
+                if anchor:
+                    headings = re.findall(r'^#+ (.+)$', target.read_text(encoding='utf-8'), re.M)
+                    slugs = {re.sub(r'[^\w -]', '', h.lower()).replace(' ', '-') for h in headings}
+                    self.assertIn(anchor, slugs, (doc, link))
 
 
 class SkillSyncTests(unittest.TestCase):
@@ -180,7 +215,7 @@ class SkillSyncTests(unittest.TestCase):
         self.assertEqual(before, after)
 
     def test_issue_status_lifecycle_defines_verifying_recovery_and_blockers(self):
-        rules = (SCRIPT.parents[1] / 'skills/maef-native-development/references/git-and-quality.md').read_text()
+        rules = (SCRIPT.parents[1] / 'skills/maef-native-development/references/04-git-and-quality.md').read_text()
         self.assertIn('status:verifying', rules)
         self.assertIn('status:blocked', rules)
         self.assertIn('status:proposed', rules)
@@ -194,17 +229,17 @@ class SkillSyncTests(unittest.TestCase):
     def test_short_skill_router_points_to_authoritative_bugfix_path(self):
         root = SCRIPT.parents[1] / 'skills/maef-native-development'
         skill = (root / 'SKILL.md').read_text()
-        index = (root / 'references/rule-sources.md').read_text()
-        path = (root / 'references/task-routing.md').read_text()
-        self.assertIn('references/rule-sources.md', skill)
-        self.assertIn('references/task-routing.md', skill)
+        index = (root / 'references/00-rule-sources.md').read_text()
+        path = (root / 'references/06-task-routing.md').read_text()
+        self.assertIn('references/00-rule-sources.md', skill)
+        self.assertIn('references/06-task-routing.md', skill)
         self.assertIn('git status --short --branch', path)
         self.assertIn('git rev-parse HEAD', path)
         self.assertIn('受影响测试', path)
-        self.assertIn('references/git-and-quality.md', skill)
+        self.assertIn('references/04-git-and-quality.md', skill)
         self.assertIn('pyproject.toml', index)
-        self.assertIn('.agents/policies/approval.md', index)
-        self.assertIn('simple-standard-strict.md', index)
+        self.assertIn('.agents/policies/00-approval-boundaries.md', index)
+        self.assertIn('00-simple-standard-strict.md', index)
         self.assertIn('无法观察的状态标为 UNKNOWN', index)
         self.assertLess(len(skill.encode('utf-8')), 6000)
 
