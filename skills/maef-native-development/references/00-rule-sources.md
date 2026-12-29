@@ -2,14 +2,15 @@
 
 本页是规则索引，不重复维护具体规则。分类有两个相互独立的维度：用途类别用于找到与当前任务相关的权威规则；约束等级说明规则的执行强度。用途类别本身不决定规则强度，也不要求每项任务加载所有类别。
 
-同一目录内编号表示查找优先级，按任务选读。00–02 用于定位规则、核实来源与文件归属，03–05 覆盖需求、质量与恢复，06–12 提供执行与专项流程，13–16 供沟通、经验、维护与提示词选用。编号不改变规则效力。旧项目沿用原版本的 Skill 入口，升级时按主题映射硬编码路径，先核实项目自有改动，禁止混用两版分发文件。
+同一目录内编号表示查找优先级，按任务选读。00–02 用于定位规则、核实来源与文件归属，03–05 覆盖需求、质量与恢复，06–12 提供执行与专项流程，13–17 供沟通、经验、维护、提示词和文档治理选用。编号不改变规则效力。旧项目沿用原版本的 Skill 入口，升级时按主题映射硬编码路径，先核实项目自有改动，禁止混用两版分发文件。
 
 ## 按用途查找
 
 | 用途类别 | 规则主题及唯一权威来源 | 加载边界 |
 | --- | --- | --- |
 | 核心研发原则 | 本 Skill 的[基本边界](../SKILL.md#基本边界)与[不可省略的底线](../SKILL.md#不可省略的底线)；MAEF 仓库专属边界仅由根目录 `AGENTS.md` 维护 | 入口保持精简；MAEF 专属授权不传递给消费项目 |
-| 项目组织 | [文件归属](02-project-organization.md) | 新建、移动或归档时查阅。[提示词](16-task-prompts.md)仅供选用 |
+| 项目组织 | [文件归属](02-project-organization.md) | 新建、移动或归档文件路径时查阅。[提示词](16-task-prompts.md)仅供选用 |
+| 文档治理与知识归档 | [文档治理](17-document-governance.md)；路径、代码和目录归属仍由 [项目组织](02-project-organization.md) 维护 | 合并、拆分、归档、重命名、精简文档或整理知识库时加载；普通编码任务不加载 |
 | 需求与授权 | `references/03-product-requirements.md`；MAEF 仓库专属审批约束仅由 `.agents/policies/00-approval-boundaries.md` 维护 | 按需求状态、授权或审批问题加载；消费项目不继承 MAEF 专属审批策略 |
 | 技术设计原则 | `references/09-design-principles.md` 维护通用设计建议；项目契约、ADR 和技术约束仍由消费项目维护 | 仅复杂/高风险设计、架构、公共接口或数据模型变更及设计评审时加载 |
 | 开发工作流 | Bug 短路径：`references/06-task-routing.md`；任务分析与复杂度：`references/07-development-startup.md`（`.agents/workflows/00-simple-standard-strict.md` 仅作入口）；新产品启动：`references/10-project-bootstrap.md`；Git/PR/CI：`references/04-git-and-quality.md`；MAEF CLI：`references/12-maef-tools.md` | 按当前工作流步骤选择所需文件；不默认读取全部工作流或工具细节 |
