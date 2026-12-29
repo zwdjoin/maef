@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "framework_version": "0.5.20",
+  "framework_version": "0.5.21",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
     "docs/contracts/CONTRACTS.md": "4dc110f86cd5bfb60312ddd2ea7791f1d9fd521dc0d053e8c6f98a07a7fcb8fd",
@@ -12,10 +12,10 @@
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "65bf5cad6f0dee98e5ec5031b3bfb7c44618ef4ce759d5f9d6d31cb3bad6a3ac",
     "docs/contracts/USAGE_ACCOUNTING.md": "9ee401c2c9a3dfb10a1b926dc11aafeb38224d4d3d49cb0b47cde54800e6f305",
-    "pyproject.toml": "167c4f6518b50c0d878b724201a4aa7a009328ca967514a837f63e1114b7f7a0",
+    "pyproject.toml": "acece35c80523bdf3951f37b6e85d7483148b68e1b175b3845dc06b2b2dc1ccf",
     "scripts/package_skill_plugin.py": "4ff73aad6d25c3bd38a860f24b3e146de7809ddd32db5629d76c95e1ac149dfd",
     "scripts/verify_skill_sync.py": "33e2ec45f122d3cb5c4483397bb0a4125e8afc582d5de639060f06299e3b0692",
-    "src/maef/__init__.py": "16813c0950434768fca7bc280abd84c76e2dde869213ab62e4478f2ed4aa0bbb",
+    "src/maef/__init__.py": "5302e00d41624fde246b799cd2338c53b9044e3494ec65c134b41d09af3dea07",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
     "src/maef/choices.py": "b8d6c5516d3583c7927baf63ef79b3968c01d48bd20f7235f2fc2867fd3d7236",
@@ -94,5 +94,5 @@
     "skills/develop-cloud-environment/references/01-setup-and-persistence.md": "06c4239b19b53e46cc183b27bf2cc93c74861609664719c9835a9c23925e3c91",
     "skills/develop-cloud-environment/references/02-environment-troubleshooting.md": "bb19d1bf8027ca4403d01ab2674fb0dc6279f4d6479b487fdfaa2bd6caa89040"
   },
-  "review_note": "MAEF 0.5.20 supports descendant test execution evidence with immutable task and run provenance."
+  "review_note": "Patch version bump required by the PR version-transition gate; this evidence-record change does not alter Skill semantics."
 }
