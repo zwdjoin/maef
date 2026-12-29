@@ -1,6 +1,7 @@
 """Semantic synchronization and delivery tests, using isolated minimal projects."""
 import importlib.util
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -13,6 +14,27 @@ SCRIPT = Path(__file__).resolve().parents[1] / 'scripts/verify_skill_sync.py'
 spec = importlib.util.spec_from_file_location('skill_sync', SCRIPT)
 guard = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(guard)
+
+
+class NativeRoutingTests(unittest.TestCase):
+    def test_reference_routes_and_prompt_targets(self):
+        skill = SCRIPT.parents[1] / 'skills/maef-native-development'
+        refs = skill / 'references'
+        entry = (skill / 'SKILL.md').read_text(encoding='utf-8')
+        for ref in refs.glob('*.md'):
+            self.assertIn(f'(references/{ref.name}', entry)
+        prompts = (refs / 'task-prompts.md').read_text(encoding='utf-8')
+        rows = [line.split('|') for line in prompts.splitlines() if line.startswith('| ')][2:]
+        self.assertEqual(len(rows), 10)
+        self.assertEqual(len({row[1].strip() for row in rows}), 10)
+        for row in rows:
+            self.assertLessEqual(len(row[2].strip()), 80)
+            self.assertIn('](', row[3])
+        for doc in [skill / 'SKILL.md', *refs.glob('*.md')]:
+            for link in re.findall(r'\]\(([^)]+)\)', doc.read_text(encoding='utf-8')):
+                path = link.partition('#')[0]
+                if path and '://' not in path:
+                    self.assertTrue((doc.parent / path).is_file(), (doc, link))
 
 
 class SkillSyncTests(unittest.TestCase):

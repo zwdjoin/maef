@@ -7,6 +7,7 @@
 | 用途类别 | 规则主题及唯一权威来源 | 加载边界 |
 | --- | --- | --- |
 | 核心研发原则 | 本 Skill 的[基本边界](../SKILL.md#基本边界)与[不可省略的底线](../SKILL.md#不可省略的底线)；MAEF 仓库专属边界仅由根目录 `AGENTS.md` 维护 | 入口保持精简；MAEF 专属授权不传递给消费项目 |
+| 项目组织 | [文件归属](project-organization.md) | 新建、移动或归档时查阅。[提示词](task-prompts.md)仅供选用 |
 | 需求与授权 | `references/requirements.md`；MAEF 仓库专属审批约束仅由 `.agents/policies/approval.md` 维护 | 按需求状态、授权或审批问题加载；消费项目不继承 MAEF 专属审批策略 |
 | 技术设计原则 | `references/design-principles.md` 维护通用设计建议；项目契约、ADR 和技术约束仍由消费项目维护 | 仅复杂/高风险设计、架构、公共接口或数据模型变更及设计评审时加载 |
 | 开发工作流 | Bug 短路径：`references/task-routing.md`；任务分析与复杂度：`references/startup.md`（`.agents/workflows/simple-standard-strict.md` 仅作入口）；新产品启动：`references/project-bootstrap.md`；Git/PR/CI：`references/git-and-quality.md`；MAEF CLI：`references/maef-tools.md` | 按当前工作流步骤选择所需文件；不默认读取全部工作流或工具细节 |

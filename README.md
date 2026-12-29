@@ -4,9 +4,12 @@ MAEF 是独立、通用、可复用的 AI 软件研发协作框架，由 Codex �
 
 MAEF 的目标是帮助交付可运行、可测试、可验证的产品功能。先用自然语言开始开发，只在实际需要时调用框架工具；不要求先补齐全套需求文档或建立任务数据库。
 
-当前开发分支的版本元数据为 `0.5.9`，最新正式版本为 `v0.5.0`。MAEF 0.5.0 的 Wheel、Native Skill ZIP、Plugin ZIP、SHA-256 和验收边界见 [MAEF 0.5.0 发布记录](MAEF_RELEASE_050.md)及 [GitHub Release](https://github.com/zwdjoin/maef/releases/tag/v0.5.0)。0.4.0 资产见 [MAEF 0.4.0 Release](https://github.com/zwdjoin/maef/releases/tag/v0.4.0)。隔离升级和回滚步骤见 [0.5.0 Upgrade Guide](UPGRADE_GUIDE_050.md)。
+开发版本以 [pyproject.toml](pyproject.toml) 为准，最新正式版本为 `v0.5.0`。MAEF 0.5.0 的 Wheel、Native Skill ZIP、Plugin ZIP、SHA-256 和验收边界见 [MAEF 0.5.0 发布记录](MAEF_RELEASE_050.md)及 [GitHub Release](https://github.com/zwdjoin/maef/releases/tag/v0.5.0)。0.4.0 资产见 [MAEF 0.4.0 Release](https://github.com/zwdjoin/maef/releases/tag/v0.4.0)。隔离升级和回滚步骤见 [0.5.0 Upgrade Guide](UPGRADE_GUIDE_050.md)。
 
 ## 快速开始
+
+- 按[任务提示词](skills/maef-native-development/references/task-prompts.md)选一句开始。已有项目可继续用 [Codex 接管模板](templates/CODEX_START_PROMPT.md)或 [ChatGPT 项目指令](templates/CHATGPT_PROJECT_INSTRUCTIONS.md)。
+- 新建或整理文件时查[项目组织](skills/maef-native-development/references/project-organization.md)。MAEF 自身路径、模板归属与历史资料见[管理索引](management/README.md)。
 
 ### 首次启用 MAEF
 
