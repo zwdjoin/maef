@@ -19,7 +19,8 @@ MAEF 提供通用研发方法。项目维护业务、需求、任务、授权、
 | --- | --- |
 | 普通 Bug 修复 | [短路径](references/06-task-routing.md#普通-bug-修复短路径)，涉及 PR 再读 Git 门禁 |
 | 新项目或接管 | [启动](references/10-project-bootstrap.md)，需要示例才查[任务提示词](references/16-task-prompts.md) |
-| 新建文件、知识归档或目录调整 | [项目组织](references/02-project-organization.md) |
+| 新建文件或调整代码/目录归属 | [项目组织](references/02-project-organization.md) |
+| 文档创建、编辑、合并、拆分、归档或知识库整理 | [文档治理](references/17-document-governance.md)，涉及路径调整再读[项目组织](references/02-project-organization.md) |
 | 需求、授权或功能 | [需求](references/03-product-requirements.md)，开发加读[开发前约定](references/07-development-startup.md)和测试门禁。MAEF 自身审批另查 `.agents/policies/00-approval-boundaries.md` |
 | 架构、复杂或高风险设计、公共接口与数据模型 | [技术设计](references/09-design-principles.md)及相关契约、ADR |
 | 测试、CI、PR 或集成 | [Git 与质量门禁](references/04-git-and-quality.md)，正式验收查需求，证据适用性查恢复 |
