@@ -1,5 +1,10 @@
-## 当前恢复入口（2026-12-25：MAEF #143/#144/#147/#148 批次）
+## 当前恢复入口
 <!-- maef:current -->
+
+从 [当前阶段](PROJECT_STATUS.md) 确认范围。核对 `docs/project-organization-routing` 的实际 worktree、未推送提交及相对 main 的差异。下一步核对最新 head 的独立评审和 CI，已合并时以 GitHub 结果为准。旧账本 revision 11 曾缺 Git 对象，勿据此重建或全局停工。
+
+## 当前恢复入口（2026-12-25：MAEF #143/#144/#147/#148 批次）
+<!-- maef:historical -->
 
 - 授权为 #140 v1.0 + #143/#144/#147/#148；不扩大至其他 Issue、消费项目、发布、数据库迁移或仓库保护配置。Skill 宿主激活 UNKNOWN，规则已读取，不声称激活。
 - #143：PR #150 Merge Commit/main `5f731020d14cf7536dffa06be968e7346d6999fb`，head `30c180f2d96260dfe00d66be37cac06c730c025b` 为第二父且祖先关系通过；PR 和 main CI、独立 Review PASS。残余 TOCTOU 已文档化。

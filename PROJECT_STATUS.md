@@ -1,5 +1,10 @@
-## 当前持续研发批次（2026-12-25）
+## 当前阶段
 <!-- maef:current -->
+
+研发组织与恢复入口整改，以 main `2a07ffb` 为起点。完成条件为规则按需可达、旧入口和证据保留、回归与分发校验通过并满足集成门禁。范围限框架，外部项目仅只读审计与方案，不含发布。历史批次的授权与等待状态仅供追溯。
+
+## 当前持续研发批次（2026-12-25）
+<!-- maef:historical -->
 
 - 维护者正式采纳 #140 统一架构总设计 v1.0，并授权持续实施 #143、#144、#147、#148；范围不含其他 Issue、消费项目、发布、数据库迁移或仓库保护变更。Skill activation UNKNOWN；权威规则已读取并遵守，不声称宿主激活。
 - #143 由 PR [#150](https://github.com/zwdjoin/maef/pull/150) 合入 main `5f731020d14cf7536dffa06be968e7346d6999fb`；最终 PR head `30c180f2d96260dfe00d66be37cac06c730c025b` 是 merge commit 第二父提交且为 main 祖先。PR 与合并后 main CI 成功，独立技术 Review PASS。保留的限制是 Progress 证据与 SQLite 提交间存在跨存储 TOCTOU。

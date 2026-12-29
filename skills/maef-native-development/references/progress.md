@@ -69,6 +69,21 @@ PR创建后，使用GitHub Issue关联、PR本身及Actions记录PR编号、当�
 
 ## 新会话恢复
 
+先看当前阶段目标与最近有效交接，按任务引用取证。状态页只更新阶段、完成条件、进展和阻塞，交接只更新恢复位置、约束、未完成项和下一步。两者共用的事实只写一处，另一处链接。手工维护的摘要在原位置局部更新，已有历史保持可查，避免每批追加全文。工具追加的交接与 progress.json 仍遵守原写入契约，不手改、截断或重建账本。摘要有冲突、缺项或过期时才展开相关原始记录。
+摘要仍可能包含大量失效证据。已有 Bash 与 jq 时，可在项目根用下列只读视图定位当前来源，保留管道失败信号。无需安装新工具，其他环境直接按字段读取已有 JSON。
+
+```bash
+(set -o pipefail
+ maef progress recover --project . --summary |
+ jq -e '{status,exit_code,current_branch,current_head,revision,
+         ledger:.progress_ledger.status,issue_count:(.issues|length),
+         handover:(.handover.latest | {path,section,selection}),
+         revalidation_required,ready_to_resume}')
+```
+
+该视图仅用于导航，未显示的授权、失败与任务依赖仍须逐项核对。比较选中章节与文件开头的最近交接、实际 Git 和 PR，防止旧标记或账本下一步覆盖新事实。无输出、解析失败或 CLI 报错时检查原始诊断。
+
+
 不能只从 `main` 推断整个项目进度。先读取适用规则和最近有效交接，再运行`maef progress recover --project ROOT --summary`并核对摘要中的分支、worktree、同步/集成差异及最新账本；只有摘要指出冲突或本任务需看细节时再读完整结果和对应来源。需要实时分支和 GitHub PR/CI 时仅在环境允许且有权访问时显式加 `--remote`；本地缓存不能冒充实时远程信息，不可访问时标为未知。仅对当前任务相关的证据/代码变化做复核。项目可在已有交接/状态文档的当前章节标题下一行加 `<!-- maef:current -->`，或使用位于开头的「当前交接摘要 / 当前状态摘要」。同日多个章节没有明确当前摘要时，要求重新核验。对历史段落中可识别的明确 PR 状态声明与实时 PR 状态对账，标记差异并保留原文。用 Git 和项目权威记录解决冲突。
 
 恢复和交接中明确分列：主线已集成进度、实际开发进度、远程已同步进度、正式验收进度。至少定位实现分支、提交 SHA、worktree 路径、验证命令/结果及证据位置、授权来源，以及推送/PR/合并状态。使用现有 HANDOVER/STATUS/WORKLOG；不要求项目启用新的账本或管理模块。
