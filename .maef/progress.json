@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project_id": "maef",
-  "revision": 13,
+  "revision": 14,
   "history": [
     {
       "revision": 1,
@@ -3014,6 +3014,545 @@
               "environment_state": "NOT_DECLARED",
               "environment_fingerprint": null,
               "environment_sha256": "117679c64862e780c90c954320308ea5e88cdc974c175c47175e30df13ee29c2"
+            }
+          }
+        },
+        "checkpoint": {
+          "coordinator": "codex-primary",
+          "run_id": "maef-descendant-revalidation-20261229",
+          "head_commit": "d2e466608b170eb77f1bc82c5a02f6a1e991783a",
+          "current_task": null,
+          "next_action": "MAEF PR #165 已以 Merge Commit d2e4666 合并；Task TASK-MAEF-DESCENDANT-REVALIDATION 已完成并留存 v2 测试证据。旧 Task 的历史证据适用性告警仍待独立复核；继续 AECC 生产 API 授权切片，不将全局恢复标记为 ready。",
+          "blockers": [
+            "历史 Task 缺少验证输入声明或其输入已变化，保持 NEEDS_REVALIDATION；不得重写原始证据。"
+          ]
+        }
+      }
+    },
+    {
+      "revision": 14,
+      "note": "Append immutable descendant verification with captured environment on MAEF 0.5.21 PR head",
+      "snapshot": {
+        "changes": {
+          "CHG-PROGRESS-001": {
+            "title": "原生协作需求—任务—测试—提交及主Agent更新约定",
+            "source_ref": "2026-11-29 用户当前请求：完善关联记录，让每次原生协作留下可恢复的项目进度",
+            "status": "AUTHORIZED"
+          },
+          "CHG-REFERENCE-001": {
+            "title": "受控项目引用复核及UIM隔离试用",
+            "source_ref": "2026-11-29用户本轮详细授权；不批准生产或自动合并",
+            "status": "AUTHORIZED"
+          },
+          "CHG-MAEF-PHASE1": {
+            "title": "按项目需要初始化协作能力并持续推进已授权任务",
+            "source_ref": "2026-12-02 用户本轮请求：MAEF第一阶段改进方案，授权实施Skill、轻量任务/进度/恢复规则及验证；UIM仅只读兼容核对",
+            "status": "AUTHORIZED"
+          },
+          "CHG-MAEF-DESCENDANT-REVALIDATION": {
+            "title": "Allow parent Task verification to be rerun on a descendant execution commit with immutable MAEF evidence",
+            "source_ref": "MAEF PR #165 merged as d2e466608b170eb77f1bc82c5a02f6a1e991783a",
+            "status": "AUTHORIZED"
+          }
+        },
+        "tasks": {
+          "TASK-PROGRESS-001": {
+            "title": "实现并独立验证轻量进度账本及Skill约定",
+            "change_ids": [
+              "CHG-PROGRESS-001"
+            ],
+            "dependencies": [],
+            "allowed_paths": [
+              "src/maef/progress.py",
+              "src/maef/cli.py",
+              "src/maef/deployment_templates/*",
+              "tests/test_progress.py",
+              "skills/maef-native-development/*",
+              "docs/contracts/PROJECT_PROGRESS.md",
+              "AGENTS.md",
+              "README.md"
+            ],
+            "owner": "/root",
+            "run_id": "progress-traceability-20261129",
+            "stage": "DONE",
+            "implementation_commit": "6cb4144dbec6d1731aa9ae7c920e53c8cf7c4e41",
+            "required_tests": [
+              "TEST-PROGRESS-6CB",
+              "TEST-MAINTAINED-6CB"
+            ],
+            "verification_revision": 0
+          },
+          "TASK-REFERENCE-001": {
+            "title": "实现引用复核与对账恢复，独立验证交付",
+            "change_ids": [
+              "CHG-REFERENCE-001"
+            ],
+            "dependencies": [],
+            "allowed_paths": [
+              "src/maef/reference_review.py",
+              "src/maef/cli.py",
+              "tests/test_reference_review.py",
+              "docs/contracts/PROJECT_REFERENCE_REVIEW.md"
+            ],
+            "owner": "/root/reference_delivery",
+            "run_id": "reference-review-20261129",
+            "stage": "DONE",
+            "implementation_commit": "b95ce195d727c62048911727793842c11ea127fd",
+            "required_tests": [
+              "TEST-REFERENCE-B95",
+              "TEST-MAINTAINED-B95"
+            ],
+            "verification_revision": 0
+          },
+          "TASK-MAEF-PHASE1": {
+            "title": "完善MAEF项目接入、任务推进和跨会话恢复规则",
+            "change_ids": [
+              "CHG-MAEF-PHASE1"
+            ],
+            "dependencies": [],
+            "allowed_paths": [
+              "skills/maef-native-development/SKILL.md",
+              "skills/maef-native-development/references/startup.md",
+              "skills/maef-native-development/references/progress.md",
+              "skills/maef-native-development/references/maef-tools.md",
+              "skills/maef-native-development/sync.json",
+              "src/maef/deployment_templates/AGENTS.md",
+              "src/maef/deployment_templates/HANDOVER.md",
+              "src/maef/deployment_templates/STATUS.md",
+              "src/maef/deployment_templates/TASK.md",
+              "AGENTS.md"
+            ],
+            "owner": "/root",
+            "run_id": "maef-autonomous-project-20261202",
+            "stage": "DONE",
+            "implementation_commit": "865e79a51522a69b976938bd199e9157a1c3b56b",
+            "required_tests": [
+              "TEST-MAEF-PHASE1-FINAL"
+            ],
+            "verification_revision": 0
+          },
+          "TASK-CONSUMER-COMPAT-READONLY": {
+            "title": "对消费项目现有协作规则作只读兼容核对",
+            "change_ids": [
+              "CHG-MAEF-PHASE1"
+            ],
+            "dependencies": [
+              "TASK-MAEF-PHASE1"
+            ],
+            "allowed_paths": [
+              ".maef/progress.json"
+            ],
+            "owner": "/root",
+            "run_id": "maef-phase1-readonly-compat-20261202",
+            "stage": "DONE",
+            "implementation_commit": "865e79a51522a69b976938bd199e9157a1c3b56b",
+            "required_tests": [
+              "TEST-CONSUMER-COMPAT-FINAL"
+            ],
+            "verification_revision": 0
+          },
+          "TASK-MAEF-DESCENDANT-REVALIDATION": {
+            "title": "Support descendant execution evidence for parent task revalidation",
+            "change_ids": [
+              "CHG-MAEF-DESCENDANT-REVALIDATION"
+            ],
+            "dependencies": [],
+            "allowed_paths": [
+              "src/maef/progress.py",
+              "src/maef/cli.py",
+              "tests/test_progress.py",
+              "docs/contracts/PROJECT_PROGRESS.md",
+              "CHANGELOG.md",
+              "pyproject.toml",
+              "src/maef/__init__.py",
+              "skills/maef-native-development/sync.json",
+              "skills/develop-cloud-environment/sync.json",
+              ".maef/project.json",
+              "quality/reports/descendant-revalidation/test_progress_0.5.21_env.log"
+            ],
+            "owner": "codex-primary",
+            "run_id": "maef-descendant-revalidation-20261229",
+            "stage": "DONE",
+            "implementation_commit": "d2e466608b170eb77f1bc82c5a02f6a1e991783a",
+            "required_tests": [
+              "TEST-MAEF-DESCENDANT-REVALIDATION-ENV966"
+            ],
+            "verification_inputs": [
+              "src/maef/progress.py",
+              "src/maef/cli.py",
+              "tests/test_progress.py",
+              "docs/contracts/PROJECT_PROGRESS.md",
+              "CHANGELOG.md",
+              "pyproject.toml",
+              "src/maef/__init__.py",
+              "skills/maef-native-development/sync.json",
+              "skills/develop-cloud-environment/sync.json"
+            ],
+            "verification_revision": 0
+          }
+        },
+        "tests": {
+          "TEST-PROGRESS-6CB": {
+            "task_ids": [
+              "TASK-PROGRESS-001"
+            ],
+            "commit": "6cb4144dbec6d1731aa9ae7c920e53c8cf7c4e41",
+            "command": [
+              "/private/tmp/maef-contracts-py311/bin/python",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "tests",
+              "-p",
+              "test_progress.py",
+              "-v"
+            ],
+            "result": "PASS",
+            "exit_code": 0,
+            "artifact": {
+              "path": "quality/reports/PROGRESS-001/progress-6cb4144.stderr",
+              "sha256": "202862f0ea38f1826ec4fcd6da83b35304649445229642eec6215ba959be23d9"
+            }
+          },
+          "TEST-MAINTAINED-6CB": {
+            "task_ids": [
+              "TASK-PROGRESS-001"
+            ],
+            "commit": "6cb4144dbec6d1731aa9ae7c920e53c8cf7c4e41",
+            "command": [
+              "/private/tmp/maef-contracts-py311/bin/python",
+              "-m",
+              "pytest",
+              "-q",
+              "tests"
+            ],
+            "result": "PASS",
+            "exit_code": 0,
+            "artifact": {
+              "path": "quality/reports/PROGRESS-001/maintained-6cb4144.stdout",
+              "sha256": "4da13aa0230b4a890cbdb2fdda0142b1c342ecc895c85080d4600dcafff76775"
+            }
+          },
+          "TEST-REFERENCE-B95": {
+            "task_ids": [
+              "TASK-REFERENCE-001"
+            ],
+            "commit": "b95ce195d727c62048911727793842c11ea127fd",
+            "command": [
+              "python",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/test_reference_review.py"
+            ],
+            "result": "PASS",
+            "exit_code": 0,
+            "artifact": {
+              "path": "quality/reports/reference-review-001/review-metadata-evidence.stdout",
+              "sha256": "44b51cf9168ec987795565760b7b972e5ee1556d10c5bfa91e3339de830ae247"
+            }
+          },
+          "TEST-MAINTAINED-B95": {
+            "task_ids": [
+              "TASK-REFERENCE-001"
+            ],
+            "commit": "b95ce195d727c62048911727793842c11ea127fd",
+            "command": [
+              "python",
+              "-m",
+              "pytest",
+              "-q",
+              "tests"
+            ],
+            "result": "PASS",
+            "exit_code": 0,
+            "artifact": {
+              "path": "quality/reports/reference-review-001/maintained-b95ce19.stdout",
+              "sha256": "6c2c68cccc1e214a1ae4efc72188028fe72be62024680c38df1df8684b9aa398"
+            }
+          },
+          "TEST-MAEF-PHASE1-CONSUMER-NEUTRALITY": {
+            "task_ids": [
+              "TASK-MAEF-PHASE1"
+            ],
+            "commit": "928af9e0d602a676e9144b2241a1127ca0ca9d57",
+            "command": [
+              "env",
+              "PYTHONPATH=src",
+              "/tmp/maef-verify-venv/bin/python",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/test_progress.py",
+              "tests/test_maef.py",
+              "tests/test_deployment.py",
+              "tests/test_skill_sync.py"
+            ],
+            "result": "FAIL",
+            "exit_code": 1,
+            "artifact": {
+              "path": "quality/reports/MAEF-PHASE1/initial-failure.txt",
+              "sha256": "8e658f662c0f489d77a9fa989c78984c72d23536b4eed55343fe15d9a5cc2b55"
+            }
+          },
+          "TEST-MAEF-PHASE1": {
+            "task_ids": [
+              "TASK-MAEF-PHASE1"
+            ],
+            "commit": "ccd649d02f7fe59fbffa3f28f26d9aadb04c14ff",
+            "command": [
+              "env",
+              "PYTHONPATH=src",
+              "/tmp/maef-verify-venv/bin/python",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/test_progress.py",
+              "tests/test_maef.py",
+              "tests/test_deployment.py",
+              "tests/test_skill_sync.py"
+            ],
+            "result": "PASS",
+            "exit_code": 0,
+            "artifact": {
+              "path": "quality/reports/MAEF-PHASE1/targeted-tests.txt",
+              "sha256": "85ec7e2ba014479adee841973547f45d0405828b650c15907a2602c41d249b69"
+            }
+          },
+          "TEST-CONSUMER-COMPAT-READONLY": {
+            "task_ids": [
+              "TASK-CONSUMER-COMPAT-READONLY"
+            ],
+            "commit": "ccd649d02f7fe59fbffa3f28f26d9aadb04c14ff",
+            "command": [
+              "python",
+              "inline read-only assertion wrapper: PYTHONPATH=src python -m maef progress recover --project /workspace/uim; asserted expected NEEDS_REVALIDATION, valid ledger, unknown formal acceptance, blocked sample task, and unchanged Git status"
+            ],
+            "result": "PASS",
+            "exit_code": 0,
+            "artifact": {
+              "path": "quality/reports/MAEF-PHASE1/UIM-check.json",
+              "sha256": "b4064cfe6197d9bd4379318acd7f16de5a9f057376f01472b8b130a14358996d"
+            }
+          },
+          "TEST-MAEF-PHASE1-FINAL": {
+            "task_ids": [
+              "TASK-MAEF-PHASE1"
+            ],
+            "commit": "865e79a51522a69b976938bd199e9157a1c3b56b",
+            "command": [
+              "env",
+              "PYTHONPATH=src",
+              "/tmp/maef-verify-venv/bin/python",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/test_progress.py",
+              "tests/test_maef.py",
+              "tests/test_deployment.py",
+              "tests/test_skill_sync.py"
+            ],
+            "result": "PASS",
+            "exit_code": 0,
+            "artifact": {
+              "path": "quality/reports/MAEF-PHASE1/targeted-tests-final.txt",
+              "sha256": "532e46656ca434338f0aff1d5d50a75a4ec7e7f21c5497ba1470b740be5f58b0"
+            }
+          },
+          "TEST-CONSUMER-COMPAT-FINAL": {
+            "task_ids": [
+              "TASK-CONSUMER-COMPAT-READONLY"
+            ],
+            "commit": "865e79a51522a69b976938bd199e9157a1c3b56b",
+            "command": [
+              "python",
+              "inline read-only assertion wrapper around maef progress recover --project /workspace/uim; checks expected exit 1/NEEDS_REVALIDATION, VALID ledger, UNKNOWN_NOT_INFERRED acceptance, proposed/blocked sample task and unchanged Git status"
+            ],
+            "result": "PASS",
+            "exit_code": 0,
+            "artifact": {
+              "path": "quality/reports/MAEF-PHASE1/UIM-check-final.json",
+              "sha256": "8f52a8bc35ff91ebcf4bb8722d722b43eb30baa8e597180b8b512afefb3e7a46"
+            }
+          },
+          "TEST-MAEF-DESCENDANT-REVALIDATION-D2E4666": {
+            "task_ids": [
+              "TASK-MAEF-DESCENDANT-REVALIDATION"
+            ],
+            "commit": "d2e466608b170eb77f1bc82c5a02f6a1e991783a",
+            "command": [
+              "python",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/test_progress.py"
+            ],
+            "result": "PASS",
+            "exit_code": 0,
+            "artifact": {
+              "path": "quality/reports/descendant-revalidation/test_progress.log",
+              "sha256": "99b1191a99dfaed1a1f24b5c1db70588c6211b3baa629c4152a78a3cb22de45f"
+            },
+            "test_contract_version": 2,
+            "evidence_snapshot": {
+              "schema_version": 2,
+              "source_commit": "d2e466608b170eb77f1bc82c5a02f6a1e991783a",
+              "tasks": {
+                "TASK-MAEF-DESCENDANT-REVALIDATION": {
+                  "verification_revision": 0,
+                  "implementation_commit": "d2e466608b170eb77f1bc82c5a02f6a1e991783a",
+                  "verification_inputs_state": "DECLARED",
+                  "verification_inputs": [
+                    "src/maef/progress.py",
+                    "src/maef/cli.py",
+                    "tests/test_progress.py",
+                    "docs/contracts/PROJECT_PROGRESS.md",
+                    "CHANGELOG.md",
+                    "pyproject.toml",
+                    "src/maef/__init__.py",
+                    "skills/maef-native-development/sync.json",
+                    "skills/develop-cloud-environment/sync.json"
+                  ],
+                  "verification_inputs_sha256": "1d5e0f1762da7cade6152c1a9d5d516210cbf829a1436bde053fcae268c194a0",
+                  "verification_basis": {
+                    "title": "Support descendant execution evidence for parent task revalidation",
+                    "change_ids": [
+                      "CHG-MAEF-DESCENDANT-REVALIDATION"
+                    ],
+                    "dependencies": [],
+                    "implementation_commit": "d2e466608b170eb77f1bc82c5a02f6a1e991783a",
+                    "verification_inputs_state": "DECLARED",
+                    "verification_inputs": [
+                      "src/maef/progress.py",
+                      "src/maef/cli.py",
+                      "tests/test_progress.py",
+                      "docs/contracts/PROJECT_PROGRESS.md",
+                      "CHANGELOG.md",
+                      "pyproject.toml",
+                      "src/maef/__init__.py",
+                      "skills/maef-native-development/sync.json",
+                      "skills/develop-cloud-environment/sync.json"
+                    ]
+                  },
+                  "verification_basis_sha256": "13aede4a51c974035e21aca8b48b4850fe9e6b92c35db7e4c1fe63496ef230b3",
+                  "task_revision": {
+                    "kind": "legacy_ledger",
+                    "revision": 12,
+                    "task_sha256": "e63b4ad66ef4a7cb811a3ab03693cd944073d4ff7263a6f4eb99666f4a6d3669"
+                  },
+                  "dependencies": {}
+                }
+              },
+              "test_id": "TEST-MAEF-DESCENDANT-REVALIDATION-D2E4666",
+              "test_definition": {
+                "task_ids": [
+                  "TASK-MAEF-DESCENDANT-REVALIDATION"
+                ],
+                "command": [
+                  "python",
+                  "-m",
+                  "pytest",
+                  "-q",
+                  "tests/test_progress.py"
+                ]
+              },
+              "test_definition_sha256": "2d813371327f646a5fce0f869810bd8794a20cf5393549a6cc4901ec8458ae39",
+              "environment_state": "NOT_DECLARED",
+              "environment_fingerprint": null,
+              "environment_sha256": "117679c64862e780c90c954320308ea5e88cdc974c175c47175e30df13ee29c2"
+            }
+          },
+          "TEST-MAEF-DESCENDANT-REVALIDATION-ENV966": {
+            "task_ids": [
+              "TASK-MAEF-DESCENDANT-REVALIDATION"
+            ],
+            "commit": "96667714a86eba9c983b213ac66a6074e2deeb76",
+            "command": [
+              "env",
+              "PYTHONPATH=src:/tmp/maef-test-deps",
+              "python",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/test_progress.py"
+            ],
+            "result": "PASS",
+            "exit_code": 0,
+            "artifact": {
+              "path": "quality/reports/descendant-revalidation/test_progress_0.5.21_env.log",
+              "sha256": "fddb16f4100827f6483bd11bee59602a0f3c6aa92a0da07ccb928f6c81c03cee"
+            },
+            "environment_fingerprint": "a0d96c3a8aac46fb7d3c5444fd254c950f385eb0a04aac2da91fab4fc781c8d3",
+            "test_contract_version": 2,
+            "evidence_snapshot": {
+              "schema_version": 2,
+              "source_commit": "96667714a86eba9c983b213ac66a6074e2deeb76",
+              "tasks": {
+                "TASK-MAEF-DESCENDANT-REVALIDATION": {
+                  "verification_revision": 0,
+                  "implementation_commit": "d2e466608b170eb77f1bc82c5a02f6a1e991783a",
+                  "verification_inputs_state": "DECLARED",
+                  "verification_inputs": [
+                    "src/maef/progress.py",
+                    "src/maef/cli.py",
+                    "tests/test_progress.py",
+                    "docs/contracts/PROJECT_PROGRESS.md",
+                    "CHANGELOG.md",
+                    "pyproject.toml",
+                    "src/maef/__init__.py",
+                    "skills/maef-native-development/sync.json",
+                    "skills/develop-cloud-environment/sync.json"
+                  ],
+                  "verification_inputs_sha256": "1d5e0f1762da7cade6152c1a9d5d516210cbf829a1436bde053fcae268c194a0",
+                  "verification_basis": {
+                    "title": "Support descendant execution evidence for parent task revalidation",
+                    "change_ids": [
+                      "CHG-MAEF-DESCENDANT-REVALIDATION"
+                    ],
+                    "dependencies": [],
+                    "implementation_commit": "d2e466608b170eb77f1bc82c5a02f6a1e991783a",
+                    "verification_inputs_state": "DECLARED",
+                    "verification_inputs": [
+                      "src/maef/progress.py",
+                      "src/maef/cli.py",
+                      "tests/test_progress.py",
+                      "docs/contracts/PROJECT_PROGRESS.md",
+                      "CHANGELOG.md",
+                      "pyproject.toml",
+                      "src/maef/__init__.py",
+                      "skills/maef-native-development/sync.json",
+                      "skills/develop-cloud-environment/sync.json"
+                    ]
+                  },
+                  "verification_basis_sha256": "13aede4a51c974035e21aca8b48b4850fe9e6b92c35db7e4c1fe63496ef230b3",
+                  "task_revision": {
+                    "kind": "legacy_ledger",
+                    "revision": 14,
+                    "task_sha256": "9de0a32cd7d7463280e8488471c814ffa4a4f1458195875ab45c275f30833e9e"
+                  },
+                  "dependencies": {}
+                }
+              },
+              "test_id": "TEST-MAEF-DESCENDANT-REVALIDATION-ENV966",
+              "test_definition": {
+                "task_ids": [
+                  "TASK-MAEF-DESCENDANT-REVALIDATION"
+                ],
+                "command": [
+                  "env",
+                  "PYTHONPATH=src:/tmp/maef-test-deps",
+                  "python",
+                  "-m",
+                  "pytest",
+                  "-q",
+                  "tests/test_progress.py"
+                ]
+              },
+              "test_definition_sha256": "962b666d380accda901e55ec37b0aa31f4348df9921ba71037d83179bffdc3c5",
+              "environment_state": "DECLARED",
+              "environment_fingerprint": "a0d96c3a8aac46fb7d3c5444fd254c950f385eb0a04aac2da91fab4fc781c8d3",
+              "environment_sha256": "5f4fe29d27d9cd297fd95bcad5330be1edcfc38c7cc64a2dc061c9b9130fa4dc"
             }
           }
         },

@@ -1,0 +1,17 @@
+ENVIRONMENT_FINGERPRINT=a0d96c3a8aac46fb7d3c5444fd254c950f385eb0a04aac2da91fab4fc781c8d3
+{"command":"env PYTHONPATH=src:/tmp/maef-test-deps python -m pytest -q tests/test_progress.py","machine":"x86_64","maef_version":"0.5.21","platform":"Linux-6.18.64-x86_64-with-glibc2.41","pytest_version":"9.2.0","python":"3.12.14"}
+
+TEST_OUTPUT_BEGIN
+............................................................ [ 38%]
+.................................................... [ 71%]
+............................................                       [100%]
+=============================== warnings summary ===============================
+../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+156 passed, 1 warning, 38 subtests passed in 82.58s (0:01:22)
