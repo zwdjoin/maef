@@ -133,4 +133,13 @@ PR #163 已把 `17-document-governance.md`、导航和需求索引合入 main；
 1. PR #163 已按 CI 门禁合并；main 基线和 PR head 祖先关系已核实。
 2. PR #164 合并规则内容时按条款保留唯一来源，并为 main 的 0.5.18 增加一次 patch 版本升级。
 3. 对两个 Skill 运行 Markdown 链接、规则索引、sync、wheel、Plugin/ZIP 一致性校验；全仓 Markdown 本地链接/锚点测试和七类任务加载路径回归。
-4. 独立 Review 需绑定 PR #164 最终 head。PR #164 保持 Draft/Open；不自动合并。
+4. 独立 Reviewer 已对 PR #164 最终 head 给出技术 PASS；GitHub formal review 尚未提交，正式审批门禁状态 UNKNOWN。PR #164 保持 Draft/Open；不自动合并。
+
+## 最终验证快照
+
+- PR #164 base 为 `eaf1a54e61e974daee9f03f11d9e6afab2a37be5`；PR 页面和其 commit history 保留精确 head、与 #163 merge commit 的祖先关系和动态 CI 结果。
+- 本地 `pytest -q tests`：539 passed、228 subtests passed。`NativeRoutingTests` 6/6 passed；包括全仓本地 Markdown 链接和锚点、状态归档边界、Native/Cloud 路由、Skill sync。
+- Skill sync、环境检查、版本转换 0.5.18→0.5.19、`git diff --check` 均通过。Plugin、Native Skill ZIP、Cloud Skill ZIP 均可读取；Cloud ZIP 独立本地引用校验通过。
+- 最新 pushed head 的 GitHub Python CI 与 Docs CI 全部成功；Python 3.11–3.13 的 base 与 contracts 六项加 document-contract 共七项通过。动态结果以 [PR #164 checks](https://github.com/zwdjoin/maef/pull/164) 为准。
+- 独立 Reviewer `/root/review161` 对 PR 当前精确 head 完成只读审查，技术 PASS；先前四项发现已关闭，无新增阻断。该结论不是 GitHub 正式账户 Review，不能代替平台审批。
+- 当前 Codex Native Skill 自动发现/Loaded 和正式 merge gate 仍是 UNKNOWN；不影响本 PR 按用户要求保持 Draft/Open，也不能由打包成功推断。
