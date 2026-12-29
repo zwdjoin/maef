@@ -8,7 +8,7 @@ MAEF 的目标是帮助交付可运行、可测试、可验证的产品功能。
 
 ## 仓库导航
 
-使用框架从下方快速开始。参与维护先看[当前阶段](PROJECT_STATUS.md)、[交接](HANDOVER.md)和[工程索引](management/README.md)。产品代码与部署源在 `src/`，测试在 `tests/`，维护工具在 `scripts/`。旧发行、G7 专题与过去的交接按[历史索引](historical/README.md)查找。
+使用框架从下方快速开始。参与维护先看[当前阶段](PROJECT_STATUS.md)、[交接](HANDOVER.md)和[工程索引](management/README.md)；查找项目文档从[文档导航](docs/README.md)进入。产品代码与部署源在 `src/`，测试在 `tests/`，维护工具在 `scripts/`。旧发行、G7 专题与过去的交接按[历史索引](historical/README.md)查找。
 
 ## 快速开始
 
