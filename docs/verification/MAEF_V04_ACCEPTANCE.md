@@ -69,6 +69,7 @@ V02 可直接复制 examples/native_inventory 到临时无远端仓，使用独�
 
 <a id="v13"></a>
 
+<a id="v13"></a>
 ## V13 · Token 统计与研发效率分析
 
 **第五轮独立评审确认本地准确性/隐私反例与二进制资源基线阻断均已解除；当前工作树三版本全量回归各 `444 passed, 77 subtests passed`，并完成本地候选隔离验证。** PR 精确 Head CI 仍待通过复评后提交、推送核实，因此此项尚非整体验收。 [专项设计](../architecture/MAEF_V04_G7_TOKEN_EFFICIENCY_DESIGN.md)对应 [#118 两列各十项](https://github.com/zwdjoin/maef/blob/3dd382e13afd71a5cbf67687e9c4631be8d96975/docs/roadmap/MAEF_V04_OPTIMIZATION_BACKLOG.md#g7-scope)及 [#70](https://github.com/zwdjoin/maef/issues/70)。下表“统计”和“资源”数字分别引用两列原序号，同步保留下文模型、时间、15 类行为、V10–12 与原 V4-11 验收。只在本地显式来源和合成样例上执行；真实宿主和项目断言按证据保留未知。分提交、来源和断言记录实测、失败、复验及未知。

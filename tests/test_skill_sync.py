@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import urllib.parse
 import warnings
 import zipfile
 from pathlib import Path
@@ -17,6 +18,41 @@ spec.loader.exec_module(guard)
 
 
 class NativeRoutingTests(unittest.TestCase):
+    def test_repository_markdown_local_links_resolve(self):
+        root = SCRIPT.parents[1]
+        checked = 0
+        for doc in root.rglob('*.md'):
+            if '.git' in doc.parts:
+                continue
+            text = doc.read_text(encoding='utf-8')
+            for raw in re.findall(r'\]\(([^)]+)\)', text):
+                value = raw.strip()
+                if not value:
+                    continue
+                link = value.split()[0].strip('<>')
+                parsed = urllib.parse.urlsplit(link)
+                if parsed.scheme or link.startswith('//'):
+                    continue
+                target_path = urllib.parse.unquote(parsed.path)
+                anchor = urllib.parse.unquote(parsed.fragment)
+                target = (doc.parent / target_path).resolve() if target_path else doc
+                try:
+                    target.relative_to(root.resolve())
+                except ValueError:
+                    self.fail(f'{doc}: local link escapes repository: {raw}')
+                self.assertTrue(target.exists(), (doc, raw))
+                checked += 1
+                if anchor and target.is_file():
+                    body = target.read_text(encoding='utf-8')
+                    headings = re.findall(r'^#{1,6}\s+(.+?)\s*#*$', body, re.M)
+                    normalize = lambda item: re.sub(
+                        r'[^\w -]', '', item.lower(), flags=re.UNICODE
+                    ).strip().replace(' ', '-')
+                    anchors = {normalize(heading) for heading in headings}
+                    anchors.update(re.findall(r'(?:id|name)=["\']([^"\']+)', body))
+                    self.assertIn(anchor, anchors, (doc, raw))
+        self.assertGreater(checked, 0)
+
     def test_repository_root_and_recovery_boundaries(self):
         root = SCRIPT.parents[1]
         tracked = subprocess.check_output(
