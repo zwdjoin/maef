@@ -33,8 +33,16 @@ class NativeRoutingTests(unittest.TestCase):
             self.assertEqual(current.count('<!-- maef:current -->'), 1)
             self.assertNotIn('<!-- maef:historical -->', current)
             archive = root / 'historical/recovery' / name
-            self.assertIn('规则体系审计', (root / 'HANDOVER.md').read_text(encoding='utf-8'))
-            self.assertIn('RULE_SYSTEM_AUDIT_2026-12.md', (root / 'PROJECT_STATUS.md').read_text(encoding='utf-8'))
+            self.assertTrue(archive.is_file())
+            archived = archive.read_text(encoding='utf-8')
+            self.assertNotIn('<!-- maef:current -->', archived)
+            self.assertIn('<!-- maef:historical -->', archived)
+        handover = (root / 'HANDOVER.md').read_text(encoding='utf-8')
+        status = (root / 'PROJECT_STATUS.md').read_text(encoding='utf-8')
+        self.assertIn('historical/recovery/HANDOVER.md', handover)
+        self.assertIn('historical/recovery/PROJECT_STATUS.md', handover)
+        self.assertIn('historical/recovery/PROJECT_STATUS.md', status)
+        self.assertIn('RULE_SYSTEM_AUDIT_2026-12.md', status)
 
     def test_numbered_rules_and_skill_navigation(self):
         root = SCRIPT.parents[1]
@@ -89,7 +97,8 @@ class NativeRoutingTests(unittest.TestCase):
         for token in ('上下文压缩', '授权', '下一项可执行工作'):
             self.assertIn(token, recovery)
         self.assertIn('唯一写入者', contract)
-        self.assertIn('只维护 Cloud 环境', cloud)
+        self.assertIn('不随 Cloud Skill ZIP 一同分发', cloud)
+        self.assertNotIn('../maef-native-development/SKILL.md', cloud)
 
     def test_live_sync_manifests_match_all_rule_files(self):
         root = SCRIPT.parents[1]

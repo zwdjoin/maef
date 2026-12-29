@@ -76,7 +76,7 @@
     "skills/maef-native-development/references/05-progress-recovery.md": "9d42cebd1211ed71e9f122969d0fa83f3239a39ea55546c1eada0395e45706a1",
     "skills/maef-native-development/references/06-task-routing.md": "a1b20082bf94c69552de095a1d4fffc6cd348fe6157195064753c9be4e791cea",
     "skills/maef-native-development/references/07-development-startup.md": "a2e5347ebe04f9f6c268828dd942b45ca0ac2504b10c38e21ead8ce137411404",
-    "skills/maef-native-development/references/08-agent-contract.md": "08d616c64b31db0ffae9fdc0a4e5f8981c86950f947c0aaf8ab0d63578c25b6b",
+    "skills/maef-native-development/references/08-agent-contract.md": "cf8e07223624ff6d89f6f2510c0a08a772b856859fca5ed6f96253635478a836",
     "skills/maef-native-development/references/09-design-principles.md": "9d9f79ae8fab4bc0a67a820e5f03c1839d821171a07c49cd97dd224bf17f6db1",
     "skills/maef-native-development/references/10-project-bootstrap.md": "cd5959a0c59f0344f077d2323a3f6f2fddc32137ee3923d7a81a20f8b69252c9",
     "skills/maef-native-development/references/11-model-selection.md": "6ea483300d61ffbb48b91001fbca6ecd0e4ac6a645e51749a35b77b595a90834",
@@ -88,11 +88,11 @@
     "skills/maef-native-development/references/17-document-governance.md": "67b1f93557f3a7f1e302251a7bc04ae85b0f6bf06e158c9d3d5b6fee2a449179"
   },
   "cloud_skill_files": {
-    "skills/develop-cloud-environment/SKILL.md": "009a1fb2e60f64de6027a677f07a25e929c57490669090a6c580a91e232257e6",
+    "skills/develop-cloud-environment/SKILL.md": "e5a5d9c4644c5e4ad70aab09c6f1e4efa3eaafec1d2f764153d85488d950f089",
     "skills/develop-cloud-environment/agents/openai.yaml": "f2df67227f2279e66fb2971d1798ecddd67d22eadf1981da3c5eb435ff18dda2",
     "skills/develop-cloud-environment/references/00-environment-architecture.md": "ff7fc33e7acb21603a5250a2f07a2cee5710b5c80ec1b4cd152d8cd777ece702",
     "skills/develop-cloud-environment/references/01-setup-and-persistence.md": "06c4239b19b53e46cc183b27bf2cc93c74861609664719c9835a9c23925e3c91",
     "skills/develop-cloud-environment/references/02-environment-troubleshooting.md": "bb19d1bf8027ca4403d01ab2674fb0dc6279f4d6479b487fdfaa2bd6caa89040"
   },
-  "review_note": "Merged PR #163 governance; reconciled audit priority/loading and context recovery; preserved standalone Cloud scope."
+  "review_note": "PR #163 merged; reconciled document governance, rule precedence/loading, recovery, and standalone Cloud Skill."
 }

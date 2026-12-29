@@ -5,7 +5,7 @@ description: 初始化、配置、验证和维护 Codex Cloud 开发环境，覆
 
 # Codex Cloud Develop Environment
 
-按[MAEF 原生协作 Skill](../maef-native-development/SKILL.md)的通用授权、项目、需求和质量规则工作。本 Skill 只维护 Cloud 环境架构、配置、网络、快照和持久化差异；环境检查通过不等于项目授权或验收。
+本独立 Skill 只说明 Cloud 环境架构、配置、网络、快照和持久化。工作时遵循宿主平台约束、用户当前授权和消费项目自己的 AGENTS/质量规则；这些规则由项目入口提供，不随 Cloud Skill ZIP 一同分发。环境检查通过不等于产品授权或验收。
 
 ## 目标与原则
 

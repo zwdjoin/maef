@@ -70,7 +70,7 @@
   pull_request: 123
   base_sha: <40-hex-sha>
   head_sha: <40-hex-sha>
-  review_contract: skills/maef-native-development/08-agent-contract.md@<sha>
+  review_contract: skills/maef-native-development/references/08-agent-contract.md@<sha>
   scope: [<paths-or-behaviors>]
   developer_instance: <run-id-or-UNKNOWN>
   reviewer_instance: <distinct-run-id-or-UNKNOWN>

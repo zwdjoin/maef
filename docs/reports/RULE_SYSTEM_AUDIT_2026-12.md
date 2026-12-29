@@ -41,7 +41,7 @@
 | `.agents/workflows/00-simple-standard-strict.md` | 复杂度入口 | 复杂度决策 | A/C | G | 明确指向 startup，未见独立门禁 | 当前 |
 | `README.md` | 安装、使用、宿主边界 | 首次采用 | A/C | 用户/Agent 导航 | Skill 激活说明有重复 | 当前；宿主表述必须依环境核实 |
 | `pyproject.toml`、`scripts/verify_skill_sync.py`、package 脚本、CI | 分发、版本和规则摘要 | 构建/交付 | M/C | CI/package | manifest 为内容权威快照，不定义语义优先级 | 当前自动检查 |
-| `docs/requirements/README.md`、`REQ-*.md` | MAEF 自身需求 | MAEF 产品需求 | 项目定义 | 按需 | 与 Skill 通用方法分离 | 以状态字段/决策记录为准 |
+| `docs/requirements/README.md` 与现存需求条目 | MAEF 自身需求 | MAEF 产品需求 | 项目定义 | 按需 | 与 Skill 通用方法分离 | 当前目录未假设存在独立 `REQ-*.md` |
 | `docs/vision`、`architecture`、`decisions`、`contracts`、`roadmap` | 项目知识、ADR、公共契约和目标 | MAEF 产品 | 项目权威 | 任务相关才读 | 不属于 Agent 通用规则 | 当前项目文档 |
 | `PROJECT_STATUS.md`、`HANDOVER.md`、`.maef/progress.json` | 当前状态、交接、工具账本 | MAEF 执行 | M/C | 项目恢复时 | 三者证据维度不同，不能复制成第二套任务源 | 状态随 HEAD/账本校验 |
 | `tests/*`、`.github/workflows/*` | 规则/分发回归门禁 | PR/构建 | CI 强制 | CI 或定向 | CI 可证明代码检查，不能证明宿主真实采用 | 当前自动化门禁 |
@@ -92,11 +92,11 @@
 
 ## Token 与文件量的实际基线
 
-以下按 Git blob 字节统计，不将 bytes 换算成 Token。main `efc66f6` Native 主入口 2,890 B，17 个 Native references 共 125,164 B；Cloud 主入口 7,024 B、3 个 Cloud references 合计 5,671 B；根 AGENTS 2,873 B。Native 与 Cloud 主入口和 References 合计 137,859 B。每个任务的实际模型输入和缓存不可由文件大小推导。
+以下按 Git blob 字节统计，不将 bytes 换算成 Token。main `efc66f6` Native 主入口 2,890 B，17 个 Native references 共 125,164 B；Cloud 主入口 7,024 B、3 个 Cloud references 合计 5,671 B；根 AGENTS 2,873 B。Native 与 Cloud 主入口和 References 合计 140,749 B。每个任务的实际模型输入和缓存不可由文件大小推导。
 
 优化后 Native 主入口 3,507 B，references 18 个 130,688 B；Cloud 主入口 7,024 B，references 3 个 6,281 B。合计 147,500 B。规则总量增加，来源是新建独立文档治理参考和新增明确的优先级/恢复条款；目标是减少路由歧义，不宣称整体 token 下降。Bug 路由可选最小集合是项目入口、Native Skill 和 06，按 PR、恢复或授权问题加载额外规则。
 
-PR #163 的 `17-document-governance.md` 在审计基线不存在。此分支建立该规则的单一权威来源。没有 Token 遥测与同任务对照，不宣称节省百分比。
+审计基线不存在 `17-document-governance.md`。此分支建立该规则的单一权威来源；PR #163 也提出了文档治理内容，但其未合并，未作为本次修改来源。Cloud Skill 独立打包，不引用 Native Skill 的仓内路径；通用授权和项目约束由宿主/项目入口提供。没有 Token 遥测与同任务对照，不宣称节省百分比。
 
 ## 后续动作
 
