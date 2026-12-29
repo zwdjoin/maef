@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "framework_version": "0.5.18",
+  "framework_version": "0.5.19",
   "skill_files": {
-    "SKILL.md": "3150a3716a77f6b92660e01dd3feaed80b72d3f222b2d19ee98fbf4bef8d61d1",
+    "SKILL.md": "e5a5d9c4644c5e4ad70aab09c6f1e4efa3eaafec1d2f764153d85488d950f089",
     "agents/openai.yaml": "f2df67227f2279e66fb2971d1798ecddd67d22eadf1981da3c5eb435ff18dda2",
     "references/00-environment-architecture.md": "ff7fc33e7acb21603a5250a2f07a2cee5710b5c80ec1b4cd152d8cd777ece702",
     "references/01-setup-and-persistence.md": "06c4239b19b53e46cc183b27bf2cc93c74861609664719c9835a9c23925e3c91",
     "references/02-environment-troubleshooting.md": "bb19d1bf8027ca4403d01ab2674fb0dc6279f4d6479b487fdfaa2bd6caa89040"
   },
-  "review_note": "PR #163 document governance and compatibility notes; package patch version updated to satisfy CI transition gate."
+  "review_note": "Rebased on PR #163 merge; full documentation and rule audit; recovered links; updated loading/recovery and Cloud boundaries."
 }

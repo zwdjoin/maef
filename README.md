@@ -17,7 +17,7 @@ MAEF 的目标是帮助交付可运行、可测试、可验证的产品功能。
 
 ### 首次启用 MAEF
 
-从 MAEF 仓库生成 Codex Plugin、原生协作 Skill ZIP，以及独立的 Cloud 环境 Skill ZIP。打包会检查两个 Skill 的来源和同步记录；输出版本包含 MAEF 版本、Git 提交和各自 `sync.json` 摘要：
+从 MAEF 仓库生成 Codex Plugin、原生协作 Skill ZIP，以及独立的 Cloud 环境 Skill ZIP。仓库中的 Skill 是源文件。项目链接和安装目录只证明文件可达；宿主发现、会话激活和实际加载需要目标宿主证据。打包会检查两个 Skill 的来源和同步记录；输出版本包含 MAEF 版本、Git 提交和各自 `sync.json` 摘要：
 
 ```bash
 python scripts/package_skill_plugin.py --output-dir /tmp/maef-plugin-build

@@ -5,6 +5,8 @@ description: 初始化、配置、验证和维护 Codex Cloud 开发环境，覆
 
 # Codex Cloud Develop Environment
 
+本独立 Skill 只说明 Cloud 环境架构、配置、网络、快照和持久化。工作时遵循宿主平台约束、用户当前授权和消费项目自己的 AGENTS/质量规则；这些规则由项目入口提供，不随 Cloud Skill ZIP 一同分发。环境检查通过不等于产品授权或验收。
+
 ## 目标与原则
 
 建立可复现、可验证、可跨 Cloud Task 恢复的开发环境。优先使用 Codex Cloud Environment 官方设置与受限网络能力；将系统级准备、普通 Task 用户级工具链和项目依赖分层管理。不要把单个 Task 的临时状态误认为 Environment 持久化。

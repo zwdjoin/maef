@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import urllib.parse
 import warnings
 import zipfile
 from pathlib import Path
@@ -17,6 +18,49 @@ spec.loader.exec_module(guard)
 
 
 class NativeRoutingTests(unittest.TestCase):
+    def test_repository_markdown_local_links_resolve(self):
+        root = SCRIPT.parents[1]
+        checked = 0
+        for doc in root.rglob('*.md'):
+            if '.git' in doc.parts:
+                continue
+            text = doc.read_text(encoding='utf-8')
+            for raw in re.findall(r'\]\(([^)]+)\)', text):
+                value = raw.strip()
+                if not value:
+                    continue
+                link = value.split()[0].strip('<>')
+                parsed = urllib.parse.urlsplit(link)
+                if parsed.scheme or link.startswith('//'):
+                    continue
+                target_path = urllib.parse.unquote(parsed.path)
+                anchor = urllib.parse.unquote(parsed.fragment)
+                target = (doc.parent / target_path).resolve() if target_path else doc
+                try:
+                    target.relative_to(root.resolve())
+                except ValueError:
+                    self.fail(f'{doc}: local link escapes repository: {raw}')
+                self.assertTrue(target.exists(), (doc, raw))
+                checked += 1
+                if anchor and target.is_file():
+                    body = target.read_text(encoding='utf-8')
+                    headings = re.findall(r'^#{1,6}\s+(.+?)\s*#*$', body, re.M)
+                    normalize = lambda item: re.sub(
+                        r'[^\w -]', '', item.lower(), flags=re.UNICODE
+                    ).strip().replace(' ', '-')
+                    anchors = {normalize(heading) for heading in headings}
+                    anchors.update(re.findall(r'(?:id|name)=["\']([^"\']+)', body))
+                    self.assertIn(anchor, anchors, (doc, raw))
+        self.assertGreater(checked, 0)
+
+    def test_v04_acceptance_explicit_anchors_are_unique(self):
+        root = SCRIPT.parents[1]
+        doc = root / 'docs/verification/MAEF_V04_ACCEPTANCE.md'
+        body = doc.read_text(encoding='utf-8')
+        anchors = re.findall(r'<a id="([^"]+)"', body)
+        self.assertEqual(anchors.count('v13'), 1)
+        self.assertEqual(len(anchors), len(set(anchors)), 'duplicate explicit HTML anchors')
+
     def test_repository_root_and_recovery_boundaries(self):
         root = SCRIPT.parents[1]
         tracked = subprocess.check_output(
@@ -33,8 +77,16 @@ class NativeRoutingTests(unittest.TestCase):
             self.assertEqual(current.count('<!-- maef:current -->'), 1)
             self.assertNotIn('<!-- maef:historical -->', current)
             archive = root / 'historical/recovery' / name
-            self.assertIn(f'({archive.relative_to(root).as_posix()})', current)
-            self.assertNotIn('<!-- maef:current -->', archive.read_text(encoding='utf-8'))
+            self.assertTrue(archive.is_file())
+            archived = archive.read_text(encoding='utf-8')
+            self.assertNotIn('<!-- maef:current -->', archived)
+            self.assertIn('<!-- maef:historical -->', archived)
+        handover = (root / 'HANDOVER.md').read_text(encoding='utf-8')
+        status = (root / 'PROJECT_STATUS.md').read_text(encoding='utf-8')
+        self.assertIn('historical/recovery/HANDOVER.md', handover)
+        self.assertIn('historical/recovery/PROJECT_STATUS.md', handover)
+        self.assertIn('historical/recovery/PROJECT_STATUS.md', status)
+        self.assertIn('RULE_SYSTEM_AUDIT_2026-12.md', status)
 
     def test_numbered_rules_and_skill_navigation(self):
         root = SCRIPT.parents[1]
@@ -70,6 +122,39 @@ class NativeRoutingTests(unittest.TestCase):
                     headings = re.findall(r'^#+ (.+)$', target.read_text(encoding='utf-8'), re.M)
                     slugs = {re.sub(r'[^\w -]', '', h.lower()).replace(' ', '-') for h in headings}
                     self.assertIn(anchor, slugs, (doc, link))
+
+    def test_rule_priority_document_routing_and_compression_recovery(self):
+        root = SCRIPT.parents[1]
+        native = root / 'skills/maef-native-development'
+        skill = (native / 'SKILL.md').read_text(encoding='utf-8')
+        index = (native / 'references/00-rule-sources.md').read_text(encoding='utf-8')
+        governance = (native / 'references/17-document-governance.md').read_text(encoding='utf-8')
+        recovery = (native / 'references/05-progress-recovery.md').read_text(encoding='utf-8')
+        contract = (native / 'references/08-agent-contract.md').read_text(encoding='utf-8')
+        cloud = (root / 'skills/develop-cloud-environment/SKILL.md').read_text(encoding='utf-8')
+        order = ['平台安全', '用户明确授权', '项目规则', '通用 MUST', '本次专项规则', 'SHOULD 建议']
+        offsets = [skill.index(token) for token in order]
+        self.assertEqual(offsets, sorted(offsets))
+        self.assertIn('17-document-governance.md', skill)
+        self.assertIn('17-document-governance.md', index)
+        self.assertIn('上下文', governance)
+        for token in ('上下文压缩', '授权', '下一项可执行工作'):
+            self.assertIn(token, recovery)
+        self.assertIn('唯一写入者', contract)
+        self.assertIn('不随 Cloud Skill ZIP 一同分发', cloud)
+        self.assertNotIn('../maef-native-development/SKILL.md', cloud)
+
+    def test_live_sync_manifests_match_all_rule_files(self):
+        root = SCRIPT.parents[1]
+        result = guard.verify(root)
+        self.assertEqual(result['status'], 'PASS', result['issues'])
+        native = json.loads((root / guard.MANIFEST).read_text(encoding='utf-8'))
+        self.assertIn('skills/maef-native-development/references/17-document-governance.md', native['skill_files'])
+        cloud = json.loads((root / guard.CLOUD_MANIFEST).read_text(encoding='utf-8'))
+        self.assertEqual(cloud['framework_version'], native['framework_version'])
+        self.assertEqual(set(native['cloud_skill_files']), {
+            f'skills/develop-cloud-environment/{path}' for path in cloud['skill_files']
+        })
 
 
 class SkillSyncTests(unittest.TestCase):

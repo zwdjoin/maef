@@ -5,6 +5,10 @@ description: 从产品愿景启动项目，按需建立最小产品知识与研�
 
 # MAEF 原生协作研发
 
+## 规则优先级
+
+冲突按适用范围处理，顺序为：平台安全与工具权限；用户明确授权和任务写入边界；项目规则及现行强制质量门禁；本 Skill 通用 MUST；本次专项规则；SHOULD 建议与经验。较高层只约束其范围，不会自动授权低层扩大写入。专项规则可补充通用流程，但不能放宽授权、安全或项目门禁。冲突和权威来源不明时指出冲突，仅暂停受影响操作。
+
 ## 基本边界
 
 MAEF 提供通用研发方法。项目维护业务、需求、任务、授权、质量与验收，专属数据不进入框架。Skill 不授予权限，冲突时遵循更高优先级约束并说明。
@@ -28,6 +32,8 @@ MAEF 提供通用研发方法。项目维护业务、需求、任务、授权、
 | 委派或独立评审 | [Agent 合同](references/08-agent-contract.md)，委派加读[模型选择](references/11-model-selection.md)及适用角色 |
 | 复盘、维护或打包 | 分别查[经验](references/14-project-learning.md)、[维护](references/15-framework-maintenance.md)、[工具](references/12-maef-tools.md) |
 | 用户汇报 | [沟通](references/13-user-communication.md) |
+
+项目文件分类、历史边界和保留要求由项目维护。修改文档时查阅[文档治理](references/17-document-governance.md)。
 
 ## 不可省略的底线
 

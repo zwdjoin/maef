@@ -31,11 +31,12 @@
 | MAEF 根 `AGENTS.md` | MAEF 仓库约束和授权；旧版曾把显式激活列为所有操作的前置条件 | 项目 `AGENTS.md` 必须读取并遵守；显式 Skill 激活按宿主能力，不可观测时不伪报 | 本 Issue 修改；当前 MAEF repo 入口 |
 | `src/maef/deployment_templates/AGENTS.md` | 生成/部署给新项目的 MAEF 规则入口；旧版同样强制显式激活 | 规则遵守 MUST；激活动作 HOST-CAPABILITY-DEPENDENT | 本 Issue 修改模板；不会批量改消费项目 |
 | Native Skill `skills/maef-native-development/SKILL.md` | Native 开发入口和任务路由；旧文案要求先激活，否则不继续 | 可读权威文件与任务所需 References 时可继续其他已授权门禁 | 本 Issue 修改；打包入口由 MAEF 当前发行资产承载 |
-| Native Skill `references/00-rule-sources.md`、`references/01-skill-activation.md` | 规则权威、状态和降级边界 | 按当前任务依赖读取；不要求无差别加载全部 References | 本 Issue 增加主题矩阵与状态契约；哈希由 Native `sync.json` 校验 |
+| Native Skill `references/00-rule-sources.md`、`01-skill-activation.md` | 规则权威、状态和降级边界 | 按当前任务依赖读取；不要求无差别加载全部 References | 本 Issue 增加主题矩阵与状态契约；哈希由 Native `sync.json` 校验 |
 | Cloud environment Skill `develop-cloud-environment` | 负责 Cloud setup/toolchain 的安装、激活和验证脚本；其 “activate” 指环境工具链，不是 MAEF Native Skill 的宿主激活 | 与 MAEF Skill 激活机制不同，不作为 MAEF Skill 已激活/安装证据 | 不存在于本 PR 的 base main；仅在开放 Draft PR #142 中，未纳入本 Issue 写集 |
 | 消费项目根 `AGENTS.md` / 项目入口 | 各项目是自身授权、安全、质量与流程规则的权威来源；既有项目可能仍保留显式激活 MUST | 每个任务必须读取并遵守现存项目规则。旧显式激活要求在该项目维护者批准迁移前仍有效；本 PR 不改消费项目 | 状态逐项目不同；不得从 MAEF 模板推断消费项目已迁移 |
 | `skills/maef-native-development/sync.json` 与 `scripts/verify_skill_sync.py` | 精确文件清单/摘要和同步检查 | 只证明源文件与交付副本字节一致，不证明语义、安装、宿主发现或激活 | MAEF Native Skill 同步资产；随版本更新 |
 | Wheel `share/maef/skills/maef-native-development/`、Native Skill/Plugin ZIP | 发行 Native Skill 文件副本 | 只证明被打包/校验的发行字节；安装、发现、会话加载分别需要各自证据 | MAEF 构建/发行路径；本 Issue 不创建发布 |
+| Codex Skill discovery | 仓库记录用户级 `~/.agents/skills/`、项目级 `.agents/skills/` 和插件安装入口；项目链接可以指向 canonical Skill。实际发现优先级和当前会话加载状态需由目标宿主证据核实。仅枚举仓库、符号链接或显式读取只能证明文件可达，不能证明宿主已发现/加载 |
 | MAEF CLI/Runtime | 当前没有统一 Skill host activation API，也不对 Agent 的文件操作形成沙箱 | 不声称 Runtime 强制激活或访问边界 | 本 Issue 不改 CLI、Runtime、权限或宿主配置 |
 
 ### 兼容与回滚
