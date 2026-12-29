@@ -1,6 +1,6 @@
 ## 当前恢复入口
 <!-- maef:current -->
 
-从 [当前阶段](PROJECT_STATUS.md) 核对目标。目录整改基于 `61fc674`，分支 `refactor/repository-layout`。先核对实际 worktree、未推送差异、PR head 与检查结果。本批只交付评审分支，禁止自动合入。未授权改写消费项目、发布或迁移账本。
+规则体系审计分支基于 main `efc66f677290b195128a069ec2fef04888cbbf3b`，分支 `audit/rule-system-2026-12`。独立 PR #163 仍开放，base 3.12 patch-version 检查失败；日志下载 403，不能把其内容当 main 规则。
 
-旧账本 revision 11 曾缺 Git 对象，按任务核实，勿重建。仅当追溯需要时查看[历史交接](historical/recovery/HANDOVER.md)。
+下一步完成资产清单与冲突修正，核验 Native/Cloud sync、链接、打包和全量测试；创建独立 PR，不合并。当前 Skill 在仓库可见，宿主发现/加载证据 UNKNOWN。

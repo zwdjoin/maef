@@ -1,6 +1,6 @@
 ## 当前阶段
 <!-- maef:current -->
 
-MAEF 的按需规则路由已通过 [PR #161](https://github.com/zwdjoin/maef/pull/161) 合入。当前批次整理仓库与规则路径，验收看入口可达性、历史证据完整性、旧项目兼容、测试及分发校验。开发版本见 [pyproject.toml](pyproject.toml)，发行以正式标签为准。
+规则治理审计与优化进行中。基线 main `efc66f677290b195128a069ec2fef04888cbbf3b`。目标是按任务加载唯一权威规则，说明优先级、宿主证据和压缩后恢复，不增加 MAEF Session/调度能力，不改消费项目。
 
-[当前交接](HANDOVER.md) · [历史状态](historical/recovery/PROJECT_STATUS.md)
+审计资产、分歧和字节统计见 [规则审计报告](docs/requirements/RULE_SYSTEM_AUDIT_2026-12.md)。

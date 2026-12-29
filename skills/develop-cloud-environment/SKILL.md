@@ -5,6 +5,8 @@ description: 初始化、配置、验证和维护 Codex Cloud 开发环境，覆
 
 # Codex Cloud Develop Environment
 
+按[MAEF 原生协作 Skill](../maef-native-development/SKILL.md)的通用授权、项目、需求和质量规则工作。本 Skill 只维护 Cloud 环境架构、配置、网络、快照和持久化差异；环境检查通过不等于项目授权或验收。
+
 ## 目标与原则
 
 建立可复现、可验证、可跨 Cloud Task 恢复的开发环境。优先使用 Codex Cloud Environment 官方设置与受限网络能力；将系统级准备、普通 Task 用户级工具链和项目依赖分层管理。不要把单个 Task 的临时状态误认为 Environment 持久化。
