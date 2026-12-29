@@ -1,6 +1,6 @@
 ## 当前恢复入口
 <!-- maef:current -->
 
-规则体系复审以 main/merge commit `eaf1a54e61e974daee9f03f11d9e6afab2a37be5` 为基线，分支 `audit/rule-system-2026-12` 已基于该提交 rebase。PR #163 已合并；其最新 CI 的 Docs 与 Python 3.11/3.12/3.13 全通过。当前本地工作包含 #164 的对账和复审修改，推送前需完成验证、独立评审后更新同一 PR #164，保持 Draft/Open。
+规则体系复审以 main/merge commit `eaf1a54e61e974daee9f03f11d9e6afab2a37be5` 为基线，分支 `audit/rule-system-2026-12` 已基于该提交 rebase。PR #163 已合并，PR #164 保持 Draft/Open；审计结论和交付边界见 [复审报告](docs/reports/RULE_SYSTEM_AUDIT_2026-12.md)。后续恢复先检查本 worktree/分支，再以 [PR #164](https://github.com/zwdjoin/maef/pull/164) 实时状态确认 head、CI 和评审。不要自动合并 #164。
 
-下一步完成 PR #163/#164 合并后文档体系复审，重算 0.5.19 manifests，验证全仓链接、Skill 包、全量测试与七类任务加载，并让独立 Reviewer 检查最终 head。PR #164 不合并。当前 Skill 在仓库可见，宿主发现/加载证据 UNKNOWN。历史交接参见 [归档副本](historical/recovery/HANDOVER.md)，历史项目状态参见 [归档副本](historical/recovery/PROJECT_STATUS.md)。
+本轮规则与文档复审完成；没有消费项目改动。当前 Skill 在仓库可见，宿主发现/加载证据 UNKNOWN，不能由打包推断为已加载。历史交接参见 [归档副本](historical/recovery/HANDOVER.md)，历史项目状态参见 [归档副本](historical/recovery/PROJECT_STATUS.md)。
