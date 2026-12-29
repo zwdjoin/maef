@@ -53,6 +53,14 @@ class NativeRoutingTests(unittest.TestCase):
                     self.assertIn(anchor, anchors, (doc, raw))
         self.assertGreater(checked, 0)
 
+    def test_v04_acceptance_explicit_anchors_are_unique(self):
+        root = SCRIPT.parents[1]
+        doc = root / 'docs/verification/MAEF_V04_ACCEPTANCE.md'
+        body = doc.read_text(encoding='utf-8')
+        anchors = re.findall(r'<a\\s+id=["\\']([^"\\']+)["\\']', body)
+        self.assertEqual(anchors.count('v13'), 1)
+        self.assertEqual(len(anchors), len(set(anchors)), 'duplicate explicit HTML anchors')
+
     def test_repository_root_and_recovery_boundaries(self):
         root = SCRIPT.parents[1]
         tracked = subprocess.check_output(
