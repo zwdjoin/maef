@@ -2051,6 +2051,90 @@ Branch feature/actual merge_sha: `{merge}`
         self.assertEqual(recovered['unknown_tests'], [])
         self.assertEqual(recovered['task_verification']['TASK-1']['status'], 'CURRENT')
 
+    def test_v3_descendant_execution_revalidates_parent_task_without_rewriting_history(self):
+        self.initialize_v3()
+        progress.project_record(str(self.root), str(self.v3_project_update()), 0, 'Add authorized change')
+        task = self.v3_task(stage='VERIFYING')
+        progress.task_record(str(self.root), 'TASK-1', str(self.json_input('descendant-base-task', task)), 0)
+        progress.test_record(str(self.root), 'TEST-BASE',
+                             str(self.json_input('descendant-base-test', self.v3_test())))
+        task['required_tests'] = ['TEST-BASE']
+        progress.task_record(str(self.root), 'TASK-1',
+                             str(self.json_input('descendant-required-base-test', task)), 1)
+        base_record = (self.root / progress.V3_TESTS / 'TEST-BASE.json').read_bytes()
+
+        self.write('src/app.py', 'value = 2\n')
+        descendant = self.make_commit('descendant changes parent verification input', 'src/app.py')
+        second_task = self.v3_task(stage='VERIFYING')
+        second_task.update(title='Task implemented at the descendant head', implementation_commit=descendant)
+        progress.task_record(str(self.root), 'TASK-2',
+                             str(self.json_input('descendant-second-task', second_task)), 0)
+        rerun = self.v3_test(commit=descendant)
+        rerun['task_ids'] = ['TASK-1', 'TASK-2']
+        rerun['environment_fingerprint'] = 'a' * 64
+        progress.test_record(str(self.root), 'TEST-DESCENDANT',
+                             str(self.json_input('descendant-rerun', rerun)))
+        task['stage'] = 'DONE'
+        task['required_tests'] = ['TEST-DESCENDANT']
+        progress.task_record(str(self.root), 'TASK-1',
+                             str(self.json_input('descendant-completed-task', task)), 2)
+        second_task['required_tests'] = ['TEST-DESCENDANT']
+        progress.task_record(str(self.root), 'TASK-2',
+                             str(self.json_input('descendant-completed-second-task', second_task)), 1)
+        checkpoint = dict(changes={'CHG-1': dict(title='Authorized fixture change', source_ref='request-1',
+                                                  status='AUTHORIZED')},
+                          checkpoint=dict(coordinator='test', run_id='descendant-run',
+                                          head_commit=descendant, current_task='TASK-1',
+                                          next_action='Continue after descendant verification', blockers=[]))
+        progress.project_record(str(self.root), str(self.json_input('descendant-checkpoint', checkpoint)), 1,
+                                'Checkpoint descendant revalidation')
+
+        recovered = progress.recover(str(self.root))
+        evidence = {item['test_id']: item for item in recovered['test_evidence']}
+        self.assertEqual(evidence['TEST-BASE']['result'], 'PASS')
+        self.assertEqual(evidence['TEST-BASE']['evidence_status'], 'SUPERSEDED')
+        self.assertEqual(evidence['TEST-DESCENDANT']['applicability_status'], 'CURRENT')
+        self.assertFalse(evidence['TEST-DESCENDANT']['matches_implementation'])
+        self.assertEqual(evidence['TEST-DESCENDANT']['task_comparisons'][0]['execution_relation'],
+                         'DESCENDANT_OF_IMPLEMENTATION')
+        self.assertEqual([item['task_id'] for item in evidence['TEST-DESCENDANT']['task_comparisons']],
+                         ['TASK-1', 'TASK-2'])
+        self.assertEqual(evidence['TEST-DESCENDANT']['task_comparisons'][1]['execution_relation'],
+                         'EXACT_IMPLEMENTATION')
+        self.assertEqual(evidence['TEST-DESCENDANT']['execution_environment_state'], 'DECLARED')
+        self.assertEqual(evidence['TEST-DESCENDANT']['execution_environment_fingerprint'], 'a' * 64)
+        self.assertIsNotNone(evidence['TEST-DESCENDANT']['test_definition_sha256'])
+        self.assertEqual(recovered['task_recovery']['TASK-1']['input_applicability'],
+                         'REVALIDATED_BY_CURRENT_REQUIRED_TESTS')
+        self.assertNotIn('TASK-1', recovered['stale_tasks'])
+        self.assertTrue(recovered['ready_to_resume'], recovered)
+        self.assertEqual((self.root / progress.V3_TESTS / 'TEST-BASE.json').read_bytes(), base_record)
+
+        self.write('src/app.py', 'value = 3\n')
+        self.make_commit('change verification input after descendant test', 'src/app.py')
+        after_change = progress.recover(str(self.root))
+        updated_evidence = next(item for item in after_change['test_evidence']
+                                if item['test_id'] == 'TEST-DESCENDANT')
+        self.assertEqual(updated_evidence['applicability_status'], 'STALE')
+        self.assertIn('TASK-1', after_change['stale_tasks'])
+
+    def test_v3_descendant_execution_requires_task_implementation_ancestry(self):
+        self.initialize_v3()
+        progress.project_record(str(self.root), str(self.v3_project_update()), 0, 'Add authorized change')
+        self.write('src/app.py', 'value = 2\n')
+        implementation = self.make_commit('parent implementation commit', 'src/app.py')
+        task = self.v3_task(stage='VERIFYING')
+        task['implementation_commit'] = implementation
+        progress.task_record(str(self.root), 'TASK-1', str(self.json_input('non-descendant-task', task)), 0)
+        self.git('checkout', '--detach', self.commit)
+        self.write('src/app.py', 'value = 2\n')
+        unrelated = self.make_commit('non-descendant test execution', 'src/app.py')
+        test = self.v3_test(commit=unrelated)
+        with self.assertRaises(MAEFError):
+            progress.test_record(str(self.root), 'TEST-NON-DESCENDANT',
+                                 str(self.json_input('non-descendant-test', test)))
+        self.assertNotEqual(implementation, unrelated)
+
     def test_verification_inputs_reject_escaping_paths(self):
         self.initialize()
         for inputs in (['../outside/*'], ['/absolute/path'], ['safe/*', '../escape']):
@@ -3176,6 +3260,25 @@ Branch feature/actual merge_sha: `{merge}`
         self.assertEqual(missing_object['status'], 'UNKNOWN_NEEDS_REVIEW')
         mismatch = self._test_integration_result(implementation='0' * 40)
         self.assertEqual(mismatch['status'], 'MISMATCH')
+
+    def test_descendant_revalidation_commit_can_be_verified_in_merged_pr_history(self):
+        implementation = self.commit
+        self.write('src/app.py', 'value = 2\n')
+        execution = self.make_commit('descendant test execution')
+        task = {'implementation_commit': implementation,
+                'pull_requests': [{'repository': 'owner/repo', 'number': 17, 'base_branch': 'main'}]}
+        test = {'commit': execution, 'task_ids': ['TASK-1'], 'test_contract_version': 2,
+                'evidence_snapshot': {'schema_version': 2, 'source_commit': execution,
+                                      'tasks': {'TASK-1': {'implementation_commit': implementation}}}}
+        evidence = [{'test_id': 'TEST-DESCENDANT', 'commit': execution}]
+        reconciliation = {'TASK-1': [dict(number=17, state='MERGED', merge_sha=execution,
+                                           mainline_integration='VERIFIED')]}
+        histories = {17: {'status': 'AVAILABLE', 'commit_shas': [execution]}}
+        result = progress._test_integration_relationship(
+            {'tests': {'TEST-DESCENDANT': test}, 'tasks': {'TASK-1': task}}, evidence,
+            histories, reconciliation, self.root)['TEST-DESCENDANT']
+        self.assertEqual(result['status'], 'ANCESTOR_VERIFIED', result)
+        self.assertEqual(result['relations'][0]['status'], 'ANCESTOR_VERIFIED')
 
     def test_task_pr_link_validation_is_optional_and_compatible(self):
         self.initialize()

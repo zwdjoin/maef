@@ -2,6 +2,10 @@
 
 Changes that affect users are recorded here. Historical versions before 0.4.0 are not reconstructed in this file; consult Git history for older changes.
 
+## 0.5.20 — Unreleased
+
+- Add immutable descendant-execution evidence snapshots that keep Task implementation commits separate from test execution commits, record test-definition and optional environment fingerprints, and allow current required tests to revalidate changed inputs without rewriting historical results.
+
 ## 0.5.2 - Unreleased
 
 - Separate task-local execution eligibility from project-wide recovery diagnostics so unrelated historical evidence does not stop independent authorized work.

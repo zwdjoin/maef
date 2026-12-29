@@ -1,25 +1,25 @@
 {
   "schema_version": 1,
-  "framework_version": "0.5.19",
+  "framework_version": "0.5.20",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
     "docs/contracts/CONTRACTS.md": "4dc110f86cd5bfb60312ddd2ea7791f1d9fd521dc0d053e8c6f98a07a7fcb8fd",
     "docs/contracts/CONTRACT_VALIDATION.md": "4657b8aad4e07a4a9d4f2ced7f936baa930e835c3f965ea59bc9506d8178b029",
     "docs/contracts/PROJECT_DEPLOYMENT.md": "21f5beb823a866853f7debb940e768662c0d7f9f0efc468de706792d7bd72002",
-    "docs/contracts/PROJECT_PROGRESS.md": "ec5eb42eb3027954f433c42a4dbc20e8ee7665e8e57aa52f369e97e346b639ef",
+    "docs/contracts/PROJECT_PROGRESS.md": "6b4b9f4bfbe53f4f40cf73318c60e896f2c23813ceeecdf06a8b841f41062797",
     "docs/contracts/PROJECT_REFERENCE_REVIEW.md": "64797282780bff30f31448f0ec82c6459333abb137aa81692f0e2446d0801f96",
     "docs/contracts/PROJECT_REFERENCE_REVIEW_GAP.md": "900ce15b1b9552a84bde0d475f0af083963f55da316d7f169515913207490a42",
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "65bf5cad6f0dee98e5ec5031b3bfb7c44618ef4ce759d5f9d6d31cb3bad6a3ac",
     "docs/contracts/USAGE_ACCOUNTING.md": "9ee401c2c9a3dfb10a1b926dc11aafeb38224d4d3d49cb0b47cde54800e6f305",
-    "pyproject.toml": "b82d877eaa02d42d8ca5a29805e82ff3d87512939a9537b1fa0bcd508f2546dd",
+    "pyproject.toml": "167c4f6518b50c0d878b724201a4aa7a009328ca967514a837f63e1114b7f7a0",
     "scripts/package_skill_plugin.py": "4ff73aad6d25c3bd38a860f24b3e146de7809ddd32db5629d76c95e1ac149dfd",
     "scripts/verify_skill_sync.py": "33e2ec45f122d3cb5c4483397bb0a4125e8afc582d5de639060f06299e3b0692",
-    "src/maef/__init__.py": "397f8ca7d5ac26333411eacf9067a42b9c0799bf4e40c97e420e09e70ea729d7",
+    "src/maef/__init__.py": "16813c0950434768fca7bc280abd84c76e2dde869213ab62e4478f2ed4aa0bbb",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
     "src/maef/choices.py": "b8d6c5516d3583c7927baf63ef79b3968c01d48bd20f7235f2fc2867fd3d7236",
-    "src/maef/cli.py": "594cf12261922d1e9b86b3c9a5b2926c6c24ae496816dc1d5592fe53f1c051e6",
+    "src/maef/cli.py": "33dbe1c49c75afadc994f80b44dc9d0f8f2b4a4c515a91c644c44b2eadb31d08",
     "src/maef/common.py": "142d6ea97019718ad2d941e718a4bf415bf464f4997ea01e874b13e51bd4b461",
     "src/maef/context.py": "c3a5a49f7478e60cc02ceeac67c36433390a054695670b92b1f6dfe9c3477408",
     "src/maef/contract_schemas/v1_1/agent-attempt.schema.json": "7708ba02e51f3ff1820a5a2fa67030f0b13d18ccb9ba0cf9bd20e8e30cf1aa17",
@@ -55,7 +55,7 @@
     "src/maef/deployment_templates/maef-coordinator.toml": "cb4215d7c10b96e772552cef8cbf2941854bba35c511cae4affffa14c00d410d",
     "src/maef/feedback.py": "c0757e61ad762e67b96dbb73e2baf5b132fa1de2e50505804ad1b5a5b7b1a669",
     "src/maef/knowledge.py": "e9315b088ba499d911c079ee81535c0eabbe07c53bab7a9bd0c94bf0ca8ad8e9",
-    "src/maef/progress.py": "fc19c910dec38324ee5b4489f73420e747066267c74af9dc68a427191a38ed54",
+    "src/maef/progress.py": "1514455916d11642b7b63fc5d2f8b71c875292cc13ba04c5dd0c916ce6e2b0c0",
     "src/maef/projects.py": "f600f53f1ce7bf14adcec2bc07e73553a21692edf9805814dfe2970ae72ab79d",
     "src/maef/reference_review.py": "c3d016efe5a6f5c3c54177b6c2fb56d4417b5a51af706e1f413ccb4811ff23d0",
     "src/maef/requirements.py": "4f959d38f21f3376abd523acae8ba11b84ae098a46c49f733d313e240b38c5e6",
@@ -94,5 +94,5 @@
     "skills/develop-cloud-environment/references/01-setup-and-persistence.md": "06c4239b19b53e46cc183b27bf2cc93c74861609664719c9835a9c23925e3c91",
     "skills/develop-cloud-environment/references/02-environment-troubleshooting.md": "bb19d1bf8027ca4403d01ab2674fb0dc6279f4d6479b487fdfaa2bd6caa89040"
   },
-  "review_note": "Rebased on PR #163 merge; full documentation and rule audit; recovered links; updated loading/recovery and Cloud boundaries."
+  "review_note": "MAEF 0.5.20 supports descendant test execution evidence with immutable task and run provenance."
 }

@@ -21,8 +21,8 @@ from .common import MAEFError
 
 LIMIT = 16 * 1024 * 1024
 MAX_REVISIONS = 1024
-TEST_CONTRACT_VERSION = 1
-SUPPORTED_TEST_CONTRACT_VERSIONS = frozenset({1})
+TEST_CONTRACT_VERSION = 2
+SUPPORTED_TEST_CONTRACT_VERSIONS = frozenset({1, 2})
 V1_BACKUP = '.maef/progress.v1.backup.json'
 V3_BACKUP = '.maef/progress.pre-v3.backup.json'
 V3_MIGRATION = '.maef/progress.migration.json'
@@ -110,6 +110,16 @@ def _git_optional(root, *args):
     p = subprocess.run(['git', '-c', 'core.fsmonitor=false', '-c', 'protocol.allow=never', '-c', f'core.hooksPath={os.devnull}',
                         '-C', str(root), *args], env=env, text=True, capture_output=True, timeout=15)
     return p.returncode, p.stdout, p.stderr
+
+
+def _commit_ancestry(root, ancestor, descendant):
+    """Return True/False for a known ancestry relation, or None if Git cannot decide."""
+    code, _, _ = _git_optional(root, 'merge-base', '--is-ancestor', ancestor, descendant)
+    if code == 0:
+        return True
+    if code == 1:
+        return False
+    return None
 
 
 def _root(project):
@@ -292,17 +302,25 @@ def _task_revision_reference(task_id, task, ledger, task_revisions):
     return dict(kind='legacy_ledger', revision=ledger['revision'], task_sha256=digest)
 
 
-def _build_evidence_snapshot(test, snapshot, ledger, task_revisions):
+def _build_evidence_snapshot(root, test_id, test, snapshot, ledger, task_revisions):
     _require(test.get('result') in ('PASS', 'FAIL'), 'Only executed tests can have an evidence snapshot')
     source_commit = test.get('commit')
+    contract = test.get('test_contract_version', 1)
     _require(isinstance(source_commit, str) and SHA.fullmatch(source_commit),
              'Executed test requires a source commit')
     task_entries = {}
     for task_id in test.get('task_ids', ()):
         task = snapshot['tasks'].get(task_id)
         _require(isinstance(task, dict), f'{task_id}: task record unavailable for test snapshot')
-        _require(task.get('implementation_commit') == source_commit,
-                 f'{task_id}: test commit must match task implementation commit')
+        implementation_commit = task.get('implementation_commit')
+        _require(isinstance(implementation_commit, str) and SHA.fullmatch(implementation_commit),
+                 f'{task_id}: executed tests require a task implementation commit')
+        if contract == 1:
+            _require(implementation_commit == source_commit,
+                     f'{task_id}: test commit must match task implementation commit')
+        else:
+            _require(_commit_ancestry(root, implementation_commit, source_commit) is True,
+                     f'{task_id}: test commit must descend from task implementation commit')
         state = _verification_inputs_state(task)
         _require(state != 'UNKNOWN', f'{task_id}: verification inputs cannot be read for test snapshot')
         dependencies = {}
@@ -322,7 +340,18 @@ def _build_evidence_snapshot(test, snapshot, ledger, task_revisions):
                      dependencies=dependencies)
         task_entries[task_id] = entry
     _require(set(task_entries) == set(test.get('task_ids', ())), 'Test snapshot task set mismatch')
-    return dict(schema_version=1, source_commit=source_commit, tasks=task_entries)
+    schema_version = 2 if contract >= 2 else 1
+    evidence = dict(schema_version=schema_version, source_commit=source_commit, tasks=task_entries)
+    if schema_version == 2:
+        test_definition = dict(task_ids=list(test.get('task_ids', ())), command=list(test.get('command', ())))
+        environment_state = 'DECLARED' if 'environment_fingerprint' in test else 'NOT_DECLARED'
+        environment_fingerprint = test.get('environment_fingerprint')
+        evidence.update(test_id=test_id, test_definition=test_definition,
+                        test_definition_sha256=_canonical_digest(test_definition),
+                        environment_state=environment_state, environment_fingerprint=environment_fingerprint,
+                        environment_sha256=_canonical_digest(dict(state=environment_state,
+                                                                   value=environment_fingerprint)))
+    return evidence
 
 
 def _prepare_task_verification_revisions(previous_tasks, candidate_tasks):
@@ -356,10 +385,34 @@ def _validate_evidence_snapshot(test, tasks, label):
     version = test['test_contract_version']
     _require(type(version) is int and version > 0, f'{label}: invalid test contract version')
     evidence = test['evidence_snapshot']
-    _fields(evidence, ('schema_version', 'source_commit', 'tasks'), label + '.evidence_snapshot')
-    _require(evidence['schema_version'] == 1, f'{label}: unsupported evidence snapshot schema')
+    base_fields = ('schema_version', 'source_commit', 'tasks')
+    if version == 2:
+        _fields(evidence, (*base_fields, 'test_id', 'test_definition', 'test_definition_sha256',
+                           'environment_state', 'environment_fingerprint', 'environment_sha256'),
+                label + '.evidence_snapshot')
+    else:
+        _fields(evidence, base_fields, label + '.evidence_snapshot')
+    expected_schema = 1 if version == 1 else 2 if version == 2 else None
+    _require(expected_schema is not None and evidence['schema_version'] == expected_schema,
+             f'{label}: unsupported evidence snapshot schema')
     _require(isinstance(evidence['source_commit'], str) and SHA.fullmatch(evidence['source_commit']) and
              evidence['source_commit'] == test.get('commit'), f'{label}: evidence source commit mismatch')
+    if version == 2:
+        definition = dict(task_ids=list(test.get('task_ids', ())), command=list(test.get('command', ())))
+        _require(isinstance(evidence['test_id'], str) and ID.fullmatch(evidence['test_id']) and
+                 evidence['test_id'] == label and
+                 evidence['test_definition'] == definition and
+                 evidence['test_definition_sha256'] == _canonical_digest(definition),
+                 f'{label}: test definition snapshot mismatch')
+        environment_state = 'DECLARED' if 'environment_fingerprint' in test else 'NOT_DECLARED'
+        environment_fingerprint = test.get('environment_fingerprint')
+        _require(evidence['environment_state'] == environment_state and
+                 evidence['environment_fingerprint'] == environment_fingerprint and
+                 (environment_fingerprint is None or
+                  (isinstance(environment_fingerprint, str) and DIGEST.fullmatch(environment_fingerprint))) and
+                 evidence['environment_sha256'] == _canonical_digest(dict(state=environment_state,
+                                                                            value=environment_fingerprint)),
+                 f'{label}: test environment snapshot mismatch')
     entries = evidence['tasks']
     _require(isinstance(entries, dict) and set(entries) == set(test.get('task_ids', ())),
              f'{label}: evidence snapshot task set mismatch')
@@ -371,8 +424,12 @@ def _validate_evidence_snapshot(test, tasks, label):
         _validate_task_revision_reference(entry['task_revision'], entry_label + '.task_revision')
         _require(type(entry['verification_revision']) is int and entry['verification_revision'] >= 0,
                  f'{entry_label}: invalid verification revision')
-        _require(entry['implementation_commit'] == evidence['source_commit'],
-                 f'{entry_label}: implementation commit differs from test source')
+        _require(isinstance(entry['implementation_commit'], str) and
+                 SHA.fullmatch(entry['implementation_commit']),
+                 f'{entry_label}: invalid implementation commit')
+        if version == 1:
+            _require(entry['implementation_commit'] == evidence['source_commit'],
+                     f'{entry_label}: implementation commit differs from test source')
         state, inputs = entry['verification_inputs_state'], entry['verification_inputs']
         _require(state in ('NOT_DECLARED', 'DECLARED_EMPTY', 'DECLARED'), f'{entry_label}: invalid input state')
         _require((state == 'NOT_DECLARED' and inputs is None) or
@@ -630,9 +687,12 @@ def _validate(root, snapshot, *, nonblocking_historical_evidence=False, historic
     required_test_ids = {test_id for task in tasks.values() for test_id in task['required_tests']}
     for ident, item in tests.items():
         _fields(item, ('task_ids', 'commit', 'command', 'result', 'exit_code', 'artifact'), ident,
-                optional=('test_contract_version', 'evidence_snapshot'))
+                optional=('test_contract_version', 'evidence_snapshot', 'environment_fingerprint'))
         _ids(item['task_ids'], ident, nonempty=True)
         _require(isinstance(item['command'], list) and bool(item['command']) and all(_text(a) for a in item['command']), f'{ident}: missing command vector')
+        if 'environment_fingerprint' in item:
+            _require(isinstance(item['environment_fingerprint'], str) and
+                     DIGEST.fullmatch(item['environment_fingerprint']), f'{ident}: invalid environment fingerprint')
         if any(task not in tasks for task in item['task_ids']):
             issues.append(f'{ident}: dangling task')
         _require(item['result'] in ('PASS', 'FAIL', 'NOT_RUN'), f'{ident}: invalid test result')
@@ -1064,7 +1124,7 @@ def record(project, input_path, expected_revision, note):
                     legacy_ledger = dict(ledger, revision=revision)
                     test['test_contract_version'] = TEST_CONTRACT_VERSION
                     test['evidence_snapshot'] = _build_evidence_snapshot(
-                        test, snapshot, legacy_ledger, task_revisions)
+                        root, test_id, test, snapshot, legacy_ledger, task_revisions)
             historical_warnings = []
             issues = _validate(root, snapshot, nonblocking_historical_evidence=True,
                                historical_warnings=historical_warnings)
@@ -1177,7 +1237,7 @@ def test_record(project, test_id, input_path):
             if test.get('result') in ('PASS', 'FAIL'):
                 test['test_contract_version'] = TEST_CONTRACT_VERSION
                 test['evidence_snapshot'] = _build_evidence_snapshot(
-                    test, snapshot, ledger, _task_revisions(root, ledger))
+                    root, test_id, test, snapshot, ledger, _task_revisions(root, ledger))
             snapshot['tests'][test_id] = test
             scoped = _scoped_snapshot(snapshot, test.get('task_ids', ()), [test_id])
             historical_warnings = []
@@ -2781,8 +2841,8 @@ def _test_task_applicability(root, test, task_id, task, snapshot, head, dirty_pa
     contract = test.get('test_contract_version')
     if type(contract) is not int or contract not in SUPPORTED_TEST_CONTRACT_VERSIONS:
         return 'UNKNOWN_NEEDS_REVIEW', 'TEST_CONTRACT_VERSION_UNKNOWN'
-    if contract != TEST_CONTRACT_VERSION:
-        return 'STALE', 'TEST_CONTRACT_VERSION_CHANGED'
+    if evidence.get('schema_version') != (1 if contract == 1 else 2):
+        return 'UNKNOWN_NEEDS_REVIEW', 'TEST_EVIDENCE_SCHEMA_MISMATCH'
     entries = evidence.get('tasks')
     entry = entries.get(task_id) if isinstance(entries, dict) else None
     if not isinstance(entry, dict):
@@ -2795,10 +2855,25 @@ def _test_task_applicability(root, test, task_id, task, snapshot, head, dirty_pa
         return 'UNKNOWN_NEEDS_REVIEW', 'SNAPSHOT_VERIFICATION_INPUTS_UNKNOWN'
     if state != captured_state or _verification_inputs_value(task) != entry.get('verification_inputs'):
         return 'STALE', 'VERIFICATION_INPUT_DECLARATION_CHANGED'
-    if task.get('implementation_commit') != evidence.get('source_commit') or test.get('commit') != evidence.get('source_commit'):
-        return 'STALE', 'TEST_SOURCE_COMMIT_CHANGED'
     if task.get('implementation_commit') != entry.get('implementation_commit'):
         return 'STALE', 'TASK_IMPLEMENTATION_COMMIT_CHANGED'
+    if test.get('commit') != evidence.get('source_commit'):
+        return 'STALE', 'TEST_SOURCE_COMMIT_CHANGED'
+    if contract == 1:
+        if task.get('implementation_commit') != evidence.get('source_commit'):
+            return 'STALE', 'TEST_SOURCE_COMMIT_CHANGED'
+    else:
+        implementation_to_execution = _commit_ancestry(
+            root, entry.get('implementation_commit'), evidence.get('source_commit'))
+        if implementation_to_execution is None:
+            return 'UNKNOWN_NEEDS_REVIEW', 'IMPLEMENTATION_TO_EXECUTION_ANCESTRY_UNKNOWN'
+        if not implementation_to_execution:
+            return 'STALE', 'TEST_EXECUTION_NOT_DESCENDANT_OF_IMPLEMENTATION'
+        execution_to_head = _commit_ancestry(root, evidence.get('source_commit'), head)
+        if execution_to_head is None:
+            return 'UNKNOWN_NEEDS_REVIEW', 'EXECUTION_TO_HEAD_ANCESTRY_UNKNOWN'
+        if not execution_to_head:
+            return 'STALE', 'TEST_EXECUTION_NOT_ANCESTOR_OF_CURRENT_HEAD'
     if task.get('verification_revision', 0) != entry.get('verification_revision'):
         return 'STALE', 'VERIFICATION_REVISION_CHANGED'
     if _canonical_digest(_verification_basis(task)) != entry.get('verification_basis_sha256'):
@@ -2864,11 +2939,18 @@ def _test_evidence(root, snapshot, task_verification, head, dirty_paths):
             else:
                 state, reason = _test_task_applicability(root, test, task_id, task, snapshot, head, dirty_paths)
             task_results.append((state, reason))
+            exact_match = bool(task and test.get('commit') and
+                               task.get('implementation_commit') == test.get('commit'))
+            descendant = (_commit_ancestry(root, task.get('implementation_commit'), test.get('commit'))
+                          if task and test.get('commit') and test.get('test_contract_version') == 2 else None)
+            relation = ('EXACT_IMPLEMENTATION' if exact_match else
+                        'DESCENDANT_OF_IMPLEMENTATION' if descendant is True else
+                        'ANCESTRY_UNKNOWN' if descendant is None and test.get('test_contract_version') == 2 else
+                        'NOT_EXACT')
             comparisons.append(dict(task_id=task_id,
                                     implementation_commit=task.get('implementation_commit') if task else None,
-                                    test_commit=test.get('commit'),
-                                    matches=bool(task and test.get('commit') and
-                                                 task.get('implementation_commit') == test.get('commit')),
+                                    test_commit=test.get('commit'), matches=exact_match,
+                                    execution_relation=relation,
                                     applicability_status=state, reason=reason))
         states = [item[0] for item in task_results]
         applicability_by_test[test_id] = ('STALE' if 'STALE' in states else
@@ -2883,7 +2965,7 @@ def _test_evidence(root, snapshot, task_verification, head, dirty_paths):
         comparisons = comparisons_by_test[ident]
         commit_matches = bool(comparisons) and all(item['matches'] for item in comparisons)
         applicability = applicability_by_test[ident]
-        current = commit_matches and applicability == 'CURRENT'
+        current = applicability == 'CURRENT'
         required_tasks = sorted(required_by.get(ident, set()))
         superseded_by = {
             task_id: sorted(passing_current.get(task_id, set()))
@@ -2927,6 +3009,12 @@ def _test_evidence(root, snapshot, task_verification, head, dirty_paths):
                              artifact=test['artifact'], matches_implementation=commit_matches, task_comparisons=comparisons,
                              applicability_status=applicability, applicability_reason=reason_by_test[ident],
                              test_contract_version=test.get('test_contract_version'),
+                             test_definition_sha256=(test.get('evidence_snapshot', {}).get('test_definition_sha256')
+                                                     if isinstance(test.get('evidence_snapshot'), dict) else None),
+                             execution_environment_state=(test.get('evidence_snapshot', {}).get('environment_state')
+                                                          if isinstance(test.get('evidence_snapshot'), dict) else 'UNKNOWN'),
+                             execution_environment_fingerprint=(test.get('evidence_snapshot', {}).get('environment_fingerprint')
+                                                                if isinstance(test.get('evidence_snapshot'), dict) else None),
                              evidence_snapshot_sha256=(_canonical_digest(test['evidence_snapshot'])
                                                        if isinstance(test.get('evidence_snapshot'), dict) else None),
                              required_by=required_tasks,
@@ -2940,9 +3028,7 @@ def _local_task_recovery(snapshot, task_verification, test_evidence):
     for task_id, task in snapshot['tasks'].items():
         input_status = task_verification.get(task_id, {}).get('status', 'UNKNOWN_NEEDS_REVIEW')
         blockers = []
-        if input_status == 'STALE':
-            blockers.append('VERIFICATION_INPUT_CHANGED')
-        elif input_status == 'UNKNOWN_NEEDS_REVIEW':
+        if input_status == 'UNKNOWN_NEEDS_REVIEW':
             blockers.append('VERIFICATION_INPUTS_UNKNOWN')
         for dependency in task.get('dependencies', ()):
             parent = snapshot['tasks'].get(dependency)
@@ -2957,9 +3043,15 @@ def _local_task_recovery(snapshot, task_verification, test_evidence):
                 blockers.append(f'REQUIRED_TEST_MISSING:{test_id}')
             elif item.get('evidence_status') != 'REQUIRED_CURRENT':
                 blockers.append(f'REQUIRED_TEST_UNRESOLVED:{test_id}:{item.get("evidence_status")}')
+        current_required = bool(required_test_states) and all(
+            item['status'] == 'REQUIRED_CURRENT' for item in required_test_states)
+        if input_status == 'STALE' and not current_required:
+            blockers.append('VERIFICATION_INPUT_CHANGED')
         if task.get('stage') == 'BLOCKED':
             blockers.append('TASK_STAGE_BLOCKED')
-        result[task_id] = dict(stage=task.get('stage'), input_applicability=input_status,
+        effective_input_status = 'REVALIDATED_BY_CURRENT_REQUIRED_TESTS' if input_status == 'STALE' and current_required else input_status
+        result[task_id] = dict(stage=task.get('stage'), input_applicability=effective_input_status,
+                               recorded_input_status=input_status,
                                required_tests=required_test_states,
                                local_status='LOCAL_EVIDENCE_UNRESOLVED' if blockers else 'LOCAL_EVIDENCE_CLEAR',
                                blockers=sorted(set(blockers)),
@@ -3134,11 +3226,6 @@ def _test_integration_relationship(snapshot, test_evidence, histories, task_pr_r
                 item['relations'].append(dict(task_id=task_id, status='UNKNOWN_NEEDS_REVIEW',
                                               reason='TASK_RECORD_UNAVAILABLE'))
                 continue
-            if task.get('implementation_commit') != source:
-                states.append('MISMATCH')
-                item['relations'].append(dict(task_id=task_id, status='MISMATCH',
-                                              reason='TEST_COMMIT_DIFFERS_FROM_TASK_IMPLEMENTATION'))
-                continue
             captured_tasks = evidence_snapshot.get('tasks')
             captured_task = captured_tasks.get(task_id) if isinstance(captured_tasks, dict) else None
             if not isinstance(captured_task, dict):
@@ -3146,11 +3233,32 @@ def _test_integration_relationship(snapshot, test_evidence, histories, task_pr_r
                 item['relations'].append(dict(task_id=task_id, status='UNKNOWN_NEEDS_REVIEW',
                                               reason='TASK_EXECUTION_SNAPSHOT_UNAVAILABLE'))
                 continue
-            if captured_task.get('implementation_commit') != source:
-                states.append('MISMATCH')
-                item['relations'].append(dict(task_id=task_id, status='MISMATCH',
-                                              reason='SNAPSHOT_TASK_COMMIT_DIFFERS_FROM_TEST_COMMIT'))
-                continue
+            implementation = task.get('implementation_commit')
+            captured_implementation = captured_task.get('implementation_commit')
+            contract = test.get('test_contract_version', 1)
+            if contract == 1:
+                if implementation != source or captured_implementation != source:
+                    states.append('MISMATCH')
+                    item['relations'].append(dict(task_id=task_id, status='MISMATCH',
+                                                  reason='TEST_COMMIT_DIFFERS_FROM_TASK_IMPLEMENTATION'))
+                    continue
+            else:
+                if implementation != captured_implementation:
+                    states.append('MISMATCH')
+                    item['relations'].append(dict(task_id=task_id, status='MISMATCH',
+                                                  reason='TASK_IMPLEMENTATION_CHANGED_AFTER_TEST'))
+                    continue
+                ancestry = _commit_ancestry(objects, captured_implementation, source)
+                if ancestry is None:
+                    states.append('UNKNOWN_NEEDS_REVIEW')
+                    item['relations'].append(dict(task_id=task_id, status='UNKNOWN_NEEDS_REVIEW',
+                                                  reason='IMPLEMENTATION_TO_TEST_ANCESTRY_UNKNOWN'))
+                    continue
+                if not ancestry:
+                    states.append('MISMATCH')
+                    item['relations'].append(dict(task_id=task_id, status='MISMATCH',
+                                                  reason='TEST_COMMIT_NOT_DESCENDANT_OF_TASK_IMPLEMENTATION'))
+                    continue
             references = task.get('pull_requests')
             if not references:
                 states.append('UNKNOWN_NEEDS_REVIEW')
@@ -3880,6 +3988,10 @@ def recover(project, remote=False, evidence_paths=(), pr_numbers=(), evidence_co
             archive = _recover_archive(objects, evidence_commit or live_main or head, evidence_paths,
                                        pull_request_data['items'], histories)
             task_recovery = _local_task_recovery(snapshot, task_verification, test_evidence)
+            revalidated_tasks = {task_id for task_id, item in task_recovery.items()
+                                 if item.get('input_applicability') == 'REVALIDATED_BY_CURRENT_REQUIRED_TESTS'
+                                 and item.get('local_status') == 'LOCAL_EVIDENCE_CLEAR'}
+            stale = [task_id for task_id in stale if task_id not in revalidated_tasks]
             point = snapshot['checkpoint']
             blocked = bool(issues or stale or unknown_tasks or stale_tests or unknown_tests or unresolved_tests or
                            point is None or (point and point['blockers']))
