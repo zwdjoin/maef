@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "framework_version": "0.5.17",
+  "framework_version": "0.5.18",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
     "docs/contracts/CONTRACTS.md": "4dc110f86cd5bfb60312ddd2ea7791f1d9fd521dc0d053e8c6f98a07a7fcb8fd",
@@ -12,10 +12,10 @@
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "65bf5cad6f0dee98e5ec5031b3bfb7c44618ef4ce759d5f9d6d31cb3bad6a3ac",
     "docs/contracts/USAGE_ACCOUNTING.md": "9ee401c2c9a3dfb10a1b926dc11aafeb38224d4d3d49cb0b47cde54800e6f305",
-    "pyproject.toml": "eb8324dbe4b9baa0acbf39db12debd977ae2b082af0669e296f02c1d322ab932",
+    "pyproject.toml": "bdccb5e149d7a556d79734fe9f364861d22c129c2820f43f1a36a3516996799d",
     "scripts/package_skill_plugin.py": "4ff73aad6d25c3bd38a860f24b3e146de7809ddd32db5629d76c95e1ac149dfd",
     "scripts/verify_skill_sync.py": "33e2ec45f122d3cb5c4483397bb0a4125e8afc582d5de639060f06299e3b0692",
-    "src/maef/__init__.py": "38fec5e0285ad0f0763a2118e5b7cac0be23d3dc82a8d2291bb78ba55dc0ddd8",
+    "src/maef/__init__.py": "12cdf38de1804ee00988b713825ed869fcbc7d854a3926a62c22c7097c79e034",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
     "src/maef/choices.py": "b8d6c5516d3583c7927baf63ef79b3968c01d48bd20f7235f2fc2867fd3d7236",
@@ -66,9 +66,9 @@
     "src/maef/usage_codex.py": "4618cbe0694208343e728a7171f9dc6d0ea19e999826ddb975b82b2111d387d6"
   },
   "skill_files": {
-    "skills/maef-native-development/SKILL.md": "249842f379337047fde2318311570a6094caa72817f840ef6e8adb742f2be2e9",
+    "skills/maef-native-development/SKILL.md": "afac259ac5d1754813b268fa909282e72d8c2bc2ce72619bff56ee2c810352f9",
     "skills/maef-native-development/agents/openai.yaml": "08bde3d22ce84f7981cf336142c9ec55e66932bf351f803860fea2652f3bc145",
-    "skills/maef-native-development/references/00-rule-sources.md": "9d2f8a8a0d26b022006135a38e601a533e4f2bf802f8a545cb4bb975975a07ce",
+    "skills/maef-native-development/references/00-rule-sources.md": "aa70f2f2c8fd7874bff9b78d0f21f55cc3674e8efe295d9cd7af3520bd0eca7c",
     "skills/maef-native-development/references/01-skill-activation.md": "f5559737a0f6e27415fe1e0ef5236611f7d845cf2178f334a8eb175cf543c87a",
     "skills/maef-native-development/references/02-project-organization.md": "8009c7aeb39141bae5ced154845d32f1b1ba7ef10338be36bbcbd8605ff4ef44",
     "skills/maef-native-development/references/03-product-requirements.md": "e294282e615d642d0e8ee0340b530531cce5f23beaf2f311db162565c0dc74dd",
@@ -84,7 +84,8 @@
     "skills/maef-native-development/references/13-user-communication.md": "d68225d4ef25c6c2ae81502301c63778d46895628fdd6f8cdb6c68fbaa884ee3",
     "skills/maef-native-development/references/14-project-learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
     "skills/maef-native-development/references/15-framework-maintenance.md": "79144820f75b1aa3b0c05485ee4f643f4fe259c8142977d754d8bab4a1d5c8ad",
-    "skills/maef-native-development/references/16-task-prompts.md": "c4ed4931f3bef18f1f7316a58eb26191838ca36d87bcbc2439b454a9eca06612"
+    "skills/maef-native-development/references/16-task-prompts.md": "c4ed4931f3bef18f1f7316a58eb26191838ca36d87bcbc2439b454a9eca06612",
+    "skills/maef-native-development/references/17-document-governance.md": "a9f6e91be9dd5e3e50b5187f8feea688890f22c1003b9219c28a498455444e27"
   },
   "cloud_skill_files": {
     "skills/develop-cloud-environment/SKILL.md": "3150a3716a77f6b92660e01dd3feaed80b72d3f222b2d19ee98fbf4bef8d61d1",
@@ -93,5 +94,5 @@
     "skills/develop-cloud-environment/references/01-setup-and-persistence.md": "06c4239b19b53e46cc183b27bf2cc93c74861609664719c9835a9c23925e3c91",
     "skills/develop-cloud-environment/references/02-environment-troubleshooting.md": "bb19d1bf8027ca4403d01ab2674fb0dc6279f4d6479b487fdfaa2bd6caa89040"
   },
-  "review_note": "Numbered rule references and deployment routes, archived evidence and recovery paths, unchanged CLI data locations"
+  "review_note": "PR #163 document governance and compatibility notes; package patch version updated to satisfy CI transition gate."
 }

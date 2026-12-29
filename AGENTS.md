@@ -8,7 +8,7 @@
 
 ## 文件与协作
 
-- 先查[管理索引](management/README.md)与同用途文件，代码和测试沿用现有模块。按[文件治理](skills/maef-native-development/references/02-project-organization.md)局部更新，保留来源、决策与证据，不随意增设一级目录。
+- 先查[管理索引](management/README.md)与同用途文件，代码和测试沿用现有模块。按[文件治理](skills/maef-native-development/references/02-project-organization.md)局部更新；文档创建、合并、拆分和归档还须遵守[文档治理](skills/maef-native-development/references/17-document-governance.md)。保留来源、决策与证据，不随意增设一级目录。
 - 产品行为归原需求，执行归原任务。并行写集互斥，共享索引和摘要由主 Agent 集成。恢复先读 [当前阶段](PROJECT_STATUS.md) 与 [当前交接](HANDOVER.md) 的首节。
 
 ## MAEF 项目持续合并授权（2026-12-04）
