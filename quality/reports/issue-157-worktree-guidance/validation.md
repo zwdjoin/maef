@@ -18,4 +18,16 @@ Issue #157 提出了独立 Worktree Skill。按用户后续明确的维护偏好
 
 ## 验证记录
 
-本记录只包含最终整合方案的验证。具体提交、命令、退出码和结果将在新 PR head 上验证后填写；旧独立 Skill 方案的测试结果不用于证明本版本通过。
+以下本地证据对应实现提交 `6bb62c16a1b652d067dd5f9776f557bd9844b2db`，旧独立 Skill 方案的测试结果不用于证明本版本通过。
+
+| 检查 | 结果 |
+|---|---|
+| `python scripts/verify_skill_sync.py` | PASS，Native/Cloud 两份既有 Skill manifest 一致 |
+| `python scripts/verify_skill_sync.py --check-version-transition --base-ref d2e4666 --head-ref HEAD` | PASS，0.5.20 → 0.5.21，patch +1 |
+| `pytest -q tests/test_skill_sync.py tests/test_package_skill_plugin.py tests/test_skill_plugin_package.py` | 46 passed，13 subtests passed |
+| `pytest -q` | 544 passed，228 subtests passed |
+| `python scripts/package_skill_plugin.py --output-dir /tmp/maef-issue157-revised-plugin` | PASS；生成 Plugin、Native Skill 和 Cloud Skill 包，来源 SHA 为实现提交 |
+| wheel 构建及 `python scripts/verify_skill_sync.py --wheel /tmp/maef-issue157-revised-wheel/maef_core-0.5.21-py3-none-any.whl` | PASS；wheel SHA-256 `6ab4b3e86fd04ffa75af7e665e58a52cbf43a8436b5c5aed640e88d0978f05e5` |
+| `git diff --check` | PASS |
+
+PR #169 当前 head 的 GitHub CI 及独立评审需按精确 head 单独核验；旧 head 的状态不继承到新 head。
