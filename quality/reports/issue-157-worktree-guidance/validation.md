@@ -17,6 +17,18 @@ Issue #157 提出了独立 Worktree Skill。按用户后续明确的维护偏好
 - 宿主权限不足时遵循宿主允许范围，不通过符号链接绕过边界。
 - Cloud Task 之间的持久性保持 UNKNOWN，除非取得独立实测证据。
 
+## 规则精简
+
+在保留现有主题与门禁的前提下，压缩 `04-git-and-quality.md` 并去掉与 `08-agent-contract.md` 重复的 Reviewer 生命周期说明；04 保留 GitHub 合并约束，Reviewer 触发、身份和记录统一引用 08。Worktree 规则仍由 04 唯一维护，恢复规则只链接到其 Worktree 小节。
+
+| 指标 | 原版（head `1f904b9`） | 精简后 |
+|---|---:|---:|
+| 行数 | 102 | 69 |
+| 词数（`wc -w`） | 483 | 279 |
+| 字节数 | 17,784 | 8,309 |
+
+字节减少 53.3%；这是文件大小变化，不折算或声称 Token 节省比例。
+
 ## 验证记录
 
 以下是本 PR 收敛后规则与分发体系的本地验证；最终提交 SHA 由 PR #169 和对应 GitHub CI 记录。旧独立 Skill 方案的测试结果不用于证明本版本通过。
@@ -25,7 +37,7 @@ Issue #157 提出了独立 Worktree Skill。按用户后续明确的维护偏好
 |---|---|
 | `python scripts/verify_skill_sync.py` | PASS，Native/Cloud 两份既有 Skill manifest 一致 |
 | `python scripts/verify_skill_sync.py --check-version-transition --base-ref d2e4666 --head-ref HEAD` | PASS，0.5.20 → 0.5.21，patch +1 |
-| `pytest -q tests/test_skill_sync.py tests/test_package_skill_plugin.py tests/test_skill_plugin_package.py` | 46 passed，13 subtests passed |
+| `pytest -q tests/test_skill_sync.py tests/test_issue137_gates.py tests/test_issue148_independent_reviewer.py` | 55 passed，46 subtests passed |
 | `pytest -q` | 544 passed，228 subtests passed |
 | `python scripts/package_skill_plugin.py --output-dir /tmp/maef-issue157-final-plugin` | PASS；生成 Plugin、Native Skill 和 Cloud Skill 包，来源 SHA 为实现提交 |
 | wheel 构建及 `python scripts/verify_skill_sync.py --wheel /tmp/maef-issue157-final-wheel/maef_core-0.5.21-py3-none-any.whl` | PASS；wheel SHA-256 `31043de468415992406a11648bdd539cb4bcec6b64d8d088381a8af6ac6c9aac` |

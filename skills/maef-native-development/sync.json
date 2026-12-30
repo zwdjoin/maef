@@ -72,7 +72,7 @@
     "skills/maef-native-development/references/01-skill-activation.md": "bdf3835deb59f53d66e57aaff500a6406e4d64d5d26b9ebbf5d747d466fa1ef0",
     "skills/maef-native-development/references/02-project-organization.md": "8009c7aeb39141bae5ced154845d32f1b1ba7ef10338be36bbcbd8605ff4ef44",
     "skills/maef-native-development/references/03-product-requirements.md": "e294282e615d642d0e8ee0340b530531cce5f23beaf2f311db162565c0dc74dd",
-    "skills/maef-native-development/references/04-git-and-quality.md": "b8c607fb34f1117abcd3db1d67fd1fb0284834aabe78b374c4cbcbe268bffc69",
+    "skills/maef-native-development/references/04-git-and-quality.md": "0c5bfa46213876bd0a69dc803b0c27a97a8d1ea932350e24cd553388be75c551",
     "skills/maef-native-development/references/05-progress-recovery.md": "c7a0150c62ce36e7958de955e3469d39bd94ca54298bc5acf1423efe0d9538a7",
     "skills/maef-native-development/references/06-task-routing.md": "a1b20082bf94c69552de095a1d4fffc6cd348fe6157195064753c9be4e791cea",
     "skills/maef-native-development/references/07-development-startup.md": "a2e5347ebe04f9f6c268828dd942b45ca0ac2504b10c38e21ead8ce137411404",
@@ -94,5 +94,5 @@
     "skills/develop-cloud-environment/references/01-setup-and-persistence.md": "06c4239b19b53e46cc183b27bf2cc93c74861609664719c9835a9c23925e3c91",
     "skills/develop-cloud-environment/references/02-environment-troubleshooting.md": "bb19d1bf8027ca4403d01ab2674fb0dc6279f4d6479b487fdfaa2bd6caa89040"
   },
-  "review_note": "Issue #157: keep Worktree guidance in existing Native Git/recovery rules; retain Cloud Task boundary notes, no standalone Skill."
+  "review_note": "Issue #157: concise Git quality rules and keep the existing reviewer/Completion Gate authority."
 }

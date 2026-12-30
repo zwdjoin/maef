@@ -8,5 +8,5 @@
     "references/01-setup-and-persistence.md": "06c4239b19b53e46cc183b27bf2cc93c74861609664719c9835a9c23925e3c91",
     "references/02-environment-troubleshooting.md": "bb19d1bf8027ca4403d01ab2674fb0dc6279f4d6479b487fdfaa2bd6caa89040"
   },
-  "review_note": "Issue #157: keep Worktree guidance in existing Native Git/recovery rules; retain Cloud Task boundary notes, no standalone Skill."
+  "review_note": "Issue #157: concise Git quality rules and keep the existing reviewer/Completion Gate authority."
 }

@@ -52,7 +52,7 @@ class Issue137GateTests(unittest.TestCase):
         self.assertIn("R0 不豁免强制 CI", QUALITY)
         self.assertIn("唯一详细来源", CONTRACT)
         self.assertNotRegex(CONTRACT, r"(?m)^\| R[0-3] \|")
-        self.assertIn("文件数量和代码行数不能作为缩小测试范围的理由", QUALITY)
+        self.assertIn("不按文件数量、代码行数、扩展名或作者自报等级缩小范围", QUALITY)
 
     def test_r0_forces_ci_sync_and_version_gates(self):
         section = QUALITY.split("## R0–R3 风险分级与回归范围", 1)[1].split("## ", 1)[0]

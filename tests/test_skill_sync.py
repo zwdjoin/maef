@@ -149,7 +149,7 @@ class NativeRoutingTests(unittest.TestCase):
         git_rules = (root / '04-git-and-quality.md').read_text(encoding='utf-8')
         recovery = (root / '05-progress-recovery.md').read_text(encoding='utf-8')
         self.assertIn('### Worktree 管理', git_rules)
-        for token in ('只读分析不创建 Worktree', '一个 Worktree 同时只由一个写入执行者负责',
+        for token in ('只读任务不建 Worktree', '一个 Worktree 同时只允许一个写入者',
                       '候选路径是否存在', '默认用 cherry-pick 集成',
                       '未合并或仍有价值的成果不得删除'):
             self.assertIn(token, git_rules)
