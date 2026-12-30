@@ -58,9 +58,9 @@ PR #169 当前 head 的 GitHub CI 及独立评审需按精确 head 单独核验�
 
 新增 3 项回归测试，分别验证角色/生命周期隔离、Git 安全清理和创建/恢复前置检查。
 
-最终实现 Head：`f8081777794c570fe60b4ca0b3b5cab19d80be26`。
+实现提交：`f8081777794c570fe60b4ca0b3b5cab19d80be26`。最终 PR Head（包含本验证报告）：`78e1c5b7d3446e081ad2e523400c9a4f04f3ccb0`。
 
-| 检查 | 最终结果 |
+| 检查 | 实现提交验证结果 |
 |---|---|
 | 完整测试套件（Python 3.11） | 547 passed，228 subtests passed |
 | 完整测试套件（Python 3.12） | 547 passed，228 subtests passed |
@@ -69,7 +69,9 @@ PR #169 当前 head 的 GitHub CI 及独立评审需按精确 head 单独核验�
 | Native / Cloud Skill 同步及版本迁移检查 | PASS |
 | 环境验证、历史资料验证 | PASS |
 | Wheel 资源及 checkout 外功能验证 | PASS |
-| MAEF Docs CI | PASS，Run 52706018915 |
-| MAEF Python CI | PASS，Run 52706018920 |
+| MAEF Docs CI（实现提交） | PASS，Run 52706018915 |
+| MAEF Python CI（实现提交） | PASS，Run 52706018920 |
 
-首次回归运行发现一处测试断言与恢复规则原文措辞不一致；修正断言后，在最终 Head 上三个 Python 版本的完整测试均通过。失败的旧 Head 结果不作为最终验证依据。
+首次回归运行发现一处测试断言与恢复规则原文措辞不一致；修正断言后，在实现提交上三个 Python 版本的完整测试均通过。失败的旧 Head 结果不作为最终验证依据。
+
+PR 最终 Head `78e1c5b7d3446e081ad2e523400c9a4f04f3ccb0` 的后续 CI：MAEF Docs Run `52706342790`（document-contract PASS）；MAEF Python Run `52706342839`（Python 3.11/3.12/3.13 的 base 与 contracts 六个 jobs 全部 PASS）。contracts jobs 分别报告 547 passed、228 subtests passed；base jobs 中安装、46 项回归、handover、多 Agent 示例、Skill 同步、版本递增、环境验证及历史资料验证均 PASS；contracts jobs 中历史资料副本及 Wheel checkout 外资源验证均 PASS。
