@@ -51,6 +51,75 @@ R0 不豁免强制 CI、版本同步、Skill 同步、适用专项测试或其�
 
 只有 E01–E10 全 PASS 且测试覆盖验收场景，才能将该测试作为最终 PASS 依据。任何 FAIL/UNKNOWN/STALE/NOT_RUN 或 SHA 不匹配都不能放行对应门禁。测试源码若已包含在实现提交，源码改变自然形成新 Git SHA；外部测试仓库/工作区源码则单独保存版本并核对，不得伪称为实现提交。
 
+## Git 工作区、分支、提交与 PR 生命周期
+
+本节是 Repository、Worktree、Branch、Commit、Push、Pull Request、Review、Merge、Cleanup 的唯一详细规则。其他文件只保留任务路由、Agent 写集或环境特有约束，并引用本节。
+
+### 任务连续性与资源复用（每次写入前必做）
+
+**新提示词、新 Session、新子步骤、新任务编号或普通阶段切换，都不自动构成新的 Git 研发批次。**先按目标、交付边界、当前实现、权威任务记录和 PR 判断是否为既有批次延续。
+
+继续功能、局部 Bug 修复、测试补充、CI 修复、文档补充、Review 整改、评审复评和跨会话恢复，默认复用原 Branch、Worktree 和 PR。
+
+写入前依次检查：仓库根目录/remote/base/HEAD/工作区；git worktree list --porcelain；相关本地与远程分支；未提交与未推送提交；对应任务/交接/Issue；开放 PR 的 Head Repository、Head、Base、状态和最新 SHA；其他 Agent/会话使用情况。能安全复用时必须复用。归属或占用不明时只读调查或串行等待，不得覆盖、重置、清理或抢占。
+
+### Worktree
+
+Worktree 是工作目录，不是任务、分支或会话的代名词。**新 Branch 不必然需要新 Worktree；新提示词不需要新 Worktree。**优先复用当前批次已有 Worktree。
+
+仅在确需并行写入且无法安全分配互斥写集、保护未提交成果、隔离依赖/构建环境/实验，或宿主明确要求独立目录时创建。串行任务可在干净且无人占用的现有工作区切换分支；只读分析和 Review 通常不创建写入 Worktree。
+
+一个 Worktree 同一时刻只允许一个写入执行者；同一个 Branch 不得同时被多个普通 Worktree 检出。创建前检查仓库、分支占用、路径、其他执行者、脏状态和未推送提交。不得复制目录来规避分支占用限制并行写同一 Branch。
+
+### Branch
+
+一个独立研发批次默认使用一个短期 Branch。Branch 代表代码变更边界，不代表单条提示词或单个 Agent。主 Agent 维护批次集成 Branch；子 Agent 使用互斥写集，确需隔离时使用临时分支/Worktree，完成后交主 Agent 集成；子 Agent 不自动各自创建面向 main 的 PR。
+
+新 Branch 仅用于独立功能、独立缺陷、独立实验或确需并行隔离。无项目规范时按目的使用 feature/<topic>、fix/<topic>、docs/<topic>、refactor/<topic>、ci/<topic>、test/<topic> 或 experiment/<topic>，简短小写英文加连字符，可附 Issue 编号；组织/宿主前缀要求优先。
+
+同一批次的实现、测试、修复、文档和 Review 整改始终复用原 Branch。禁止仅因新提示词、新 Session、任务编号变化、CI 失败或评审阶段变化创建新 Branch。切换前保护未提交修改；不重命名历史分支，不覆盖他人成果。
+
+### Commit 与 Push
+
+Commit 按逻辑变更形成检查点；一个 Branch/PR 可以包含多个 Commit，不为每条提示词或每次测试机械提交。Push 更新当前批次远程 Branch，不创建新 Branch 或 PR。推送前核对 remote、branch、上游和远端新增提交；禁止未经确认的 force push、重写共享历史或覆盖他人提交。失败时保留现场并定位原因。
+
+### Pull Request
+
+默认关系：**一个独立研发批次 → 一个主功能 Branch → 一个主 PR**。同一 PR 可包含多个 Commit，并随着原 Branch 的 Push 自动更新。
+
+创建 PR 前必须查询并核对 Head Repository、Head Branch、Base Branch 和状态。相同 Head + Base 的 OPEN/DRAFT PR 必须更新原 PR；CLOSED 未合并 PR 先判断是否应重新打开；MERGED 表示原批次已交付，新需求从最新目标基线建立新批次；相同 Head 不同 Base 只有存在明确不同交付/维护目标时才允许多个 PR。查询不完整或状态不可读时不得假定 PR 不存在。
+
+只有确认不存在可复用 PR 才创建新 PR。创建后记录 URL、Head、Base、初始 head SHA、关联任务和交付范围；未完成的阶段性交付使用 Draft。
+
+多个 PR 仅允许用于明确不同目标分支、独立可交付边界或 Stacked PR。Stacked PR 必须明确每层 Head/Base、依赖顺序、评审范围和合并顺序；下游 PR 以直接依赖分支为 Base。不得把普通阶段拆分、多个 Commit 或多个 Agent 当作创建多个 PR 的理由。
+
+### Review、CI 与 Merge
+
+Review 意见、CI 失败和复评整改默认回到原 Branch 并更新原 PR。新提交后重新核对最新 head SHA、必需 CI、评审范围和证据适用性；旧评审仅作为历史。不得通过关闭旧 PR、另开 PR 隐藏未解决意见。
+
+合并遵守本文件其余质量门禁、仓库保护、授权及项目专属策略。合并前核对最新 Head SHA、Base、必需检查、正式审批、独立 Review 和未解决对话。MAEF 自身仓库使用 Merge Commit；消费项目遵循自身规则。合并后验证 PR 状态、合并提交和目标分支结果。
+
+### Cleanup 与恢复
+
+合并后只有确认无未交付提交、无未推送修改、无其他 Worktree/Agent 使用、无后续依赖且恢复证据已保存，才清理短期 Worktree/Branch。未合并分支、脏工作区、归属不明成果、正式标签、恢复分支和明确保留实验不得擅删。Squash/Rebase 场景不能仅用祖先关系判断交付。
+
+恢复时优先从权威任务/交接、现有 Worktree、Branch 和 PR 反向定位原批次；不能只看 main。原 Worktree 不存在但 Branch/PR 存在时，确认工作区干净且无人占用后可重新检出原 Branch，这属于恢复，不是新建批次。
+
+### Git 操作决策表
+
+| 当前情况 | Branch | Worktree | PR |
+|---|---|---|---|
+| 新提示词继续原任务 | 复用 | 复用 | 更新原 PR |
+| 新 Session 恢复原任务 | 复用 | 复用/恢复 | 更新原 PR |
+| 测试、CI 或 Review 修复 | 复用 | 复用 | 更新原 PR |
+| 同一批次补文档/测试 | 复用 | 复用 | 更新原 PR |
+| 新的独立功能/缺陷，串行执行 | 新建 | 可复用空闲工作区 | 新建主 PR |
+| 新的独立并行写入 | 新建 | 通常新建隔离 Worktree | 新建主 PR |
+| 只读分析/Review | 不创建 | 通常不创建 | 不创建 |
+| Stacked PR | 按独立交付层建立 | 按冲突决定 | 每层一个且显式依赖 |
+| PR 已合并后的新需求 | 新建 | 按隔离需求决定 | 新建 |
+| 合并后清理 | 不再创建 | 确认安全后清理 | 保留历史 |
+
 ## Git 分支与持续集成
 
 `main` 是稳定集成主线，不默认建立长期 `develop`。一个独立功能或完整开发批次使用一个短期功能分支；同一功能的开发、测试、修复、文档和评审整改都在该分支持续完成。恢复会话、任务编号变化、普通阶段切换和测试修复均复用原分支。
