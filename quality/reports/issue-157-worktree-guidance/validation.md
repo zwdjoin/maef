@@ -27,8 +27,8 @@ Issue #157 提出了独立 Worktree Skill。按用户后续明确的维护偏好
 | `python scripts/verify_skill_sync.py --check-version-transition --base-ref d2e4666 --head-ref HEAD` | PASS，0.5.20 → 0.5.21，patch +1 |
 | `pytest -q tests/test_skill_sync.py tests/test_package_skill_plugin.py tests/test_skill_plugin_package.py` | 46 passed，13 subtests passed |
 | `pytest -q` | 544 passed，228 subtests passed |
-| `python scripts/package_skill_plugin.py --output-dir /tmp/maef-issue157-revised-plugin` | PASS；生成 Plugin、Native Skill 和 Cloud Skill 包，来源 SHA 为实现提交 |
-| wheel 构建及 `python scripts/verify_skill_sync.py --wheel /tmp/maef-issue157-revised-wheel/maef_core-0.5.21-py3-none-any.whl` | PASS；wheel SHA-256 `6ab4b3e86fd04ffa75af7e665e58a52cbf43a8436b5c5aed640e88d0978f05e5` |
+| `python scripts/package_skill_plugin.py --output-dir /tmp/maef-issue157-final-plugin` | PASS；生成 Plugin、Native Skill 和 Cloud Skill 包，来源 SHA 为实现提交 |
+| wheel 构建及 `python scripts/verify_skill_sync.py --wheel /tmp/maef-issue157-final-wheel/maef_core-0.5.21-py3-none-any.whl` | PASS；wheel SHA-256 `31043de468415992406a11648bdd539cb4bcec6b64d8d088381a8af6ac6c9aac` |
 | `git diff --check` | PASS |
 
 PR #169 当前 head 的 GitHub CI 及独立评审需按精确 head 单独核验；旧 head 的状态不继承到新 head。
