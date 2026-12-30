@@ -168,6 +168,33 @@ class NativeRoutingTests(unittest.TestCase):
         })
 
 
+    def test_worktree_roles_and_lifecycles_are_separate(self):
+        root = SCRIPT.parents[1]
+        rules = (root / 'skills/maef-native-development/references/04-git-and-quality.md').read_text(encoding='utf-8')
+        for token in ('不默认另建专用 Integration Worktree', '主 Agent 独占写入集成分支',
+                      'Worktree 与分支分别清理', 'Worktree 移除不等于分支删除'):
+            self.assertIn(token, rules)
+
+    def test_worktree_cleanup_uses_git_safety_checks(self):
+        root = SCRIPT.parents[1]
+        rules = (root / 'skills/maef-native-development/references/04-git-and-quality.md').read_text(encoding='utf-8')
+        for token in ('git worktree list --porcelain', 'git worktree remove',
+                      '不得用 `--force`', 'git worktree prune',
+                      '仅当目录已不存在且确认是失效登记时'):
+            self.assertIn(token, rules)
+
+    def test_worktree_preflight_and_recovery_prevent_duplicate_or_conflicting_work(self):
+        root = SCRIPT.parents[1]
+        refs = root / 'skills/maef-native-development/references'
+        rules = (refs / '04-git-and-quality.md').read_text(encoding='utf-8')
+        recovery = (refs / '05-progress-recovery.md').read_text(encoding='utf-8')
+        for token in ('只读任务不建 Worktree', '脏状态', '分支占用',
+                      '一个 Worktree 同时只允许一个写入者', '未推送提交'):
+            self.assertIn(token, rules)
+        self.assertIn('先恢复原功能分支及现有 worktree', recovery)
+        self.assertIn('不因会话中断或任务编号变化新开分支', recovery)
+
+
 class SkillSyncTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
