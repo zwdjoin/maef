@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "framework_version": "0.5.20",
+  "framework_version": "0.5.21",
   "skill_files": {
-    "SKILL.md": "e5a5d9c4644c5e4ad70aab09c6f1e4efa3eaafec1d2f764153d85488d950f089",
+    "SKILL.md": "4e0cd4161248da368a689fa1d75f6d2463b8606dcfebaaa4026e1ef0c748ec68",
     "agents/openai.yaml": "f2df67227f2279e66fb2971d1798ecddd67d22eadf1981da3c5eb435ff18dda2",
     "references/00-environment-architecture.md": "ff7fc33e7acb21603a5250a2f07a2cee5710b5c80ec1b4cd152d8cd777ece702",
     "references/01-setup-and-persistence.md": "06c4239b19b53e46cc183b27bf2cc93c74861609664719c9835a9c23925e3c91",
     "references/02-environment-troubleshooting.md": "bb19d1bf8027ca4403d01ab2674fb0dc6279f4d6479b487fdfaa2bd6caa89040"
   },
-  "review_note": "MAEF 0.5.20 supports descendant test execution evidence with immutable task and run provenance."
+  "review_note": "MAEF 0.5.21 consolidates Git workspace, branch, commit, PR, review, merge and cleanup lifecycle rules."
 }
