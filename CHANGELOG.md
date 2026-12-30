@@ -4,7 +4,8 @@ Changes that affect users are recorded here. Historical versions before 0.4.0 ar
 
 ## 0.5.21 — Unreleased
 
-- Clarify when to reuse or create Git Worktrees, how to resume and integrate work, and what to check before cleanup in the existing Native development rules. Keep Cloud Task isolation notes in the existing Cloud Skill.
+- Clarify Worktree roles and separate Worktree/branch lifecycles; require Git-aware cleanup checks and prohibit force-removal of unverified work.
+- Add regression tests for Worktree ownership, reuse/recovery, branch separation, and safe cleanup.
 
 ## 0.5.20
 
