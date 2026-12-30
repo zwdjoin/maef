@@ -192,7 +192,7 @@ class NativeRoutingTests(unittest.TestCase):
                       '一个 Worktree 同时只允许一个写入者', '未推送提交'):
             self.assertIn(token, rules)
         self.assertIn('先恢复原功能分支及现有 worktree', recovery)
-        self.assertIn('不因会话中断或任务编号变化新开分支', recovery)
+        self.assertIn('不能因会话中断或任务编号变化新开分支', recovery)
 
 
 class SkillSyncTests(unittest.TestCase):
