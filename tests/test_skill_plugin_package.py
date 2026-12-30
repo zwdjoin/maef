@@ -87,6 +87,13 @@ class SkillPluginPackageTests(unittest.TestCase):
             self.assertIn("maef-native-development/sync.json", skill_names)
             self.assertIn("maef-native-development/MAEF_VERSION.json", skill_names)
             self.assertFalse(any("untracked" in name or "scratch.tmp" in name for name in skill_names))
+        worktree_archive = Path(result["skill_archives"]["maef-worktree"])
+        with zipfile.ZipFile(worktree_archive) as bundle:
+            names = set(bundle.namelist())
+            self.assertIn("maef-worktree/SKILL.md", names)
+            self.assertIn("maef-worktree/sync.json", names)
+            self.assertIn("maef-worktree/MAEF_VERSION.json", names)
+            self.assertIn("maef-worktree/references/00-selection-workflow.md", names)
 
     def test_tracked_skill_modification_is_rejected(self):
         target = self.root / "skills/maef-native-development/SKILL.md"

@@ -10,7 +10,7 @@ spec.loader.exec_module(builder)
 
 
 class SkillPackageBuilderTests(unittest.TestCase):
-    def test_native_and_cloud_skill_payloads_use_their_own_sync_manifests(self):
+    def test_all_skill_payloads_use_their_own_sync_manifests(self):
         files = {
             "skills/maef-native-development/SKILL.md": b"native",
             "skills/maef-native-development/sync.json": (
@@ -21,9 +21,15 @@ class SkillPackageBuilderTests(unittest.TestCase):
             "skills/develop-cloud-environment/sync.json": (
                 b'{"skill_files":{"SKILL.md":"unused","references/guide.md":"unused"}}'
             ),
+            "skills/maef-worktree/SKILL.md": b"worktree",
+            "skills/maef-worktree/references/guide.md": b"workflow",
+            "skills/maef-worktree/sync.json": (
+                b'{"skill_files":{"SKILL.md":"unused","references/guide.md":"unused"}}'
+            ),
         }
         native = builder._skill_payload(files, builder.SKILL_PATH)
         cloud = builder._skill_payload(files, builder.CLOUD_SKILL_PATH)
+        worktree = builder._skill_payload(files, builder.WORKTREE_SKILL_PATH)
         self.assertEqual(set(native), {
             "skills/maef-native-development/SKILL.md",
             "skills/maef-native-development/sync.json",
@@ -32,6 +38,11 @@ class SkillPackageBuilderTests(unittest.TestCase):
             "skills/develop-cloud-environment/SKILL.md",
             "skills/develop-cloud-environment/references/guide.md",
             "skills/develop-cloud-environment/sync.json",
+        })
+        self.assertEqual(set(worktree), {
+            "skills/maef-worktree/SKILL.md",
+            "skills/maef-worktree/references/guide.md",
+            "skills/maef-worktree/sync.json",
         })
 
     def test_cloud_skill_package_rejects_unlisted_files(self):

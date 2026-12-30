@@ -20,6 +20,7 @@
 | 模型选择与动态委派 | `11-model-selection.md`维护通用模型选择、推理级别、动态升级/降级、预算观察和宿主能力边界；项目可提供自己的可选模型偏好配置 | 发生模型选择、子 Agent 创建、复杂度变化或跨模型交接时，与`08-agent-contract.md`一起按需加载；不要求项目使用特定模型，也不保证宿主支持模型覆盖 |
 | 测试与验收 | 测试/CI/质量门禁：`04-git-and-quality.md`；正式需求验收：`03-product-requirements.md`；测试记录与证据适用性：`05-progress-recovery.md` | 按问题涉及的测试门禁、产品验收或证据判定选择相关规则；三者状态不能互相推导 |
 | 进度记录与恢复 | `05-progress-recovery.md` | 跨会话、记录、测试证据或恢复任务时加载；普通小改动不强制建立完整记录 |
+| Git Worktree | [MAEF Worktree Skill](https://github.com/zwdjoin/maef/blob/main/skills/maef-worktree/SKILL.md)；本 Skill 维护一般协作、Git/质量规则 | 需要创建、选择、恢复、集成或清理 Worktree 时加载；Cloud/Desktop 宿主差异按需读取，不把 Skill 当作互斥或权限强制机制 |
 | 用户沟通 | `13-user-communication.md` | 需要汇报时加载，不在入口复制全文 |
 | 经验知识与框架维护 | 实际问题提炼：`14-project-learning.md`；规则/框架维护：`15-framework-maintenance.md` | 有真实经验沉淀或框架维护任务时按需加载；候选经验不自动成为全局强制规则 |
 

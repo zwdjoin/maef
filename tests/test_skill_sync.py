@@ -155,6 +155,29 @@ class NativeRoutingTests(unittest.TestCase):
         self.assertEqual(set(native['cloud_skill_files']), {
             f'skills/develop-cloud-environment/{path}' for path in cloud['skill_files']
         })
+        worktree = json.loads((root / guard.WORKTREE_MANIFEST).read_text(encoding='utf-8'))
+        self.assertEqual(worktree['framework_version'], native['framework_version'])
+        self.assertEqual(set(native['worktree_skill_files']), {
+            f'skills/maef-worktree/{path}' for path in worktree['skill_files']
+        })
+
+    def test_worktree_skill_routes_scope_and_host_boundaries(self):
+        root = SCRIPT.parents[1]
+        skill = (root / 'skills/maef-worktree/SKILL.md').read_text(encoding='utf-8')
+        workflow = (root / 'skills/maef-worktree/references/00-selection-workflow.md').read_text(encoding='utf-8')
+        cloud = (root / 'skills/maef-worktree/references/01-cloud-platform.md').read_text(encoding='utf-8')
+        desktop = (root / 'skills/maef-worktree/references/02-desktop-permissions.md').read_text(encoding='utf-8')
+        integration = (root / 'skills/maef-worktree/references/03-integration-recovery.md').read_text(encoding='utf-8')
+        self.assertIn('MAEF 不建设全局 Registry', skill)
+        for token in ('不另建 Worktree', 'git worktree list', '每位写入者一个独立 Worktree'):
+            self.assertIn(token, workflow)
+        self.assertIn('不同 Cloud Task 的文件系统默认隔离', cloud)
+        self.assertIn('不得扩大到用户主目录', desktop)
+        for token in ('默认 Cherry-pick', 'Session 接续', '默认保留 Worktree'):
+            self.assertIn(token, integration)
+        entry = (root / 'skills/maef-native-development/SKILL.md').read_text(encoding='utf-8')
+        self.assertIn('Worktree 选择、创建、接续或集成', entry)
+        self.assertEqual((root / '.agents/skills/maef-worktree').resolve(), root / 'skills/maef-worktree')
 
 
 class SkillSyncTests(unittest.TestCase):
@@ -172,6 +195,8 @@ class SkillSyncTests(unittest.TestCase):
             'skills/develop-cloud-environment/references/entry.md': 'Cloud reference\n',
             'skills/maef-native-development/SKILL.md': 'Skill text\n',
             'skills/maef-native-development/references/entry.md': 'Reference\n',
+            'skills/maef-worktree/SKILL.md': 'Worktree Skill text\n',
+            'skills/maef-worktree/references/entry.md': 'Worktree reference\n',
         }.items():
             p = self.root / name; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(text)
         guard.refresh(self.root, 'reviewed minimal fixture')
@@ -237,7 +262,7 @@ class SkillSyncTests(unittest.TestCase):
               missing_skill=None, altered_skill=None, duplicate_skill=None, unrelated=False):
         target = self.root / 'test.whl'
         with zipfile.ZipFile(target, 'w') as archive:
-            for skill_dir in (guard.SKILL, guard.CLOUD_SKILL):
+            for skill_dir in (guard.SKILL, guard.CLOUD_SKILL, guard.WORKTREE_SKILL):
                 for p in sorted((self.root / skill_dir).rglob('*')):
                     if not p.is_file(): continue
                     name = p.relative_to(self.root / skill_dir).as_posix()
@@ -266,6 +291,16 @@ class SkillSyncTests(unittest.TestCase):
         (cloud / 'references/entry.md').write_text('changed Cloud reference')
         self.assertEqual(guard.verify(self.root)['status'], 'FAIL')
         (cloud / 'references/entry.md').write_text(original)
+        self.assertEqual(guard.verify(self.root)['status'], 'PASS')
+
+    def test_worktree_skill_has_independent_manifest_and_detects_drift(self):
+        skill = self.root / guard.WORKTREE_SKILL
+        identity = guard._skill_identity(skill / 'SKILL.md')
+        self.assertEqual(identity['manifest_status'], 'ENTRYPOINT_MATCH')
+        self.assertEqual(identity['skill_files_status'], 'MATCH')
+        (skill / 'references/entry.md').write_text('changed Worktree reference')
+        self.assertEqual(guard.verify(self.root)['status'], 'FAIL')
+        guard.refresh(self.root, 'restored Worktree fixture')
         self.assertEqual(guard.verify(self.root)['status'], 'PASS')
 
     def test_cloud_skill_archive_audit_checks_its_own_manifest_and_provenance(self):
@@ -641,18 +676,21 @@ class SkillSyncTests(unittest.TestCase):
 
     def test_wheel_checks_each_skill_directory_without_cross_matching(self):
         self.assertEqual(guard.verify(self.root, self.wheel())['status'], 'PASS')
-        for skill_dir, other in ((guard.SKILL, guard.CLOUD_SKILL),
-                                 (guard.CLOUD_SKILL, guard.SKILL)):
+        skill_dirs = (guard.SKILL, guard.CLOUD_SKILL, guard.WORKTREE_SKILL)
+        for skill_dir in skill_dirs:
+            others = set(skill_dirs) - {skill_dir}
             with self.subTest(skill=skill_dir.name, mutation='missing'):
                 result = guard.verify(self.root, self.wheel(missing_skill=skill_dir.name))
                 self.assertEqual(result['status'], 'FAIL')
                 self.assertIn(f'wheel_skill_files:{skill_dir.name}', result['issues'])
-                self.assertNotIn(f'wheel_skill_files:{other.name}', result['issues'])
+                for other in others:
+                    self.assertNotIn(f'wheel_skill_files:{other.name}', result['issues'])
             with self.subTest(skill=skill_dir.name, mutation='altered'):
                 result = guard.verify(self.root, self.wheel(altered_skill=skill_dir.name))
                 self.assertEqual(result['status'], 'FAIL')
                 self.assertIn(f'wheel_skill_files:{skill_dir.name}', result['issues'])
-                self.assertNotIn(f'wheel_skill_files:{other.name}', result['issues'])
+                for other in others:
+                    self.assertNotIn(f'wheel_skill_files:{other.name}', result['issues'])
             with self.subTest(skill=skill_dir.name, mutation='duplicate'):
                 result = guard.verify(self.root, self.wheel(duplicate_skill=skill_dir.name))
                 self.assertEqual(result['status'], 'FAIL')
@@ -665,7 +703,7 @@ class SkillSyncTests(unittest.TestCase):
         self.assertEqual(result['issues'], [])
 
     def test_wheel_accepts_empty_files_and_special_filenames_for_both_skills(self):
-        for skill_dir in (guard.SKILL, guard.CLOUD_SKILL):
+        for skill_dir in (guard.SKILL, guard.CLOUD_SKILL, guard.WORKTREE_SKILL):
             (self.root / skill_dir / 'empty file.md').write_bytes(b'')
             (self.root / skill_dir / 'guide [β] + special.md').write_bytes(b'special-name payload')
         guard.refresh(self.root, 'reviewed empty and special wheel filenames')

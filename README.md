@@ -17,13 +17,13 @@ MAEF 的目标是帮助交付可运行、可测试、可验证的产品功能。
 
 ### 首次启用 MAEF
 
-从 MAEF 仓库生成 Codex Plugin、原生协作 Skill ZIP，以及独立的 Cloud 环境 Skill ZIP。仓库中的 Skill 是源文件。项目链接和安装目录只证明文件可达；宿主发现、会话激活和实际加载需要目标宿主证据。打包会检查两个 Skill 的来源和同步记录；输出版本包含 MAEF 版本、Git 提交和各自 `sync.json` 摘要：
+从 MAEF 仓库生成 Codex Plugin、原生协作 Skill ZIP，以及独立的 Cloud 环境和 Worktree Skill ZIP。仓库中的 Skill 是源文件。项目链接和安装目录只证明文件可达；宿主发现、会话激活和实际加载需要目标宿主证据。打包会检查三个 Skill 的来源和同步记录；输出版本包含 MAEF 版本、Git 提交和各自 `sync.json` 摘要：
 
 ```bash
 python scripts/package_skill_plugin.py --output-dir /tmp/maef-plugin-build
 ```
 
-输出包括 `maef-plugin.zip`（保留原有 MAEF Native Development Plugin）和 `develop-cloud-environment-skill.zip`（单独安装/上传的 Codex Cloud 环境 Skill）。Cloud Skill 不会被悄悄设为 Plugin onboarding Skill，也不会改变现有插件入口。
+输出包括 `maef-plugin.zip`（保留原有 MAEF Native Development Plugin）、`develop-cloud-environment-skill.zip` 和 `maef-worktree-skill.zip`（分别独立安装/上传）。Cloud 与 Worktree Skill 不会被悄悄设为 Plugin onboarding Skill，也不会改变现有插件入口。
 
 在 Codex CLI 中，在当前用户配置安装一次：
 
@@ -34,6 +34,8 @@ codex plugin list --json
 ```
 
 CLI 插件安装只影响当前 Codex 配置目录，在同一配置下可跨项目复用。开始新会话后，检查插件已安装，再显式调用 `$maef-native-development`。已有个人 Skill 副本时，先比较其 `sync.json` 和文件差异；不要同时启用重复版本，也不要直接覆盖有改动的副本。
+
+Worktree 指导可单独安装 `maef-worktree-skill.zip`，并在需要隔离、恢复或集成 Worktree 的任务中显式调用 `$maef-worktree`。Codex 项目发现入口为 `.agents/skills/maef-worktree`；文件存在不证明宿主已发现或加载。
 
 也可在 ChatGPT Work 的 **Plugins → Skills → Add → Upload from computer** 上传 `v0.5.0` Release 提供的 `maef-skill.zip`，再按需分享给工作区。若需要完整的原生 Plugin，可下载 Release 的 `maef-plugin.zip` 并通过 Plugin Creator 保存为个人或工作区私有插件；这会修改账号/工作区配置，需要用户自己发起并确认。该 Plugin ZIP 是公开 Release 资产，但没有发布到公共 Plugin Registry。
 
@@ -179,6 +181,7 @@ maef usage report --auto-codex --project . --group-by source_type,model_id,threa
 
 - [原生协作 Skill](skills/maef-native-development/SKILL.md)
 - [Codex Cloud 环境开发 Skill](skills/develop-cloud-environment/SKILL.md)
+- [MAEF Worktree Skill](skills/maef-worktree/SKILL.md)
 - [Skill 同步契约](docs/contracts/SKILL_SYNC.md)
 - [项目进度与恢复契约](docs/contracts/PROJECT_PROGRESS.md)
 - [项目部署契约](docs/contracts/PROJECT_DEPLOYMENT.md)

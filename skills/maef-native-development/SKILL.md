@@ -29,6 +29,7 @@ MAEF 提供通用研发方法。项目维护业务、需求、任务、授权、
 | 架构、复杂或高风险设计、公共接口与数据模型 | [技术设计](references/09-design-principles.md)及相关契约、ADR |
 | 测试、CI、PR 或集成 | [Git 与质量门禁](references/04-git-and-quality.md)，正式验收查需求，证据适用性查恢复 |
 | 跨会话恢复 | [进度与恢复](references/05-progress-recovery.md)，先看当前摘要 |
+| Worktree 选择、创建、接续或集成 | [MAEF Worktree Skill](https://github.com/zwdjoin/maef/blob/main/skills/maef-worktree/SKILL.md)，先判断是否确需隔离 |
 | 委派或独立评审 | [Agent 合同](references/08-agent-contract.md)，委派加读[模型选择](references/11-model-selection.md)及适用角色 |
 | 复盘、维护或打包 | 分别查[经验](references/14-project-learning.md)、[维护](references/15-framework-maintenance.md)、[工具](references/12-maef-tools.md) |
 | 用户汇报 | [沟通](references/13-user-communication.md) |

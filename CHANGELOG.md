@@ -2,7 +2,11 @@
 
 Changes that affect users are recorded here. Historical versions before 0.4.0 are not reconstructed in this file; consult Git history for older changes.
 
-## 0.5.20 — Unreleased
+## 0.5.21 — Unreleased
+
+- Add a standalone Worktree Skill for Task-scoped Codex/Git Worktree selection, Cloud/Desktop boundaries, integration, recovery and safe retention; include it in MAEF synchronization, wheel and Skill archive checks.
+
+## 0.5.20 — 2026-12-30
 
 - Add immutable descendant-execution evidence snapshots that keep Task implementation commits separate from test execution commits, record test-definition and optional environment fingerprints, and allow current required tests to revalidate changed inputs without rewriting historical results.
 

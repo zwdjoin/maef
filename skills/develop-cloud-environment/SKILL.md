@@ -91,6 +91,8 @@ description: 初始化、配置、验证和维护 Codex Cloud 开发环境，覆
 
 ## Cloud 多项目与 Worktree
 
+单 Task 的 Worktree 选择、集成和恢复按需加载独立 [MAEF Worktree Skill](https://github.com/zwdjoin/maef/blob/main/skills/maef-worktree/SKILL.md)；本节仅维护 Cloud Environment 的隔离和持久化边界。
+
 - 一个 Cloud Task/工作目录不等于跨 Task 共享的持久工作区。
 - 每个项目登记仓库 URL、默认分支、基线 SHA、工具需求、锁文件和验收入口。
 - 每个并行写入任务使用独立分支与 worktree；一个 worktree 同时只允许一个写入执行者。

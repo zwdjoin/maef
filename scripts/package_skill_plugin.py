@@ -14,7 +14,8 @@ import zipfile
 
 SKILL_PATH = "skills/maef-native-development"
 CLOUD_SKILL_PATH = "skills/develop-cloud-environment"
-SKILL_PATHS = (SKILL_PATH, CLOUD_SKILL_PATH)
+WORKTREE_SKILL_PATH = "skills/maef-worktree"
+SKILL_PATHS = (SKILL_PATH, CLOUD_SKILL_PATH, WORKTREE_SKILL_PATH)
 RUNTIME_PATHS = (
     "pyproject.toml",
     "scripts/verify_skill_sync.py",
@@ -186,7 +187,11 @@ def build(root: Path, output: Path, commit: str = "HEAD") -> dict:
 
     for skill_path, target_root in skill_targets.items():
         skill_name = PurePosixPath(skill_path).name
-        archive_name = "maef-skill.zip" if skill_path == SKILL_PATH else f"{skill_name}-skill.zip"
+        archive_name = {
+            SKILL_PATH: "maef-skill.zip",
+            CLOUD_SKILL_PATH: "develop-cloud-environment-skill.zip",
+            WORKTREE_SKILL_PATH: "maef-worktree-skill.zip",
+        }[skill_path]
         archive_path = output / archive_name
         with zipfile.ZipFile(archive_path, "w", compression=zipfile.ZIP_DEFLATED) as bundle:
             for item in sorted(target_root.rglob("*")):
