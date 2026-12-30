@@ -89,11 +89,14 @@ description: 初始化、配置、验证和维护 Codex Cloud 开发环境，覆
 
 工具版本、SHA256 和安装路径必须与 manifest 一致。工具缺失时报告具体缺口，不自动改变版本或网络策略。
 
-## Cloud 多项目与 Worktree
+## Cloud 多项目与 Git 工作区
 
-- 一个 Cloud Task/工作目录不等于跨 Task 共享的持久工作区。
+Cloud Task/工作目录持久性、Environment 快照和跨 Task 文件共享由本 Skill 负责；Git 仓库、Worktree、Branch、Commit、Push、PR、Review、Merge 与 Cleanup 的生命周期统一遵循消费项目的 MAEF Native Development Skill `references/04-git-and-quality.md`。本节不另行定义 Git 生命周期。
+
+- 一个 Cloud Task/工作目录不等于跨 Task 共享的持久工作区；开始前确认当前仓库挂载、工作区实际状态和可恢复性。
 - 每个项目登记仓库 URL、默认分支、基线 SHA、工具需求、锁文件和验收入口。
-- 每个并行写入任务使用独立分支与 worktree；一个 worktree 同时只允许一个写入执行者。
+- 新 Task/新提示词不自动代表新研发批次；优先恢复原任务对应的 Branch、PR 和可用工作区。
+- Cloud 平台若确实要求每个并行写入任务独立工作目录，按统一 Git 规则创建独立 Branch/Worktree，并确保一个 Worktree 只有一个写入执行者。
 - 创建/回收前检查脏状态、分支占用、未推送提交、PR 状态和其他 Agent 使用情况。
 - 不假设 MAEF Lease/Fencing 已接入 Cloud 宿主；只有实际代码和并发测试证明后才报告已验证。
 - 跨 Task 文件共享、缓存共享和 worktree 共享分别验证，不能互相推导。
