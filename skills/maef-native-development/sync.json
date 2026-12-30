@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "framework_version": "0.5.20",
+  "framework_version": "0.5.21",
   "runtime_files": {
     "docs/contracts/CANDIDATE_EVIDENCE.md": "dbaa741a74419aab591140c35c11ea3c89eb9f11939e5d00ea3c9cb26ccd0d06",
     "docs/contracts/CONTRACTS.md": "4dc110f86cd5bfb60312ddd2ea7791f1d9fd521dc0d053e8c6f98a07a7fcb8fd",
@@ -12,10 +12,10 @@
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
     "docs/contracts/SKILL_SYNC.md": "65bf5cad6f0dee98e5ec5031b3bfb7c44618ef4ce759d5f9d6d31cb3bad6a3ac",
     "docs/contracts/USAGE_ACCOUNTING.md": "9ee401c2c9a3dfb10a1b926dc11aafeb38224d4d3d49cb0b47cde54800e6f305",
-    "pyproject.toml": "167c4f6518b50c0d878b724201a4aa7a009328ca967514a837f63e1114b7f7a0",
+    "pyproject.toml": "acece35c80523bdf3951f37b6e85d7483148b68e1b175b3845dc06b2b2dc1ccf",
     "scripts/package_skill_plugin.py": "4ff73aad6d25c3bd38a860f24b3e146de7809ddd32db5629d76c95e1ac149dfd",
     "scripts/verify_skill_sync.py": "33e2ec45f122d3cb5c4483397bb0a4125e8afc582d5de639060f06299e3b0692",
-    "src/maef/__init__.py": "16813c0950434768fca7bc280abd84c76e2dde869213ab62e4478f2ed4aa0bbb",
+    "src/maef/__init__.py": "5302e00d41624fde246b799cd2338c53b9044e3494ec65c134b41d09af3dea07",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
     "src/maef/choices.py": "b8d6c5516d3583c7927baf63ef79b3968c01d48bd20f7235f2fc2867fd3d7236",
@@ -66,17 +66,17 @@
     "src/maef/usage_codex.py": "4618cbe0694208343e728a7171f9dc6d0ea19e999826ddb975b82b2111d387d6"
   },
   "skill_files": {
-    "skills/maef-native-development/SKILL.md": "10b0f17957e67ae4b36951408c1ddfd9cb63c6c3e6cbd200d5d652a0c07a31b8",
+    "skills/maef-native-development/SKILL.md": "934a1e9a161320e6d7810473f6a7aa4f35d04e837e24ac51a89d03bf8c41b6bc",
     "skills/maef-native-development/agents/openai.yaml": "08bde3d22ce84f7981cf336142c9ec55e66932bf351f803860fea2652f3bc145",
     "skills/maef-native-development/references/00-rule-sources.md": "1f456a12d523500389cd45b509faf9c761612b5cc14f176323c5123a1a0806b9",
     "skills/maef-native-development/references/01-skill-activation.md": "bdf3835deb59f53d66e57aaff500a6406e4d64d5d26b9ebbf5d747d466fa1ef0",
     "skills/maef-native-development/references/02-project-organization.md": "8009c7aeb39141bae5ced154845d32f1b1ba7ef10338be36bbcbd8605ff4ef44",
     "skills/maef-native-development/references/03-product-requirements.md": "e294282e615d642d0e8ee0340b530531cce5f23beaf2f311db162565c0dc74dd",
-    "skills/maef-native-development/references/04-git-and-quality.md": "488267c5873a42f250f7c288d48a8e91f9e20dc43e7587f15b065673cefb73c2",
+    "skills/maef-native-development/references/04-git-and-quality.md": "5ab8bf2602dcc2fcccb4b37e8af5bb4c580a2686bd6c1ce943ebdcb6a6ac98d7",
     "skills/maef-native-development/references/05-progress-recovery.md": "9d42cebd1211ed71e9f122969d0fa83f3239a39ea55546c1eada0395e45706a1",
-    "skills/maef-native-development/references/06-task-routing.md": "a1b20082bf94c69552de095a1d4fffc6cd348fe6157195064753c9be4e791cea",
-    "skills/maef-native-development/references/07-development-startup.md": "a2e5347ebe04f9f6c268828dd942b45ca0ac2504b10c38e21ead8ce137411404",
-    "skills/maef-native-development/references/08-agent-contract.md": "cf8e07223624ff6d89f6f2510c0a08a772b856859fca5ed6f96253635478a836",
+    "skills/maef-native-development/references/06-task-routing.md": "55177c7573bb0ea9d57e2f6e1c1578406da5c5746616c5c06d82898b6505db49",
+    "skills/maef-native-development/references/07-development-startup.md": "1baf25906e535509b127af0c489e721395f9a76b2337d8c8f35ba57b3167c276",
+    "skills/maef-native-development/references/08-agent-contract.md": "7cd3214a1ba61ac3beedabec09be871ee77c48f69647bd88e229010caf81127c",
     "skills/maef-native-development/references/09-design-principles.md": "9d9f79ae8fab4bc0a67a820e5f03c1839d821171a07c49cd97dd224bf17f6db1",
     "skills/maef-native-development/references/10-project-bootstrap.md": "cd5959a0c59f0344f077d2323a3f6f2fddc32137ee3923d7a81a20f8b69252c9",
     "skills/maef-native-development/references/11-model-selection.md": "6ea483300d61ffbb48b91001fbca6ecd0e4ac6a645e51749a35b77b595a90834",
@@ -94,5 +94,5 @@
     "skills/develop-cloud-environment/references/01-setup-and-persistence.md": "06c4239b19b53e46cc183b27bf2cc93c74861609664719c9835a9c23925e3c91",
     "skills/develop-cloud-environment/references/02-environment-troubleshooting.md": "bb19d1bf8027ca4403d01ab2674fb0dc6279f4d6479b487fdfaa2bd6caa89040"
   },
-  "review_note": "MAEF 0.5.20 supports descendant test execution evidence with immutable task and run provenance."
+  "review_note": "MAEF 0.5.21 consolidates Git workspace, branch, commit, PR, review, merge and cleanup lifecycle rules."
 }
