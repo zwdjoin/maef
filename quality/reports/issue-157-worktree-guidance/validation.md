@@ -44,3 +44,32 @@ Issue #157 提出了独立 Worktree Skill。按用户后续明确的维护偏好
 | `git diff --check` | PASS |
 
 PR #169 当前 head 的 GitHub CI 及独立评审需按精确 head 单独核验；旧 head 的状态不继承到新 head。
+
+
+## 2026-12-30 补充修订与最终验证
+
+在原 PR 分支继续补充 Worktree 角色与生命周期约束，未新增 Skill 或运行时能力：
+
+- 当前工作区默认承担集成工作区；只有并行写入、隔离验证或宿主路径约束确有需要时才单独创建 Integration Worktree。
+- 独立集成 Worktree 由主 Agent 独占写入；子 Agent 只写入各自 Worktree。
+- 明确 Worktree 与分支生命周期独立，分别检查和清理。
+- 清理前核对 `git worktree list --porcelain`、脏状态、未提交/未推送提交、PR、使用者和后续依赖。
+- 禁止 `--force` 或文件系统递归删除绕过 Git 脏状态保护；`git worktree prune` 仅用于已确认目录不存在的失效登记。
+
+新增 3 项回归测试，分别验证角色/生命周期隔离、Git 安全清理和创建/恢复前置检查。
+
+最终实现 Head：`f8081777794c570fe60b4ca0b3b5cab19d80be26`。
+
+| 检查 | 最终结果 |
+|---|---|
+| 完整测试套件（Python 3.11） | 547 passed，228 subtests passed |
+| 完整测试套件（Python 3.12） | 547 passed，228 subtests passed |
+| 完整测试套件（Python 3.13） | 547 passed，228 subtests passed |
+| Base 安装矩阵（Python 3.11/3.12/3.13） | 全部 PASS |
+| Native / Cloud Skill 同步及版本迁移检查 | PASS |
+| 环境验证、历史资料验证 | PASS |
+| Wheel 资源及 checkout 外功能验证 | PASS |
+| MAEF Docs CI | PASS，Run 52706018915 |
+| MAEF Python CI | PASS，Run 52706018920 |
+
+首次回归运行发现一处测试断言与恢复规则原文措辞不一致；修正断言后，在最终 Head 上三个 Python 版本的完整测试均通过。失败的旧 Head 结果不作为最终验证依据。
