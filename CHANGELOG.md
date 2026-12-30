@@ -2,7 +2,12 @@
 
 Changes that affect users are recorded here. Historical versions before 0.4.0 are not reconstructed in this file; consult Git history for older changes.
 
-## 0.5.20 — Unreleased
+## 0.5.21 — Unreleased
+
+- Clarify Worktree roles and separate Worktree/branch lifecycles; require Git-aware cleanup checks and prohibit force-removal of unverified work.
+- Add regression tests for Worktree ownership, reuse/recovery, branch separation, and safe cleanup.
+
+## 0.5.20
 
 - Add immutable descendant-execution evidence snapshots that keep Task implementation commits separate from test execution commits, record test-definition and optional environment fingerprints, and allow current required tests to revalidate changed inputs without rewriting historical results.
 

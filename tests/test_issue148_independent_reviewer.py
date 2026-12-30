@@ -54,7 +54,7 @@ class IndependentReviewerWorkflowTests(unittest.TestCase):
         self.assertIn("在门禁满足前不得合并", CONTRACT)
         self.assertIn("不改变保护规则", CONTRACT)
         self.assertIn("若仓库要求正式审批", QUALITY)
-        self.assertIn("评论不能代替GitHub正式账户审批", QUALITY)
+        self.assertIn("评论不能代替 GitHub 正式账户审批", QUALITY)
 
     def test_reviewer_lifecycle_is_session_scoped_not_background_scheduling(self):
         self.assertIn("主 Agent 对开放 PR", CONTRACT)
