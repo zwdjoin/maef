@@ -1,4 +1,0 @@
-interface:
-  display_name: "MAEF Worktree 指导"
-  short_description: "按需选择、恢复与集成 Git Worktree"
-  default_prompt: "使用 $maef-worktree 指导本 Task 的 Worktree 选择、隔离、接续和集成；先检查现有成果与宿主权限，不建设管理器。"

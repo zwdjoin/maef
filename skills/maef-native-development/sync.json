@@ -10,11 +10,11 @@
     "docs/contracts/PROJECT_REFERENCE_REVIEW.md": "64797282780bff30f31448f0ec82c6459333abb137aa81692f0e2446d0801f96",
     "docs/contracts/PROJECT_REFERENCE_REVIEW_GAP.md": "900ce15b1b9552a84bde0d475f0af083963f55da316d7f169515913207490a42",
     "docs/contracts/SCOPE_AUDIT.md": "a45113b1eb65becc6d61f9297e5e0d357f782b91d1e4e7211b9a4ee21f9c8b38",
-    "docs/contracts/SKILL_SYNC.md": "ff6e12a06a05d2767f93a27caf2a2506fc5c0d4d9bae658ea8044feb585004ca",
+    "docs/contracts/SKILL_SYNC.md": "65bf5cad6f0dee98e5ec5031b3bfb7c44618ef4ce759d5f9d6d31cb3bad6a3ac",
     "docs/contracts/USAGE_ACCOUNTING.md": "9ee401c2c9a3dfb10a1b926dc11aafeb38224d4d3d49cb0b47cde54800e6f305",
-    "pyproject.toml": "cbb3486b06bb1947b0698b0334c28850e6a495fef83462cd9962eaea0947bb5d",
-    "scripts/package_skill_plugin.py": "ef21c9b600408a47e821f60b3845548aaa1d7dd1928e26313fd68def34efea9e",
-    "scripts/verify_skill_sync.py": "a615a3e6205a4bc25cfd09fccd9e6e8632fdbb0e8f21133f5a1fd1341a2752d2",
+    "pyproject.toml": "acece35c80523bdf3951f37b6e85d7483148b68e1b175b3845dc06b2b2dc1ccf",
+    "scripts/package_skill_plugin.py": "4ff73aad6d25c3bd38a860f24b3e146de7809ddd32db5629d76c95e1ac149dfd",
+    "scripts/verify_skill_sync.py": "33e2ec45f122d3cb5c4483397bb0a4125e8afc582d5de639060f06299e3b0692",
     "src/maef/__init__.py": "5302e00d41624fde246b799cd2338c53b9044e3494ec65c134b41d09af3dea07",
     "src/maef/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
     "src/maef/candidate_evidence.py": "21d9c34aebdb37118cf3cbab73bb4369a2d335d945b98ac2bd4445cf112d3601",
@@ -66,14 +66,14 @@
     "src/maef/usage_codex.py": "4618cbe0694208343e728a7171f9dc6d0ea19e999826ddb975b82b2111d387d6"
   },
   "skill_files": {
-    "skills/maef-native-development/SKILL.md": "b8b851cc8af2cfded2332e9bc3bd824cc92d10dd07d5a30df0a17ad103dc29e0",
+    "skills/maef-native-development/SKILL.md": "10b0f17957e67ae4b36951408c1ddfd9cb63c6c3e6cbd200d5d652a0c07a31b8",
     "skills/maef-native-development/agents/openai.yaml": "08bde3d22ce84f7981cf336142c9ec55e66932bf351f803860fea2652f3bc145",
-    "skills/maef-native-development/references/00-rule-sources.md": "d143f32b4750acbb6790b1cbff1beccdfc08da215f3e77c16836c4cf96b1ce15",
+    "skills/maef-native-development/references/00-rule-sources.md": "1f456a12d523500389cd45b509faf9c761612b5cc14f176323c5123a1a0806b9",
     "skills/maef-native-development/references/01-skill-activation.md": "bdf3835deb59f53d66e57aaff500a6406e4d64d5d26b9ebbf5d747d466fa1ef0",
     "skills/maef-native-development/references/02-project-organization.md": "8009c7aeb39141bae5ced154845d32f1b1ba7ef10338be36bbcbd8605ff4ef44",
     "skills/maef-native-development/references/03-product-requirements.md": "e294282e615d642d0e8ee0340b530531cce5f23beaf2f311db162565c0dc74dd",
-    "skills/maef-native-development/references/04-git-and-quality.md": "eb806b41cc0dba02c93155ecd02b7ff0abf687a780e07a709cbdaa2d4d3316dd",
-    "skills/maef-native-development/references/05-progress-recovery.md": "6b4970ac790de69c5513a5fbe68d105aaf929c24311233165b6843068df32258",
+    "skills/maef-native-development/references/04-git-and-quality.md": "bceb34577f238c1599c52812f32bc393a24ddc14359a71177678c386b255052c",
+    "skills/maef-native-development/references/05-progress-recovery.md": "c7a0150c62ce36e7958de955e3469d39bd94ca54298bc5acf1423efe0d9538a7",
     "skills/maef-native-development/references/06-task-routing.md": "a1b20082bf94c69552de095a1d4fffc6cd348fe6157195064753c9be4e791cea",
     "skills/maef-native-development/references/07-development-startup.md": "a2e5347ebe04f9f6c268828dd942b45ca0ac2504b10c38e21ead8ce137411404",
     "skills/maef-native-development/references/08-agent-contract.md": "cf8e07223624ff6d89f6f2510c0a08a772b856859fca5ed6f96253635478a836",
@@ -88,19 +88,11 @@
     "skills/maef-native-development/references/17-document-governance.md": "67b1f93557f3a7f1e302251a7bc04ae85b0f6bf06e158c9d3d5b6fee2a449179"
   },
   "cloud_skill_files": {
-    "skills/develop-cloud-environment/SKILL.md": "e2cb81721261c1e4b5cdb6e4eabfab0bc58311d0ca9de75d8e99bebfcce6a72f",
+    "skills/develop-cloud-environment/SKILL.md": "e5a5d9c4644c5e4ad70aab09c6f1e4efa3eaafec1d2f764153d85488d950f089",
     "skills/develop-cloud-environment/agents/openai.yaml": "f2df67227f2279e66fb2971d1798ecddd67d22eadf1981da3c5eb435ff18dda2",
     "skills/develop-cloud-environment/references/00-environment-architecture.md": "ff7fc33e7acb21603a5250a2f07a2cee5710b5c80ec1b4cd152d8cd777ece702",
     "skills/develop-cloud-environment/references/01-setup-and-persistence.md": "06c4239b19b53e46cc183b27bf2cc93c74861609664719c9835a9c23925e3c91",
     "skills/develop-cloud-environment/references/02-environment-troubleshooting.md": "bb19d1bf8027ca4403d01ab2674fb0dc6279f4d6479b487fdfaa2bd6caa89040"
   },
-  "worktree_skill_files": {
-    "skills/maef-worktree/SKILL.md": "76d5f183fa47301f8f1ea8a937088f5b1769009eb1a82f81b5de9940e88e00d2",
-    "skills/maef-worktree/agents/openai.yaml": "b6b78031296386591e473643a1a25f918a81f41a41aaa684c7ef84d5d99357cb",
-    "skills/maef-worktree/references/00-selection-workflow.md": "75cf3973918b2b147ebedaf20ae121861732e55863f8f53f040845df01ee5cc4",
-    "skills/maef-worktree/references/01-cloud-platform.md": "ccbd60c8b681b03658587d5b9e36f685c091d7eb0a69ba1f6106d4f9a9c44a37",
-    "skills/maef-worktree/references/02-desktop-permissions.md": "56c1566fdcda672762c22f5e1e7c8bdae3f1b58da19072dd4938984067f78e42",
-    "skills/maef-worktree/references/03-integration-recovery.md": "e67022e451405508e724bc6d47f893db45a532349f6f216e63f685091c60b745"
-  },
-  "review_note": "Issue #157 implementation: Worktree Skill content, Native and Cloud routes, discovery symlink, wheel/ZIP distribution and regression checks reviewed."
+  "review_note": "Issue #157: integrate Worktree guidance into existing Native Git and recovery rules; Cloud Skill retains only Task isolation boundaries."
 }

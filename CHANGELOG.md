@@ -4,7 +4,7 @@ Changes that affect users are recorded here. Historical versions before 0.4.0 ar
 
 ## 0.5.21 — Unreleased
 
-- Add a standalone Worktree Skill for Task-scoped Codex/Git Worktree selection, Cloud/Desktop boundaries, integration, recovery and safe retention; include it in MAEF synchronization, wheel and Skill archive checks.
+- Clarify when to reuse or create Git Worktrees, how to resume and integrate work, and what to check before cleanup in the existing Native development rules. Keep Cloud Task isolation notes in the existing Cloud Skill.
 
 ## 0.5.20
 

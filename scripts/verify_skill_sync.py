@@ -21,8 +21,6 @@ SKILL = Path('skills/maef-native-development')
 MANIFEST = SKILL / 'sync.json'
 CLOUD_SKILL = Path('skills/develop-cloud-environment')
 CLOUD_MANIFEST = CLOUD_SKILL / 'sync.json'
-WORKTREE_SKILL = Path('skills/maef-worktree')
-WORKTREE_MANIFEST = WORKTREE_SKILL / 'sync.json'
 MAEF_040_RELEASE_BASE_COMMIT = '57f1f8ec06a44bd956fa441a9dcbeb434876ed69'
 MAEF_050_RELEASE_BASE_COMMIT = '42a8b55faa505d33fc21bb4806f9af3c0964b25c'
 EXTENSIONS = {'.py', '.json', '.toml', '.md', '.yaml', '.yml'}
@@ -46,7 +44,7 @@ def _files(root, directory, extensions=None):
             continue
         if path.is_symlink():
             raise ValueError(f'Linked resource: {rel}')
-        if path.is_file() and rel not in {MANIFEST, CLOUD_MANIFEST, WORKTREE_MANIFEST} and (extensions is None or path.suffix in extensions):
+        if path.is_file() and rel not in {MANIFEST, CLOUD_MANIFEST} and (extensions is None or path.suffix in extensions):
             result[rel.as_posix()] = _digest(path)
     return result
 
@@ -75,12 +73,9 @@ def snapshot(root):
     cloud_skill = _files(root, CLOUD_SKILL)
     if (CLOUD_SKILL / 'SKILL.md').as_posix() not in cloud_skill:
         raise ValueError('Cloud environment Skill entrypoint missing')
-    worktree_skill = _files(root, WORKTREE_SKILL)
-    if (WORKTREE_SKILL / 'SKILL.md').as_posix() not in worktree_skill:
-        raise ValueError('Worktree Skill entrypoint missing')
     return dict(schema_version=1, framework_version=version,
                 runtime_files=dict(sorted(runtime.items())), skill_files=skill,
-                cloud_skill_files=cloud_skill, worktree_skill_files=worktree_skill)
+                cloud_skill_files=cloud_skill)
 
 
 def _git_text(root, *args):
@@ -178,8 +173,7 @@ def refresh(root, note):
     current['review_note'] = note.strip()
     target = root / MANIFEST
     cloud_target = root / CLOUD_MANIFEST
-    worktree_target = root / WORKTREE_MANIFEST
-    if any(path.is_symlink() for path in (target, cloud_target, worktree_target)):
+    if target.is_symlink() or cloud_target.is_symlink():
         raise ValueError('Skill manifests must not be symlinks')
     target.write_text(json.dumps(current, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     cloud_manifest = dict(schema_version=1, framework_version=current['framework_version'],
@@ -187,13 +181,8 @@ def refresh(root, note):
                                        for name, digest in current['cloud_skill_files'].items()},
                           review_note=note.strip())
     cloud_target.write_text(json.dumps(cloud_manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    worktree_manifest = dict(schema_version=1, framework_version=current['framework_version'],
-                             skill_files={name.removeprefix(WORKTREE_SKILL.as_posix() + '/'): digest
-                                          for name, digest in current['worktree_skill_files'].items()},
-                             review_note=note.strip())
-    worktree_target.write_text(json.dumps(worktree_manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     return dict(status='REFRESHED', exit_code=0, manifest=MANIFEST.as_posix(),
-                additional_manifests=[CLOUD_MANIFEST.as_posix(), WORKTREE_MANIFEST.as_posix()], notice=NOTICE)
+                additional_manifests=[CLOUD_MANIFEST.as_posix()], notice=NOTICE)
 
 
 def verify(root, wheel=None):
@@ -219,25 +208,11 @@ def verify(root, wheel=None):
             or not isinstance(cloud_recorded.get('review_note'), str)
             or not cloud_recorded['review_note'].strip()):
         issues.append('cloud_skill_manifest')
-    worktree_target = root / WORKTREE_MANIFEST
-    _digest(worktree_target)
-    worktree_recorded = json.loads(worktree_target.read_text(encoding='utf-8'), object_pairs_hook=_object)
-    expected_worktree = {name.removeprefix(WORKTREE_SKILL.as_posix() + '/'): digest
-                         for name, digest in current['worktree_skill_files'].items()}
-    if (not isinstance(worktree_recorded, dict)
-            or set(worktree_recorded) != {'schema_version', 'framework_version', 'skill_files', 'review_note'}
-            or worktree_recorded.get('schema_version') != 1
-            or worktree_recorded.get('framework_version') != current['framework_version']
-            or worktree_recorded.get('skill_files') != expected_worktree
-            or not isinstance(worktree_recorded.get('review_note'), str)
-            or not worktree_recorded['review_note'].strip()):
-        issues.append('worktree_skill_manifest')
     if wheel is not None:
         with zipfile.ZipFile(wheel) as archive:
             for skill_dir, file_map, manifest_path in (
                 (SKILL, current['skill_files'], target),
                 (CLOUD_SKILL, current['cloud_skill_files'], cloud_target),
-                (WORKTREE_SKILL, current['worktree_skill_files'], worktree_target),
             ):
                 expected = {name.removeprefix(skill_dir.as_posix() + '/'): digest
                             for name, digest in file_map.items()}
@@ -429,10 +404,6 @@ def _package_audit(root, target, package, display_path):
                  target.get('cloud_sync_manifest_sha256')),
                 ('skills/develop-cloud-environment/', CLOUD_SKILL, target.get('cloud_skill_files', {}),
                  target.get('cloud_sync_manifest_sha256')),
-                ('maef-worktree/', WORKTREE_SKILL, target.get('worktree_skill_files', {}),
-                 target.get('worktree_sync_manifest_sha256')),
-                ('skills/maef-worktree/', WORKTREE_SKILL, target.get('worktree_skill_files', {}),
-                 target.get('worktree_sync_manifest_sha256')),
             )
             matches = [item for item in candidates if any(n.startswith(item[0]) for n in names)]
             if len(matches) != 1:
@@ -530,9 +501,6 @@ def distribution_audit(root, scan_dirs=(), *, packages=(), loaded_path=None, loa
     root = Path(root).resolve()
     target = _skill_identity(root / SKILL / 'SKILL.md')
     cloud_target = _skill_identity(root / CLOUD_SKILL / 'SKILL.md')
-    worktree_target = _skill_identity(root / WORKTREE_SKILL / 'SKILL.md')
-    target_by_name = {SKILL.name: target, CLOUD_SKILL.name: cloud_target,
-                      WORKTREE_SKILL.name: worktree_target}
     target_commit = _git_text(root, 'rev-parse', 'HEAD')
     scans, copies, issues = [], [], []
     seen_paths = set()
@@ -570,10 +538,9 @@ def distribution_audit(root, scan_dirs=(), *, packages=(), loaded_path=None, loa
                    if version_metadata_valid else None)
         source_commit = identity.get('source_commit') or version_meta.get('git_commit') or identity.get('git_commit')
         files = identity.get('skill_file_sha256') or {}
-        expected_target = target_by_name.get(skill_file.parent.name, target)
-        matches = (version == expected_target.get('framework_version') and
+        matches = (version == target.get('framework_version') and
                    identity.get('skill_files_status') == 'MATCH' and
-                   files == expected_target.get('skill_file_sha256'))
+                   files == target.get('skill_file_sha256'))
         loaded_match = bool(loaded_path and Path(loaded_path).resolve() in (skill_file.resolve(), skill_file.parent.resolve()))
         loaded = loaded_match and bool(loaded_evidence)
         discovered_match = any(Path(p).expanduser().resolve() in (skill_file.resolve(), skill_file.parent.resolve())
@@ -641,7 +608,7 @@ def distribution_audit(root, scan_dirs=(), *, packages=(), loaded_path=None, loa
                 for name in files:
                     if name != 'SKILL.md': continue
                     candidate = current_path / name
-                    if candidate.parent.name not in {SKILL.name, CLOUD_SKILL.name, WORKTREE_SKILL.name}: continue
+                    if candidate.parent.name not in {SKILL.name, CLOUD_SKILL.name}: continue
                     if candidate.is_symlink() or not candidate.resolve().is_relative_to(scope):
                         issues.append(dict(path=display(candidate), reason='symlink or path escape rejected')); continue
                     if candidate.is_file():
@@ -699,9 +666,7 @@ def distribution_audit(root, scan_dirs=(), *, packages=(), loaded_path=None, loa
     target_report=dict(maef_version=target.get('framework_version'), source_commit=target_commit,
                        sync_manifest_sha256=target.get('manifest_sha256'), skill_files=target.get('skill_file_sha256',{}),
                        cloud_sync_manifest_sha256=cloud_target.get('manifest_sha256'),
-                       cloud_skill_files=cloud_target.get('skill_file_sha256',{}),
-                       worktree_sync_manifest_sha256=worktree_target.get('manifest_sha256'),
-                       worktree_skill_files=worktree_target.get('skill_file_sha256',{}))
+                       cloud_skill_files=cloud_target.get('skill_file_sha256',{}))
     target_report['packages'] = [_package_audit(root, target_report, p, display) for p in packages]
     target_report['built'] = 'BUILT' if any(p['built'] == 'BUILT' for p in target_report['packages']) else ('STALE' if packages else 'UNKNOWN')
     return dict(schema_version=1, scanned_at=datetime.now(timezone.utc).isoformat(),
